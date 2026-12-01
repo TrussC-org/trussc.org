@@ -18430,6 +18430,31 @@ const TrussCAPI = {
             "name": "MCP",
             "functions": [
                 {
+                    "name": "mcp::addInstructions",
+                    "params": "text",
+                    "params_typed": "const std::string & text",
+                    "return_type": "void",
+                    "desc": "Adds app guidance to MCP initialize instructions; connected clients receive additions on their next initialize.",
+                    "keywords": [],
+                    "desc_ja": "MCP の initialize にアプリの説明を追加します。接続済みクライアントへの反映は次の initialize からです。",
+                    "desc_ko": "MCP initialize에 앱 안내를 추가합니다. 연결된 클라이언트에는 다음 initialize부터 반영됩니다.",
+                    "related": [
+                        "mcp::tool",
+                        "mcp::resource",
+                        "mcp::setToolLevel"
+                    ],
+                    "details": "- Adds guidance for AI agents using your app. Call on the main thread before or after server start; clients receive new sections on their next initialize. Register in setup() so the guidance is ready when they connect:\n\n```cpp\nvoid tcApp::setup() {\n    mcp::addInstructions(\"Exhibition app. The visitor count is the 'visitors' graph in tc_get_status.\");\n}\n```\n\n- Sections follow call order, separated by a blank line; empty strings are ignored. TrussC guidance comes first only when standard inspection/control tools are exposed, and matches the current ToolLevel. With Public or health-only access, only app sections are returned; with no sections, the instructions field is omitted.\n- Registration copies the text and does not start HTTP. App-owned sections are removed when the App ends, like tool registrations.",
+                    "details_ja": "- AI エージェントがアプリを使うための説明を追加します。サーバー起動の前後どちらでもメインスレッドで呼べます。追加内容はクライアントの次の initialize から反映されます。接続時に説明を渡せるよう、setup() で登録します。\n\n```cpp\nvoid tcApp::setup() {\n    mcp::addInstructions(\"Exhibition app. The visitor count is the 'visitors' graph in tc_get_status.\");\n}\n```\n\n- セクションは呼び出し順に空行で区切られ、空文字列は無視されます。標準の検査・操作ツールが公開されている場合だけ、現在の ToolLevel に合う TrussC の説明が先頭に入ります。Public またはヘルスチェック専用の公開ではアプリのセクションだけを返し、セクションがなければ instructions フィールドを省略します。\n- 登録時にテキストをコピーし、HTTP は起動しません。ツール登録と同様に、App に属するセクションはその App の終了時に削除されます。",
+                    "details_ko": "- AI 에이전트가 앱을 사용하는 데 필요한 안내를 추가합니다. 서버 시작 전후에 메인 스레드에서 호출할 수 있습니다. 추가 내용은 클라이언트의 다음 initialize부터 반영됩니다. 연결 시 안내를 제공할 수 있도록 setup()에서 등록합니다.\n\n```cpp\nvoid tcApp::setup() {\n    mcp::addInstructions(\"Exhibition app. The visitor count is the 'visitors' graph in tc_get_status.\");\n}\n```\n\n- 섹션은 호출 순서대로 빈 줄로 구분하며 빈 문자열은 무시합니다. 표준 검사·제어 도구가 공개된 경우에만 현재 ToolLevel에 맞는 TrussC 안내를 맨 앞에 넣습니다. Public 또는 상태 확인 전용 공개에서는 앱 섹션만 반환하며 섹션이 없으면 instructions 필드를 생략합니다.\n- 등록 시 텍스트를 복사하며 HTTP를 시작하지 않습니다. 도구 등록과 마찬가지로 App에 속한 섹션은 해당 App이 종료될 때 제거됩니다.",
+                    "snippet": "void tcApp::setup() {\n    mcp::addInstructions(\"Exhibition app. The visitor count is the 'visitors' graph in tc_get_status.\");\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
                     "name": "mcp::alert",
                     "params": "msg",
                     "params_typed": "const std::string & msg",
@@ -75589,7 +75614,7 @@ const TrussCAPI = {
         },
         {
             "name": "mcp::Resource",
-            "desc": "Holds a URI-addressed MCP resource's metadata and text producer.",
+            "desc": "Holds a URI-addressed MCP resource's metadata and content producer.",
             "keywords": [],
             "desc_ja": "URI で参照する MCP リソースのメタデータとテキスト生成関数を保持する。",
             "desc_ko": "URI로 참조하는 MCP 리소스의 메타데이터와 텍스트 생성 함수를 보관한다.",
@@ -75598,10 +75623,17 @@ const TrussCAPI = {
                 "mcp::ResourceBuilder",
                 "mcp::Tool"
             ],
-            "details": "- Stores `uri`, `name`, `mimeType`, `description`, a `function<string()>` handler, and the registration `owner`; owner defaults to null.\n- Resource reads return the handler's string in the `text` field, even if the string contains base64 data.\n- Resources have no ToolLevel field. Health-only mode hides them and rejects reads; otherwise, resource access is not filtered by the tool grant.\n- See `mcp::Tool` for registration threading, callback lifetime, and hot-reload cleanup.\n- Registered from App code, it belongs to that App and is removed when the App ends; other Apps are not affected.",
-            "details_ja": "- `uri`、`name`、`mimeType`、`description`、`function<string()>` の handler、登録の `owner` を保持します。owner の既定値は null です。\n- リソースの読み取りでは、ハンドラーが返す文字列を `text` フィールドに入れます。文字列が base64 データでも同じです。\n- リソースに ToolLevel フィールドはありません。ヘルス確認専用モードでは一覧に表示せず、読み取りも拒否します。それ以外では、ツールの許可レベルによる制限は行いません。\n- 登録時のスレッド、コールバックの寿命、ホットリロード時の登録削除は `mcp::Tool` を参照してください。\n- App のコードで登録したものはその App に属し、App が終わるときに外れます。ほかの App には影響しません。",
-            "details_ko": "- `uri`, `name`, `mimeType`, `description`, `function<string()>` 형식의 handler 및 등록 `owner`를 보관합니다. owner의 기본값은 null입니다.\n- 리소스 읽기는 핸들러가 반환한 문자열을 `text` 필드에 넣습니다. 문자열이 base64 데이터여도 동일합니다.\n- 리소스에는 ToolLevel 필드가 없습니다. 상태 확인 전용 모드에서는 목록에서 숨기고 읽기도 거부합니다. 그 외에는 도구 허용 수준으로 리소스 접근을 제한하지 않습니다.\n- 등록 스레드, 콜백 수명 및 핫 리로드 시 등록 제거는 `mcp::Tool`을 참조하세요.\n- App 코드에서 등록한 것은 그 App에 속하며, App이 끝날 때 해제됩니다. 다른 App에는 영향을 주지 않습니다.",
+            "details": "- Stores `uri`, `name`, `mimeType`, `description`, a `function<string()>` handler, and the registration `owner`; owner defaults to null.\n- Resource reads return the handler's string in `text` by default, or in `blob` when `base64` is true (set with `mcp::ResourceBuilder::base64()`).\n- Resources have no ToolLevel field. Health-only mode hides them and rejects reads; otherwise, resource access is not filtered by the tool grant.\n- See `mcp::Tool` for registration threading, callback lifetime, and hot-reload cleanup.\n- Registered from App code, it belongs to that App and is removed when the App ends; other Apps are not affected.",
+            "details_ja": "- `uri`、`name`、`mimeType`、`description`、`function<string()>` の handler、登録の `owner` を保持します。owner の既定値は null です。\n- リソースの読み取りでは、ハンドラーが返す文字列を通常は `text` に入れます。`mcp::ResourceBuilder::base64()` で `base64` を true にすると、`blob` に入れます。\n- リソースに ToolLevel フィールドはありません。ヘルス確認専用モードでは一覧に表示せず、読み取りも拒否します。それ以外では、ツールの許可レベルによる制限は行いません。\n- 登録時のスレッド、コールバックの寿命、ホットリロード時の登録削除は `mcp::Tool` を参照してください。\n- App のコードで登録したものはその App に属し、App が終わるときに外れます。ほかの App には影響しません。",
+            "details_ko": "- `uri`, `name`, `mimeType`, `description`, `function<string()>` 형식의 handler 및 등록 `owner`를 보관합니다. owner의 기본값은 null입니다.\n- 리소스 읽기는 핸들러가 반환한 문자열을 기본적으로 `text`에 넣습니다. `mcp::ResourceBuilder::base64()`로 `base64`를 true로 설정하면 `blob`에 넣습니다.\n- 리소스에는 ToolLevel 필드가 없습니다. 상태 확인 전용 모드에서는 목록에서 숨기고 읽기도 거부합니다. 그 외에는 도구 허용 수준으로 리소스 접근을 제한하지 않습니다.\n- 등록 스레드, 콜백 수명 및 핫 리로드 시 등록 제거는 `mcp::Tool`을 참조하세요.\n- App 코드에서 등록한 것은 그 App에 속하며, App이 끝날 때 해제됩니다. 다른 App에는 영향을 주지 않습니다.",
             "properties": [
+                {
+                    "name": "base64",
+                    "type": "bool",
+                    "desc": "Marks resource handler output as base64 binary content.",
+                    "desc_ja": "リソースの出力が base64 バイナリであることを指定します。",
+                    "desc_ko": "리소스 출력이 base64 바이너리임을 지정합니다."
+                },
                 {
                     "name": "description",
                     "type": "std::string",
@@ -75612,7 +75644,7 @@ const TrussCAPI = {
                 {
                     "name": "handler",
                     "type": "std::function<std::string ()>",
-                    "desc": "Stores the callback that produces resource text.",
+                    "desc": "Stores the callback that produces resource content.",
                     "desc_ja": "リソースのテキストを生成するコールバックを保持する。",
                     "desc_ko": "리소스 텍스트를 생성하는 콜백을 저장한다."
                 },
@@ -75667,6 +75699,23 @@ const TrussCAPI = {
             },
             "methods": [
                 {
+                    "name": "base64",
+                    "signatures": [
+                        {
+                            "ret": "ResourceBuilder &",
+                            "params": "bool enabled = true"
+                        }
+                    ],
+                    "desc": "Marks resource output as base64 binary content for the MCP blob field.",
+                    "details": "- Returns the handler output in `blob` instead of `text`; the handler supplies the base64 string. Register resources on the main thread.\n\n```cpp\nvoid tcApp::setup() {\n    mcp::resource(\"app://bytes\", \"Bytes\").base64().bind([] { return \"AAEC\"; });\n}\n```\n\n- The default is false; `base64(false)` restores text output. MIME type is set separately with `mime()`.",
+                    "details_ja": "- ハンドラーの出力を `text` ではなく `blob` に返します。ハンドラーは base64 文字列を返します。リソースはメインスレッドで登録します。\n\n```cpp\nvoid tcApp::setup() {\n    mcp::resource(\"app://bytes\", \"Bytes\").base64().bind([] { return \"AAEC\"; });\n}\n```\n\n- 既定値は false です。`base64(false)` でテキスト出力に戻します。MIME タイプは `mime()` で別途設定します。",
+                    "details_ko": "- 핸들러 출력을 `text` 대신 `blob`으로 반환합니다. 핸들러는 base64 문자열을 반환합니다. 리소스는 메인 스레드에서 등록합니다.\n\n```cpp\nvoid tcApp::setup() {\n    mcp::resource(\"app://bytes\", \"Bytes\").base64().bind([] { return \"AAEC\"; });\n}\n```\n\n- 기본값은 false입니다. `base64(false)`로 텍스트 출력으로 되돌립니다. MIME 형식은 `mime()`으로 별도 설정합니다.",
+                    "related": [
+                        "mcp::ResourceBuilder",
+                        "mcp::Resource"
+                    ]
+                },
+                {
                     "name": "bind",
                     "signatures": [
                         {
@@ -75674,10 +75723,10 @@ const TrussCAPI = {
                             "params": "std::function<std::string ()> func"
                         }
                     ],
-                    "desc": "Registers the resource's text producer.",
-                    "details": "- Accepts `function<string()>` and returns void. Registering the same URI replaces the previous resource.\n- The producer runs on the main thread when the resource is read; its returned string is placed in the response's `text` field, and standard exceptions become resource-read errors.\n- See `mcp::Tool` for registration threading and callback lifetime.",
-                    "details_ja": "- `function<string()>` を受け取り、戻り値は void です。同じ URI を登録すると、以前のリソースを置き換えます。\n- 生成関数はリソースの読み取り時にメインスレッドで実行します。返された文字列は応答の `text` フィールドに入り、標準例外はリソースの読み取りエラーになります。\n- 登録時のスレッドとコールバックの寿命は `mcp::Tool` を参照してください。",
-                    "details_ko": "- `function<string()>`을 받으며 반환형은 void입니다. 같은 URI를 등록하면 이전 리소스를 교체합니다.\n- 생성 함수는 리소스를 읽을 때 메인 스레드에서 실행합니다. 반환된 문자열은 응답의 `text` 필드에 들어가며 표준 예외는 리소스 읽기 오류가 됩니다.\n- 등록 스레드와 콜백 수명은 `mcp::Tool`을 참조하세요.",
+                    "desc": "Registers the resource's content producer.",
+                    "details": "- Accepts `function<string()>` and returns void. Registering the same URI replaces the previous resource.\n- The producer runs on the main thread when the resource is read; its returned string goes in `text`, or `blob` when `base64()` is enabled. Standard exceptions become resource-read errors.\n- See `mcp::Tool` for registration threading and callback lifetime.",
+                    "details_ja": "- `function<string()>` を受け取り、戻り値は void です。同じ URI を登録すると、以前のリソースを置き換えます。\n- 生成関数はリソースの読み取り時にメインスレッドで実行します。返された文字列は通常 `text` に入り、`base64()` を有効にすると `blob` に入ります。標準例外はリソースの読み取りエラーになります。\n- 登録時のスレッドとコールバックの寿命は `mcp::Tool` を参照してください。",
+                    "details_ko": "- `function<string()>`을 받으며 반환형은 void입니다. 같은 URI를 등록하면 이전 리소스를 교체합니다.\n- 생성 함수는 리소스를 읽을 때 메인 스레드에서 실행합니다. 반환된 문자열은 기본적으로 `text`에 들어가며 `base64()`를 활성화하면 `blob`에 들어갑니다. 표준 예외는 리소스 읽기 오류가 됩니다.\n- 등록 스레드와 콜백 수명은 `mcp::Tool`을 참조하세요.",
                     "related": [
                         "mcp::Resource",
                         "mcp::Tool"
@@ -75708,9 +75757,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the resource MIME type.",
-                    "details": "- Copies the supplied MIME type string and returns the builder by reference for chaining; the string is not validated.\n- The default is an empty string, represented as null in resource listings and as an empty string in resource reads.",
-                    "details_ja": "- 渡された MIME タイプの文字列をコピーし、連結できるようにビルダー自身の参照を返します。文字列の検証は行いません。\n- 既定値は空文字列で、リソース一覧では null、リソースの読み取り結果では空文字列として表します。",
-                    "details_ko": "- 전달된 MIME 형식 문자열을 복사하고 호출을 연결할 수 있도록 빌더 자신의 참조를 반환합니다. 문자열을 검증하지는 않습니다.\n- 기본값은 빈 문자열이며 리소스 목록에서는 null로, 리소스 읽기 결과에서는 빈 문자열로 표시합니다.",
+                    "details": "- Copies the supplied MIME type string and returns the builder by reference for chaining; the string is not validated.\n- The default is an empty string, omitted from resource listings and returned as an empty string in resource reads.",
+                    "details_ja": "- 渡された MIME タイプの文字列をコピーし、連結できるようにビルダー自身の参照を返します。文字列の検証は行いません。\n- 既定値は空文字列です。リソース一覧では省略し、リソースの読み取り結果では空文字列として返します。",
+                    "details_ko": "- 전달된 MIME 형식 문자열을 복사하고 호출을 연결할 수 있도록 빌더 자신의 참조를 반환합니다. 문자열을 검증하지는 않습니다.\n- 기본값은 빈 문자열입니다. 리소스 목록에서는 생략하고 리소스 읽기 결과에서는 빈 문자열로 반환합니다.",
                     "related": [
                         "mcp::ResourceBuilder",
                         "mcp::Resource"
@@ -75813,6 +75862,13 @@ const TrussCAPI = {
                     "desc": "Stores the input argument description.",
                     "desc_ja": "入力引数の説明を保持する。",
                     "desc_ko": "입력 인수의 설명을 저장한다."
+                },
+                {
+                    "name": "items",
+                    "type": "json",
+                    "desc": "Sets the element schema for an array argument.",
+                    "desc_ja": "配列引数の要素スキーマを指定します。",
+                    "desc_ko": "배열 인수의 요소 스키마를 지정합니다."
                 },
                 {
                     "name": "name",
@@ -78281,9 +78337,9 @@ const TrussCAPI = {
                 {
                     "name": "ReadOnly",
                     "value": 1,
-                    "desc": "Inspection, screenshots, status, and alerts; captures may write files.",
-                    "desc_ja": "検査、スクリーンショット、ステータス、アラート。キャプチャはファイルを書き込む場合がある。",
-                    "desc_ko": "조회, 스크린샷, 상태 및 알림이며 캡처는 파일을 쓸 수 있다."
+                    "desc": "Inspection, screenshots, recent logs, status, and alerts; captures may write files.",
+                    "desc_ja": "検査、スクリーンショット、最近のログ、ステータス、アラートです。キャプチャはファイルを書き込む場合があります。",
+                    "desc_ko": "조회, 스크린샷, 최근 로그, 상태 및 알림이며 캡처는 파일을 쓸 수 있습니다."
                 },
                 {
                     "name": "Control",
