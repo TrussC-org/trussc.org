@@ -759,7 +759,7 @@ const TrussSketchAPI = {
     {
      "name": "setTextAlign",
      "snippet": "setTextAlign(${1:h}, ${2:v})",
-     "desc": "Set the anchor point used when drawing bitmap text."
+     "desc": "Sets the alignment anchor for Font and bitmap text."
     },
     {
      "name": "vertex",
@@ -1249,12 +1249,17 @@ const TrussSketchAPI = {
     {
      "name": "getMemoryUsage",
      "snippet": "getMemoryUsage()",
-     "desc": "Returns the process memory usage."
+     "desc": "Returns private process memory in bytes for watching leaks; returns 0 when unavailable."
     },
     {
      "name": "getNodeCount",
      "snippet": "getNodeCount()",
      "desc": "Returns the number of living Node objects."
+    },
+    {
+     "name": "getResidentMemoryUsage",
+     "snippet": "getResidentMemoryUsage()",
+     "desc": "Returns process RSS in bytes, including memory-mapped files and shared libraries; returns 0 when unavailable."
     },
     {
      "name": "getSokolMemoryAllocs",
@@ -2322,6 +2327,11 @@ const TrussSketchAPI = {
      "desc": "Returns whether the global screen recorder is capturing."
     },
     {
+     "name": "launchBrowser",
+     "snippet": "launchBrowser(${1:url})",
+     "desc": "Opens a URL with the OS handler, allowing http/https by default or an explicit schemes list."
+    },
+    {
      "name": "recordingFrameCount",
      "snippet": "recordingFrameCount()",
      "desc": "Returns the global recording's accepted video frame count."
@@ -2750,7 +2760,7 @@ const TrussSketchAPI = {
      "name": "filesDropped",
      "snippet": "filesDropped(${1:e})",
      "return": "void",
-     "desc": "Receives dropped paths and position in this Window, while preserving path-only overrides."
+     "desc": "Receives dropped filesystem paths and position in this Window; Web supplies file names."
     },
     {
      "name": "findByInstanceId",
@@ -6274,12 +6284,12 @@ const TrussSketchAPI = {
   },
   {
    "name": "DragDropEventArgs",
-   "desc": "Carries information about dropped files.",
+   "desc": "Stores copied filesystem paths for dropped files; Web supplies browser file names.",
    "properties": [
     {
      "name": "files",
-     "type": "std::vector<std::string>",
-     "desc": "Stores desktop file paths or Web file names for dropped files."
+     "type": "std::vector<std::filesystem::path>",
+     "desc": "Stores copied filesystem paths for dropped files; Web supplies browser file names."
     },
     {
      "name": "x",
@@ -6523,16 +6533,34 @@ const TrussSketchAPI = {
      "desc": "Returns whether orthographic projection is selected."
     },
     {
+     "name": "setOrbitMouseButton",
+     "snippet": "setOrbitMouseButton(${1:button})",
+     "return": "EasyCam &",
+     "desc": "Sets the mouse button used to orbit the camera."
+    },
+    {
      "name": "setOrbitButton",
      "snippet": "setOrbitButton(${1:button})",
      "return": "EasyCam &",
      "desc": "Sets the mouse button used to orbit the camera."
     },
     {
+     "name": "getOrbitMouseButton",
+     "snippet": "getOrbitMouseButton()",
+     "return": "MouseButton",
+     "desc": "Returns the orbit binding as MouseButton."
+    },
+    {
      "name": "getOrbitButton",
      "snippet": "getOrbitButton()",
-     "return": "int",
-     "desc": "Returns the mouse button assigned to orbit rotation."
+     "return": "MouseButton",
+     "desc": "Returns the orbit binding as MouseButton."
+    },
+    {
+     "name": "setPanMouseButton",
+     "snippet": "setPanMouseButton(${1:button})",
+     "return": "EasyCam &",
+     "desc": "Sets the mouse button used to pan the camera."
     },
     {
      "name": "setPanButton",
@@ -6541,10 +6569,16 @@ const TrussSketchAPI = {
      "desc": "Sets the mouse button used to pan the camera."
     },
     {
+     "name": "getPanMouseButton",
+     "snippet": "getPanMouseButton()",
+     "return": "MouseButton",
+     "desc": "Returns the pan binding as MouseButton."
+    },
+    {
      "name": "getPanButton",
      "snippet": "getPanButton()",
-     "return": "int",
-     "desc": "Returns the mouse button assigned to panning."
+     "return": "MouseButton",
+     "desc": "Returns the pan binding as MouseButton."
     },
     {
      "name": "setDragModifier",
@@ -10102,7 +10136,7 @@ const TrussSketchAPI = {
     },
     {
      "name": "button",
-     "type": "int",
+     "type": "MouseButton",
      "desc": "Identifies the mouse button being dragged."
     },
     {
@@ -10196,7 +10230,7 @@ const TrussSketchAPI = {
     },
     {
      "name": "button",
-     "type": "int",
+     "type": "MouseButton",
      "desc": "Identifies the mouse button pressed or released."
     },
     {
@@ -16893,7 +16927,7 @@ const TrussSketchAPI = {
   },
   {
    "name": "TouchEventArgs",
-   "desc": "Carries multitouch event data.",
+   "desc": "Carries active multitouch points in backend order for range-for iteration.",
    "properties": [
     {
      "name": "cancelled",
@@ -16906,14 +16940,14 @@ const TrussSketchAPI = {
      "desc": "True for input sent by injectInput; false for input from a device."
     },
     {
-     "name": "numTouches",
-     "type": "int",
-     "desc": "Counts the valid touch points in the event."
-    },
-    {
      "name": "sourceTag",
      "type": "std::string",
      "desc": "The free-form tag supplied to Window::injectInput; MCP uses mcp."
+    },
+    {
+     "name": "touches",
+     "type": "std::vector<TouchPoint>",
+     "desc": "Stores the event's touch points."
     }
    ],
    "methods": [
@@ -18448,12 +18482,6 @@ const TrussSketchAPI = {
      "desc": "Returns the texture minification filter."
     },
     {
-     "name": "getPixels",
-     "snippet": "getPixels()",
-     "return": "unsigned char *",
-     "desc": "Return a pointer to the current camera pixel buffer."
-    },
-    {
      "name": "getTexture",
      "snippet": "getTexture()",
      "return": "Texture &",
@@ -18765,12 +18793,6 @@ const TrussSketchAPI = {
      "desc": "Returns the loaded video's source path."
     },
     {
-     "name": "getPixels",
-     "snippet": "getPixels()",
-     "return": "unsigned char *",
-     "desc": "Returns a pointer to the RGBA pixel buffer."
-    },
-    {
      "name": "getPixelsUV",
      "snippet": "getPixelsUV()",
      "return": "unsigned char *",
@@ -18816,7 +18838,7 @@ const TrussSketchAPI = {
      "name": "getTexture",
      "snippet": "getTexture()",
      "return": "Texture &",
-     "desc": "Return the player's video texture."
+     "desc": "Return the display texture; may be empty on any platform during hardware decode."
     },
     {
      "name": "getTotalFrames",
@@ -18870,7 +18892,7 @@ const TrussSketchAPI = {
      "name": "hasTexture",
      "snippet": "hasTexture()",
      "return": "bool",
-     "desc": "Returns whether the underlying texture is allocated."
+     "desc": "Returns whether the active video texture is allocated, without the NV12 warning."
     },
     {
      "name": "isAudioStreaming",
@@ -19220,12 +19242,6 @@ const TrussSketchAPI = {
      "snippet": "getPan()",
      "return": "float",
      "desc": "Returns the stored stereo pan."
-    },
-    {
-     "name": "getPixels",
-     "snippet": "getPixels()",
-     "return": "unsigned char *",
-     "desc": "Return a pointer to the player's RGBA pixel buffer."
     },
     {
      "name": "getPosition",
@@ -19666,7 +19682,7 @@ const TrussSketchAPI = {
      "name": "getFps",
      "snippet": "getFps()",
      "return": "float",
-     "desc": "Returns this window's target frame rate."
+     "desc": "Returns this window's measured update rate."
     },
     {
      "name": "getHeight",
@@ -19679,6 +19695,12 @@ const TrussSketchAPI = {
      "snippet": "getPosition()",
      "return": "IVec2",
      "desc": "Reads this window’s position in OS screen coordinates; use it on desktop when you need the decorated frame location. Returns (-1, -1) when unavailable."
+    },
+    {
+     "name": "getTargetFps",
+     "snippet": "getTargetFps()",
+     "return": "float",
+     "desc": "Returns this window's target drawing rate."
     },
     {
      "name": "getTitle",
@@ -19877,6 +19899,11 @@ const TrussSketchAPI = {
      "desc": "Initial requested visibility; true by default."
     },
     {
+     "name": "vulkanUploadSize",
+     "type": "size_t",
+     "desc": "Vulkan per-frame upload bytes at startup; default 64 MiB."
+    },
+    {
      "name": "width",
      "type": "int",
      "desc": "Specifies the initial window width."
@@ -19972,6 +19999,12 @@ const TrussSketchAPI = {
      "snippet": "setVisible(${1:enabled})",
      "return": "WindowSettings &",
      "desc": "Sets whether a window starts visible."
+    },
+    {
+     "name": "setVulkanUploadSize",
+     "snippet": "setVulkanUploadSize(${1:bytes})",
+     "return": "WindowSettings &",
+     "desc": "Sets Vulkan's startup per-frame CPU-to-GPU upload limit; default 64 MiB, ignored by other backends."
     }
    ]
   },

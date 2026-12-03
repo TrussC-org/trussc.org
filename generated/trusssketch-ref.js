@@ -7,7 +7,7 @@
 // Do not edit directly.
 
 const TrussCAPI = {
-    "version": "v0.8.2 (Lua)",
+    "version": "v0.9.0 (Lua)",
     "lang": "lua",
     "categories": [
         {
@@ -1359,15 +1359,15 @@ const TrussCAPI = {
                     "params": "h, v",
                     "params_typed": "h, v",
                     "return_type": "(nothing)",
-                    "desc": "Set the anchor point used when drawing bitmap text.",
+                    "desc": "Sets the alignment anchor for Font and bitmap text.",
                     "keywords": [
                         "alignment",
                         "justify",
                         "center",
                         "anchor"
                     ],
-                    "desc_ja": "ビットマップテキストを描画するときの基準点を設定する。",
-                    "desc_ko": "비트맵 텍스트를 그릴 때 사용할 기준점을 설정한다."
+                    "desc_ja": "Font とビットマップテキストの揃えの基準点を設定する。",
+                    "desc_ko": "Font 및 비트맵 텍스트의 정렬 기준점을 설정한다."
                 },
                 {
                     "name": "vertex",
@@ -2534,7 +2534,7 @@ const TrussCAPI = {
                     "name": "getMouseButton",
                     "params": "",
                     "params_typed": "",
-                    "return_type": "number",
+                    "return_type": "MouseButton",
                     "desc": "Returns the recorded mouse button.",
                     "keywords": [
                         "click",
@@ -3145,16 +3145,18 @@ const TrussCAPI = {
                     "params": "",
                     "params_typed": "",
                     "return_type": "number",
-                    "desc": "Returns the process memory usage.",
+                    "desc": "Returns private process memory in bytes for watching leaks; returns 0 when unavailable.",
                     "keywords": [
+                        "private",
+                        "memory",
+                        "leak",
                         "ram",
-                        "rss",
+                        "RssAnon",
                         "footprint",
-                        "heap",
                         "process"
                     ],
-                    "desc_ja": "プロセスのメモリ使用量を返す。",
-                    "desc_ko": "프로세스의 메모리 사용량을 반환한다."
+                    "desc_ja": "リークの監視に使うプロセスのプライベートメモリをバイト数で返します。取得できない場合は 0 を返します。",
+                    "desc_ko": "누수 관찰에 사용하는 프로세스의 프라이빗 메모리를 바이트 수로 반환합니다. 조회할 수 없으면 0을 반환합니다."
                 },
                 {
                     "name": "getNodeCount",
@@ -3170,6 +3172,22 @@ const TrussCAPI = {
                     ],
                     "desc_ja": "存在する Node オブジェクトの数を返す。",
                     "desc_ko": "현재 존재하는 Node 객체 수를 반환한다."
+                },
+                {
+                    "name": "getResidentMemoryUsage",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "number",
+                    "desc": "Returns process RSS in bytes, including memory-mapped files and shared libraries; returns 0 when unavailable.",
+                    "keywords": [
+                        "rss",
+                        "resident",
+                        "memory",
+                        "working set",
+                        "process"
+                    ],
+                    "desc_ja": "メモリマップされたファイルや共有ライブラリを含むプロセスの RSS をバイト数で返します。取得できない場合は 0 を返します。",
+                    "desc_ko": "메모리 매핑 파일과 공유 라이브러리를 포함한 프로세스 RSS를 바이트 수로 반환합니다. 조회할 수 없으면 0을 반환합니다."
                 },
                 {
                     "name": "getSokolMemoryAllocs",
@@ -5164,6 +5182,38 @@ const TrussCAPI = {
                     ],
                     "desc_ja": "グローバルな画面レコーダーがキャプチャ中かどうかを返す。",
                     "desc_ko": "전역 화면 레코더가 캡처 중인지 반환한다."
+                },
+                {
+                    "name": "launchBrowser",
+                    "params": "url",
+                    "params_typed": "url",
+                    "return_type": "boolean",
+                    "desc": "Opens a URL with the OS handler, allowing http/https by default or an explicit schemes list.",
+                    "keywords": [
+                        "browser",
+                        "url",
+                        "scheme",
+                        "open",
+                        "security"
+                    ],
+                    "desc_ja": "URL を OS のハンドラーで開く。既定では http/https のみ許可し、スキーム一覧も指定できる。",
+                    "desc_ko": "OS 핸들러로 URL을 연다. 기본은 http/https만 허용하며 스킴 목록을 지정할 수도 있다."
+                },
+                {
+                    "name": "launchBrowser",
+                    "params": "url, schemes",
+                    "params_typed": "url, schemes",
+                    "return_type": "boolean",
+                    "desc": "Opens a URL with the OS handler, allowing http/https by default or an explicit schemes list.",
+                    "keywords": [
+                        "browser",
+                        "url",
+                        "scheme",
+                        "open",
+                        "security"
+                    ],
+                    "desc_ja": "URL を OS のハンドラーで開く。既定では http/https のみ許可し、スキーム一覧も指定できる。",
+                    "desc_ko": "OS 핸들러로 URL을 연다. 기본은 http/https만 허용하며 스킴 목록을 지정할 수도 있다."
                 },
                 {
                     "name": "recordingFrameCount",
@@ -9151,9 +9201,9 @@ const TrussCAPI = {
                             "params": "files"
                         }
                     ],
-                    "desc": "Receives dropped paths and position in this Window, while preserving path-only overrides.",
-                    "desc_ja": "対象 Window のドロップのパスと位置を受け取り、パスだけの既存オーバーライドも保ちます。",
-                    "desc_ko": "대상 Window의 드롭 경로와 위치를 받으며 기존 경로 전용 재정의도 유지합니다."
+                    "desc": "Receives dropped filesystem paths and position in this Window; Web supplies file names.",
+                    "desc_ja": "対象 Window のドロップの filesystem パスと位置を受け取ります。Web ではファイル名です。",
+                    "desc_ko": "대상 Window의 드롭 filesystem 경로와 위치를 받습니다. Web에서는 파일 이름입니다."
                 },
                 {
                     "name": "app:findByInstanceId",
@@ -9853,10 +9903,6 @@ const TrussCAPI = {
                         {
                             "ret": "(nothing)",
                             "params": "e"
-                        },
-                        {
-                            "ret": "(nothing)",
-                            "params": "pos, button"
                         }
                     ],
                     "desc": "Called when the pointer moves while a mouse button is held.",
@@ -9885,10 +9931,6 @@ const TrussCAPI = {
                         {
                             "ret": "(nothing)",
                             "params": "e"
-                        },
-                        {
-                            "ret": "(nothing)",
-                            "params": "pos, button"
                         }
                     ],
                     "desc": "Called when a mouse button is pressed.",
@@ -9901,10 +9943,6 @@ const TrussCAPI = {
                         {
                             "ret": "(nothing)",
                             "params": "e"
-                        },
-                        {
-                            "ret": "(nothing)",
-                            "params": "pos, button"
                         }
                     ],
                     "desc": "Called when a mouse button is released, exactly once for each press.",
@@ -12903,24 +12941,27 @@ const TrussCAPI = {
         },
         {
             "name": "DragDropEventArgs",
-            "desc": "Carries information about dropped files.",
+            "desc": "Stores copied filesystem paths for dropped files; Web supplies browser file names.",
             "keywords": [
                 "files",
                 "dropped",
                 "import"
             ],
-            "desc_ja": "ドロップされたファイルの情報を保持する。",
-            "desc_ko": "드롭된 파일 정보를 담는다.",
+            "desc_ja": "ドロップされた filesystem パスのコピーを保持します。Web ではブラウザのファイル名です。",
+            "desc_ko": "드롭된 filesystem 경로의 복사본을 저장합니다. Web에서는 브라우저 파일 이름입니다.",
             "related": [
-                "ClipboardPastedEventArgs"
+                "ClipboardPastedEventArgs",
+                "FilesOpenedEventArgs",
+                "CoreEvents::filesDropped",
+                "InputEvent::filesDropped"
             ],
             "properties": [
                 {
                     "name": "dragDropEventArgs.files",
                     "type": "table",
-                    "desc": "Stores desktop file paths or Web file names for dropped files.",
-                    "desc_ja": "ドロップされたファイルのパス（デスクトップ）またはファイル名（Web）を保持する。",
-                    "desc_ko": "드롭된 파일의 경로(데스크톱) 또는 파일 이름(Web)을 저장한다."
+                    "desc": "Stores copied filesystem paths for dropped files; Web supplies browser file names.",
+                    "desc_ja": "ドロップされた filesystem パスのコピーを保持します。Web ではブラウザのファイル名です。",
+                    "desc_ko": "드롭된 filesystem 경로의 복사본을 저장합니다. Web에서는 브라우저 파일 이름입니다."
                 },
                 {
                     "name": "dragDropEventArgs.x",
@@ -13167,6 +13208,16 @@ const TrussCAPI = {
                     "desc_ko": "정사영이 선택되어 있는지 반환한다."
                 },
                 {
+                    "name": "easyCam:setOrbitMouseButton",
+                    "return": "EasyCam",
+                    "signatures": [
+                        "button"
+                    ],
+                    "desc": "Sets the mouse button used to orbit the camera.",
+                    "desc_ja": "カメラの周回に使うマウスボタンを設定する。",
+                    "desc_ko": "카메라 궤도 회전에 사용할 마우스 버튼을 설정한다."
+                },
+                {
                     "name": "easyCam:setOrbitButton",
                     "return": "EasyCam",
                     "signatures": [
@@ -13177,14 +13228,34 @@ const TrussCAPI = {
                     "desc_ko": "카메라 궤도 회전에 사용할 마우스 버튼을 설정한다."
                 },
                 {
-                    "name": "easyCam:getOrbitButton",
-                    "return": "number",
+                    "name": "easyCam:getOrbitMouseButton",
+                    "return": "MouseButton",
                     "signatures": [
                         ""
                     ],
-                    "desc": "Returns the mouse button assigned to orbit rotation.",
-                    "desc_ja": "周回回転に割り当てられたマウスボタンを返す。",
-                    "desc_ko": "궤도 회전에 할당된 마우스 버튼을 반환한다."
+                    "desc": "Returns the orbit binding as MouseButton.",
+                    "desc_ja": "カメラの周回に割り当てたボタンを MouseButton で返す。",
+                    "desc_ko": "카메라 궤도 회전에 할당된 버튼을 MouseButton으로 반환한다."
+                },
+                {
+                    "name": "easyCam:getOrbitButton",
+                    "return": "MouseButton",
+                    "signatures": [
+                        ""
+                    ],
+                    "desc": "Returns the orbit binding as MouseButton.",
+                    "desc_ja": "カメラの周回に割り当てたボタンを MouseButton で返す。",
+                    "desc_ko": "카메라 궤도 회전에 할당된 버튼을 MouseButton으로 반환한다."
+                },
+                {
+                    "name": "easyCam:setPanMouseButton",
+                    "return": "EasyCam",
+                    "signatures": [
+                        "button"
+                    ],
+                    "desc": "Sets the mouse button used to pan the camera.",
+                    "desc_ja": "カメラのパンに使うマウスボタンを設定する。",
+                    "desc_ko": "카메라 패닝에 사용할 마우스 버튼을 설정한다."
                 },
                 {
                     "name": "easyCam:setPanButton",
@@ -13197,14 +13268,24 @@ const TrussCAPI = {
                     "desc_ko": "카메라 패닝에 사용할 마우스 버튼을 설정한다."
                 },
                 {
-                    "name": "easyCam:getPanButton",
-                    "return": "number",
+                    "name": "easyCam:getPanMouseButton",
+                    "return": "MouseButton",
                     "signatures": [
                         ""
                     ],
-                    "desc": "Returns the mouse button assigned to panning.",
-                    "desc_ja": "パンに割り当てられたマウスボタンを返す。",
-                    "desc_ko": "패닝에 할당된 마우스 버튼을 반환한다."
+                    "desc": "Returns the pan binding as MouseButton.",
+                    "desc_ja": "カメラのパンに割り当てたボタンを MouseButton で返す。",
+                    "desc_ko": "카메라 패닝에 할당된 버튼을 MouseButton으로 반환한다."
+                },
+                {
+                    "name": "easyCam:getPanButton",
+                    "return": "MouseButton",
+                    "signatures": [
+                        ""
+                    ],
+                    "desc": "Returns the pan binding as MouseButton.",
+                    "desc_ja": "カメラのパンに割り当てたボタンを MouseButton で返す。",
+                    "desc_ko": "카메라 패닝에 할당된 버튼을 MouseButton으로 반환한다."
                 },
                 {
                     "name": "easyCam:setDragModifier",
@@ -19781,7 +19862,7 @@ const TrussCAPI = {
                 },
                 {
                     "name": "mouseDragEventArgs.button",
-                    "type": "number",
+                    "type": "MouseButton",
                     "desc": "Identifies the mouse button being dragged.",
                     "desc_ja": "ドラッグ中のマウスボタンを示す。",
                     "desc_ko": "드래그 중인 마우스 버튼을 나타낸다."
@@ -19929,7 +20010,7 @@ const TrussCAPI = {
                 },
                 {
                     "name": "mouseEventArgs.button",
-                    "type": "number",
+                    "type": "MouseButton",
                     "desc": "Identifies the mouse button pressed or released.",
                     "desc_ja": "押された、または離されたマウスボタンを表す。",
                     "desc_ko": "누르거나 놓은 마우스 버튼을 나타낸다."
@@ -25781,8 +25862,8 @@ const TrussCAPI = {
                     "name": "runtimeSettings.uniformBufferReserve",
                     "type": "number",
                     "desc": "Specifies the app-wide GPU uniform buffer reservation in bytes.",
-                    "desc_ja": "アプリケーション全体の GPU ユニフォームバッファー予約量をバイトで指定する。",
-                    "desc_ko": "앱 전체의 GPU 유니폼 버퍼 예약량을 바이트로 지정한다."
+                    "desc_ja": "アプリケーション全体の GPU ユニフォームバッファー予約量をバイトで指定します。",
+                    "desc_ko": "앱 전체의 GPU 유니폼 버퍼 예약량을 바이트로 지정합니다."
                 }
             ],
             "methods": [
@@ -25795,8 +25876,8 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the app-wide GPU uniform buffer reservation.",
-                    "desc_ja": "アプリケーション全体の GPU ユニフォームバッファー予約量を設定する。",
-                    "desc_ko": "앱 전체의 GPU 유니폼 버퍼 예약량을 설정한다."
+                    "desc_ja": "アプリケーション全体の GPU ユニフォームバッファー予約量を設定します。",
+                    "desc_ko": "앱 전체의 GPU 유니폼 버퍼 예약량을 설정합니다."
                 }
             ]
         },
@@ -32076,7 +32157,7 @@ const TrussCAPI = {
         },
         {
             "name": "TouchEventArgs",
-            "desc": "Carries multitouch event data.",
+            "desc": "Carries active multitouch points in backend order for range-for iteration.",
             "keywords": [
                 "finger",
                 "tap",
@@ -32084,8 +32165,8 @@ const TrussCAPI = {
                 "gesture",
                 "mobile"
             ],
-            "desc_ja": "マルチタッチイベントの情報を保持する。",
-            "desc_ko": "멀티터치 이벤트 정보를 담는다.",
+            "desc_ja": "バックエンド順の有効なマルチタッチ点を保持し、範囲 for で走査できる。",
+            "desc_ko": "백엔드 순서의 활성 멀티터치 점을 담아 범위 for로 순회할 수 있다.",
             "related": [
                 "TouchPoint",
                 "setTouchAsMouse",
@@ -32107,18 +32188,18 @@ const TrussCAPI = {
                     "desc_ko": "injectInput으로 보낸 입력은 true, 장치에서 받은 입력은 false입니다."
                 },
                 {
-                    "name": "touchEventArgs.numTouches",
-                    "type": "number",
-                    "desc": "Counts the valid touch points in the event.",
-                    "desc_ja": "イベント内の有効なタッチ点の数を表す。",
-                    "desc_ko": "이벤트에 포함된 유효한 터치 점의 수를 나타낸다."
-                },
-                {
                     "name": "touchEventArgs.sourceTag",
                     "type": "string",
                     "desc": "The free-form tag supplied to Window::injectInput; MCP uses mcp.",
                     "desc_ja": "Window::injectInput で指定した自由なタグです。MCP は mcp を使います。",
                     "desc_ko": "Window::injectInput에 지정한 자유 형식 태그입니다. MCP는 mcp를 사용합니다."
+                },
+                {
+                    "name": "touchEventArgs.touches",
+                    "type": "table",
+                    "desc": "Stores the event's touch points.",
+                    "desc_ja": "イベントのタッチ点を格納する。",
+                    "desc_ko": "이벤트의 터치 점을 저장한다."
                 }
             ],
             "methods": [
@@ -35016,22 +35097,6 @@ const TrussCAPI = {
                     "desc_ko": "텍스처 축소 필터를 반환한다."
                 },
                 {
-                    "name": "videoGrabber:getPixels",
-                    "signatures": [
-                        {
-                            "ret": "number",
-                            "params": ""
-                        },
-                        {
-                            "ret": "number",
-                            "params": ""
-                        }
-                    ],
-                    "desc": "Return a pointer to the current camera pixel buffer.",
-                    "desc_ja": "現在のカメラのピクセルバッファへのポインタを返す。",
-                    "desc_ko": "현재 카메라 픽셀 버퍼의 포인터를 반환한다."
-                },
-                {
                     "name": "videoGrabber:getTexture",
                     "signatures": [
                         {
@@ -35661,22 +35726,6 @@ const TrussCAPI = {
                     "desc_ko": "로드한 비디오의 소스 경로를 반환한다."
                 },
                 {
-                    "name": "videoPlayer:getPixels",
-                    "signatures": [
-                        {
-                            "ret": "number",
-                            "params": ""
-                        },
-                        {
-                            "ret": "number",
-                            "params": ""
-                        }
-                    ],
-                    "desc": "Returns a pointer to the RGBA pixel buffer.",
-                    "desc_ja": "RGBA ピクセルバッファへのポインタを返す。",
-                    "desc_ko": "RGBA 픽셀 버퍼의 포인터를 반환한다."
-                },
-                {
                     "name": "videoPlayer:getPixelsUV",
                     "signatures": [
                         {
@@ -35772,9 +35821,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Return the player's video texture.",
-                    "desc_ja": "プレイヤーの動画テクスチャを返す。",
-                    "desc_ko": "플레이어의 비디오 텍스처를 반환한다."
+                    "desc": "Return the display texture; may be empty on any platform during hardware decode.",
+                    "desc_ja": "表示テクスチャを返す。ハードウェアデコード中はどのプラットフォームでも空になり得る。",
+                    "desc_ko": "표시 텍스처를 반환한다. 하드웨어 디코딩 중에는 모든 플랫폼에서 비어 있을 수 있다."
                 },
                 {
                     "name": "videoPlayer:getTotalFrames",
@@ -35880,9 +35929,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns whether the underlying texture is allocated.",
-                    "desc_ja": "内部テクスチャが確保済みかどうかを返す。",
-                    "desc_ko": "내부 텍스처가 할당되었는지 반환한다."
+                    "desc": "Returns whether the active video texture is allocated, without the NV12 warning.",
+                    "desc_ja": "使用中の動画テクスチャが確保済みかどうかを、NV12 の警告なしで返す。",
+                    "desc_ko": "사용 중인 비디오 텍스처가 할당되었는지 NV12 경고 없이 반환한다."
                 },
                 {
                     "name": "videoPlayer:isAudioStreaming",
@@ -36580,22 +36629,6 @@ const TrussCAPI = {
                     "desc": "Returns the stored stereo pan.",
                     "desc_ja": "保存されているステレオパンを返す。",
                     "desc_ko": "저장된 스테레오 팬을 반환한다."
-                },
-                {
-                    "name": "videoPlayerBase:getPixels",
-                    "signatures": [
-                        {
-                            "ret": "number",
-                            "params": ""
-                        },
-                        {
-                            "ret": "number",
-                            "params": ""
-                        }
-                    ],
-                    "desc": "Return a pointer to the player's RGBA pixel buffer.",
-                    "desc_ja": "プレイヤーの RGBA ピクセルバッファへのポインターを返す。",
-                    "desc_ko": "플레이어의 RGBA 픽셀 버퍼 포인터를 반환한다."
                 },
                 {
                     "name": "videoPlayerBase:getPosition",
@@ -37474,9 +37507,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns this window's target frame rate.",
-                    "desc_ja": "このウィンドウの目標フレームレートを返す。",
-                    "desc_ko": "이 윈도우의 목표 프레임레이트를 반환한다."
+                    "desc": "Returns this window's measured update rate.",
+                    "desc_ja": "このウィンドウの実測更新レートを返します。",
+                    "desc_ko": "이 윈도우의 실측 업데이트 빈도를 반환합니다."
                 },
                 {
                     "name": "window:getHeight",
@@ -37501,6 +37534,18 @@ const TrussCAPI = {
                     "desc": "Reads this window’s position in OS screen coordinates; use it on desktop when you need the decorated frame location. Returns (-1, -1) when unavailable.",
                     "desc_ja": "デスクトップで装飾込みの外枠位置が必要なときに使う、OS スクリーン座標での現在位置です。取得できない場合は (-1, -1) を返します。",
                     "desc_ko": "데스크톱에서 장식을 포함한 외곽 프레임 위치가 필요할 때 OS 스크린 좌표로 현재 위치를 읽습니다. 조회할 수 없으면 (-1, -1)을 반환합니다."
+                },
+                {
+                    "name": "window:getTargetFps",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this window's target drawing rate.",
+                    "desc_ja": "このウィンドウの目標描画レートを返します。",
+                    "desc_ko": "이 윈도우의 목표 그리기 빈도를 반환합니다."
                 },
                 {
                     "name": "window:getTitle",
@@ -37866,6 +37911,13 @@ const TrussCAPI = {
                     "desc_ko": "생성할 때 요청하는 표시 상태이며 기본값은 true입니다."
                 },
                 {
+                    "name": "windowSettings.vulkanUploadSize",
+                    "type": "number",
+                    "desc": "Vulkan per-frame upload bytes at startup; default 64 MiB.",
+                    "desc_ja": "Vulkan の起動時のフレーム単位のアップロードバイト数です。既定値は 64 MiB です。",
+                    "desc_ko": "Vulkan 시작 시 프레임당 업로드 바이트 수입니다. 기본값은 64 MiB입니다."
+                },
+                {
                     "name": "windowSettings.width",
                     "type": "number",
                     "desc": "Specifies the initial window width.",
@@ -38057,6 +38109,18 @@ const TrussCAPI = {
                     "desc": "Sets whether a window starts visible.",
                     "desc_ja": "ウィンドウを表示状態で作成するか設定します。",
                     "desc_ko": "윈도우를 표시 상태로 생성할지 설정합니다."
+                },
+                {
+                    "name": "windowSettings:setVulkanUploadSize",
+                    "signatures": [
+                        {
+                            "ret": "WindowSettings",
+                            "params": "bytes"
+                        }
+                    ],
+                    "desc": "Sets Vulkan's startup per-frame CPU-to-GPU upload limit; default 64 MiB, ignored by other backends.",
+                    "desc_ja": "Vulkan の起動時のフレーム単位の CPU→GPU アップロード上限を設定します。既定値は 64 MiB で、他のバックエンドには影響しません。",
+                    "desc_ko": "Vulkan 시작 시 프레임당 CPU→GPU 업로드 한도를 설정합니다. 기본값은 64 MiB이며 다른 백엔드에는 영향을 주지 않습니다."
                 }
             ]
         },

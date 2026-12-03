@@ -78,6 +78,13 @@
           "notes_ko": ""
         },
         {
+          "of": "ofLaunchBrowser",
+          "tc": "launchBrowser(url)",
+          "notes": "",
+          "notes_ja": "",
+          "notes_ko": ""
+        },
+        {
           "of": "ofSystemLoadDialog",
           "tc": "loadDialog(title, message, defaultPath, folderSelection)",
           "notes": "",
