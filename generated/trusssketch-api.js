@@ -32,6 +32,16 @@ const TrussSketchAPI = {
    "name": "audioengine",
    "functions": [
     {
+     "name": "getAudioAnalysisBuffer",
+     "snippet": "getAudioAnalysisBuffer(${1:destination})",
+     "desc": "Copies recent mixed output samples for analysis."
+    },
+    {
+     "name": "getMicAnalysisBuffer",
+     "snippet": "getMicAnalysisBuffer(${1:destination})",
+     "desc": "Copies recent samples from the shared microphone input."
+    },
+    {
      "name": "getMicInput",
      "snippet": "getMicInput()",
      "desc": "Returns the shared microphone input instance."
@@ -3616,8 +3626,8 @@ const TrussSketchAPI = {
     },
     {
      "name": "getAnalysisBuffer",
-     "snippet": "getAnalysisBuffer()",
-     "return": "",
+     "snippet": "getAnalysisBuffer(${1:destination})",
+     "return": "size_t",
      "desc": "Copies recent audio output into a mono analysis buffer."
     },
     {
@@ -10025,8 +10035,8 @@ const TrussSketchAPI = {
     },
     {
      "name": "getBuffer",
-     "snippet": "getBuffer()",
-     "return": "",
+     "snippet": "getBuffer(${1:destination})",
+     "return": "size_t",
      "desc": "Copies the latest microphone samples."
     },
     {
@@ -15553,8 +15563,8 @@ const TrussSketchAPI = {
     },
     {
      "name": "loadMp3FromMemory",
-     "snippet": "loadMp3FromMemory()",
-     "return": "",
+     "snippet": "loadMp3FromMemory(${1:data})",
+     "return": "LoadResult",
      "desc": "Decode MP3 data from memory."
     },
     {
@@ -15565,8 +15575,8 @@ const TrussSketchAPI = {
     },
     {
      "name": "loadAacFromMemory",
-     "snippet": "loadAacFromMemory()",
-     "return": "",
+     "snippet": "loadAacFromMemory(${1:data})",
+     "return": "LoadResult",
      "desc": "Decode AAC data from memory."
     },
     {
@@ -19894,6 +19904,11 @@ const TrussSketchAPI = {
      "desc": "Specifies the initial window title."
     },
     {
+     "name": "transparent",
+     "type": "bool",
+     "desc": "Creation-time transparency request; defaults to false. See setTransparent for compositing and platform support."
+    },
+    {
      "name": "visible",
      "type": "bool",
      "desc": "Initial requested visibility; true by default."
@@ -19993,6 +20008,12 @@ const TrussSketchAPI = {
      "snippet": "setTitle(${1:t})",
      "return": "WindowSettings &",
      "desc": "Sets the initial window title."
+    },
+    {
+     "name": "setTransparent",
+     "snippet": "setTransparent(${1:enabled})",
+     "return": "WindowSettings &",
+     "desc": "Requests transparent window compositing at creation."
     },
     {
      "name": "setVisible",

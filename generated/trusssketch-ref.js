@@ -6815,6 +6815,37 @@ const TrussCAPI = {
             "name": "AudioEngine",
             "functions": [
                 {
+                    "name": "getAudioAnalysisBuffer",
+                    "params": "destination",
+                    "params_typed": "destination",
+                    "return_type": "number",
+                    "desc": "Copies recent mixed output samples for analysis.",
+                    "keywords": [
+                        "fft",
+                        "spectrum",
+                        "samples",
+                        "waveform",
+                        "visualization"
+                    ],
+                    "desc_ja": "解析用に最近のミックス出力サンプルをコピーします。",
+                    "desc_ko": "분석을 위해 최근 믹싱 출력 샘플을 복사합니다."
+                },
+                {
+                    "name": "getMicAnalysisBuffer",
+                    "params": "destination",
+                    "params_typed": "destination",
+                    "return_type": "number",
+                    "desc": "Copies recent samples from the shared microphone input.",
+                    "keywords": [
+                        "microphone",
+                        "samples",
+                        "fft",
+                        "waveform"
+                    ],
+                    "desc_ja": "共有マイク入力から最近のサンプルをコピーします。",
+                    "desc_ko": "공유 마이크 입력에서 최근 샘플을 복사합니다."
+                },
+                {
                     "name": "getMicInput",
                     "params": "",
                     "params_typed": "",
@@ -10713,11 +10744,11 @@ const TrussCAPI = {
                     "name": "audioEngine:getAnalysisBuffer",
                     "return": "number",
                     "signatures": [
-                        "outBuffer, numSamples"
+                        "destination"
                     ],
                     "desc": "Copies recent audio output into a mono analysis buffer.",
-                    "desc_ja": "直近の音声出力をモノラルの解析バッファにコピーする。",
-                    "desc_ko": "최근 오디오 출력을 모노 분석 버퍼로 복사한다."
+                    "desc_ja": "直近の音声出力をモノラルの解析バッファにコピーします。",
+                    "desc_ko": "최근 오디오 출력을 모노 분석 버퍼로 복사합니다."
                 },
                 {
                     "name": "audioEngine:play",
@@ -19737,11 +19768,11 @@ const TrussCAPI = {
                     "name": "micInput:getBuffer",
                     "return": "number",
                     "signatures": [
-                        "outBuffer, numSamples"
+                        "destination"
                     ],
                     "desc": "Copies the latest microphone samples.",
-                    "desc_ja": "最新のマイク入力サンプルをコピーする。",
-                    "desc_ko": "최신 마이크 입력 샘플을 복사한다."
+                    "desc_ja": "最新のマイク入力サンプルをコピーします。",
+                    "desc_ko": "최신 마이크 입력 샘플을 복사합니다."
                 },
                 {
                     "name": "micInput:isRunning",
@@ -30115,11 +30146,11 @@ const TrussCAPI = {
                     "name": "soundBuffer:loadMp3FromMemory",
                     "return": "LoadResult",
                     "signatures": [
-                        "data, dataSize"
+                        "data"
                     ],
                     "desc": "Decode MP3 data from memory.",
-                    "desc_ja": "メモリ上のMP3データをデコードする。",
-                    "desc_ko": "메모리의 MP3 데이터를 디코딩한다."
+                    "desc_ja": "メモリ上のMP3データをデコードします。",
+                    "desc_ko": "메모리의 MP3 데이터를 디코딩합니다."
                 },
                 {
                     "name": "soundBuffer:loadAac",
@@ -30135,11 +30166,11 @@ const TrussCAPI = {
                     "name": "soundBuffer:loadAacFromMemory",
                     "return": "LoadResult",
                     "signatures": [
-                        "data, dataSize"
+                        "data"
                     ],
                     "desc": "Decode AAC data from memory.",
-                    "desc_ja": "メモリ上のAACデータをデコードする。",
-                    "desc_ko": "메모리의 AAC 데이터를 디코딩한다."
+                    "desc_ja": "メモリ上のAACデータをデコードします。",
+                    "desc_ko": "메모리의 AAC 데이터를 디코딩합니다."
                 },
                 {
                     "name": "soundBuffer:loadPcmFromMemory",
@@ -30148,8 +30179,8 @@ const TrussCAPI = {
                         "data, dataSize, numChannels, rate, bitsPerSample = 16, bigEndian = false"
                     ],
                     "desc": "Copy raw interleaved PCM from memory into the buffer.",
-                    "desc_ja": "メモリ上の生のインターリーブPCMをバッファにコピーする。",
-                    "desc_ko": "메모리의 원시 인터리브 PCM을 버퍼로 복사한다."
+                    "desc_ja": "メモリ上の生のインターリーブPCMをバッファにコピーします。",
+                    "desc_ko": "메모리의 원시 인터리브 PCM을 버퍼로 복사합니다."
                 },
                 {
                     "name": "soundBuffer:getDuration",
@@ -37802,6 +37833,7 @@ const TrussCAPI = {
             "desc_ja": "起動時のアプリケーションウィンドウを設定する。",
             "desc_ko": "시작 시 애플리케이션 윈도우를 설정한다.",
             "related": [
+                "WindowSettings::setTransparent",
                 "RuntimeSettings",
                 "runApp",
                 "setWindowSize",
@@ -37902,6 +37934,13 @@ const TrussCAPI = {
                     "desc": "Specifies the initial window title.",
                     "desc_ja": "ウィンドウの初期タイトルを指定する。",
                     "desc_ko": "윈도우의 초기 제목을 지정한다."
+                },
+                {
+                    "name": "windowSettings.transparent",
+                    "type": "boolean",
+                    "desc": "Creation-time transparency request; defaults to false. See setTransparent for compositing and platform support.",
+                    "desc_ja": "作成時の透過の要求です。既定値は false です。合成と対応プラットフォームは setTransparent を参照してください。",
+                    "desc_ko": "생성 시 투명 요청입니다. 기본값은 false입니다. 합성과 플랫폼 지원은 setTransparent를 참조합니다."
                 },
                 {
                     "name": "windowSettings.visible",
@@ -38097,6 +38136,18 @@ const TrussCAPI = {
                     "desc": "Sets the initial window title.",
                     "desc_ja": "ウィンドウの初期タイトルを設定する。",
                     "desc_ko": "윈도우의 초기 제목을 설정한다."
+                },
+                {
+                    "name": "windowSettings:setTransparent",
+                    "signatures": [
+                        {
+                            "ret": "WindowSettings",
+                            "params": "enabled"
+                        }
+                    ],
+                    "desc": "Requests transparent window compositing at creation.",
+                    "desc_ja": "作成時にウィンドウの透過合成を要求します。",
+                    "desc_ko": "생성 시 창의 투명 합성을 요청합니다."
                 },
                 {
                     "name": "windowSettings:setVisible",
