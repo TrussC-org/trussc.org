@@ -12784,6 +12784,13 @@ const TrussCAPI = {
                     "desc_ko": "핫 리로드로 교체되기 직전에 그 App에서 호출된다."
                 },
                 {
+                    "name": "coreEvents.imeComposition",
+                    "type": "Event",
+                    "desc": "Reports a full marked-text snapshot for this window.",
+                    "desc_ja": "このウィンドウの未確定文字全体を通知する。",
+                    "desc_ko": "이 창의 미확정 문자 전체 스냅샷을 알린다."
+                },
+                {
                     "name": "coreEvents.keyPressed",
                     "type": "Event",
                     "desc": "Fired when a key is pressed.",
@@ -16168,6 +16175,53 @@ const TrussCAPI = {
                     "desc": "Returns a reference to the GPU texture.",
                     "desc_ja": "GPU テクスチャへの参照を返す。",
                     "desc_ko": "GPU 텍스처의 참조를 반환한다."
+                }
+            ]
+        },
+        {
+            "name": "ImeCompositionEventArgs",
+            "desc": "A full marked-text snapshot with Unicode scalar offsets.",
+            "keywords": [],
+            "desc_ja": "Unicode スカラー値のオフセットを使う未確定文字全体のスナップショット。",
+            "desc_ko": "Unicode 스칼라 오프셋을 사용하는 미확정 문자 전체 스냅샷.",
+            "related": [
+                "CoreEvents::imeComposition"
+            ],
+            "properties": [
+                {
+                    "name": "imeCompositionEventArgs.caret",
+                    "type": "number",
+                    "desc": "Caret offset in Unicode scalars, between zero and text.size().",
+                    "desc_ja": "0 から text.size() までの Unicode スカラー値単位のキャレット位置。",
+                    "desc_ko": "0부터 text.size()까지 Unicode 스칼라 단위의 커서 위치."
+                },
+                {
+                    "name": "imeCompositionEventArgs.consumed",
+                    "type": "boolean",
+                    "desc": "Set true to stop delivery to lower priority listeners.",
+                    "desc_ja": "true にすると優先度の低いリスナーへの通知を止める。",
+                    "desc_ko": "true로 설정하면 낮은 우선순위 리스너로의 전달을 멈춘다."
+                },
+                {
+                    "name": "imeCompositionEventArgs.segments",
+                    "type": "table",
+                    "desc": "Available marked-text style ranges; may be empty.",
+                    "desc_ja": "取得できる未確定文字の装飾範囲。空の場合もある。",
+                    "desc_ko": "사용 가능한 미확정 문자 스타일 범위. 비어 있을 수 있다."
+                },
+                {
+                    "name": "imeCompositionEventArgs.selection",
+                    "type": "Range",
+                    "desc": "Half-open target selection; otherwise an empty range at the caret.",
+                    "desc_ja": "対象の半開選択範囲。対象がなければキャレット位置の空範囲。",
+                    "desc_ko": "대상의 반개 선택 범위. 대상이 없으면 커서 위치의 빈 범위."
+                },
+                {
+                    "name": "imeCompositionEventArgs.text",
+                    "type": "u32string",
+                    "desc": "The full uncommitted UTF-32 text; empty clears composition.",
+                    "desc_ja": "未確定の UTF-32 文字列全体。空なら合成を消去する。",
+                    "desc_ko": "미확정 UTF-32 문자열 전체. 비어 있으면 조합을 지운다."
                 }
             ]
         },
@@ -37723,6 +37777,42 @@ const TrussCAPI = {
                     "desc_ko": "이 윈도우의 전체화면 모드를 설정한다."
                 },
                 {
+                    "name": "window:setImeCaretRect",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "rect"
+                        }
+                    ],
+                    "desc": "Positions composition and candidates at this window’s caret line.",
+                    "desc_ja": "このウィンドウのキャレット行に合成・候補ウィンドウを配置する。",
+                    "desc_ko": "이 창의 커서 줄에 조합 및 후보 창을 배치한다."
+                },
+                {
+                    "name": "window:setImeEnabled",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "enabled"
+                        }
+                    ],
+                    "desc": "Enables IME for this window; enabled by default.",
+                    "desc_ja": "このウィンドウの IME を有効にする。既定は有効。",
+                    "desc_ko": "이 창의 IME를 켠다. 기본값은 켜짐."
+                },
+                {
+                    "name": "window:setImePresentation",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "presentation"
+                        }
+                    ],
+                    "desc": "Chooses OS or application drawing of marked text for this window.",
+                    "desc_ja": "このウィンドウの未確定文字を OS とアプリのどちらが描くか指定する。",
+                    "desc_ko": "이 창의 미확정 문자를 OS 또는 앱이 그리도록 지정한다."
+                },
+                {
                     "name": "window:setIndependentFps",
                     "signatures": [
                         {
@@ -39327,6 +39417,32 @@ const TrussCAPI = {
                 "Image",
                 "saveScreenshot",
                 "Image::allocate"
+            ]
+        },
+        {
+            "name": "ImePresentation",
+            "desc": "System draws preedit with the OS; Inline requests app-drawn preedit.",
+            "keywords": [],
+            "values": [
+                {
+                    "name": "System",
+                    "value": 0,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Inline",
+                    "value": 1,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                }
+            ],
+            "desc_ja": "System は OS が未確定文字を描き、Inline はアプリ描画を指定する。",
+            "desc_ko": "System은 OS가 미확정 문자를 그리고 Inline은 앱 그리기를 요청한다.",
+            "related": [
+                "Window::setImePresentation"
             ]
         },
         {

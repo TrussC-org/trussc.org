@@ -11275,9 +11275,9 @@ const TrussCAPI = {
                         "Fbo::readPixels",
                         "CoreEvents::afterFrame"
                     ],
-                    "details": "- In `update()`, `setup()`, and other phases outside a frame or an `events().afterFrame` listener: returns `false` with exactly one Warning per window, pointing to `events().afterFrame` or `saveScreenshot()`.\n- In `draw()`: submits and reads the frame drawn so far. ImGui, child nodes drawn later and later overlays are not included. This is slow and intended for debugging; on macOS and iOS, the capture completion wait is limited to 10 s for a hung GPU and returns `false` on timeout.\n- Inside an `events().afterFrame` listener: reads the full finished frame, including ImGui.\n\nThe current window's innermost app-entry scope defines the phase: the draw phase spans app/tree drawing through `present()` (including `onRender`); the afterFrame phase is the framework's afterFrame notification scope. Nested setup, update or other entry scopes override it. `beginFrame()` or an open GPU/Fbo pass alone does not count: synced update runs after `beginFrame()`, and setup has no finished window frame to read.\n\nDrawing to the screen inside afterFrame doesn't appear (it lands under the next frame's clear()); there, only read, or render into an Fbo. Use `saveScreenshot()` for files and `Fbo::readPixels()` for Fbo contents; `grabScreen()` never reads an active Fbo.\n\nKeep the listener in an `EventListener` member so it stays subscribed:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\nOne call costs about 3–7 ms on desktop GPUs and about 15 ms on a Raspberry Pi at 720p, mostly waiting for the GPU, so reading less doesn't make it much cheaper; prefer calling on demand rather than every frame.\n\nOn macOS, iOS and Windows, the main window uses RGB10A2, so its stored alpha has four levels (0, 85, 170, 255) and readback returns those values. On-screen appearance is unaffected: the view is opaque and rendering does not use destination alpha for color. For exact alpha, draw into an Fbo and use `Fbo::readPixels()` or `Fbo::save()`. Linux GLCORE windows and secondary desktop windows store 8-bit alpha; Linux EGL may omit the alpha channel.\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- `update()`、`setup()`、フレーム内でも `events().afterFrame` リスナー内でもない他のフェーズ: `false` を返す。ウィンドウごとに Warning をちょうど1回出し、`events().afterFrame` または `saveScreenshot()` を案内する。\n- `draw()` 内: その時点までに描いたフレームを送信して読み出します。ImGui、後で描かれる子ノード、後続のオーバーレイは含まれません。遅い処理なのでデバッグ用です。macOS と iOS では、GPU が固まった場合のキャプチャ完了待機は最大10秒で、タイムアウト時は `false` を返します。\n- `events().afterFrame` リスナー内: ImGui を含む、描画済みのフレーム全体を読み出す。\n\n現在のウィンドウの最も内側のアプリ入口スコープでフェーズを決める。描画フェーズはアプリとツリーの描画から `present()`（`onRender` を含む）まで。afterFrame フェーズはフレームワークによる afterFrame 通知のスコープ。入れ子の setup、update などの入口スコープがあればそちらを優先する。`beginFrame()` の実行や GPU/Fbo パスが開いているだけではフレーム内とは見なさない。同期 update は `beginFrame()` 後に走り、setup には読み出せる描画済みのウィンドウフレームがない。\n\nafterFrame 内で画面に描いても表示されない（次のフレームの `clear()` の下に入る）。そこでは読み出すだけにするか、Fbo に描画する。ファイル保存には `saveScreenshot()`、Fbo の内容には `Fbo::readPixels()` を使う。`grabScreen()` はアクティブな Fbo を読み出さない。\n\n購読を維持するため、リスナーを `EventListener` メンバに保持する:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\n1回の呼び出しはデスクトップ GPU で約3〜7 ms、Raspberry Pi の720pで約15 msかかる。大半は GPU の待機時間なので、読み出し量を減らしてもあまり安くならない。毎フレームではなく、必要なときだけ呼ぶ。\n\nmacOS・iOS・Windows のメインウィンドウは RGB10A2 を使うため、保存されるアルファ値は4段階（0, 85, 170, 255）で、読み戻しもこの値になります。ビューは不透明で、描画先のアルファ値を色の計算に使わないため、画面の見た目には影響しません。正確なアルファ値が必要な場合は Fbo に描画し、`Fbo::readPixels()` または `Fbo::save()` を使います。Linux GLCORE のウィンドウとデスクトップの副ウィンドウは8-bit アルファを保存しますが、Linux EGL ではアルファチャンネルがない場合があります。\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- `update()`, `setup()`, 프레임 안이나 `events().afterFrame` 리스너 안이 아닌 다른 단계: `false`를 반환한다. 윈도우마다 Warning을 정확히 한 번 출력하며 `events().afterFrame` 또는 `saveScreenshot()`을 안내한다.\n- `draw()` 안: 그 시점까지 그린 프레임을 제출하고 읽습니다. ImGui, 나중에 그리는 자식 노드와 이후 오버레이는 포함되지 않습니다. 느린 디버깅용 처리이며, macOS와 iOS에서는 GPU가 멈췄을 때 캡처 완료 대기가 최대 10초로 제한되며, 시간 초과 시 `false`를 반환합니다.\n- `events().afterFrame` 리스너 안: ImGui를 포함한 완성된 전체 프레임을 읽는다.\n\n현재 윈도우의 가장 안쪽 앱 진입 스코프로 단계를 정한다. 그리기 단계는 앱과 트리 그리기부터 `present()`(`onRender` 포함)까지이며, afterFrame 단계는 프레임워크의 afterFrame 알림 스코프다. 중첩된 setup, update 등의 진입 스코프가 우선한다. `beginFrame()` 실행이나 열린 GPU/Fbo 패스만으로는 프레임 안으로 보지 않는다. 동기 update는 `beginFrame()` 다음에 실행되며, setup에는 읽을 수 있는 완성된 윈도우 프레임이 없다.\n\nafterFrame 안에서 화면에 그려도 나타나지 않는다(다음 프레임의 `clear()` 아래에 놓인다). 여기서는 읽기만 하거나 Fbo에 그린다. 파일에는 `saveScreenshot()`, Fbo 내용에는 `Fbo::readPixels()`를 사용한다. `grabScreen()`은 활성 Fbo를 읽지 않는다.\n\n구독을 유지하도록 리스너를 `EventListener` 멤버에 보관한다:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\n호출 한 번은 데스크톱 GPU에서 약 3–7 ms, Raspberry Pi의 720p에서 약 15 ms가 든다. 대부분 GPU를 기다리는 시간이므로 읽는 양을 줄여도 비용이 크게 줄지 않는다. 매 프레임보다 필요할 때만 호출하는 편이 좋다.\n\nmacOS, iOS, Windows의 메인 윈도우는 RGB10A2를 사용하므로 저장되는 알파 값은 4단계(0, 85, 170, 255)이며 읽어올 때도 이 값을 반환합니다. 뷰가 불투명하고 색 계산에 대상 알파를 사용하지 않으므로 화면의 모습에는 영향이 없습니다. 정확한 알파 값이 필요하면 Fbo에 그린 뒤 `Fbo::readPixels()` 또는 `Fbo::save()`를 사용합니다. Linux GLCORE 윈도우와 데스크톱의 보조 윈도우는 8-bit 알파를 저장하지만 Linux EGL에서는 알파 채널이 없을 수 있습니다.\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- In `update()`, `setup()`, and other phases outside a frame or an `events().afterFrame` listener: returns `false` with exactly one Warning per window, pointing to `events().afterFrame` or `saveScreenshot()`.\n- In `draw()`: submits and reads the frame drawn so far. ImGui, child nodes drawn later and later overlays are not included. This is slow and intended for debugging; on macOS and iOS, the capture completion wait is limited to 10 s for a hung GPU and returns `false` on timeout.\n- Inside an `events().afterFrame` listener: reads the full finished frame, including ImGui.\n\nThe current window's innermost app-entry scope defines the phase: the draw phase spans app/tree drawing through `present()` (including `onRender`); the afterFrame phase is the framework's afterFrame notification scope. Nested setup, update or other entry scopes override it. `beginFrame()` or an open GPU/Fbo pass alone does not count: synced update runs after `beginFrame()`, and setup has no finished window frame to read.\n\nDrawing to the screen inside afterFrame doesn't appear (it lands under the next frame's clear()); there, only read, or render into an Fbo. Use `saveScreenshot()` for files and `Fbo::readPixels()` for Fbo contents; `grabScreen()` never reads an active Fbo.\n\nKeep the listener in an `EventListener` member so it stays subscribed:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\nOne call costs about 3–7 ms on desktop GPUs and about 15 ms on a Raspberry Pi at 720p, mostly waiting for the GPU, so reading less doesn't make it much cheaper; prefer calling on demand rather than every frame.\n\nNative opaque windows return alpha 255 everywhere, with RGB matching the screen. Transparent macOS windows (`WindowSettings::setTransparent(true)`) return straight RGBA: RGB is un-premultiplied with rounding, and alpha 0 becomes `(0, 0, 0, 0)`. This applies to `grabScreen()`, screenshot files and MCP screenshots; Fbo readback is unchanged.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details_ja": "- `update()`、`setup()`、フレーム内でも `events().afterFrame` リスナー内でもない他のフェーズ: `false` を返す。ウィンドウごとに Warning をちょうど1回出し、`events().afterFrame` または `saveScreenshot()` を案内する。\n- `draw()` 内: その時点までに描いたフレームを送信して読み出します。ImGui、後で描かれる子ノード、後続のオーバーレイは含まれません。遅い処理なのでデバッグ用です。macOS と iOS では、GPU が固まった場合のキャプチャ完了待機は最大10秒で、タイムアウト時は `false` を返します。\n- `events().afterFrame` リスナー内: ImGui を含む、描画済みのフレーム全体を読み出す。\n\n現在のウィンドウの最も内側のアプリ入口スコープでフェーズを決める。描画フェーズはアプリとツリーの描画から `present()`（`onRender` を含む）まで。afterFrame フェーズはフレームワークによる afterFrame 通知のスコープ。入れ子の setup、update などの入口スコープがあればそちらを優先する。`beginFrame()` の実行や GPU/Fbo パスが開いているだけではフレーム内とは見なさない。同期 update は `beginFrame()` 後に走り、setup には読み出せる描画済みのウィンドウフレームがない。\n\nafterFrame 内で画面に描いても表示されない（次のフレームの `clear()` の下に入る）。そこでは読み出すだけにするか、Fbo に描画する。ファイル保存には `saveScreenshot()`、Fbo の内容には `Fbo::readPixels()` を使う。`grabScreen()` はアクティブな Fbo を読み出さない。\n\n購読を維持するため、リスナーを `EventListener` メンバに保持する:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\n1回の呼び出しはデスクトップ GPU で約3〜7 ms、Raspberry Pi の720pで約15 msかかる。大半は GPU の待機時間なので、読み出し量を減らしてもあまり安くならない。毎フレームではなく、必要なときだけ呼ぶ。\n\nネイティブの不透明ウィンドウでは、全ピクセルのアルファは255で、RGBは画面と一致します。macOSの透明ウィンドウ（`WindowSettings::setTransparent(true)`）ではストレートRGBAを返します。RGBは丸め付きでアンプリマルチプライし、アルファ0は `(0, 0, 0, 0)` になります。`grabScreen()`、スクリーンショットファイル、MCPのスクリーンショットに適用し、Fboの読み戻しは変更しません。\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details_ko": "- `update()`, `setup()`, 프레임 안이나 `events().afterFrame` 리스너 안이 아닌 다른 단계: `false`를 반환한다. 윈도우마다 Warning을 정확히 한 번 출력하며 `events().afterFrame` 또는 `saveScreenshot()`을 안내한다.\n- `draw()` 안: 그 시점까지 그린 프레임을 제출하고 읽습니다. ImGui, 나중에 그리는 자식 노드와 이후 오버레이는 포함되지 않습니다. 느린 디버깅용 처리이며, macOS와 iOS에서는 GPU가 멈췄을 때 캡처 완료 대기가 최대 10초로 제한되며, 시간 초과 시 `false`를 반환합니다.\n- `events().afterFrame` 리스너 안: ImGui를 포함한 완성된 전체 프레임을 읽는다.\n\n현재 윈도우의 가장 안쪽 앱 진입 스코프로 단계를 정한다. 그리기 단계는 앱과 트리 그리기부터 `present()`(`onRender` 포함)까지이며, afterFrame 단계는 프레임워크의 afterFrame 알림 스코프다. 중첩된 setup, update 등의 진입 스코프가 우선한다. `beginFrame()` 실행이나 열린 GPU/Fbo 패스만으로는 프레임 안으로 보지 않는다. 동기 update는 `beginFrame()` 다음에 실행되며, setup에는 읽을 수 있는 완성된 윈도우 프레임이 없다.\n\nafterFrame 안에서 화면에 그려도 나타나지 않는다(다음 프레임의 `clear()` 아래에 놓인다). 여기서는 읽기만 하거나 Fbo에 그린다. 파일에는 `saveScreenshot()`, Fbo 내용에는 `Fbo::readPixels()`를 사용한다. `grabScreen()`은 활성 Fbo를 읽지 않는다.\n\n구독을 유지하도록 리스너를 `EventListener` 멤버에 보관한다:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\n호출 한 번은 데스크톱 GPU에서 약 3–7 ms, Raspberry Pi의 720p에서 약 15 ms가 든다. 대부분 GPU를 기다리는 시간이므로 읽는 양을 줄여도 비용이 크게 줄지 않는다. 매 프레임보다 필요할 때만 호출하는 편이 좋다.\n\n네이티브 불투명 윈도우에서는 모든 픽셀의 알파가 255이며 RGB는 화면과 일치합니다. macOS 투명 윈도우(`WindowSettings::setTransparent(true)`)에서는 스트레이트 RGBA를 반환합니다. RGB는 반올림하여 언프리멀티플라이하며 알파 0은 `(0, 0, 0, 0)`이 됩니다. `grabScreen()`, 스크린샷 파일, MCP 스크린샷에 적용하며 Fbo 읽기는 변경하지 않습니다.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -11537,9 +11537,9 @@ const TrussCAPI = {
                         "captureWindow",
                         "Fbo::readPixels"
                     ],
-                    "details": "- Queues a capture on the resolved Window and requests a frame, including EVENT_DRIVEN drawing. Capture occurs after the complete afterFrame notification.\n- PNG encoding under real memory exhaustion is a known limitation of stb_image_write (the process may abort inside the encoder).\n- Call from main-thread setup, update, draw, or event callbacks. Captures the current window's completed frame after `present()`, even when called while drawing into an Fbo.\n- Returns `true` when the destination is prepared and capture is queued, not when the file is written. Native platforms check the path and create missing parent folders before returning; an empty path or preparation failure returns `false`.\n- Native relative paths resolve against the data folder. Paths inside an application bundle on macOS/iOS are refused with an Error directing you to `getUserDataPath()`.\n- Native capture and encoding run later during frame processing; the checked write uses a temporary file and replacement, and a write failure logs one Error.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and does nothing (see `events`).\n\nFor window readback alpha precision and the Fbo alternative for exact alpha, see `grabScreen`.\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- 解決した Window に capture を予約し、EVENT_DRIVEN でもフレームを要求します。afterFrame の全通知後に capture します。\n- 実際のメモリ枯渇時の PNG エンコードには stb_image_write の既知の制約があり、エンコーダー内でプロセスが異常終了する場合があります。\n- メインスレッドの setup、update、draw、イベントコールバックから呼び出してください。Fbo に描画している間に呼んでも、`present()` 後に現在のウィンドウの完成したフレームを取得します。\n- 保存先の準備ができ、キャプチャを予約すると `true` を返します。ファイルの書き込み完了を意味するものではありません。ネイティブ環境では、戻る前にパスを確認して不足する親フォルダーを作成します。空のパスや準備の失敗では `false` を返します。\n- ネイティブ環境の相対パスはデータフォルダーを基準に解決します。macOS/iOS のアプリバンドル内への保存は拒否し、`getUserDataPath()` を案内する Error を記録します。\n- ネイティブ環境のキャプチャとエンコードは、その後のフレーム処理中に実行します。書き込み結果を確認しながら一時ファイルから置き換え、書き込みの失敗は Error を 1 件記録します。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して何もしません（`events` を参照）。\n\nウィンドウの読み戻しのアルファ精度と、正確なアルファ値に Fbo を使う方法は `grabScreen` を参照してください。\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- 해석한 Window에 capture를 예약하고 EVENT_DRIVEN에서도 프레임을 요청합니다. afterFrame 알림이 모두 끝난 후 capture합니다.\n- 실제 메모리 고갈 시 PNG 인코딩에는 stb_image_write의 알려진 제약이 있으며, 인코더 내부에서 프로세스가 중단될 수 있습니다.\n- 메인 스레드의 setup, update, draw, 이벤트 콜백에서 호출하세요. Fbo에 그리는 동안 호출해도 `present()` 후 현재 윈도우의 완성된 프레임을 캡처합니다.\n- 저장 경로 준비와 캡처 예약이 완료되면 `true`를 반환합니다. 파일 쓰기가 끝났다는 뜻은 아닙니다. 네이티브 환경에서는 반환 전에 경로를 확인하고 없는 상위 폴더를 만듭니다. 빈 경로나 준비 실패는 `false`를 반환합니다.\n- 네이티브 환경의 상대 경로는 데이터 폴더를 기준으로 해석합니다. macOS/iOS의 앱 번들 내부 경로는 거부하고 `getUserDataPath()`를 안내하는 Error를 기록합니다.\n- 네이티브 환경의 캡처와 인코딩은 이후 프레임 처리 중 실행합니다. 쓰기 결과를 확인하며 임시 파일에서 교체하고 쓰기에 실패하면 Error 한 건을 기록합니다.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 아무 동작도 하지 않습니다(`events` 참조).\n\n윈도우 읽기의 알파 정밀도와 정확한 알파 값을 위해 Fbo를 사용하는 방법은 `grabScreen`을 참조합니다.\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- Queues a capture on the resolved Window and requests a frame, including EVENT_DRIVEN drawing. Capture occurs after the complete afterFrame notification.\n- PNG encoding under real memory exhaustion is a known limitation of stb_image_write (the process may abort inside the encoder).\n- Call from main-thread setup, update, draw, or event callbacks. Captures the current window's completed frame after `present()`, even when called while drawing into an Fbo.\n- Returns `true` when the destination is prepared and capture is queued, not when the file is written. Native platforms check the path and create missing parent folders before returning; an empty path or preparation failure returns `false`.\n- Native relative paths resolve against the data folder. Paths inside an application bundle on macOS/iOS are refused with an Error directing you to `getUserDataPath()`.\n- Native capture and encoding run later during frame processing; the checked write uses a temporary file and replacement, and a write failure logs one Error.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and does nothing (see `events`).\n\nNative opaque windows return alpha 255 everywhere, with RGB matching the screen. Transparent macOS windows (`WindowSettings::setTransparent(true)`) return straight RGBA: RGB is un-premultiplied with rounding, and alpha 0 becomes `(0, 0, 0, 0)`. This applies to `grabScreen()`, screenshot files and MCP screenshots; Fbo readback is unchanged.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details_ja": "- 解決した Window に capture を予約し、EVENT_DRIVEN でもフレームを要求します。afterFrame の全通知後に capture します。\n- 実際のメモリ枯渇時の PNG エンコードには stb_image_write の既知の制約があり、エンコーダー内でプロセスが異常終了する場合があります。\n- メインスレッドの setup、update、draw、イベントコールバックから呼び出してください。Fbo に描画している間に呼んでも、`present()` 後に現在のウィンドウの完成したフレームを取得します。\n- 保存先の準備ができ、キャプチャを予約すると `true` を返します。ファイルの書き込み完了を意味するものではありません。ネイティブ環境では、戻る前にパスを確認して不足する親フォルダーを作成します。空のパスや準備の失敗では `false` を返します。\n- ネイティブ環境の相対パスはデータフォルダーを基準に解決します。macOS/iOS のアプリバンドル内への保存は拒否し、`getUserDataPath()` を案内する Error を記録します。\n- ネイティブ環境のキャプチャとエンコードは、その後のフレーム処理中に実行します。書き込み結果を確認しながら一時ファイルから置き換え、書き込みの失敗は Error を 1 件記録します。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して何もしません（`events` を参照）。\n\nネイティブの不透明ウィンドウでは、全ピクセルのアルファは255で、RGBは画面と一致します。macOSの透明ウィンドウ（`WindowSettings::setTransparent(true)`）ではストレートRGBAを返します。RGBは丸め付きでアンプリマルチプライし、アルファ0は `(0, 0, 0, 0)` になります。`grabScreen()`、スクリーンショットファイル、MCPのスクリーンショットに適用し、Fboの読み戻しは変更しません。\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details_ko": "- 해석한 Window에 capture를 예약하고 EVENT_DRIVEN에서도 프레임을 요청합니다. afterFrame 알림이 모두 끝난 후 capture합니다.\n- 실제 메모리 고갈 시 PNG 인코딩에는 stb_image_write의 알려진 제약이 있으며, 인코더 내부에서 프로세스가 중단될 수 있습니다.\n- 메인 스레드의 setup, update, draw, 이벤트 콜백에서 호출하세요. Fbo에 그리는 동안 호출해도 `present()` 후 현재 윈도우의 완성된 프레임을 캡처합니다.\n- 저장 경로 준비와 캡처 예약이 완료되면 `true`를 반환합니다. 파일 쓰기가 끝났다는 뜻은 아닙니다. 네이티브 환경에서는 반환 전에 경로를 확인하고 없는 상위 폴더를 만듭니다. 빈 경로나 준비 실패는 `false`를 반환합니다.\n- 네이티브 환경의 상대 경로는 데이터 폴더를 기준으로 해석합니다. macOS/iOS의 앱 번들 내부 경로는 거부하고 `getUserDataPath()`를 안내하는 Error를 기록합니다.\n- 네이티브 환경의 캡처와 인코딩은 이후 프레임 처리 중 실행합니다. 쓰기 결과를 확인하며 임시 파일에서 교체하고 쓰기에 실패하면 Error 한 건을 기록합니다.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 아무 동작도 하지 않습니다(`events` 참조).\n\n네이티브 불투명 윈도우에서는 모든 픽셀의 알파가 255이며 RGB는 화면과 일치합니다. macOS 투명 윈도우(`WindowSettings::setTransparent(true)`)에서는 스트레이트 RGBA를 반환합니다. RGB는 반올림하여 언프리멀티플라이하며 알파 0은 `(0, 0, 0, 0)`이 됩니다. `grabScreen()`, 스크린샷 파일, MCP 스크린샷에 적용하며 Fbo 읽기는 변경하지 않습니다.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
                     "snippet": "void tcApp::keyPressed(int key) {\n    if (key == 'S') saveScreenshot(\"screenshot.png\");\n}\n",
                     "examples": [
                         {
@@ -26553,9 +26553,9 @@ const TrussCAPI = {
                     "group": "tests"
                 }
             ],
-            "details": "Text input is separate from key presses and clipboard paste. Device characters have injected=false and an empty sourceTag. One event carries one codepoint; there is no IME composition API. Read it in tcApp:\n```cpp\nvoid charInput(const CharEventArgs& e) override {\n    logNotice() << e.codepoint;\n}\n```",
-            "details_ja": "文字入力はキー押下やクリップボード貼り付けとは別です。デバイスからの文字は injected=false と空の sourceTag を持ちます。1 イベントは 1 codepoint です。IME 変換中の文字列を扱う API はありません。tcApp で受け取ります。\n```cpp\nvoid charInput(const CharEventArgs& e) override {\n    logNotice() << e.codepoint;\n}\n```",
-            "details_ko": "문자 입력은 키 누름 및 클립보드 붙여넣기와 별개입니다. 장치 문자는 injected=false와 빈 sourceTag를 가집니다. 이벤트 하나는 codepoint 하나를 전달하며 IME 조합 API는 없습니다. tcApp에서 받습니다.\n```cpp\nvoid charInput(const CharEventArgs& e) override {\n    logNotice() << e.codepoint;\n}\n```",
+            "details": "Text input is separate from key presses and clipboard paste. Device characters have injected=false and an empty sourceTag. One event carries one codepoint; marked text uses `CoreEvents::imeComposition` on Windows. Read it in tcApp:\n```cpp\nvoid charInput(const CharEventArgs& e) override {\n    logNotice() << e.codepoint;\n}\n```",
+            "details_ja": "文字入力はキー押下やクリップボード貼り付けとは別です。デバイスからの文字は injected=false と空の sourceTag を持ちます。1 イベントは 1 codepoint です。Windows の未確定文字は `CoreEvents::imeComposition` で受け取ります。tcApp で受け取ります。\n```cpp\nvoid charInput(const CharEventArgs& e) override {\n    logNotice() << e.codepoint;\n}\n```",
+            "details_ko": "문자 입력은 키 누름 및 클립보드 붙여넣기와 별개입니다. 장치 문자는 injected=false와 빈 sourceTag를 가집니다. 이벤트 하나는 codepoint 하나를 전달하며 Windows의 미확정 문자는 `CoreEvents::imeComposition`으로 받습니다. tcApp에서 받습니다.\n```cpp\nvoid charInput(const CharEventArgs& e) override {\n    logNotice() << e.codepoint;\n}\n```",
             "properties": [
                 {
                     "name": "alt",
@@ -28574,6 +28574,13 @@ const TrussCAPI = {
                     "desc": "Called on an App just before hot reload replaces it.",
                     "desc_ja": "ホットリロードで置き換えられる直前に、その App で呼ばれる。",
                     "desc_ko": "핫 리로드로 교체되기 직전에 그 App에서 호출된다."
+                },
+                {
+                    "name": "imeComposition",
+                    "type": "Event<ImeCompositionEventArgs>",
+                    "desc": "Reports a full marked-text snapshot for this window.",
+                    "desc_ja": "このウィンドウの未確定文字全体を通知する。",
+                    "desc_ko": "이 창의 미확정 문자 전체 스냅샷을 알린다."
                 },
                 {
                     "name": "keyPressed",
@@ -35310,6 +35317,179 @@ const TrussCAPI = {
                     "desc": "",
                     "desc_ja": "",
                     "desc_ko": ""
+                }
+            ]
+        },
+        {
+            "name": "ImeCompositionEventArgs",
+            "desc": "A full marked-text snapshot with Unicode scalar offsets.",
+            "keywords": [],
+            "desc_ja": "Unicode スカラー値のオフセットを使う未確定文字全体のスナップショット。",
+            "desc_ko": "Unicode 스칼라 오프셋을 사용하는 미확정 문자 전체 스냅샷.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "related": [
+                "CoreEvents::imeComposition"
+            ],
+            "details": "- `text`, `caret`, `selection` and `segments` describe one snapshot; `consumed` stops lower priority listeners. Segment styles are Unspecified, Input, Converted, Target or Error. See `CoreEvents::imeComposition` for lifetime, clearing and commit rules.",
+            "details_ja": "- `text`、`caret`、`selection`、`segments` が 1 回の状態を表し、`consumed` は後続リスナーへの伝播を止めます。segment の装飾は Unspecified、Input、Converted、Target、Error です。寿命、消去、確定の規則は `CoreEvents::imeComposition` を参照してください。",
+            "details_ko": "- `text`, `caret`, `selection`, `segments`는 한 번의 상태를 나타내고 `consumed`는 후속 리스너 전파를 멈춥니다. segment 스타일은 Unspecified, Input, Converted, Target, Error입니다. 수명, 지우기, 확정 규칙은 `CoreEvents::imeComposition`을 참조하세요.",
+            "snippet": "// tcApp.h (inside class tcApp : public App)\nEventListener compositionListener;\nu32string marked;\n// tcApp.cpp\nvoid tcApp::setup() {\n    getWindow()->setImePresentation(ImePresentation::Inline);\n    getWindow()->setImeCaretRect(Rect(20, 30, 1, 20));\n    compositionListener = getWindow()->events().imeComposition.listen(\n        [this](ImeCompositionEventArgs& e) { marked = e.text; });\n}\n",
+            "properties": [
+                {
+                    "name": "caret",
+                    "type": "size_t",
+                    "desc": "Caret offset in Unicode scalars, between zero and text.size().",
+                    "desc_ja": "0 から text.size() までの Unicode スカラー値単位のキャレット位置。",
+                    "desc_ko": "0부터 text.size()까지 Unicode 스칼라 단위의 커서 위치."
+                },
+                {
+                    "name": "consumed",
+                    "type": "bool",
+                    "desc": "Set true to stop delivery to lower priority listeners.",
+                    "desc_ja": "true にすると優先度の低いリスナーへの通知を止める。",
+                    "desc_ko": "true로 설정하면 낮은 우선순위 리스너로의 전달을 멈춘다."
+                },
+                {
+                    "name": "segments",
+                    "type": "std::vector<Segment>",
+                    "desc": "Available marked-text style ranges; may be empty.",
+                    "desc_ja": "取得できる未確定文字の装飾範囲。空の場合もある。",
+                    "desc_ko": "사용 가능한 미확정 문자 스타일 범위. 비어 있을 수 있다."
+                },
+                {
+                    "name": "selection",
+                    "type": "Range",
+                    "desc": "Half-open target selection; otherwise an empty range at the caret.",
+                    "desc_ja": "対象の半開選択範囲。対象がなければキャレット位置の空範囲。",
+                    "desc_ko": "대상의 반개 선택 범위. 대상이 없으면 커서 위치의 빈 범위."
+                },
+                {
+                    "name": "text",
+                    "type": "std::u32string",
+                    "desc": "The full uncommitted UTF-32 text; empty clears composition.",
+                    "desc_ja": "未確定の UTF-32 文字列全体。空なら合成を消去する。",
+                    "desc_ko": "미확정 UTF-32 문자열 전체. 비어 있으면 조합을 지운다."
+                }
+            ],
+            "nested": [
+                {
+                    "name": "ImeCompositionEventArgs::Range",
+                    "short": "Range",
+                    "kind": "type",
+                    "desc": "A half-open Unicode scalar range in text.",
+                    "desc_ja": "text 内の Unicode スカラー値単位の半開区間。",
+                    "desc_ko": "text 안의 Unicode 스칼라 단위 반개구간.",
+                    "details": "Use the full snapshot inside the composition listener; offsets refer to `text`, not committed text. See `ImeCompositionEventArgs`.",
+                    "details_ja": "合成リスナー内でスナップショット全体を使ってください。位置は確定文字ではなく `text` 内の値です。`ImeCompositionEventArgs` を参照してください。",
+                    "details_ko": "조합 리스너 안에서 전체 스냅샷을 사용하세요. 위치는 확정 문자가 아닌 `text` 안의 값입니다. `ImeCompositionEventArgs`를 참조하세요.",
+                    "related": [
+                        "ImeCompositionEventArgs",
+                        "CoreEvents::imeComposition"
+                    ],
+                    "properties": [
+                        {
+                            "name": "end",
+                            "type": "size_t",
+                            "desc": "Exclusive Unicode scalar end offset.",
+                            "desc_ja": "Unicode スカラー値単位の終了位置（含まない）。",
+                            "desc_ko": "Unicode 스칼라 단위의 끝 위치(제외)."
+                        },
+                        {
+                            "name": "start",
+                            "type": "size_t",
+                            "desc": "Inclusive Unicode scalar start offset.",
+                            "desc_ja": "Unicode スカラー値単位の開始位置（含む）。",
+                            "desc_ko": "Unicode 스칼라 단위의 시작 위치(포함)."
+                        }
+                    ]
+                },
+                {
+                    "name": "ImeCompositionEventArgs::Segment",
+                    "short": "Segment",
+                    "kind": "type",
+                    "desc": "A half-open marked-text range with a native style hint.",
+                    "desc_ja": "ネイティブの装飾情報を持つ未確定文字の半開区間。",
+                    "desc_ko": "네이티브 스타일 힌트를 가진 미확정 문자 반개구간.",
+                    "details": "Use the full snapshot inside the composition listener; offsets refer to `text`, not committed text. See `ImeCompositionEventArgs`.",
+                    "details_ja": "合成リスナー内でスナップショット全体を使ってください。位置は確定文字ではなく `text` 内の値です。`ImeCompositionEventArgs` を参照してください。",
+                    "details_ko": "조합 리스너 안에서 전체 스냅샷을 사용하세요. 위치는 확정 문자가 아닌 `text` 안의 값입니다. `ImeCompositionEventArgs`를 참조하세요.",
+                    "related": [
+                        "ImeCompositionEventArgs",
+                        "CoreEvents::imeComposition"
+                    ],
+                    "properties": [
+                        {
+                            "name": "end",
+                            "type": "size_t",
+                            "desc": "Exclusive Unicode scalar end offset.",
+                            "desc_ja": "Unicode スカラー値単位の終了位置（含まない）。",
+                            "desc_ko": "Unicode 스칼라 단위의 끝 위치(제외)."
+                        },
+                        {
+                            "name": "start",
+                            "type": "size_t",
+                            "desc": "Inclusive Unicode scalar start offset.",
+                            "desc_ja": "Unicode スカラー値単位の開始位置（含む）。",
+                            "desc_ko": "Unicode 스칼라 단위의 시작 위치(포함)."
+                        },
+                        {
+                            "name": "style",
+                            "type": "Style",
+                            "desc": "Native styling hint for this range.",
+                            "desc_ja": "この範囲のネイティブ装飾情報。",
+                            "desc_ko": "이 범위의 네이티브 스타일 힌트."
+                        }
+                    ]
+                },
+                {
+                    "name": "ImeCompositionEventArgs::Style",
+                    "short": "Style",
+                    "kind": "enum",
+                    "desc": "Unspecified, Input, Converted, Target and Error marked-text hints.",
+                    "desc_ja": "未確定文字の Unspecified、Input、Converted、Target、Error の情報。",
+                    "desc_ko": "미확정 문자의 Unspecified, Input, Converted, Target, Error 힌트.",
+                    "values": [
+                        {
+                            "name": "Unspecified",
+                            "value": 0,
+                            "desc": "",
+                            "desc_ja": "",
+                            "desc_ko": ""
+                        },
+                        {
+                            "name": "Input",
+                            "value": 1,
+                            "desc": "",
+                            "desc_ja": "",
+                            "desc_ko": ""
+                        },
+                        {
+                            "name": "Converted",
+                            "value": 2,
+                            "desc": "",
+                            "desc_ja": "",
+                            "desc_ko": ""
+                        },
+                        {
+                            "name": "Target",
+                            "value": 3,
+                            "desc": "",
+                            "desc_ja": "",
+                            "desc_ko": ""
+                        },
+                        {
+                            "name": "Error",
+                            "value": 4,
+                            "desc": "",
+                            "desc_ja": "",
+                            "desc_ko": ""
+                        }
+                    ]
                 }
             ]
         },
@@ -75195,6 +75375,63 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "setImeCaretRect",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Rect rect"
+                        }
+                    ],
+                    "desc": "Positions composition and candidates at this window’s caret line.",
+                    "details": "- `Rect` uses App content coordinates, top-left origin: logical points, or framebuffer pixels in pixelPerfect mode. Core converts to client pixels at the window DPI. Candidates exclude this rectangle. A missing rectangle leaves OS defaults. Nonfinite or negative-size rectangles are ignored.\n- Update the rectangle whenever the caret or layout moves:\n```cpp\nvoid tcApp::update() {\n    getWindow()->setImeCaretRect(Rect(20, 30, 1, 20));\n}\n```\n- Each window keeps its own rectangle. Other platforms store it only; see `setImeEnabled` for the platform table.",
+                    "details_ja": "- `Rect` は App の左上原点の座標です。通常は論理ポイント、pixelPerfect モードではフレームバッファのピクセルです。core がウィンドウの DPI でクライアントのピクセルに変換し、候補はこの矩形を避けます。未指定なら OS の既定位置です。非有限値や負のサイズは無視します。\n- キャレットやレイアウトが動いたら矩形を更新してください。\n```cpp\nvoid tcApp::update() {\n    getWindow()->setImeCaretRect(Rect(20, 30, 1, 20));\n}\n```\n- 矩形はウィンドウごとに独立します。他の環境は保持のみです。対応表は `setImeEnabled` を参照してください。",
+                    "details_ko": "- `Rect`는 App의 왼쪽 위 원점 좌표입니다. 보통 논리 포인트이며 pixelPerfect 모드에서는 프레임버퍼 픽셀입니다. core가 창 DPI에 맞춰 클라이언트 픽셀로 변환하고 후보는 이 사각형을 피합니다. 지정하지 않으면 OS 기본 위치를 사용합니다. 유한하지 않은 값이나 음수 크기는 무시합니다.\n- 커서나 레이아웃이 이동하면 사각형을 갱신하세요.\n```cpp\nvoid tcApp::update() {\n    getWindow()->setImeCaretRect(Rect(20, 30, 1, 20));\n}\n```\n- 창마다 사각형이 독립적입니다. 다른 플랫폼은 보관만 합니다. 지원 표는 `setImeEnabled`를 참조하세요.",
+                    "snippet": "void tcApp::update() {\n    getWindow()->setImeCaretRect(Rect(20, 30, 1, 20));\n}\n",
+                    "related": [
+                        "Window::setImeEnabled",
+                        "Window::setImePresentation"
+                    ]
+                },
+                {
+                    "name": "setImeEnabled",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool enabled"
+                        }
+                    ],
+                    "desc": "Enables IME for this window; enabled by default.",
+                    "details": "- IME is enabled by default. Each window keeps its own configuration; enabling retains the selected input source/mode. Disable and close cancel marked text; focus loss lets the OS commit it to this window through `charInput`. On Windows with System presentation, clicking another window of the same app while composing commits the marked text to the original window and does not move focus on that first click, the same as standard OS text fields; with Inline presentation the first click moves focus. Ordinary character input remains available while IME is disabled. Call on the main thread.\n- While IME is on, keys consumed by the IME do not reliably reach `keyPressed`. For an app driven by keyboard shortcuts, disable IME:\n```cpp\nvoid tcApp::setup() { getWindow()->setImeEnabled(false); }\n```\n\n| Platform | Native IME support |\n| --- | --- |\n| Windows | Composition snapshots, System/Inline, caret placement, off/on |\n| macOS | Next step; setters are stored only |\n| Linux X11 / Web | Not implemented; setters are stored only |\n| iOS / Android | Not implemented; setters are stored only |\n\nThere is no core IME implementation yet on the platforms marked above, and no reconversion or surrounding-text replacement API. Native presentation hints can vary by IME; verify the requested presentation with the target IME.",
+                    "details_ja": "- 既定は有効です。設定はウィンドウごとに独立し、有効にしても入力ソースやモードは変更しません。無効化とクローズでは未確定文字をキャンセルします。フォーカス喪失時は OS の動作に従って確定し、このウィンドウの `charInput` に届きます。Windows の System 表示では、変換中に同じアプリの別のウィンドウをクリックすると、未確定文字は元のウィンドウに確定され、その 1 回目のクリックではフォーカスは移りません（OS の標準の入力欄と同じです）。Inline 表示では 1 回目のクリックでフォーカスが移ります。無効化中も通常の文字入力は続きます。メインスレッドで呼んでください。\n- IME が有効な間、IME が消費したキーは `keyPressed` に届かないことがあります。ショートカット中心のアプリでは IME を無効にしてください。\n```cpp\nvoid tcApp::setup() { getWindow()->setImeEnabled(false); }\n```\n\n| プラットフォーム | ネイティブ IME 対応 |\n| --- | --- |\n| Windows | 合成スナップショット、System/Inline、キャレット位置、オン/オフ |\n| macOS | 次の段階。設定を保持するのみ |\n| Linux X11 / Web | 未実装。設定を保持するのみ |\n| iOS / Android | 未実装。設定を保持するのみ |\n\n上記で未実装とした環境には core IME 実装がなく、再変換や周辺テキスト置換の API もありません。表示指定の反映は IME によって異なるため、対象の IME で確認してください。",
+                    "details_ko": "- 기본값은 켜짐입니다. 창마다 설정이 독립적이며 켜도 입력 소스나 모드는 바꾸지 않습니다. 끄거나 닫으면 미확정 문자를 취소합니다. 포커스를 잃으면 OS 동작에 따라 확정하여 이 창의 `charInput`으로 전달합니다. Windows의 System 표시에서는 조합 중에 같은 앱의 다른 창을 클릭하면 미확정 문자가 원래 창에 확정되고, 그 첫 번째 클릭에서는 포커스가 이동하지 않습니다(OS 표준 입력란과 같습니다). Inline 표시에서는 첫 번째 클릭에서 포커스가 이동합니다. 꺼진 동안에도 일반 문자 입력은 유지됩니다. 메인 스레드에서 호출하세요.\n- IME가 켜져 있으면 IME가 소비한 키가 `keyPressed`에 전달되지 않을 수 있습니다. 단축키 중심 앱에서는 IME를 끄세요.\n```cpp\nvoid tcApp::setup() { getWindow()->setImeEnabled(false); }\n```\n\n| 플랫폼 | 네이티브 IME 지원 |\n| --- | --- |\n| Windows | 조합 스냅샷, System/Inline, 커서 위치, 켜기/끄기 |\n| macOS | 다음 단계. 설정만 보관 |\n| Linux X11 / Web | 미구현. 설정만 보관 |\n| iOS / Android | 미구현. 설정만 보관 |\n\n위의 미구현 플랫폼에는 core IME 구현이 없으며 재변환이나 주변 텍스트 교체 API도 없습니다. 표시 힌트는 IME마다 다를 수 있으므로 대상 IME에서 확인하세요.",
+                    "snippet": "// tcApp.cpp (emptyExample layout)\n#include \"tcApp.h\"\nvoid tcApp::setup() { getWindow()->setImeEnabled(true); }\n",
+                    "related": [
+                        "Window::setImePresentation",
+                        "Window::setImeCaretRect",
+                        "CoreEvents::imeComposition",
+                        "CoreEvents::charInput"
+                    ]
+                },
+                {
+                    "name": "setImePresentation",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "ImePresentation presentation"
+                        }
+                    ],
+                    "desc": "Chooses OS or application drawing of marked text for this window.",
+                    "details": "- `System` is the default: the OS draws marked text and candidates. Do not draw marked text again in System mode. To draw it yourself, select Inline and listen to `imeComposition`:\n```cpp\nvoid tcApp::setup() { getWindow()->setImePresentation(ImePresentation::Inline); }\n```\n- `Inline` requests suppression of the OS composition window, while keeping the OS candidate UI. Hints depend on the IME; check the actual device. On other platforms the setting is stored only (see `setImeEnabled`).",
+                    "details_ja": "- 既定の `System` では OS が未確定文字と候補を描きます。System で未確定文字を重ねて描かないでください。自分で描く場合は Inline を選び、`imeComposition` を購読してください。\n```cpp\nvoid tcApp::setup() { getWindow()->setImePresentation(ImePresentation::Inline); }\n```\n- `Inline` は OS の合成ウィンドウを非表示にする指定で、候補 UI は OS が表示します。IME によって反映が異なるため実機で確認してください。他の環境は設定保持のみです（`setImeEnabled` 参照）。",
+                    "details_ko": "- 기본값 `System`에서는 OS가 미확정 문자와 후보를 그립니다. System에서 미확정 문자를 중복해서 그리지 마세요. 직접 그리려면 Inline을 선택하고 `imeComposition`을 구독하세요.\n```cpp\nvoid tcApp::setup() { getWindow()->setImePresentation(ImePresentation::Inline); }\n```\n- `Inline`은 OS 조합 창 숨김을 요청하며 후보 UI는 OS가 표시합니다. IME마다 다르므로 실제 기기에서 확인하세요. 다른 플랫폼은 설정만 보관합니다(`setImeEnabled` 참조).",
+                    "snippet": "void tcApp::setup() {\n    getWindow()->setImePresentation(ImePresentation::System);\n}\n",
+                    "related": [
+                        "ImePresentation",
+                        "CoreEvents::imeComposition",
+                        "Window::setImeEnabled"
+                    ]
+                },
+                {
                     "name": "setIndependentFps",
                     "signatures": [
                         {
@@ -77495,6 +77732,32 @@ const TrussCAPI = {
                 "Image",
                 "saveScreenshot",
                 "Image::allocate"
+            ]
+        },
+        {
+            "name": "ImePresentation",
+            "desc": "System draws preedit with the OS; Inline requests app-drawn preedit.",
+            "keywords": [],
+            "values": [
+                {
+                    "name": "System",
+                    "value": 0,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Inline",
+                    "value": 1,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                }
+            ],
+            "desc_ja": "System は OS が未確定文字を描き、Inline はアプリ描画を指定する。",
+            "desc_ko": "System은 OS가 미확정 문자를 그리고 Inline은 앱 그리기를 요청한다.",
+            "related": [
+                "Window::setImePresentation"
             ]
         },
         {

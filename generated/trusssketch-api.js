@@ -5940,6 +5940,11 @@ const TrussSketchAPI = {
      "desc": "Called on an App just before hot reload replaces it."
     },
     {
+     "name": "imeComposition",
+     "type": "Event<ImeCompositionEventArgs>",
+     "desc": "Reports a full marked-text snapshot for this window."
+    },
+    {
      "name": "keyPressed",
      "type": "Event<KeyEventArgs>",
      "desc": "Fired when a key is pressed."
@@ -8016,6 +8021,55 @@ const TrussSketchAPI = {
      "name": "Grayscale",
      "snippet": "Grayscale",
      "return": "ImageType",
+     "desc": "= 1"
+    }
+   ]
+  },
+  {
+   "name": "ImeCompositionEventArgs",
+   "desc": "A full marked-text snapshot with Unicode scalar offsets.",
+   "properties": [
+    {
+     "name": "caret",
+     "type": "size_t",
+     "desc": "Caret offset in Unicode scalars, between zero and text.size()."
+    },
+    {
+     "name": "consumed",
+     "type": "bool",
+     "desc": "Set true to stop delivery to lower priority listeners."
+    },
+    {
+     "name": "segments",
+     "type": "std::vector<Segment>",
+     "desc": "Available marked-text style ranges; may be empty."
+    },
+    {
+     "name": "selection",
+     "type": "Range",
+     "desc": "Half-open target selection; otherwise an empty range at the caret."
+    },
+    {
+     "name": "text",
+     "type": "std::u32string",
+     "desc": "The full uncommitted UTF-32 text; empty clears composition."
+    }
+   ]
+  },
+  {
+   "name": "ImePresentation",
+   "desc": "System draws preedit with the OS; Inline requests app-drawn preedit.",
+   "static_methods": [
+    {
+     "name": "System",
+     "snippet": "System",
+     "return": "ImePresentation",
+     "desc": "= 0"
+    },
+    {
+     "name": "Inline",
+     "snippet": "Inline",
+     "return": "ImePresentation",
      "desc": "= 1"
     }
    ]
@@ -19783,6 +19837,24 @@ const TrussSketchAPI = {
      "snippet": "setFullscreen(${1:full})",
      "return": "void",
      "desc": "Sets this window's fullscreen mode."
+    },
+    {
+     "name": "setImeCaretRect",
+     "snippet": "setImeCaretRect(${1:rect})",
+     "return": "void",
+     "desc": "Positions composition and candidates at this window’s caret line."
+    },
+    {
+     "name": "setImeEnabled",
+     "snippet": "setImeEnabled(${1:enabled})",
+     "return": "void",
+     "desc": "Enables IME for this window; enabled by default."
+    },
+    {
+     "name": "setImePresentation",
+     "snippet": "setImePresentation(${1:presentation})",
+     "return": "void",
+     "desc": "Chooses OS or application drawing of marked text for this window."
     },
     {
      "name": "setIndependentFps",
