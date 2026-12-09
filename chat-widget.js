@@ -24,80 +24,96 @@
 
   // --- styles (scoped under .cw- prefixes; safe to drop on any page) ----------
   var css = `
+    .cw-bubble, .cw-panel, .cw-panel *, .cw-panel *::before, .cw-panel *::after { box-sizing: border-box; margin: 0; padding: 0; }
     .cw-bubble {
-      position: fixed; right: 22px; bottom: 22px; width: 52px; height: 52px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--color-primary,#6366f1), var(--color-accent,#22d3ee));
-      display: none; align-items: center; justify-content: center; cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.5); z-index: 9998; border: none; transition: transform 0.15s;
+      position: fixed; right: 22px; bottom: 22px; z-index: 9998; display: none; align-items: center; gap: 9px;
+      height: 46px; padding: 0 20px 0 16px; border-radius: 23px; cursor: pointer; border: 0;
+      background: var(--color-primary,#f7cb64); color: var(--on-primary,#1a1400); font: 600 0.9rem/1 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif);
+      letter-spacing: 0; box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
     }
-    .cw-bubble:hover { transform: translateY(-2px); }
-    .cw-bubble svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2; }
-    .cw-bubble.show { display: flex; }
+    .cw-bubble.show { display: inline-flex; }
+    .cw-bubble:hover { background: var(--color-primary-light,#f9da88); }
+    .cw-bubble:active { background: var(--color-primary-dark,#e0a92e); }
+    .cw-bubble svg { width: 19px; height: 19px; fill: none; stroke: var(--on-primary,#1a1400); stroke-width: 2; }
 
     .cw-panel {
-      position: fixed; right: 22px; bottom: 22px; width: 546px; max-width: calc(100vw - 24px);
-      height: 560px; max-height: calc(100vh - 44px);
-      background: var(--color-bg-card,#16161a); border: 1px solid var(--color-border,#27272a); border-radius: 14px;
-      display: none; flex-direction: column; overflow: hidden; z-index: 9999;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
-      font-family: var(--font-sans,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif);
-      color: var(--color-text,#e8e8ed);
+      position: fixed; right: 22px; bottom: 22px; z-index: 9999; display: none; flex-direction: column; overflow: hidden;
+      width: 546px; max-width: calc(100vw - 24px); height: 600px; max-height: calc(100vh - 44px);
+      background: var(--color-bg,#182e4f); color: var(--color-text,#ebf2fa); border: 1px solid var(--ui-line,#486998); border-radius: 14px;
+      font-family: var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); line-height: 1.6; box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
     }
     .cw-panel.open { display: flex; }
-    .cw-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--color-border,#27272a); background: var(--color-bg-alt,#111113); }
-    .cw-head .cw-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent,#22d3ee); }
-    .cw-head .cw-title { font-size: 14px; font-weight: 600; }
-    .cw-head .cw-sub { font-size: 11px; color: var(--color-text-muted,#8b8b93); }
-    .cw-head .cw-act { background: none; border: 1px solid var(--color-border,#27272a); border-radius: 6px; color: var(--color-text-muted,#8b8b93); cursor: pointer; font-size: 11px; padding: 3px 8px; }
-    .cw-head .cw-act:hover { color: var(--color-text,#e8e8ed); border-color: var(--color-text-muted,#8b8b93); }
+    .cw-head { display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; height: 50px; flex: none; border-bottom: 1px solid var(--ui-line,#486998); }
+    .cw-head .cw-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary,#f7cb64); }
+    .cw-head .cw-title { font: 600 0.92rem/1 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); letter-spacing: 0; text-transform: none; margin-left: 0; }
+    .cw-head .cw-beta { font: 500 0.66rem/1 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); letter-spacing: 0.06em; color: var(--color-text-subtle,#8099bb); border: 1px solid var(--ui-line,#486998); border-radius: 9px; padding: 3px 7px; }
+    .cw-head .cw-act, .cw-head .cw-x { background: none; border: 0; cursor: pointer; color: var(--color-text-muted,#a8bbd3); border-radius: 6px; }
+    .cw-head .cw-act { font: 500 0.78rem/1 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); letter-spacing: 0; text-transform: none; padding: 7px 9px; }
+    .cw-head .cw-x { font: 500 1.15rem/1 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 8px; }
+    .cw-head .cw-act:hover, .cw-head .cw-x:hover { color: var(--color-text,#ebf2fa); background: var(--ui-hover,color-mix(in srgb, #182e4f 91%, #ebf2fa)); }
     .cw-head .cw-copy { margin-left: auto; }
-    .cw-head .cw-x { background: none; border: none; color: var(--color-text-muted,#8b8b93); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 2px; }
-    .cw-head .cw-x:hover { color: var(--color-text,#e8e8ed); }
 
-    .cw-msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .cw-msgs::-webkit-scrollbar { width: 7px; }
-    .cw-msgs::-webkit-scrollbar-thumb { background: var(--color-border,#27272a); border-radius: 4px; }
+    .cw-msgs { flex: 1; overflow-y: auto; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: var(--ui-line,#486998) transparent; }
+    .cw-note { align-self: stretch; margin: auto 0 0; white-space: pre-line; text-align: center; color: var(--color-text-subtle,#8099bb);
+      font-size: 0.72rem; line-height: 1.6; padding: 0 8px; border: 0; border-radius: 0; background: none; }
+    .cw-msg { font-size: 0.92rem; line-height: 1.7; max-width: 92%; overflow-wrap: anywhere; }
+    .cw-msg.user { align-self: flex-end; max-width: 82%; padding: 9px 14px; border: 0; border-radius: 16px 16px 4px 16px; background: var(--color-primary,#f7cb64); color: var(--on-primary,#1a1400); }
+    .cw-msg.bot { align-self: flex-start; max-width: 100%; position: relative; padding-left: 34px; }
+    .cw-msg.bot::before { content: ''; position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--ui-inset,#0f1f36); border: 1px solid var(--ui-line,#486998); }
+    .cw-msg.bot::after { content: ''; position: absolute; left: 7px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary,#f7cb64); }
+    .cw-msg.bot a { color: var(--ui-accent-text,#f9da88); text-decoration: underline; text-underline-offset: 3px; }
+    .cw-msg.bot a:hover { color: var(--color-text,#ebf2fa); }
+    .cw-msg.bot code { font: 400 0.86em var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); color: var(--color-accent,#8fd3ff); }
+    .cw-pre { position: relative; margin: 10px 0; }
+    .cw-msg.bot pre { margin: 0; padding: 12px 14px; overflow-x: auto; background: var(--color-bg-code,#0e1c31); color: var(--code-text,#ebf2fa);
+      border: 1px solid transparent; border-radius: 8px; font: 400 0.8rem/1.7 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); }
+    .cw-pre .cw-codecopy { position: absolute; top: 7px; right: 7px; opacity: 0; cursor: pointer; padding: 5px 9px; border-radius: 8px;
+      background: var(--color-bg,#182e4f); color: var(--color-text-muted,#a8bbd3); border: 1px solid var(--ui-line,#486998); font: 500 0.68rem/1 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); }
+    .cw-pre:hover .cw-codecopy, .cw-pre .cw-codecopy:focus-visible { opacity: 1; }
+    .cw-pre .cw-codecopy:hover { color: var(--color-text,#ebf2fa); background: var(--ui-hover,color-mix(in srgb, #182e4f 91%, #ebf2fa)); }
+    .cw-msg.bot .code-keyword { color: var(--code-kw,#f9da88); }
+    .cw-msg.bot .code-function { color: var(--code-fn,#8fd3ff); }
+    .cw-msg.bot .code-number { color: var(--code-num,#ffb38a); }
+    .cw-msg.bot .code-string { color: var(--code-str,#8fe0b0); }
+    .cw-msg.bot .code-comment { color: var(--code-com,#8099bb); }
+    .cw-msg.bot .code-preprocessor { color: var(--code-pre,#d6b4ff); }
 
-    .cw-note { align-self: center; margin: auto 24px; white-space: pre-line; text-align: center; color: var(--color-text-muted,#8b8b93); font-size: 13px; line-height: 1.7; padding: 10px 16px; background: var(--color-bg-card,#16161a); border: 1px solid var(--color-border,#27272a); border-radius: 10px; }
-    .cw-msg { font-size: 13.5px; line-height: 1.6; max-width: 92%; }
-    .cw-msg.user { align-self: flex-end; background: var(--color-primary,#6366f1); color: #fff; padding: 8px 12px; border-radius: 12px 12px 2px 12px; }
-    .cw-msg.bot { align-self: flex-start; color: var(--color-text,#e8e8ed); }
-    .cw-msg.bot pre { background: var(--color-bg,#0a0a0b); border: 1px solid var(--color-border,#27272a); border-radius: 7px; padding: 8px 10px; margin: 6px 0; overflow-x: auto; font-family: var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); font-size: 12px; }
-    .cw-pre { position: relative; }
-    .cw-pre .cw-codecopy { position: absolute; top: 10px; right: 8px; background: var(--color-bg-card,#16161a); border: 1px solid var(--color-border,#27272a); border-radius: 5px; color: var(--color-text-muted,#8b8b93); cursor: pointer; font-size: 10px; padding: 2px 7px; opacity: 0.6; transition: opacity 0.12s; }
-    .cw-pre:hover .cw-codecopy { opacity: 1; }
-    .cw-pre .cw-codecopy:hover { color: var(--color-text,#e8e8ed); border-color: var(--color-text-muted,#8b8b93); }
-    .cw-msg.bot code { font-family: var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); font-size: 12px; }
-    .cw-msg.bot a { color: var(--color-accent,#22d3ee); text-decoration: none; }
-    .cw-msg.bot a:hover { text-decoration: underline; }
-    .cw-msg .cw-reflinks { margin-top: 8px; font-size: 12px; color: var(--color-text-muted,#8b8b93); }
-    .cw-msg .cw-reflinks a { color: var(--color-accent,#22d3ee); text-decoration: none; }
-    .cw-msg .cw-reflinks a:hover { text-decoration: underline; }
-    .cw-msg .cw-research { margin-bottom: 8px; }
-    .cw-msg .cw-research .cw-rs-msg { color: var(--color-text,#e8e8ed); }
-    .cw-msg .cw-research .cw-rs-status { margin-top: 2px; font-size: 12px; color: var(--color-text-muted,#8b8b93); }
-    .cw-msg .cw-sources { margin-top: 8px; font-size: 11px; color: var(--color-text-muted,#8b8b93); }
-    .cw-msg .cw-sources summary { cursor: pointer; user-select: none; }
-    .cw-msg .cw-sources .cw-src { padding: 2px 0; }
-    .cw-msg .cw-sources .cw-tag { color: var(--color-accent,#22d3ee); }
+    .cw-msg .cw-research { margin-bottom: 10px; padding-left: 10px; border-left: 1px solid var(--ui-line,#486998); }
+    .cw-msg .cw-research .cw-rs-msg { color: var(--color-text-muted,#a8bbd3); }
+    .cw-msg .cw-research .cw-rs-status { margin-top: 2px; font: 400 0.74rem/1.6 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); color: var(--color-text-subtle,#8099bb); }
+    .cw-msg .cw-reflinks { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ui-line,#486998); font-size: 0.8rem; color: var(--color-text-muted,#a8bbd3); }
+    .cw-msg .cw-sources { margin-top: 8px; font: 400 0.72rem/1.7 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); color: var(--color-text-subtle,#8099bb); }
+    .cw-msg .cw-sources summary { cursor: pointer; user-select: none; letter-spacing: 0.08em; text-transform: uppercase; }
+    .cw-msg .cw-sources summary:hover { color: var(--color-text,#ebf2fa); }
+    .cw-msg .cw-sources .cw-src { padding: 3px 0; border-top: 1px solid var(--ui-line,#486998); }
+    .cw-msg .cw-sources .cw-src:first-of-type { margin-top: 6px; }
+    .cw-msg .cw-sources .cw-tag { color: var(--color-accent,#8fd3ff); }
 
-    .cw-inp { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--color-border,#27272a); }
-    .cw-inp textarea {
-      flex: 1; resize: none; height: 38px; max-height: 110px; background: var(--color-bg,#0a0a0b); color: var(--color-text,#e8e8ed);
-      border: 1px solid var(--color-border,#27272a); border-radius: 9px; padding: 9px 11px;
-      font-family: var(--font-sans,-apple-system,sans-serif); font-size: 13px; outline: none;
-    }
-    .cw-inp textarea:focus { border-color: var(--color-primary,#6366f1); }
+    .cw-hello { margin: 6px 0 0 34px; }
+    .cw-hello p { font-size: 0.82rem; color: var(--color-text-muted,#a8bbd3); margin-bottom: 8px; }
+    .cw-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cw-chip { cursor: pointer; padding: 8px 13px; border-radius: 16px; background: none; color: var(--color-text,#ebf2fa);
+      border: 1px solid var(--ui-line,#486998); font: 400 0.84rem/1.3 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); text-align: left; }
+    .cw-chip:hover { border-color: var(--color-primary,#f7cb64); color: var(--ui-accent-text,#f9da88); }
+    .cw-inp { display: flex; align-items: flex-end; gap: 8px; padding: 12px; flex: none; border-top: 0; }
+    .cw-inp textarea { flex: 1; min-width: 0; resize: none; height: 44px; max-height: 110px; overflow-y: hidden; padding: 11px 16px; outline: none; border-radius: 22px;
+      background: var(--ui-inset,#0f1f36); color: var(--color-text,#ebf2fa); border: 1px solid var(--ui-line,#486998); font: 400 0.92rem/1.5 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); }
+    .cw-inp textarea::placeholder { color: var(--color-text-subtle,#8099bb); }
+    .cw-inp textarea:focus { border-color: var(--color-primary,#f7cb64); }
     /* iOS Safari zooms into focused fields under 16px; touch screens only. */
     @media (pointer: coarse) { .cw-inp textarea { font-size: 16px; } }
-    .cw-inp button { background: var(--color-primary,#6366f1); color: #fff; border: none; border-radius: 9px; padding: 0 14px; cursor: pointer; font-size: 13px; font-weight: 600; }
-    .cw-inp button:disabled { opacity: 0.5; cursor: default; }
-    .cw-blink::after { content: '▍'; color: var(--color-text-muted,#8b8b93); animation: cw-blink 1s step-end infinite; }
+    .cw-inp button { width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+      background: var(--color-primary,#f7cb64); color: var(--on-primary,#1a1400); font: 500 0.82rem/1 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); }
+    .cw-inp button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .cw-inp button:hover { background: var(--color-primary-light,#f9da88); }
+    .cw-inp button:disabled { opacity: 0.7; cursor: default; }
+    .cw-blink::after { content: ''; display: inline-block; width: 0.5em; height: 1em; margin-left: 2px; vertical-align: -0.15em;
+      background: var(--ui-accent-text,#f9da88); animation: cw-blink 1s step-end infinite; }
     @keyframes cw-blink { 50% { opacity: 0; } }
 
-    /* Mobile: full-screen overlay instead of a floating panel (no overflow, room for the keyboard). */
+    /* Mobile: full-screen overlay with room for the keyboard. */
     @media (max-width: 480px) {
-      .cw-panel { top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; max-width: none; max-height: none; border: none; border-radius: 0; }
+      .cw-panel { inset: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
       .cw-bubble { right: 16px; bottom: 16px; }
     }
   `;
@@ -109,20 +125,21 @@
   var root = document.createElement('div');
   root.innerHTML = `
     <button class="cw-bubble" aria-label="Open TrussC assistant">
-      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Ask AI
     </button>
     <div class="cw-panel">
       <div class="cw-head">
         <span class="cw-dot"></span>
-        <div class="cw-title">TrussC Guide (beta)</div>
+        <div class="cw-title">TrussC Guide</div>
+        <span class="cw-beta">beta</span>
         <button class="cw-act cw-copy" aria-label="Copy conversation" title="Copy conversation">copy</button>
         <button class="cw-act cw-clear" aria-label="Clear conversation" title="Clear conversation">clear</button>
         <button class="cw-x" aria-label="Close">×</button>
       </div>
       <div class="cw-msgs"></div>
       <div class="cw-inp">
-        <textarea class="cw-q" placeholder="Ask about TrussC… (e.g. how do I draw a curve?)" rows="1"></textarea>
-        <button class="cw-send">Send</button>
+        <textarea class="cw-q" placeholder="Ask me anything…" rows="1"></textarea>
+        <button class="cw-send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
     </div>
   `;
@@ -146,28 +163,34 @@
   })();
   var I18N = {
     en: {
-      greeting: 'Got a question?',
-      placeholder: 'e.g. "How do I draw a curve?" "Any shader examples?"',
+      greeting: 'Hi! Got a question about TrussC?',
+      placeholder: 'Ask me anything…',
+      suggestions: 'Try one of these:',
+      chips: ['How do I draw a curve?', 'Any shader examples?', "I'm coming from openFrameworks"],
       more: 'See also: ',
       sources: 'sources',
       research: function (q) { return 'Searching again for \u201C' + q + '\u201D\u2026'; },
-      privacy: '\uD83D\uDD12 Questions and answers are kept for 6 months to improve the docs.\nYour IP address itself is never stored, only a value derived from it.',
+      privacy: 'Questions and answers are kept for 6 months to improve the docs.\nYour IP address itself is never stored, only a value derived from it.',
     },
     ja: {
       greeting: '質問ある？',
-      placeholder: '例:「曲線の書き方は？」「シェーダのサンプルある？」',
+      placeholder: 'なんでも聞いて',
+      suggestions: 'たとえばこんな質問:',
+      chips: ['曲線の書き方は？', 'シェーダのサンプルある？', 'openFrameworks から来ました'],
       more: '詳しくは: ',
       sources: '出典',
       research: function (q) { return '\u300C' + q + '\u300Dで再検索中\u2026'; },
-      privacy: '\uD83D\uDD12 質問と回答は改善のため6か月保存します\nIPアドレスそのものは保存せず、そこから作った値だけを残します',
+      privacy: '質問と回答は改善のため6か月保存します\nIPアドレスそのものは保存せず、そこから作った値だけを残します',
     },
     ko: {
       greeting: '질문 있어?',
-      placeholder: '예: "곡선은 어떻게 그리나요?" "셰이더 예제 있어요?"',
+      placeholder: '뭐든 물어봐',
+      suggestions: '이런 질문은 어때요?',
+      chips: ['곡선은 어떻게 그리나요?', '셰이더 예제 있어요?', 'openFrameworks에서 왔어요'],
       more: '자세히: ',
       sources: '출처',
       research: function (q) { return '"' + q + '"(으)로 다시 검색 중\u2026'; },
-      privacy: '\uD83D\uDD12 질문과 답변은 개선을 위해 6개월간 보관합니다\nIP 주소 자체는 저장하지 않고, 그로부터 만든 값만 남깁니다',
+      privacy: '질문과 답변은 개선을 위해 6개월간 보관합니다\nIP 주소 자체는 저장하지 않고, 그로부터 만든 값만 남깁니다',
     },
   };
   var STR = I18N[LANG];
@@ -223,7 +246,7 @@
     } else {
       var b = addBot(GREETING);
       var blink = b.el.querySelector('.cw-blink'); if (blink) blink.classList.remove('cw-blink');
-      showNote();
+      showWelcome();
     }
   }
   function closePanel() { panel.classList.remove('open'); if (online) bubble.classList.add('show'); }
@@ -232,9 +255,10 @@
     pinned = [];
     convId = newId();   // a fresh thread
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    hideNote();
     msgs.innerHTML = '';
     var b = addBot(GREETING); var bl = b.el.querySelector('.cw-blink'); if (bl) bl.classList.remove('cw-blink');
-    showNote();
+    showWelcome();
     qEl.focus();
   }
   function copyText(text, btn) {
@@ -255,18 +279,30 @@
   root.querySelector('.cw-copy').addEventListener('click', function (e) { copyConvo(e.currentTarget); });
   // Per-code-block copy (event delegation — bubbles survive innerHTML rebuilds during streaming).
   msgs.addEventListener('click', function (e) {
+    var chip = e.target && e.target.closest ? e.target.closest('.cw-chip') : null;
+    if (chip) { qEl.value = chip.textContent; send(); return; }
     var btn = e.target && e.target.closest ? e.target.closest('.cw-codecopy') : null;
     if (!btn) return;
     var pre = btn.parentNode.querySelector('pre');
     if (pre) copyText(pre.textContent, btn);
   });
 
+  // Light C++ coloring: escape first, then wrap recognized tokens only.
+  var KW = 'void int unsigned float double bool char const auto for while if else return struct class enum public private override static using namespace new delete true false nullptr this break continue'.split(' ');
+  function paint(src) {
+    return esc(src).replace(/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(&\w+;)|(^[ \t]*#\w+)|\b(\d[\d.]*f?)\b|\b([A-Za-z_]\w*)(?=\()|\b([A-Za-z_]\w*)\b/gm,
+      function (m, com, str, entity, pre, num, fn) {
+        var kind = entity ? '' : com ? 'comment' : str ? 'string' : pre ? 'preprocessor' : num ? 'number' : KW.indexOf(m) !== -1 ? 'keyword' : fn ? 'function' : '';
+        return kind ? '<span class="code-' + kind + '">' + m + '</span>' : m;
+      });
+  }
+
   // --- rendering: escape, then ```code``` → <pre>, links, inline `code`, <br> --
   function render(text) {
     var parts = String(text).split(/```/);
     return parts.map(function (p, i) {
       return i % 2
-        ? '<div class="cw-pre"><button class="cw-codecopy" type="button">copy</button><pre>' + esc(p.replace(/^[a-zA-Z]*\n/, '')) + '</pre></div>'
+        ? '<div class="cw-pre"><button class="cw-codecopy" type="button">copy</button><pre>' + paint(p.replace(/^[a-zA-Z]*\n/, '')) + '</pre></div>'
         : esc(p)
             .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
             .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -287,6 +323,17 @@
   // Privacy notice, centered in the empty area before a conversation starts;
   // removed once the user sends their first message.
   var noteEl = null;
+  function showWelcome() {
+    var hello = document.createElement('div'); hello.className = 'cw-hello';
+    var label = document.createElement('p'); label.textContent = STR.suggestions;
+    var chips = document.createElement('div'); chips.className = 'cw-chips';
+    STR.chips.forEach(function (text) {
+      var chip = document.createElement('button'); chip.className = 'cw-chip'; chip.type = 'button'; chip.textContent = text;
+      chips.appendChild(chip);
+    });
+    hello.appendChild(label); hello.appendChild(chips); msgs.appendChild(hello);
+    showNote();
+  }
   function showNote() {
     if (noteEl) return;
     noteEl = document.createElement('div'); noteEl.className = 'cw-note'; noteEl.textContent = STR.privacy;
@@ -312,7 +359,7 @@
     }
     if (!msg && !qs.length) return null;
     return (msg ? '<div class="cw-rs-msg">' + esc(msg) + '</div>' : '') +
-      (qs.length ? '<div class="cw-rs-status">\uD83D\uDD0E ' + esc(STR.research(qs.join(' / '))) + '</div>' : '');
+      (qs.length ? '<div class="cw-rs-status">› ' + esc(STR.research(qs.join(' / '))) + '</div>' : '');
   }
   function researchHtml(parts) {
     return parts.length ? '<div class="cw-research">' + parts.join('') + '</div>' : '';
@@ -325,7 +372,8 @@
     // Whatever the server sends, the controls come back in `finally`.
     try {
       hideNote();
-      qEl.value = ''; qEl.style.height = '38px';   // clear input + collapse back to one row
+      var hello = msgs.querySelector('.cw-hello'); if (hello) hello.remove();
+      qEl.value = ''; qEl.style.height = '44px';   // clear input + collapse back to one row
       addUser(q);
       var bot = addBot('');
       var srcs = null, links = null, rounds = [], rsHtml = '';
@@ -415,7 +463,9 @@
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); }
   });
   qEl.addEventListener('input', function (e) {
-    e.target.style.height = '38px';
+    e.target.style.height = '44px';
     e.target.style.height = Math.min(110, e.target.scrollHeight) + 'px';
+    // Show a scrollbar only once the text outgrows the max height.
+    e.target.style.overflowY = e.target.scrollHeight > 110 ? 'auto' : 'hidden';
   });
 })();
