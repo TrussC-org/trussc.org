@@ -176,7 +176,7 @@
       greeting: '質問ある？',
       placeholder: 'なんでも聞いて',
       suggestions: 'たとえばこんな質問:',
-      chips: ['曲線の書き方は？', 'シェーダのサンプルある？', 'openFrameworks から来ました'],
+      chips: ['曲線の書き方は？', 'シェーダのサンプルある？', 'openFrameworks から来たよ'],
       more: '詳しくは: ',
       sources: '出典',
       research: function (q) { return '\u300C' + q + '\u300Dで再検索中\u2026'; },
@@ -301,8 +301,13 @@
   function render(text) {
     var parts = String(text).split(/```/);
     return parts.map(function (p, i) {
+      // Newlines next to a code block would become <br>s on top of its margin.
+      if (!(i % 2)) {
+        if (i > 0) p = p.replace(/^\n+/, '');
+        if (i < parts.length - 1) p = p.replace(/\n+$/, '');
+      }
       return i % 2
-        ? '<div class="cw-pre"><button class="cw-codecopy" type="button">copy</button><pre>' + paint(p.replace(/^[a-zA-Z]*\n/, '')) + '</pre></div>'
+        ? '<div class="cw-pre"><button class="cw-codecopy" type="button">copy</button><pre>' + paint(p.replace(/^[a-zA-Z]*\n/, '').replace(/\n$/, '')) + '</pre></div>'
         : esc(p)
             .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
             .replace(/`([^`]+)`/g, '<code>$1</code>')
