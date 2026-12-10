@@ -1,493 +1,106 @@
-/* ===================================
-   Addons Page - Specific Styles
-   =================================== */
+/* Addons parts list. Tokens, nav and components come from /style.css. */
+:focus-visible { outline: 1px solid var(--color-text); outline-offset: 3px; }
+.field input:focus-visible { outline: 1px solid var(--color-text); outline-offset: 3px; }
 
-/* Hero */
-.addons-hero {
-    padding: calc(80px + var(--space-3xl)) 0 var(--space-2xl);
-    background: var(--color-bg);
-    text-align: center;
+.addons-main { padding-top: 112px; padding-bottom: 80px; }
+.addons-sheet { border: 1px solid var(--color-text); background: var(--color-bg); }
+.addons-heading { position: relative; padding: 28px 24px 24px; border-bottom: 1px solid var(--ui-line); }
+.addons-heading h1 { font-size: 2rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; margin-bottom: 10px; }
+.addons-intro { color: var(--color-text-muted); font-size: 0.9rem; }
+.tick { position: absolute; padding: 0 6px; background: var(--color-bg); color: var(--color-text-muted);
+    font: 500 0.6875rem/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.addons-count { top: -6px; left: 18px; }
+.addons-updated { top: -6px; right: 18px; }
+
+.addons-controls { display: grid; gap: 10px; padding: 20px 24px; border-bottom: 1px solid var(--color-text); }
+.addons-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.addons-search-field { flex: 1 1 360px; min-width: 0; }
+.addons-filter-row { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.addons-filter-label { flex: 0 0 72px; font: 500 0.6875rem/1.5 var(--font-mono); letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--color-text-subtle); }
+.addons-toolbar .addons-filter-label { flex-basis: auto; }
+.addons-controls .seg { min-width: 0; font-size: 0.75rem; row-gap: 4px; }
+.addons-controls .seg > button { border-radius: 0; }
+
+/* A parts list: one frame, hairlines between the cells, packed tight.
+   Addons with a picture take a double cell, so sizes mix. */
+.addons-results { padding: 0; overflow: hidden; }
+.addons-status, .addons-empty { margin: 0 24px; }
+.addons-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; align-items: stretch; }
+.addon-card { position: relative; min-width: 0; display: flex; flex-direction: column; }
+/* cell lines are drawn last, above the hover fill of the next cell */
+.addon-card::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: 1px 0 0 var(--color-text), 0 1px 0 var(--color-text); }
+.addon-card.has-shot { grid-column: span 2; }
+.addon-card.has-shot:not(.expanded) { flex-direction: row; }
+.addon-card.has-shot:not(.expanded) .addon-thumb { flex: 0 0 50%; }
+.addon-card.has-shot .addon-details { flex-basis: 100%; }
+.addon-card:hover { background: var(--ui-hover); }
+.addon-body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; min-width: 0; }
+.addon-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 20px; font: 500 0.6875rem/1.4 var(--font-mono); letter-spacing: 0.08em; color: var(--color-text-subtle); }
+.addon-stars { color: var(--ui-accent-text); font-size: 1rem; font-weight: 600; line-height: 1; letter-spacing: 0; white-space: nowrap; }
+.addon-stars > span { font-size: 1.15em; }
+.addon-name { font: 500 1rem/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.addon-owner { display: block; color: var(--color-text-subtle); font-size: 0.75rem; font-weight: 400; }
+.addon-labels, .addon-meta, .addon-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.addon-card .label { display: inline-block; font-size: 0.6875rem; line-height: 1.3; padding: 4px 6px; overflow-wrap: anywhere; }
+.addon-category, .addon-bundled { text-transform: uppercase; }
+.addon-description { color: var(--color-text-muted); font-size: 0.875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.addon-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    margin-top: auto; padding-top: 6px; }
+.addon-actions { display: flex; gap: 6px; margin-left: auto; }
+.addon-card .btn-icon { flex-shrink: 0; background: var(--color-bg); }
+.addon-card .btn-icon:hover { background: var(--ui-hover); border-color: var(--color-text); }
+.addon-card .btn-icon:active { background: var(--ui-press); }
+.addon-card.expanded .addon-toggle-details svg { transform: rotate(180deg); }
+.addon-thumb { padding: 14px 0 14px 16px; min-width: 0; }
+.addon-thumb img { display: block; width: 100%; height: 100%; min-height: 150px; max-height: 240px; object-fit: contain; background: var(--ui-inset); }
+.addon-card.expanded .addon-thumb { padding: 14px 16px 0; }
+.addon-card.expanded .addon-thumb img { height: auto; aspect-ratio: 2 / 1; }
+
+.addon-details { padding: 0 16px; border-top: 1px solid var(--ui-line); }
+.addon-detail-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; }
+.addon-detail-row + .addon-detail-row { border-top: 1px solid var(--ui-line); }
+.addon-detail-key { font: 500 0.6875rem/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.addon-detail-val { min-width: 0; color: var(--color-text-muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.addon-deplist { font-family: var(--font-mono); }
+.addon-deplist li + li { margin-top: 6px; }
+.addon-deplist a { text-decoration: underline; text-underline-offset: 3px; }
+.addon-deplist a:hover { color: var(--color-text); }
+.addons-status { padding: 28px 0; color: var(--color-text-muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.addons-status p + p { margin-top: 8px; }
+.addons-status .btn { margin-top: 16px; }
+.addons-error-detail { font: 400 0.75rem/1.6 var(--font-mono); color: var(--color-text-subtle); }
+.addons-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px 0;
+    font-size: 0.9rem; color: var(--color-text-muted); }
+
+@media (max-width: 1099px) {
+    .addons-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-
-.addons-hero-label {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--color-accent);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    margin-bottom: var(--space-lg);
+@media (max-width: 799px) {
+    .addons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-.addons-hero-title {
-    font-size: clamp(2rem, 6vw, 3.5rem);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    margin-bottom: var(--space-lg);
+@media (max-width: 640px) {
+    .container { padding-left: 16px; padding-right: 16px; }
+    .nav-in { padding-left: 16px; padding-right: 16px; }
+    .addons-main { padding-top: 88px; padding-bottom: 48px; }
+    .addons-heading { padding: 24px 16px 28px; }
+    .addons-count { left: 10px; }
+    .addons-updated { top: auto; bottom: -6px; left: 10px; right: auto; font-size: 0.6875rem; letter-spacing: 0; }
+    .addons-controls { padding: 22px 16px 14px; gap: 8px; }
+    .addons-toolbar { flex-direction: column; align-items: stretch; gap: 12px; }
+    .addons-search-field { flex: auto; width: 100%; }
+    .addons-search-field input { font-size: 0.8125rem; }
+    .addons-filter-row { align-items: center; gap: 10px; }
+    .addons-filter-label, .addons-toolbar .addons-filter-label { flex: 0 0 66px; }
+    .addons-controls .seg { flex: 1; flex-wrap: nowrap; overflow-x: auto; padding: 4px; scrollbar-width: thin;
+        scrollbar-color: var(--ui-line) var(--color-bg); }
+    .addons-controls .seg > button { flex-shrink: 0; }
 }
-
-.addons-hero-accent {
-    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.addons-hero-description {
-    font-size: 1.1rem;
-    color: var(--color-text-muted);
-    line-height: 1.7;
-    max-width: 640px;
-    margin: 0 auto;
-}
-
-/* Filter bar */
-.addons-section {
-    padding-top: var(--space-xl);
-    padding-bottom: var(--space-4xl);
-    background: var(--color-bg);
-}
-
-.addons-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-md);
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--space-md);
-}
-
-.addons-search {
-    flex: 1 1 280px;
-    min-width: 0;
-    font-family: var(--font-sans);
-    font-size: 0.95rem;
-    padding: var(--space-md) var(--space-lg);
-    background: var(--color-bg-card);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    transition: border-color var(--transition-fast);
-}
-
-.addons-search:focus {
-    outline: none;
-    border-color: var(--color-primary);
-}
-
-.addons-filter-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    flex-wrap: wrap;
-}
-
-.addons-filter-label {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-text-subtle);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    min-width: 70px;
-}
-
-.addons-filter-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
-}
-
-.addons-filter-btn {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    padding: 4px 10px;
-    background: var(--color-bg-card);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    transition: all var(--transition-fast);
-}
-
-.addons-filter-btn:hover {
-    color: var(--color-text);
-    border-color: var(--color-border-light);
-}
-
-.addons-filter-btn.active {
-    color: white;
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-}
-
-.addons-meta {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--color-text-subtle);
-}
-
-#addons-meta {
-    margin-bottom: var(--space-lg);
-}
-
-/* Status messages */
-.addons-status {
-    text-align: center;
-    padding: var(--space-3xl) var(--space-lg);
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-}
-
-.addons-status.error {
-    color: #f87171;
-}
-
-.addons-empty {
-    text-align: center;
-    padding: var(--space-3xl) var(--space-lg);
-    color: var(--color-text-subtle);
-    font-size: 0.95rem;
-}
-
-/* Grid — JS-driven masonry. Cards are absolutely positioned; column
-   assignment is sticky after initial layout so expanding a card pushes
-   the cards below in the same column down (instead of letting items
-   flow to the next column as native CSS multicol would). */
-:root {
-    --masonry-col-width: 200px;
-    --masonry-gap: 12px;
-}
-
-.addons-grid {
-    position: relative;
-}
-
-.addon-card {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    /* No `top` transition: JS retargets each ResizeObserver tick so
-       cards slide in lockstep with the expanding neighbour. CSS easing
-       on top would lag behind the live updates and look jittery.
-       transform is fair game — only used by :hover lift. */
-    transition: border-color var(--transition-fast),
-                box-shadow var(--transition-fast),
-                transform var(--transition-fast);
-}
-
-.addon-card:hover {
-    border-color: var(--color-primary);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-}
-
-/* Thumbnail — natural aspect ratio for wide images, capped at 2:1 (w:h)
-   so square/portrait screenshots don't take over the whole column. Taller
-   images are shown in full (letterboxed) inside the 2:1 area rather than
-   cropped. Uses CSS container queries to make max-height track the actual
-   column width (half width = 2:1). */
-.addon-thumb {
-    container-type: inline-size;
-    background: var(--color-bg-alt);
-    overflow: hidden;
-    position: relative;
-}
-
-.addon-thumb img {
-    width: 100%;
-    height: auto;
-    max-height: 50cqw;
-    object-fit: contain;
-    display: block;
-}
-
-/* Cards with a screenshot stand out subtly via a slightly stronger card
-   background — the screenshot itself does most of the work visually. */
-.addon-card.has-thumb {
-    background: var(--color-bg-card);
-}
-
-/* Body */
-.addon-body {
-    padding: var(--space-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-    flex: 1;
-}
-
-.addon-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-xs);
-    flex-wrap: wrap;
-}
-
-.addon-name {
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--color-text);
-    word-break: break-all;
-    line-height: 1.25;
-    margin: 0;
-}
-
-.addon-name .addon-owner {
-    color: var(--color-text-subtle);
-    font-weight: 400;
-    font-size: 0.78rem;
-}
-
-/* Category pill — small, neutral */
-.addon-category {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: 500;
-    padding: 1px 6px;
-    border-radius: var(--radius-sm);
-    color: var(--color-accent);
-    background: rgba(34, 211, 238, 0.1);
-    border: 1px solid rgba(34, 211, 238, 0.2);
-    white-space: nowrap;
-    letter-spacing: 0.02em;
-    text-transform: lowercase;
-}
-
-.addon-description {
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-    line-height: 1.5;
-    margin: 0;
-    /* Clip to 3 lines max */
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-/* Footer row: license + action icons */
-.addon-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xs);
-    margin-top: auto;
-    padding-top: var(--space-sm);
-}
-
-/* Left side of the footer: license + optional star pill */
-.addon-meta {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    min-width: 0;
-}
-
-.addon-license {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--color-text-subtle);
-    padding: 1px 6px;
-    background: var(--color-bg-alt);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-}
-
-/* Star pill — deliberately quiet; only the star glyph carries colour. */
-.addon-stars {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--color-text-subtle);
-    padding: 1px 6px;
-    background: var(--color-bg-alt);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    white-space: nowrap;
-}
-
-.addon-star-icon {
-    color: #e3b341;
-    font-size: 0.72rem;
-    line-height: 1;
-}
-
-.addon-actions {
-    display: flex;
-    gap: 4px;
-}
-
-/* Icon-only buttons */
-.addon-iconbtn {
-    width: 26px;
-    height: 26px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
-    background: transparent;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    text-decoration: none;
-    transition: all var(--transition-fast);
-}
-
-.addon-iconbtn:hover {
-    color: var(--color-text);
-    border-color: var(--color-border-light);
-    background: var(--color-bg-alt);
-}
-
-.addon-iconbtn-primary {
-    color: var(--color-text);
-    border-color: var(--color-primary);
-    background: rgba(99, 102, 241, 0.1);
-}
-
-.addon-iconbtn-primary:hover {
-    background: rgba(99, 102, 241, 0.2);
-    border-color: var(--color-primary-light);
-    color: white;
-}
-
-.addon-iconbtn svg {
-    width: 13px;
-    height: 13px;
-}
-
-.addon-toggle-details svg {
-    transition: transform var(--transition-fast);
-}
-
-.addon-card.expanded .addon-toggle-details svg {
-    transform: rotate(180deg);
-}
-
-/* Details (expanded panel) — key/value table-like.
-   Collapsed state animates max-height + padding + border for a smooth
-   reveal. The ResizeObserver in addons.js picks up the height change
-   and re-flows neighboring cards in the same column. */
-.addon-details {
-    max-height: 0;
-    padding: 0 var(--space-md);
-    border-top: 0 solid var(--color-border);
-    background: var(--color-bg-alt);
-    font-size: 0.78rem;
-    color: var(--color-text-muted);
-    line-height: 1.5;
-    overflow: hidden;
-    /* easeInOutQuint — slow start and end, fast middle. */
-    transition: max-height 0.36s cubic-bezier(0.83, 0, 0.17, 1),
-                padding-top 0.36s cubic-bezier(0.83, 0, 0.17, 1),
-                padding-bottom 0.36s cubic-bezier(0.83, 0, 0.17, 1),
-                border-top-width 0.36s cubic-bezier(0.83, 0, 0.17, 1);
-}
-
-.addon-card.expanded .addon-details {
-    max-height: 600px;
-    padding-top: var(--space-md);
-    padding-bottom: var(--space-md);
-    border-top-width: 1px;
-}
-
-.addon-detail-row {
-    display: grid;
-    grid-template-columns: 90px 1fr;
-    gap: var(--space-xs);
-    padding: 4px 0;
-    align-items: baseline;
-}
-
-.addon-detail-row + .addon-detail-row {
-    border-top: 1px solid var(--color-border);
-}
-
-.addon-detail-key {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--color-text);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.addon-detail-val {
-    font-size: 0.78rem;
-    color: var(--color-text-muted);
-    word-break: break-word;
-}
-
-.addon-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.addon-pill {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    color: var(--color-text-subtle);
-    padding: 1px 6px;
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-}
-
-.addon-deplist {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.addon-deplist li {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    padding: 2px 0;
-}
-
-.addon-deplist a {
-    color: var(--color-primary-light);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.addon-deplist a:hover {
-    color: var(--color-accent);
-}
-
-@media (max-width: 768px) {
-    .addons-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .addons-filter-group {
-        justify-content: flex-start;
-    }
-
-    :root {
-        --masonry-col-width: 160px;
-    }
-}
-
-@media (max-width: 480px) {
-    :root {
-        --masonry-col-width: 140px;
-    }
+@media (max-width: 519px) {
+    .addons-grid { grid-template-columns: minmax(0, 1fr); }
+    .addon-card.has-shot { grid-column: auto; }
+    .addon-card.has-shot:not(.expanded) { flex-direction: column; }
+    .addon-card.has-shot:not(.expanded) .addon-thumb { flex: none; padding: 14px 16px 0; }
+    .addon-thumb img { height: auto; aspect-ratio: 2 / 1; }
+    .addon-detail-row { grid-template-columns: 86px minmax(0, 1fr); gap: 12px; }
 }

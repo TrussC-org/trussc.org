@@ -4,201 +4,189 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Examples | TrussC</title>
-    <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="description" content="TrussC interactive examples running in WebAssembly. Try them in your browser.">
+    <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="examples.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="nav">
-        <div class="nav-container">
-            <a href="../index.html" class="nav-logo">
-                <!-- <span class="logo-text">TrussC</span> -->
-                <img src="../assets/images/logo-navigator.svg" alt="TrussC" class="logo-img">
-            </a>
-            <button class="nav-toggle" aria-label="Open menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul class="nav-links">
-                <li><a href="../reference/">Reference</a></li>
-                <li><a href="index.html" class="active">Examples</a></li>
-                <li><a href="../addons/">Addons</a></li>
-                <li><a href="../for-of-users.html">For oF Users</a></li>
-                <li><a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">Ask AI</a></li>
-                <li><a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="nav-cta" target="_blank" rel="noopener">Get Started</a></li>
-                <li class="lang-dropdown">
-                    <button class="nav-lang" onclick="this.parentElement.classList.toggle('open')"><img src="../assets/images/globe.svg" alt="" class="lang-icon"> ▾</button>
-                    <ul class="lang-menu">
-                        <li><a href="/" class="active">EN</a></li>
-                        <li><a href="/ja/">日本語</a></li>
-                        <li><a href="/ko/">한국어</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </nav>
+    <!-- nav:start -->
+    <nav class="nav"><div class="nav-in">
+        <a href="/" class="nav-logo"><img src="/assets/images/logo-navigator.svg" alt="TrussC"></a>
+        <button type="button" class="nav-menu-btn rule-btn" aria-expanded="false" aria-controls="nav-links" data-open="MENU" data-close="CLOSE">MENU</button>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="/reference/">Reference</a></li>
+            <li><a href="/examples/" aria-current="page">Examples</a></li>
+            <li><a href="/addons/">Addons</a></li>
+            <li><a href="/for-of-users.html">For oF Users</a></li>
+            <li><a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">Ask Gemini ↗</a></li>
+            <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor ↗</a></li>
+            <li><a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="nav-cta" target="_blank" rel="noopener">Get Started</a></li>
+        </ul>
+    </div></nav>
+    <!-- nav:end -->
 
-    <!-- Hero Section -->
-    <header class="examples-hero">
-        <div class="container">
-            <h1 class="examples-hero-title">Examples</h1>
-            <p class="examples-hero-description">
-                Interactive demos running in your browser via WebAssembly.<br>
-                Click any example to try it live.
-            </p>
-        </div>
-    </header>
+    <main class="container examples-page">
+        <header class="example-sheet examples-header">
+            <span class="example-tick tl" id="example-count" role="status">EXAMPLES</span>
+            <h1>Examples</h1>
+            <p>Every example runs in your browser. Pick one to try it and read its source.</p>
+            <label class="field">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+                <input id="search" type="search" placeholder="Search examples" aria-label="Search examples" aria-keyshortcuts="/" autocomplete="off">
+                <kbd aria-hidden="true">/</kbd>
+            </label>
+            <div class="categories" id="categories" role="group" aria-label="Example category"></div>
+        </header>
+        <div id="example-groups"></div>
+        <div class="examples-notice" id="notice" role="status"><p id="notice-text">Loading examples…</p><button class="btn btn-sm btn-ghost" id="clear-search" hidden>Clear search</button></div>
+        <noscript><p class="examples-notice">Enable JavaScript to browse the examples.</p></noscript>
+    </main>
 
-    <!-- Examples by Category -->
-    <section class="section">
-        <div class="container">
-            <div id="examples-container">
-                <div class="loading">Loading examples...</div>
-            </div>
+    <!-- footer:start -->
+    <footer class="footer"><div class="container footer-in">
+        <div><img src="/assets/images/logo-navigator.svg" alt="TrussC"><p>Post-OpenGL creative coding.</p>
+            <p class="footer-legal">&copy; 2026 TrussC. Released under the <a href="/license.html">MIT License</a>.</p></div>
+        <div class="footer-cols">
+            <div><h4>Resources</h4><ul>
+                <li><a href="https://github.com/TrussC-org/TrussC" target="_blank" rel="noopener">GitHub</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/wiki" target="_blank" rel="noopener">Documentation</a></li>
+                <li><a href="/examples/">Examples</a></li></ul></div>
+            <div><h4>Community</h4><ul>
+                <li><a href="https://discord.gg/7MRRny56VQ" target="_blank" rel="noopener">Discord</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/discussions" target="_blank" rel="noopener">Discussions</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/issues" target="_blank" rel="noopener">Issues</a></li>
+                <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor</a></li></ul></div>
         </div>
-    </section>
+    </div></footer>
+    <!-- footer:end -->
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-bottom">
-                <p>&copy; 2025 TrussC. Released under the <a href="../license.html">MIT License</a>.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script src="../script.js"></script>
+    <script src="/script.js"></script>
     <script>
-        const WASM_BASE_URL = 'https://wasm.trussc.org';
-
-        // カテゴリー表示名
-        const categoryNames = {
-            '3d': '3D',
-            'animation': 'Animation',
-            'communication': 'Communication',
-            'compute': 'Compute',
-            'events': 'Events',
-            'font': 'Font',
-            'graphics': 'Graphics',
-            'ImGui': 'ImGui',
-            'input_output': 'Input / Output',
-            'math': 'Math',
-            'network': 'Network',
-            'node': 'Node',
-            'shader': 'Shader',
-            'sound': 'Sound',
-            'templates': 'Templates',
-            'threads': 'Threads',
-            'utils': 'Utilities',
-            'video': 'Video',
-            'windowing': 'Windowing'
+        const search = document.getElementById('search');
+        const chooser = document.getElementById('categories');
+        const groups = document.getElementById('example-groups');
+        const notice = document.getElementById('notice');
+        const clear = document.getElementById('clear-search');
+        let catalogue, category = '';
+        const node = (tag, className, text) => {
+            const el = document.createElement(tag);
+            el.className = className;
+            if (text !== undefined) el.textContent = text;
+            return el;
         };
-
-        // Addon display names
-        const addonNames = {
-            'tcxBox2d': 'Box2D Physics',
-            'tcxOsc': 'OSC',
-            'tcxTls': 'TLS / HTTPS'
-        };
-
-        // Generate title from name (e.g., "graphicsExample" -> "Graphics")
-        function nameToTitle(name) {
-            return name.replace(/Example$/, '').replace(/^example-/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+        function playerUrl(example) {
+            const params = new URLSearchParams({ type: example.type, group: example.group, name: example.name });
+            const state = new URLSearchParams(location.search);
+            for (const key of ['cat', 'q']) if (state.has(key)) params.set(key, state.get(key));
+            return 'player.html?' + params;
         }
-
-        async function loadExamples() {
-            try {
-                const response = await fetch('examples.json');
-                if (!response.ok) throw new Error('Failed to load examples.json');
-                const data = await response.json();
-                renderExamples(data);
-            } catch (error) {
-                console.error('Error loading examples:', error);
-                document.getElementById('examples-container').innerHTML = `
-                    <div class="error-message">
-                        <p>Failed to load examples. Please try again later.</p>
-                    </div>
-                `;
+        function tile(example) {
+            const link = node('a', 'example-tile' + (example.webSupported ? '' : ' native-only'));
+            link.href = playerUrl(example);
+            const shot = node('div', 'example-shot');
+            const img = document.createElement('img');
+            img.alt = '';
+            img.loading = 'lazy';
+            img.width = 480;
+            img.height = 300;
+            img.onerror = () => img.remove();
+            img.src = 'https://wasm.trussc.org/thumbs/' + [example.type, example.group, example.name].map(encodeURIComponent).join('/') + '.webp';
+            shot.append(img);
+            if (!example.webSupported) shot.append(node('span', 'label', 'NATIVE ONLY'));
+            const caption = node('div', 'example-caption');
+            if (example.type === 'addons') caption.append(node('span', 'example-addon', example.group));
+            caption.append(node('h3', '', example.title), node('p', '', example.description));
+            link.append(shot, caption);
+            return link;
+        }
+        // The addons have an example or two each: they share one sheet and one choice
+        const ADDONS = 'addons';
+        const inCategory = e => !category || (category === ADDONS ? e.type === 'addons' : e.type === 'examples' && e.group === category);
+        function sheet(title, items) {
+            const section = node('section', 'example-sheet example-group');
+            const tick = node('h2', 'example-tick tl', title);
+            tick.append(node('span', '', String(items.length).padStart(2, '0')));
+            const grid = node('div', 'example-grid');
+            grid.append(...items.map(tile));
+            section.append(tick, grid);
+            return section;
+        }
+        function render() {
+            const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            const visible = catalogue.examples.filter(e => inCategory(e) &&
+                words.every(word => `${e.title} ${e.name} ${e.group} ${e.description}`.toLowerCase().includes(word)));
+            groups.replaceChildren();
+            for (const group of catalogue.groups.filter(g => g.type === 'examples')) {
+                const items = visible.filter(e => e.type === 'examples' && e.group === group.name);
+                if (items.length) groups.append(sheet(group.title, items));
             }
-        }
-
-        function renderExamples(data) {
-            const container = document.getElementById('examples-container');
-            const isWebSupported = (example) => example.webSupported !== false;
-
-            // Card generator for examples
-            const renderCard = (example, type, group) => {
-                const title = nameToTitle(example.name);
-                const thumbPath = type === 'examples'
-                    ? `thumbs/examples/${group}/${example.name}.png`
-                    : `thumbs/addons/${group}/${example.name}.png`;
-                const thumb = `${WASM_BASE_URL}/${thumbPath}`;
-                const playerUrl = `player.html?type=${type}&group=${group}&name=${example.name}`;
-                return `
-                <a href="${playerUrl}" class="example-card${isWebSupported(example) ? '' : ' not-web-supported'}">
-                    <div class="example-thumb">
-                        <img src="${thumb}" alt="${title}" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('no-thumb');">
-                        ${isWebSupported(example) ? '' : '<div class="example-unsupported-overlay">Native only</div>'}
-                    </div>
-                    <div class="example-info">
-                        <h3 class="example-title">${title}</h3>
-                    </div>
-                </a>
-            `;
-            };
-
-            let html = '';
-
-            // Render examples by category (uses JSON key order)
-            Object.keys(data.examples).forEach(cat => {
-                const catData = data.examples[cat];
-                if (catData && catData.visible !== false && catData.items && catData.items.length > 0) {
-                    const visibleItems = catData.items.filter(e => e.visible !== false);
-                    if (visibleItems.length > 0) {
-                        html += `
-                            <div class="category-section">
-                                <h2 class="category-title">${categoryNames[cat] || cat}</h2>
-                                <div class="examples-grid">
-                                    ${visibleItems.map(e => renderCard(e, 'examples', cat)).join('')}
-                                </div>
-                            </div>
-                        `;
-                    }
-                }
+            const addons = visible.filter(e => e.type === 'addons');
+            if (addons.length) groups.append(sheet('Addons', addons));
+            chooser.querySelectorAll('button').forEach(button => {
+                const active = button.dataset.category === category;
+                button.classList.toggle('on', active);
+                button.setAttribute('aria-pressed', String(active));
             });
-
-            // Render addons
-            if (data.addons) {
-                for (const [addon, addonData] of Object.entries(data.addons)) {
-                    if (addonData.visible !== false && addonData.items && addonData.items.length > 0) {
-                        const visibleItems = addonData.items.filter(e => e.visible !== false);
-                        if (visibleItems.length > 0) {
-                            html += `
-                                <div class="category-section addon-section">
-                                    <h2 class="category-title">${addonNames[addon] || addon}</h2>
-                                    <div class="examples-grid">
-                                        ${visibleItems.map(e => renderCard(e, 'addons', addon)).join('')}
-                                    </div>
-                                </div>
-                            `;
-                        }
-                    }
-                }
-            }
-
-            container.innerHTML = html;
+            document.getElementById('example-count').textContent = `${visible.length} EXAMPLES`;
+            notice.hidden = visible.length > 0;
+            document.getElementById('notice-text').textContent = 'No examples match your search.';
+            clear.hidden = false;
         }
-
-        loadExamples();
+        function update() {
+            if (!catalogue) return;
+            const url = new URL(location.href);
+            category ? url.searchParams.set('cat', category) : url.searchParams.delete('cat');
+            search.value ? url.searchParams.set('q', search.value) : url.searchParams.delete('q');
+            history.replaceState(null, '', url);
+            render();
+        }
+        function restore() {
+            const params = new URLSearchParams(location.search);
+            category = params.get('cat') === ADDONS || catalogue.groups.some(g => g.type === 'examples' && g.name === params.get('cat')) ? params.get('cat') : '';
+            search.value = params.get('q') || '';
+            render();
+        }
+        search.addEventListener('input', update);
+        search.addEventListener('keydown', event => {
+            if (event.key === 'Escape') { event.preventDefault(); search.value = ''; update(); }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+                !event.target.closest('input, textarea, select, [contenteditable]')) {
+                event.preventDefault(); search.focus();
+            }
+        });
+        clear.addEventListener('click', () => { search.value = ''; category = ''; update(); search.focus(); });
+        window.addEventListener('popstate', () => { if (catalogue) restore(); });
+        (async () => {
+            try {
+                const response = await fetch('catalogue.json');
+                if (!response.ok) throw new Error('Catalogue unavailable');
+                catalogue = await response.json();
+                const choice = (name, title) => {
+                    const button = node('button', '');
+                    button.type = 'button';
+                    button.dataset.category = name;
+                    button.append(node('span', '', title));
+                    button.addEventListener('click', () => { category = name; update(); });
+                    return button;
+                };
+                const core = node('div', 'seg'), extra = node('div', 'seg');
+                core.append(choice('', 'All'), ...catalogue.groups.filter(g => g.type === 'examples').map(g => choice(g.name, g.title)));
+                extra.append(choice(ADDONS, 'Addons'));
+                chooser.append(core, extra);
+                restore();
+            } catch (error) {
+                document.getElementById('notice-text').textContent = 'Could not load examples. Please reload to try again.';
+                notice.hidden = false;
+            }
+        })();
     </script>
-    <!-- TrussC docs assistant: dormant until the api.trussc.org backend is up
-         (health-gated). F1 reveals it. Source: trussc-docs-ai/chat-widget.js. -->
+    <!-- TrussC docs assistant (health-gated) -->
     <script defer src="/chat-widget.js" data-api="https://api.trussc.org"></script>
 </body>
 </html>

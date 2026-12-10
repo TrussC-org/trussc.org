@@ -4,382 +4,175 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TrussC - Thin, Modern, and Native Creative Coding</title>
-    <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="description" content="TrussC 는 GPU 네이티브 시대에 최적화된 경량 크리에이티브 코딩 프레임워크입니다. 오픈프레임웍스의 정신을 계승하면서 동시에 현대의 하드웨어에 최적화 되어있습니다.">
+    <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Ubuntu:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/top.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="nav">
-        <div class="nav-container">
-            <a href="#" class="nav-logo">
-                <!-- <span class="logo-text">Truss<span class="logo-c">C</span></span> -->
-                <img src="../assets/images/logo-navigator.svg" alt="TrussC" class="logo-img">
-            </a>
-            <button class="nav-toggle" aria-label="메뉴 열기">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul class="nav-links">
-                <li><a href="../reference/">레퍼런스</a></li>
-                <li><a href="../examples/">예제</a></li>
-                <li><a href="/addons/">Addons</a></li>
-                <li><a href="for-of-users.html">oF사용자에게</a></li>
-                <li><a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">AI에게 물어보기</a></li>
-                <li><a href="https://github.com/sponsors/TrussC-org" class="nav-sponsor" target="_blank" rel="noopener">❤️ Sponsor</a></li>
-                <li><a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="nav-cta" target="_blank" rel="noopener">시작하기</a></li>
-                <li class="lang-dropdown">
-                    <button class="nav-lang" onclick="this.parentElement.classList.toggle('open')"><img src="../assets/images/globe.svg" alt="" class="lang-icon"> ▾</button>
-                    <ul class="lang-menu">
-                        <li><a href="/">EN</a></li>
-                        <li><a href="/ja/">日本語</a></li>
-                        <li><a href="/ko/" class="active">한국어</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </nav>
+    <!-- nav:start -->
+    <nav class="nav"><div class="nav-in">
+        <a href="/ko/" class="nav-logo"><img src="/assets/images/logo-navigator.svg" alt="TrussC"></a>
+        <button type="button" class="nav-menu-btn rule-btn" aria-expanded="false" aria-controls="nav-links" data-open="MENU" data-close="CLOSE">MENU</button>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="/ko/reference/">레퍼런스</a></li>
+            <li><a href="/examples/">예제</a></li>
+            <li><a href="/addons/">Addons</a></li>
+            <li><a href="/ko/for-of-users.html">oF사용자에게</a></li>
+            <li><a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">Gemini에게 물어보기 ↗</a></li>
+            <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor ↗</a></li>
+            <li><a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="nav-cta" target="_blank" rel="noopener">시작하기</a></li>
+            <li class="nav-lang">
+                <button type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어">한국어</button>
+                <ul>
+                    <li><a href="/" lang="en"><span>EN</span></a></li>
+                    <li><a href="/ja/" lang="ja"><span>日本語</span></a></li>
+                    <li><a href="/ko/" lang="ko" aria-current="true"><span>한국어</span></a></li>
+                </ul>
+            </li>
+        </ul>
+    </div></nav>
+    <!-- nav:end -->
 
-    <!-- Hero Section -->
     <header class="hero">
-        <div class="hero-bg">
-            <div class="hero-grid"></div>
-        </div>
-        <div class="container hero-content">
-            <p class="hero-label">Creative Coding Framework for C++ <span class="hero-reading">/ TrussC</span></p>
-            <h1 class="hero-title">
-                <!-- <span class="hero-title-main">Truss<span class="logo-c">C</span></span> -->
-                <img src="../assets/images/logo-title.svg" alt="TrussC" class="logo-hero-img">
-            </h1>
-            <p class="hero-description">
-                GPU 네이티브 크리에이티브 코딩.<br class="hero-br">
-                sokol 기반.
-            </p>
-            <div class="hero-actions">
-                <a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="btn btn-primary" target="_blank" rel="noopener">Get Started</a>
-                <a href="https://github.com/TrussC-org/TrussC" class="btn btn-secondary" target="_blank" rel="noopener">
-                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-                    </svg>
-                    GitHub
-                </a>
-                <a href="https://discord.gg/7MRRny56VQ" class="btn btn-secondary" target="_blank" rel="noopener">
-                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20.317 4.37a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-                    </svg>
-                    Discord
-                </a>
+        <div class="container">
+            <div class="frame">
+                <span class="tick tl">TRUSSC / REV 2026</span><span class="tick tr fig-pick" id="figPick"></span>
+                <span class="tick bl">SPECIFICATIONS</span><button class="tick br tick-btn" id="codeToggle" aria-pressed="false">CODE ›</button>
+                <div class="hero-l">
+                    <div>
+                        <p class="eyebrow">Creative Coding Framework for C++</p>
+                        <img src="/assets/images/logo-title.svg" alt="TrussC" class="hero-logo">
+                        <h1>GPU 네이티브 크리에이티브 코딩. <span>어디서나 실행된다.</span></h1>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="btn btn-primary" target="_blank" rel="noopener">Get Started</a>
+                        <a href="https://github.com/TrussC-org/TrussC" class="btn btn-ghost" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>GitHub</a>
+                        <a href="https://discord.gg/7MRRny56VQ" class="btn btn-ghost" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>Discord</a>
+                    </div>
+                </div>
+                <div class="hero-r">
+                    <!-- The live figure is a TrussC sketch built for the web; the script below picks which one -->
+                    <iframe id="sketch" title="A figure drawn live by TrussC"></iframe>
+                    <p class="fig-label" hidden><b id="figNo">FIG. 1</b>&nbsp; <span id="figTitle"></span><br><span id="figHint"></span></p>
+                    <div class="hero-code" id="heroCode">
+                        <div class="code-bar"><div class="codebox-head seg"></div></div>
+                        <pre><code id="heroSrc"></code></pre>
+                    </div>
+                </div>
             </div>
-            <div class="hero-badges">
-                <span class="badge">MIT License</span>
-                <span class="badge">C++20</span>
-                <span class="badge">Metal / DX11 / WebGPU</span>
+            <dl class="spec">
+                <div><dt>Language</dt><dd>C++20</dd></div>
+                <div><dt>Backends</dt><dd><span>Metal ·</span> <span>DX11 ·</span> <span>Vulkan ·</span> <span>OpenGL ·</span> <span>WebGPU ·</span> <span>WebGL2</span></dd></div>
+                <div><dt>Platforms</dt><dd><span>macOS ·</span> <span>Win ·</span> <span>Linux ·</span> <span>Raspberry Pi ·</span> <span>iOS ·</span> <span>Android ·</span> <span>Web</span></dd></div>
+                <div><dt>Dependencies</dt><dd>MIT / zlib / PD only</dd></div>
+            </dl>
+
+            <div class="figs" id="figs">
+                <span class="tick tl">EXAMPLES / 3 OF <span id="figsTotal">100+</span></span>
+                <a class="tick tr rule-btn" href="/examples/">ALL EXAMPLES ›</a>
             </div>
         </div>
     </header>
 
-    <!-- Code Example Section -->
-    <section id="code" class="section code-section">
-        <div class="container">
-            <h2 class="section-title">Simple & Intuitive</h2>
-            <p class="section-subtitle">짧은 코드, 즉각적인 비주얼.</p>
+    <main class="container">
+        <section class="sec">
+            <div class="sec-l"><div class="no">01</div><h2>Simple &amp; Intuitive</h2><p>짧은 코드, 즉각적인 비주얼.</p></div>
+            <div class="try">
+            <div class="codebox">
+                <div class="codebox-head seg"><button class="codebox-tab on" data-file="app"><span>tcApp.cpp</span></button><button class="codebox-tab" data-file="main"><span>main.cpp</span></button></div>
+<pre data-file="app"><code><span class="code-keyword">void</span> tcApp::<span class="code-function">draw</span>() {
+    clear(colors::black);
+    setColor(colors::white);
 
-            <div class="code-tabs">
-                <button class="code-tab active" data-tab="app">tcApp.cpp</button>
-                <button class="code-tab" data-tab="main">main.cpp</button>
-            </div>
+    drawBitmapString(<span class="code-string">"Move the mouse"</span>, <span class="code-number">8</span>, <span class="code-number">20</span>);
 
-            <div class="code-container">
-                <div class="code-block active" id="code-app">
-                    <div class="code-header">
-                        <span class="code-filename">tcApp.cpp</span>
-                        <button class="code-copy" aria-label="코드복사">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                            </svg>
-                        </button>
-                    </div>
-<pre><code><span class="code-preprocessor">#include</span> <span class="code-string">"tcApp.h"</span>
+    Vec2 center = getWindowSize() / <span class="code-number">2</span>;
 
-<span class="code-keyword">void</span> tcApp::<span class="code-function">setup</span>() {
-    <span class="code-comment">// 이미지 로드</span>
-    image.load(<span class="code-string">"test.png"</span>);
-}
-
-<span class="code-keyword">void</span> tcApp::<span class="code-function">update</span>() {
-    angle += TAU * <span class="code-number">0.005f</span>;
-}
-
-<span class="code-keyword">void</span> tcApp::<span class="code-function">draw</span>() {
-    clear(<span class="code-number">0.1f</span>);
-
-    pushMatrix();
-    translate(<span class="code-number">640</span>, <span class="code-number">360</span>);
-    rotate(angle);
-    image.draw(<span class="code-number">-50</span>, <span class="code-number">-50</span>, <span class="code-number">100</span>, <span class="code-number">100</span>);
-    popMatrix();
+    drawLine(center, getMousePos());
+    drawCircle(getMousePos(), <span class="code-number">20</span>);
 }</code></pre>
-                </div>
-
-                <div class="code-block" id="code-main">
-                    <div class="code-header">
-                        <span class="code-filename">main.cpp</span>
-                        <button class="code-copy" aria-label="코드복사">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                            </svg>
-                        </button>
-                    </div>
-<pre><code><span class="code-preprocessor">#include</span> <span class="code-string">"tcApp.h"</span>
+<pre data-file="main" hidden><code><span class="code-preprocessor">#include</span> <span class="code-string">"tcApp.h"</span>
 
 <span class="code-keyword">int</span> <span class="code-function">main</span>() {
     <span class="code-keyword">return</span> tc::runApp&lt;tcApp&gt;(tc::WindowSettings()
         .setSize(<span class="code-number">960</span>, <span class="code-number">600</span>));
 }</code></pre>
+            </div>
+                <!-- The code on the left, running: the same sketch built for the web, loaded when it scrolls into view -->
+                <div class="try-live" id="tryLive">
+                    <iframe src="https://wasm.trussc.org/hero/mouseLine/index.html" title="The code on the left, running" loading="lazy"></iframe>
                 </div>
             </div>
+        </section>
+
+        <section class="sec">
+            <div class="sec-l"><div class="no">02</div><h2>Design</h2><p>추상적인 원칙보다는 구체적인 선택을.</p></div>
+            <div class="list">
+                <div><h3>모던 그래픽</h3><p>sokol_gfx은 Metal, DX11, Vulkan, OpenGL을 구동합니다. 웹에서는 WebGPU와 WebGL2.</p></div>
+                <div><h3>GPL 프리</h3><p>MIT / zlib / Public Domain 라이선스만으로 구성되어있습니다. FFmpeg는 필요하지 않습니다. 동영상은 AVFoundation 과 Media Foundation을 사용합니다.</p></div>
+                <div><h3>크로스플랫폼</h3><p>macOS, Windows, Linux, Raspberry Pi, iOS, Android 그리고 Web에서 구동됩니다.</p></div>
+            </div>
+        </section>
+
+        <section class="sec">
+            <div class="sec-l"><div class="no">03</div><h2>간단함</h2><p>시작을 도와주는 도구들과 자원들</p></div>
+            <div class="list">
+                <div><h3>프로젝트 생성기</h3><p>GUI 도구로 새 프로젝트를 생성하거나 애드온을 관리할 수 있습니다. 명령어 도구가 필요하지 않습니다.</p></div>
+                <div><h3>Docs AI</h3><p>질문이 있다면 이 페이지 오른쪽 아래의 채팅이나 <a class="inline-link" href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">Gemini ↗</a>에게 물어보세요.</p></div>
+                <div><h3>100개 이상의 예제들</h3><p>그래픽, 사운드, 동영상, 네트워크 등. <a class="inline-link" href="/examples/">웹 브라우저에서 둘러보세요 →</a></p></div>
+            </div>
+        </section>
+
+        <section class="sec">
+            <div class="sec-l"><div class="no">04</div><h2>Tech Stack</h2><p>커스텀 구현된 코드와 고품질의 경량 라이브러리의 조합</p></div>
+            <table><thead><tr><th>Part</th><th>Library</th><th>Role</th><th>License</th></tr></thead><tbody>
+                    <tr><td>Core</td><td>sokol_app</td><td>창, 입력, 그리고 컨텍스트 관리</td><td>zlib</td></tr>
+                    <tr><td>Graphics</td><td>sokol_gfx</td><td>Metal / DX11 / Vulkan / OpenGL / WebGPU / WebGL2</td><td>zlib</td></tr>
+                    <tr><td>Scene</td><td>Node System</td><td>씬 그래프와 이벤트 전파</td><td>커스텀 구현</td></tr>
+                    <tr><td>Math</td><td>C++20 Template</td><td>벡터 및 행렬 연산</td><td>Public Domain</td></tr>
+                    <tr><td>Image</td><td>stb_image</td><td>이미지 로드, 저장</td><td>Public Domain</td></tr>
+                    <tr><td>Font</td><td>stb_truetype</td><td>폰트 렌더링</td><td>Public Domain</td></tr>
+                    <tr><td>Audio</td><td>miniaudio + dr_libs</td><td>오디오 입출력 및 파일 재생</td><td>PD / MIT-0</td></tr>
+                    <tr><td>GUI</td><td>Dear ImGui</td><td>즉시 모드 GUI</td><td>MIT</td></tr>
+                    <tr><td>Network</td><td>cpp-httplib</td><td>HTTP 클라이언트 및 서버</td><td>MIT</td></tr>
+                    <tr><td>Video</td><td>Native Wrapper</td><td>AVFoundation / Media Foundation</td><td>커스텀 구현</td></tr>
+            </tbody></table>
+        </section>
+
+        <section class="end">
+            <h2>커뮤니티에 참여하세요</h2>
+            <div class="hero-actions">
+                <a href="https://discord.gg/7MRRny56VQ" class="btn btn-primary" target="_blank" rel="noopener">Discord 참여하기</a>
+                <a href="https://github.com/sponsors/TrussC-org" class="btn btn-ghost" target="_blank" rel="noopener">♥ GitHub Sponsors로 후원</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- footer:start -->
+    <footer class="footer"><div class="container footer-in">
+        <div><img src="/assets/images/logo-navigator.svg" alt="TrussC"><p>GPU 네이티브 크리에이티브 코딩.</p>
+            <p class="footer-legal">&copy; 2026 TrussC. Released under the <a href="/license.html">MIT License</a>.</p></div>
+        <div class="footer-cols">
+            <div><h4>Resources</h4><ul>
+                <li><a href="https://github.com/TrussC-org/TrussC" target="_blank" rel="noopener">GitHub</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/wiki" target="_blank" rel="noopener">Documentation</a></li>
+                <li><a href="/examples/">Examples</a></li></ul></div>
+            <div><h4>Community</h4><ul>
+                <li><a href="https://discord.gg/7MRRny56VQ" target="_blank" rel="noopener">Discord</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/discussions" target="_blank" rel="noopener">Discussions</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/issues" target="_blank" rel="noopener">Issues</a></li>
+                <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor</a></li></ul></div>
         </div>
-    </section>
+    </div></footer>
+    <!-- footer:end -->
 
-    <!-- Design Section -->
-    <section id="design" class="section features">
-        <div class="container">
-            <h2 class="section-title">Design</h2>
-            <p class="section-subtitle">추상적인 원칙보다는 구체적인 선택을.</p>
-
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-                            <polyline points="2 17 12 22 22 17"/>
-                            <polyline points="2 12 12 17 22 12"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">모던 그래픽</h3>
-                    <p class="feature-description">
-                        sokol_gfx은 Metal, DX11, OpenGL을 구동합니다.
-                        웹에서는 WebGPU.
-                    </p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            <path d="M9 12l2 2 4-4"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">GPL 프리</h3>
-                    <p class="feature-description">
-                        MIT / zlib / Public Domain 라이선스만으로 구성되어있습니다.
-                        FFmpeg는 필요하지 않습니다. 동영상은 AVFoundation 과 Media Foundation을 사용합니다.
-                    </p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-                            <line x1="8" y1="21" x2="16" y2="21"/>
-                            <line x1="12" y1="17" x2="12" y2="21"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">크로스플랫폼</h3>
-                    <p class="feature-description">
-                        macOS, Windows, Linux, Raspberry Pi, iOS, Android 그리고 Web에서 구동됩니다.
-                    </p>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- Friendly Section -->
-    <section id="friendly" class="section features">
-        <div class="container">
-            <h2 class="section-title">간단함</h2>
-            <p class="section-subtitle">시작을 도와주는 도구들과 자원들</p>
-
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">프로젝트 생성기</h3>
-                    <p class="feature-description">
-                        GUI 도구로 새 프로젝트를 생성하거나 애드온을 관리할 수 있습니다.
-                        명령어 도구가 필요하지 않습니다.
-                    </p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">AI에게 물어보세요</h3>
-                    <p class="feature-description">
-                        질문이 있다면 TrussC 어시스턴스에게 물어보세요. 
-                        <a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">코드생성도 해줍니다 →</a>
-                    </p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="3" width="7" height="7"/>
-                            <rect x="14" y="3" width="7" height="7"/>
-                            <rect x="14" y="14" width="7" height="7"/>
-                            <rect x="3" y="14" width="7" height="7"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">50개 이상의 예제들</h3>
-                    <p class="feature-description">
-                        그래픽, 사운드, 동영상, 네크워크.. 등.
-                        <a href="../examples/">웹 브라우저에서 둘러보세요 →</a>
-                    </p>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- Tech Stack Section -->
-    <section id="tech" class="section tech-section">
-        <div class="container">
-            <h2 class="section-title">Tech Stack</h2>
-            <p class="section-subtitle">커스텀 구현된 코드와 고품질의 경량 라이브러리의 조합</p>
-
-            <div class="tech-grid">
-                <div class="tech-card">
-                    <div class="tech-category">Core</div>
-                    <h3 class="tech-name">sokol_app</h3>
-                    <p class="tech-desc">창, 입력, 그리고 컨텍스트 관리</p>
-                    <span class="tech-license">zlib</span>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-category">Graphics</div>
-                    <h3 class="tech-name">sokol_gfx</h3>
-                    <p class="tech-desc">Metal / DX11 / OpenGL / WebGPU 백엔드</p>
-                    <span class="tech-license">zlib</span>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-category">Scene</div>
-                    <h3 class="tech-name">Node System</h3>
-                    <p class="tech-desc">씬 그래프와 이벤트 전파</p>
-                    <span class="tech-license">커스텀 구현</span>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-category">Math</div>
-                    <h3 class="tech-name">C++20 Template</h3>
-                    <p class="tech-desc">벡터 및 행렬 연산</p>
-                    <span class="tech-license">Public Domain</span>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-category">Image</div>
-                    <h3 class="tech-name">stb_image</h3>
-                    <p class="tech-desc">이미지 로드, 저장</p>
-                    <span class="tech-license">Public Domain</span>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-category">Font</div>
-                    <h3 class="tech-name">stb_truetype</h3>
-                    <p class="tech-desc">폰트 렌더링</p>
-                    <span class="tech-license">Public Domain</span>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-category">Audio</div>
-                    <h3 class="tech-name">sokol_audio + dr_libs</h3>
-                    <p class="tech-desc">오디오 입출력 및 파일 재생</p>
-                    <span class="tech-license">zlib / PD</span>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-category">Video</div>
-                    <h3 class="tech-name">Native Wrapper</h3>
-                    <p class="tech-desc">AVFoundation / Media Foundation</p>
-                    <span class="tech-license">커스텀 구현</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Community Section -->
-    <section id="community" class="section community-section">
-        <div class="container">
-            <h2 class="section-title">커뮤니티에 참여하세요</h2>
-            <p class="section-subtitle">질문, 작품 공유, 개발 소식은 Discord에서.<br>
-                TrussC가 마음에 든다면 개발 후원도 부탁드립니다.</p>
-            <div class="community-actions">
-                <a href="https://discord.gg/7MRRny56VQ" class="btn btn-discord" target="_blank" rel="noopener">
-                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20.317 4.37a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-                    </svg>
-                    Discord 참여하기
-                </a>
-                <a href="https://github.com/sponsors/TrussC-org" class="btn btn-secondary" target="_blank" rel="noopener">
-                    <svg class="btn-icon sponsor-heart" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                    </svg>
-                    GitHub Sponsors로 후원
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <!-- <span class="logo-text">Truss<span class="logo-c">C</span></span> -->
-                    <img src="../assets/images/logo-navigator.svg" alt="TrussC" class="logo-img footer-logo">
-                    <p>GPU 네이티브 크리에이티브 코딩.</p>
-                </div>
-                <div class="footer-links">
-                    <div class="footer-column">
-                        <h4>Resources</h4>
-                        <ul>
-                            <li><a href="https://github.com/TrussC-org/TrussC" target="_blank" rel="noopener">GitHub</a></li>
-                            <li><a href="https://github.com/TrussC-org/TrussC/wiki" target="_blank" rel="noopener">Documentation</a></li>
-                            <li><a href="https://github.com/TrussC-org/TrussC/tree/main/examples" target="_blank" rel="noopener">Examples</a></li>
-                        </ul>
-                    </div>
-                    <div class="footer-column">
-                        <h4>Community</h4>
-                        <ul>
-                            <li><a href="https://discord.gg/7MRRny56VQ" target="_blank" rel="noopener">Discord</a></li>
-                            <li><a href="https://github.com/TrussC-org/TrussC/discussions" target="_blank" rel="noopener">Discussions</a></li>
-                            <li><a href="https://github.com/TrussC-org/TrussC/issues" target="_blank" rel="noopener">Issues</a></li>
-                            <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor</a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2025 TrussC. Released under the <a href="../license.html">MIT License</a>.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script src="../script.js"></script>
-    <!-- TrussC docs assistant (health-gated; F1 reveals it) -->
+    <script src="/script.js"></script>
+    <script src="/top.js"></script>
+    <!-- TrussC docs assistant (health-gated) -->
     <script defer src="/chat-widget.js" data-api="https://api.trussc.org"></script>
-  </body>
+</body>
 </html>

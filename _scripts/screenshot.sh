@@ -1,7 +1,15 @@
 #!/bin/bash
-# スクショ撮影→サムネイル生成→R2アップロード
-# 使い方: ./screenshot.sh [sample1] [sample2] ... [--all]
-# 注意: ネイティブビルド済みである必要がある
+# スクショ撮影→サムネイル生成（WebP）→R2アップロード
+# 使い方: ./screenshot.sh [sample1] [sample2] ... [--all] [--dry-run]
+# 注意: ネイティブビルド済みである必要がある。WebP にするので cwebp が要る（brew install webp）
+#
+# --dry-run        撮って縮めるだけで、R2 には上げない（/tmp/trussc-samples/thumbs/ に残る）
+# THUMB_WIDTH      サムネイルの幅（既定 480。一覧では 280px 前後で表示するので Retina でも足りる）
+# THUMB_QUALITY    WebP の品質（既定 82）
+# SHOT_DELAY       アプリが応答してから撮るまでの秒数（既定 1.5）
+# examples.json の item に "screenshotDelay": 秒 を書くと、その example だけ待ち時間を変えられる
+# "screenshotMouse": [x, y] を書くと、撮る前にマウスをウィンドウ内のその位置（px）へ動かす
+# "screenshotWindow": 番号 を書くと、そのウィンドウを撮る（ウィンドウを複数開く example は指定が必須）
 
 set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -101,10 +109,73 @@ is_auto_screenshot_enabled() {
     return 0
 }
 
+# One field of a sample's item in examples.json (empty if not set; arrays come out as "a b")
+# Args:
+#   $1 sample basename
+#   $2 addon hint, or ""
+#   $3 field name
+get_item_field() {
+    local name="$1"
+    local addon_hint="$2"
+    local field="$3"
+    [[ -f "$EXAMPLES_JSON" ]] || return 0
+    jq -r --arg name "$name" --arg addon "$addon_hint" --arg field "$field" '
+        (if $addon != "" then [.addons[$addon].items[]?] else [.examples[]?.items[]?, .addons[]?.items[]?] end)
+        | map(select(.name == $name)) | .[0][$field] // empty
+        | if type == "array" then join(" ") else . end
+    ' "$EXAMPLES_JSON"
+}
+
+# Shrink $1 to the PNG $2, THUMB_WIDTH wide, keeping the aspect ratio. Never enlarges.
+shrink_png() {
+    local src="$1" out="$2"
+    if command -v sips >/dev/null 2>&1; then
+        local w=$(sips -g pixelWidth "$src" 2>/dev/null | awk '/pixelWidth/ {print $2}')
+        if [[ -n "$w" && "$w" -le "$THUMB_WIDTH" ]]; then
+            cp "$src" "$out"
+        else
+            sips --resampleWidth "$THUMB_WIDTH" "$src" --out "$out" >/dev/null 2>&1
+        fi
+    elif command -v magick >/dev/null 2>&1; then
+        magick "$src" -resize "${THUMB_WIDTH}x>" "$out"
+    elif command -v convert >/dev/null 2>&1; then
+        convert "$src" -resize "${THUMB_WIDTH}x>" "$out"
+    else
+        return 1
+    fi
+}
+
+# $1 (PNG) -> $2 (WebP), shrunk to THUMB_WIDTH
+make_thumb() {
+    local src="$1" out="$2" small="${2%.webp}_small.png"
+    shrink_png "$src" "$small" || cp "$src" "$small"
+    cwebp -quiet -q "$THUMB_QUALITY" "$small" -o "$out"
+    local ok=$?
+    rm -f "$small"
+    return $ok
+}
+
+THUMB_WIDTH="${THUMB_WIDTH:-480}"
+THUMB_QUALITY="${THUMB_QUALITY:-82}"
+SHOT_DELAY="${SHOT_DELAY:-1.5}"
+
+# --dry-run is ours; the rest goes to parse_samples
+dry_run=false
+args=()
+for arg in "$@"; do
+    if [[ "$arg" == "--dry-run" ]]; then dry_run=true; else args+=("$arg"); fi
+done
+set -- "${args[@]}"
+
 if [[ $# -eq 0 ]]; then
-    echo "使い方: $0 [sample1] [sample2] ... [--all]"
+    echo "使い方: $0 [sample1] [sample2] ... [--all] [--dry-run]"
     echo "例: $0 graphicsExample colorExample"
     echo "例: $0 --all"
+    exit 1
+fi
+
+if ! command -v cwebp >/dev/null 2>&1; then
+    log_error "cwebp が見つかりません（macOS: brew install webp）"
     exit 1
 fi
 
@@ -175,7 +246,14 @@ for sample_input in "${samples[@]}"; do
     local_dir="$SAMPLES_DIR/thumbs/$sample_type/$sample_group"
     mkdir -p "$local_dir"
     screenshot_path="$local_dir/${sample}.png"
-    thumb_path="$local_dir/${sample}_thumb.png"
+    thumb_path="$local_dir/${sample}_thumb.webp"
+
+    delay=$(get_item_field "$sample" "$addon_hint" screenshotDelay)
+    mouse=($(get_item_field "$sample" "$addon_hint" screenshotMouse))
+    shot_window=$(get_item_field "$sample" "$addon_hint" screenshotWindow)
+    window_arg="${shot_window:+,\"window\":$shot_window}"
+    delay="${delay:-$SHOT_DELAY}"
+    rm -f "$screenshot_path" "$thumb_path"    # a failed shot must not reuse the last run's file
 
     # MCP port (毎サンプルでランダム化、前回プロセスの残骸との衝突を避ける)
     mcp_port=$((8700 + RANDOM % 100))
@@ -188,18 +266,30 @@ for sample_input in "${samples[@]}"; do
         "$app_path" >/dev/null 2>&1 &
         app_pid=$!
 
-        # HTTP サーバの立ち上がり待ち
-        sleep 2
+        # HTTP サーバの立ち上がり待ち: initialize が通るまで（最大 10 秒）
+        for _ in $(seq 1 20); do
+            sleep 0.5
+            if curl -s -f --max-time 2 -X POST "http://localhost:${mcp_port}/mcp" \
+                -H "Content-Type: application/json" \
+                -d '{"jsonrpc":"2.0","method":"initialize","id":1,"params":{}}' >/dev/null 2>&1; then
+                break
+            fi
+        done
 
-        # Initialize (short timeout; don't abort script on curl failure)
-        curl -s --max-time 5 -X POST "http://localhost:${mcp_port}/mcp" \
-            -H "Content-Type: application/json" \
-            -d '{"jsonrpc":"2.0","method":"initialize","id":1,"params":{}}' >/dev/null || true
+        # マウスに反応する example は、撮る前にマウスを置く（screenshotMouse）
+        if [[ ${#mouse[@]} -eq 2 ]]; then
+            curl -s --max-time 5 -X POST "http://localhost:${mcp_port}/mcp" \
+                -H "Content-Type: application/json" \
+                -d "{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"id\":3,\"params\":{\"name\":\"tc_mouse_move\",\"arguments\":{\"x\":${mouse[0]},\"y\":${mouse[1]}${window_arg}}}}" >/dev/null || true
+        fi
+
+        # 絵が出そろうまで待つ（既定 SHOT_DELAY、example ごとに screenshotDelay）
+        sleep "$delay"
 
         # save_screenshot (path に特殊文字が無い前提)
         curl -s --max-time 10 -X POST "http://localhost:${mcp_port}/mcp" \
             -H "Content-Type: application/json" \
-            -d "{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"id\":2,\"params\":{\"name\":\"tc_save_screenshot\",\"arguments\":{\"path\":\"$screenshot_path\"}}}" >/dev/null || true
+            -d "{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"id\":2,\"params\":{\"name\":\"tc_save_screenshot\",\"arguments\":{\"path\":\"$screenshot_path\"${window_arg}}}}" >/dev/null || true
 
         sleep 0.5
 
@@ -210,14 +300,23 @@ for sample_input in "${samples[@]}"; do
     )
 
     if [[ -f "$screenshot_path" ]]; then
-        # サムネイル生成（幅280、アスペクト比維持）
-        sips --resampleWidth 280 "$screenshot_path" --out "$thumb_path" >/dev/null 2>&1 || \
-            cp "$screenshot_path" "$thumb_path"
+        # サムネイル生成（WebP、幅 THUMB_WIDTH、アスペクト比維持、拡大はしない）
+        if ! make_thumb "$screenshot_path" "$thumb_path"; then
+            log_error "$sample: WebP にできませんでした"
+            fail_count=$((fail_count + 1))
+            continue
+        fi
 
-        # R2にアップロード (thumbs/{type}/{group}/{name}.png)
-        r2_path="thumbs/$sample_type/$sample_group/${sample}.png"
+        if $dry_run; then
+            log_success "$sample: 撮影のみ ($thumb_path, ${delay}s)"
+            success_count=$((success_count + 1))
+            continue
+        fi
+
+        # R2にアップロード (thumbs/{type}/{group}/{name}.webp)
+        r2_path="thumbs/$sample_type/$sample_group/${sample}.webp"
         log_info "$sample: R2にアップロード ($r2_path)..."
-        if wrangler r2 object put "$WASM_BUCKET/$r2_path" --file "$thumb_path" --remote >/dev/null 2>&1; then
+        if wrangler r2 object put "$WASM_BUCKET/$r2_path" --file "$thumb_path" --content-type image/webp --remote >/dev/null 2>&1; then
             log_success "$sample: スクショ完了"
             success_count=$((success_count + 1))
         else

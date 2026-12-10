@@ -104,7 +104,7 @@ Single source of truth for all example metadata. Hierarchical structure with exa
 - `additionalFiles`: Extra source files to show in player (optional)
 
 **Auto-generated paths:**
-- Thumbnails: `thumbs/examples/{category}/{name}.png` or `thumbs/addons/{addon}/{name}.png`
+- Thumbnails: `thumbs/examples/{category}/{name}.webp` or `thumbs/addons/{addon}/{name}.webp` (480px wide)
 - WASM: `wasm/examples/{category}/{name}.html` or `wasm/addons/{addon}/{name}.html`
 - Title: Generated from name (e.g., "graphicsExample" → "Graphics")
 

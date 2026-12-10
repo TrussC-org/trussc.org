@@ -1,0 +1,117 @@
+/* Top page: the title sheet, the examples sheet and the numbered sections. */
+.hero { padding: 120px 0 0; }
+.frame { position: relative; border: 1px solid var(--color-text); display: grid; grid-template-columns: 5fr 6fr; min-height: 560px; background: var(--color-bg); }
+.frame > div { padding: 56px; }
+.hero-l { display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--color-text); }
+.hero-logo { width: 100%; max-width: 380px; display: block; margin: 40px 0 48px; }
+.hero h1 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; }
+.hero h1 span { color: var(--color-text-muted); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+.hero-r { position: relative; padding: 0 !important; overflow: hidden; }
+/* while a sketch downloads: a quiet note, shown only if it takes a moment */
+.hero-r.has-fig:not(.live)::after { content: 'LOADING'; position: absolute; inset: 0; display: grid; place-items: center;
+    font: 500 0.72rem/1 var(--font-mono); letter-spacing: 0.2em; color: var(--color-text-subtle); animation: fig-wait 1.6s ease-in-out .4s infinite both; }
+.hero-r.show-code::after { display: none !important; }
+@keyframes fig-wait { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.hero-r iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.fig-label { position: absolute; left: 24px; top: 20px; z-index: 2; pointer-events: none; font: 500 0.68rem/1.6 var(--font-mono); letter-spacing: 0.08em; color: var(--color-text-muted); }
+.fig-label b { font-weight: 500; color: var(--color-text); }
+.hero-code { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; background: var(--color-bg-code); color: var(--code-text); }
+.hero-r.show-code .hero-code { display: flex; }
+.hero-code .code-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgb(255 255 255 / 0.07); padding-right: 18px; }
+.hero-code .codebox-head { border-bottom: 0; flex: 1; }
+.code-more { font: 500 0.68rem/1 var(--font-mono); letter-spacing: 0.08em; color: var(--color-primary-light); white-space: nowrap; }
+.code-more:hover { color: var(--code-text); }
+.hero-code pre { flex: 1; overflow: auto; padding: 16px 20px 28px; font: 400 0.74rem/1.7 var(--font-mono); tab-size: 4; }
+.tick.tick-btn { border: 0; cursor: pointer; color: var(--color-primary-light); letter-spacing: 0.08em; }
+.tick.tick-btn:hover { color: var(--color-text); }
+/* Figure picker on the top rule: choose one, as text (GUI-RULES.md) */
+.fig-pick { display: flex; align-items: center; gap: 0; top: -9px !important; padding: 0 2px 0 8px; }
+.fig-pick button { position: relative; background: none; border: 0; font: inherit; letter-spacing: 0.08em; color: var(--color-text-muted); padding: 3px 9px; cursor: pointer; }
+.fig-pick button + button::before { content: ''; position: absolute; left: 0; top: 25%; height: 50%; width: 1px; background: var(--ui-line); }
+.fig-pick button:hover { color: var(--color-text); }
+.fig-pick button.on { color: var(--color-text); cursor: default; }
+.fig-pick button.on span { border-bottom: 2px solid var(--ui-accent-text); padding-bottom: 1px; }
+.fig-pick i { font-style: normal; padding-right: 2px; }
+
+/* Examples sheet: one frame, cells split by rules, heading and link written on the top rule */
+.figs { position: relative; margin-top: 56px; border: 1px solid var(--color-text); background: var(--color-bg); display: grid; grid-template-columns: repeat(3, 1fr); }
+.figs .fig { position: relative; display: block; }
+/* cell lines are drawn last, on top of the pictures; the outer ones fall on the frame */
+.figs .fig::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: 1px 0 0 var(--color-text), 0 1px 0 var(--color-text); }
+.figs .shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--ui-inset); border-bottom: 1px solid var(--color-text); }
+.figs img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.92; transition: opacity .15s ease, transform .3s ease; }
+.figs .fig:hover img { opacity: 1; transform: scale(1.03); }
+.figs .cap { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px 14px; font: 500 0.72rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.figs .cap b { font-weight: 500; color: var(--color-text); } .figs .cap b i { font-style: normal; color: var(--color-text-muted); margin-right: 8px; }
+.figs .cap span { color: var(--color-text-subtle); }
+.figs .fig:hover .cap b { color: var(--ui-accent-text); }
+.figs .tick.rule-btn { color: var(--ui-accent-text); }
+.figs .tick.rule-btn:hover { color: var(--color-text); }
+@media (max-width: 900px) {
+    .figs { grid-template-columns: 1fr 1fr; }
+}
+
+
+.spec { display: grid; grid-template-columns: 0.6fr 1.25fr 1.25fr 0.9fr; border: 1px solid var(--color-text); border-top: 0; background: var(--color-bg); }
+.spec > div { padding: 18px 22px; border-right: 1px solid var(--color-border-light); }
+.spec > div:last-child { border-right: 0; }
+.spec dt { font: 500 0.68rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px; }
+.spec dd { font: 600 0.9rem/1.3 var(--font-mono); }
+
+/* Numbered sections: sticky label on the left, content on the right */
+.sec { display: grid; grid-template-columns: 240px 1fr; gap: 56px; padding: 90px 0; border-bottom: 1px solid var(--color-border-light); }
+.sec-l { position: sticky; top: 90px; align-self: start; }
+.sec-l .no { font: 600 3rem/1 var(--font-mono); letter-spacing: -0.04em; color: var(--color-primary); }
+.sec-l h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 14px 0 8px; line-height: 1.2; }
+.sec-l p { color: var(--color-text-muted); font-size: 0.92rem; }
+
+.list > div { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid var(--color-border-light); }
+.list > div:first-child { border-top: 1px solid var(--color-text); }
+.list h3 { font-size: 1rem; }
+.list p { color: var(--color-text-muted); font-size: 0.95rem; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th { text-align: left; font: 500 0.68rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted);
+    padding: 0 12px 12px 0; border-bottom: 1px solid var(--color-text); }
+td { padding: 13px 12px 13px 0; border-bottom: 1px solid var(--color-border-light); }
+td:nth-child(1), td:nth-child(4) { font: 500 0.78rem/1 var(--font-mono); color: var(--color-text-muted); }
+td:nth-child(2) { font: 600 0.9rem/1 var(--font-mono); }
+td:nth-child(3) { color: var(--color-text-muted); }
+
+.end { padding: 90px 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+.end h2 { font-size: clamp(1.8rem, 3.6vw, 2.8rem); letter-spacing: -0.03em; line-height: 1.1; max-width: 16ch; }
+
+@media (max-width: 900px) {
+    .frame { grid-template-columns: 1fr; }
+    .hero-l { border-right: 0; border-bottom: 1px solid var(--color-text); }
+    .hero-r { min-height: 300px; }
+    .frame > div { padding: 28px; }
+    .spec { grid-template-columns: 1fr 1fr; }
+    .sec { grid-template-columns: 1fr; gap: 28px; padding: 64px 0; }
+    .sec-l { position: static; }
+    .list > div { grid-template-columns: 1fr; gap: 4px; }
+    td:nth-child(3) { display: none; }
+    .end { padding: 64px 0; }
+}
+.end .hero-actions { margin: 0; }
+.inline-link { color: var(--ui-accent-text); white-space: nowrap; }
+.inline-link:hover { color: var(--color-text); }
+.footer-legal { margin-top: 18px; }
+.footer-legal a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Japanese has no spaces to break at: break only where the page marks it with <wbr> */
+:lang(ja) .hero h1, :lang(ja) .list h3 { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* Section 01: the code and, next to it, the same code running */
+.try { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.try-live { position: relative; min-height: 280px; border: 1px solid var(--ui-line); border-left: 0; background: #000; overflow: hidden; }
+.try-live iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.try-live:not(.live)::after { content: 'LOADING'; position: absolute; inset: 0; display: grid; place-items: center; background: var(--ui-inset);
+    font: 500 0.68rem/1 var(--font-mono); letter-spacing: 0.08em; color: var(--color-text-muted); }
+@media (max-width: 900px) {
+    .try { grid-template-columns: minmax(0, 1fr); }
+    .try-live { border-left: 1px solid var(--ui-line); border-top: 0; min-height: 0; aspect-ratio: 16 / 10; }
+}
+/* a list in the spec row breaks between items, never before a separator */
+.spec dd span { white-space: nowrap; }

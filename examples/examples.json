@@ -300,6 +300,8 @@
           "name": "computeParticlesExample",
           "width": 640,
           "height": 480,
+          "screenshotMouse": [320, 240],
+          "screenshotDelay": 2,
           "webSupported": true,
           "additionalFiles": ["step.compute.glsl", "particles.compute.glsl"]
         },
@@ -712,7 +714,8 @@
           "width": 800,
           "height": 600,
           "webSupported": false,
-          "autoScreenshot": true
+          "autoScreenshot": true,
+          "screenshotWindow": 1
         },
         {
           "name": "imguiWindowsExample",

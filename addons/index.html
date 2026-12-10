@@ -4,168 +4,102 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Addons | TrussC</title>
-    <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="description" content="Browse bundled and community addons for TrussC. Physics, networking, GUI, computer vision, and more.">
+    <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Ubuntu:wght@500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="addons.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="nav">
-        <div class="nav-container">
-            <a href="../index.html" class="nav-logo">
-                <img src="../assets/images/logo-navigator.svg" alt="TrussC" class="logo-img">
-            </a>
-            <button class="nav-toggle" aria-label="Open menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul class="nav-links">
-                <li><a href="../reference/">Reference</a></li>
-                <li><a href="../examples/">Examples</a></li>
-                <li><a href="./" class="active">Addons</a></li>
-                <li><a href="../for-of-users.html">For oF Users</a></li>
-                <li><a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">Ask AI</a></li>
-                <li><a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="nav-cta" target="_blank" rel="noopener">Get Started</a></li>
-                <li class="lang-dropdown">
-                    <button class="nav-lang" onclick="this.parentElement.classList.toggle('open')"><img src="../assets/images/globe.svg" alt="" class="lang-icon"> ▾</button>
-                    <ul class="lang-menu">
-                        <li><a href="/" class="active">EN</a></li>
-                        <li><a href="/ja/">日本語</a></li>
-                        <li><a href="/ko/">한국어</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </nav>
+    <!-- nav:start -->
+    <nav class="nav"><div class="nav-in">
+        <a href="/" class="nav-logo"><img src="/assets/images/logo-navigator.svg" alt="TrussC"></a>
+        <button type="button" class="nav-menu-btn rule-btn" aria-expanded="false" aria-controls="nav-links" data-open="MENU" data-close="CLOSE">MENU</button>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="/reference/">Reference</a></li>
+            <li><a href="/examples/">Examples</a></li>
+            <li><a href="/addons/" aria-current="page">Addons</a></li>
+            <li><a href="/for-of-users.html">For oF Users</a></li>
+            <li><a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">Ask Gemini ↗</a></li>
+            <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor ↗</a></li>
+            <li><a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="nav-cta" target="_blank" rel="noopener">Get Started</a></li>
+        </ul>
+    </div></nav>
+    <!-- nav:end -->
 
-    <!-- Hero -->
-    <header class="addons-hero">
-        <div class="container">
-            <p class="addons-hero-label">Addons</p>
-            <h1 class="addons-hero-title">
-                Extend TrussC with<br>
-                <span class="addons-hero-accent">Addons</span>
-            </h1>
-            <p class="addons-hero-description">
-                Bundled modules and community contributions.
-                Physics, networking, GUI, computer vision, scripting, and more.
-            </p>
-        </div>
-    </header>
+    <main class="container addons-main">
+        <section class="addons-sheet" aria-labelledby="addons-title">
+            <header class="addons-heading">
+                <p id="addons-count" class="tick addons-count" role="status" aria-live="polite" aria-atomic="true">LOADING ADDONS</p>
+                <p id="addons-meta" class="tick addons-updated" hidden></p>
+                <h1 id="addons-title">Addons</h1>
+                <p class="addons-intro">Bundled modules and community contributions. Physics, networking, GUI, computer vision, scripting, and more.</p>
+            </header>
 
-    <!-- Addons grid -->
-    <section class="section addons-section">
-        <div class="container">
-            <div class="addons-toolbar">
-                <input id="addons-search" type="search" class="addons-search" placeholder="Search...">
+            <div class="addons-controls">
+                <div class="addons-toolbar">
+                    <label class="field addons-search-field">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+                        <input id="addons-search" type="search" aria-label="Search addons" aria-keyshortcuts="/" placeholder="Search by name, description, keyword..." autocomplete="off">
+                        <kbd aria-hidden="true">/</kbd>
+                    </label>
+                    <div class="addons-filter-row">
+                        <span id="addons-show-label" class="addons-filter-label">Show</span>
+                        <div id="addons-bundle-filter" class="seg" role="group" aria-labelledby="addons-show-label">
+                            <button type="button" class="on" data-value="all" aria-pressed="true"><span>All</span></button>
+                            <button type="button" data-value="bundled" aria-pressed="false"><span>Bundled</span></button>
+                            <button type="button" data-value="community" aria-pressed="false"><span>Community</span></button>
+                        </div>
+                    </div>
+                </div>
                 <div class="addons-filter-row">
-                    <span class="addons-filter-label">Show</span>
-                    <div id="addons-bundle-filter" class="addons-filter-group" role="group" aria-label="Bundle filter">
-                        <button class="addons-filter-btn active" data-value="all">All</button>
-                        <button class="addons-filter-btn" data-value="bundled">Bundled</button>
-                        <button class="addons-filter-btn" data-value="community">Community</button>
+                    <span id="addons-category-label" class="addons-filter-label">Category</span>
+                    <div id="addons-category-filter" class="seg" role="group" aria-labelledby="addons-category-label">
+                        <button type="button" class="on" data-value="all" aria-pressed="true"><span>All</span></button>
+                    </div>
+                </div>
+                <div class="addons-filter-row">
+                    <span id="addons-platform-label" class="addons-filter-label">Platform</span>
+                    <div id="addons-platform-filter" class="seg" role="group" aria-labelledby="addons-platform-label">
+                        <button type="button" class="on" data-value="all" aria-pressed="true"><span>All</span></button>
                     </div>
                 </div>
             </div>
-            <div class="addons-toolbar">
-                <div class="addons-filter-row">
-                    <span class="addons-filter-label">Category</span>
-                    <div id="addons-category-filter" class="addons-filter-group" role="group" aria-label="Category filter">
-                        <button class="addons-filter-btn active" data-value="all">All</button>
-                    </div>
+
+            <div class="addons-results" id="addons-results" aria-busy="true">
+                <div id="addons-status" class="addons-status" role="status" aria-live="polite">Loading addons...</div>
+                <div id="addons-empty" class="addons-empty" hidden>
+                    <p>No addons match your filters.</p>
+                    <button id="addons-clear" class="btn btn-ghost btn-sm" type="button">Clear filters</button>
                 </div>
+                <div id="addons-grid" class="addons-grid" hidden></div>
             </div>
-            <div class="addons-toolbar">
-                <div class="addons-filter-row">
-                    <span class="addons-filter-label">Platform</span>
-                    <div id="addons-platform-filter" class="addons-filter-group" role="group" aria-label="Platform filter">
-                        <button class="addons-filter-btn active" data-value="all">All</button>
-                    </div>
-                </div>
-                <div id="addons-count" class="addons-meta"></div>
-            </div>
-            <div id="addons-meta" class="addons-meta"></div>
+            <noscript><p class="addons-status">Enable JavaScript to load and browse the addon registry.</p></noscript>
+        </section>
+    </main>
 
-            <div id="addons-status" class="addons-status">Loading addons...</div>
-            <div id="addons-empty" class="addons-empty" style="display:none;"></div>
-            <div id="addons-grid" class="addons-grid" style="display:none;"></div>
+    <!-- footer:start -->
+    <footer class="footer"><div class="container footer-in">
+        <div><img src="/assets/images/logo-navigator.svg" alt="TrussC"><p>Post-OpenGL creative coding.</p>
+            <p class="footer-legal">&copy; 2026 TrussC. Released under the <a href="/license.html">MIT License</a>.</p></div>
+        <div class="footer-cols">
+            <div><h4>Resources</h4><ul>
+                <li><a href="https://github.com/TrussC-org/TrussC" target="_blank" rel="noopener">GitHub</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/wiki" target="_blank" rel="noopener">Documentation</a></li>
+                <li><a href="/examples/">Examples</a></li></ul></div>
+            <div><h4>Community</h4><ul>
+                <li><a href="https://discord.gg/7MRRny56VQ" target="_blank" rel="noopener">Discord</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/discussions" target="_blank" rel="noopener">Discussions</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/issues" target="_blank" rel="noopener">Issues</a></li>
+                <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor</a></li></ul></div>
         </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-bottom">
-                <p>&copy; 2025 TrussC. Released under the <a href="../license.html">MIT License</a>.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        window.ADDONS_I18N = {
-            loading: 'Loading addons...',
-            errorTitle: 'Could not load addon registry',
-            errorBody: 'Please check your network connection and try again.',
-            emptyResult: 'No addons match your filters.',
-            countLabel: (n, total) => `${n} / ${total} addons`,
-            lastUpdated: 'Last updated',
-            searchPlaceholder: 'Search by name, description, keyword...',
-            filterAll: 'All',
-            filterBundled: 'Bundled',
-            filterCommunity: 'Community',
-            licenseUnknown: 'Unknown',
-            platformsNotDeclared: 'No platforms declared',
-            author: 'Author',
-            version: 'Version',
-            license: 'License',
-            trusscVersion: 'TrussC version',
-            category: 'Category',
-            dependencies: 'Dependencies',
-            keywords: 'Keywords',
-            sourceLink: 'Source',
-            demoLink: 'Demo',
-            detailsToggleOpen: 'More',
-            detailsToggleClose: 'Less',
-            descMissing: '',
-            platformLabels: {
-                macos: 'macOS',
-                win: 'Windows',
-                linux: 'Linux',
-                web: 'Web',
-                android: 'Android',
-                ios: 'iOS'
-            },
-            categoryLabels: {
-                '3d': '3D',
-                'ai': 'AI',
-                'algorithms': 'Algorithms',
-                'animation': 'Animation',
-                'bridges': 'Bridges',
-                'computer-vision': 'Computer Vision',
-                'game': 'Game',
-                'graphics': 'Graphics',
-                'gui': 'GUI',
-                'hardware': 'Hardware',
-                'machine-learning': 'ML',
-                'network': 'Network',
-                'physics': 'Physics',
-                'sound': 'Sound',
-                'typography': 'Typography',
-                'utilities': 'Utilities',
-                'video': 'Video',
-                'web': 'Web',
-                'misc': 'Misc'
-            }
-        };
-    </script>
-    <script src="../script.js"></script>
+    </div></footer>
+    <!-- footer:end -->
+    <script src="/script.js"></script>
     <script src="addons.js"></script>
-    <!-- TrussC docs assistant (health-gated; F1 reveals it) -->
+    <!-- TrussC docs assistant (health-gated) -->
     <script defer src="/chat-widget.js" data-api="https://api.trussc.org"></script>
-  </body>
+</body>
 </html>

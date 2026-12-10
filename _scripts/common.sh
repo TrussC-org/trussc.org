@@ -22,6 +22,21 @@ WASM_BUCKET="trussc-wasm"
 # .wasm with a cached older .js (or the reverse) at the edge or in the browser.
 WEB_CACHE_CONTROL="no-cache"
 
+# trusscli: TRUSSCLI_BIN if set, else the one built in the framework checkout
+# (tools/bin/trusscli since the Hub app; trusscli.app before it), else the one on PATH.
+find_trusscli() {
+    local candidate
+    for candidate in "${TRUSSCLI_BIN:-}" \
+        "$TRUSSC_ROOT/tools/bin/trusscli" \
+        "$TRUSSC_ROOT/tools/bin/trusscli.app/Contents/MacOS/trusscli"; do
+        if [[ -n "$candidate" && -x "$candidate" && ! -d "$candidate" ]]; then
+            echo "$candidate"
+            return 0
+        fi
+    done
+    command -v trusscli
+}
+
 # サンプル名からディレクトリパスを取得
 # 戻り値: フルパス、見つからなければ空文字
 find_sample_dir() {

@@ -1,10 +1,5 @@
 # trussc.org TODO
 
-## ナビゲーション統一
-- 全ページにコピペされてるナビHTMLを `nav.js` 等に集約
-- 言語 × ページ数の掛け算を解消（現状: ナビ変更 → 全ファイル手動編集が必要）
-- referenceページは独自topbarで別デザインになっている — 統一するか検討
-
 ## referenceページ多言語対応
 - `trussc-api.js` に `desc_ja` / `desc_ko` / `name_ja` / `name_ko` は入っている
 - referenceページ (`reference/index.html`) は `desc` のみ使用、多言語未対応

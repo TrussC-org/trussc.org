@@ -1,0 +1,1538 @@
+{
+  "groups": [
+    {
+      "type": "examples",
+      "name": "3d",
+      "title": "3D"
+    },
+    {
+      "type": "examples",
+      "name": "animation",
+      "title": "Animation"
+    },
+    {
+      "type": "examples",
+      "name": "communication",
+      "title": "Communication"
+    },
+    {
+      "type": "examples",
+      "name": "events",
+      "title": "Events"
+    },
+    {
+      "type": "examples",
+      "name": "font",
+      "title": "Font"
+    },
+    {
+      "type": "examples",
+      "name": "graphics",
+      "title": "Graphics"
+    },
+    {
+      "type": "examples",
+      "name": "shader",
+      "title": "Shader"
+    },
+    {
+      "type": "examples",
+      "name": "compute",
+      "title": "Compute"
+    },
+    {
+      "type": "examples",
+      "name": "input_output",
+      "title": "Input / Output"
+    },
+    {
+      "type": "examples",
+      "name": "math",
+      "title": "Math"
+    },
+    {
+      "type": "examples",
+      "name": "network",
+      "title": "Network"
+    },
+    {
+      "type": "examples",
+      "name": "node",
+      "title": "Node"
+    },
+    {
+      "type": "examples",
+      "name": "sound",
+      "title": "Sound"
+    },
+    {
+      "type": "examples",
+      "name": "templates",
+      "title": "Templates"
+    },
+    {
+      "type": "examples",
+      "name": "threads",
+      "title": "Threads"
+    },
+    {
+      "type": "examples",
+      "name": "utils",
+      "title": "Utilities"
+    },
+    {
+      "type": "examples",
+      "name": "video",
+      "title": "Video"
+    },
+    {
+      "type": "examples",
+      "name": "windowing",
+      "title": "Windowing"
+    },
+    {
+      "type": "addons",
+      "name": "tcxBox2d",
+      "title": "tcxBox2d"
+    },
+    {
+      "type": "addons",
+      "name": "tcxLut",
+      "title": "tcxLut"
+    },
+    {
+      "type": "addons",
+      "name": "tcxOsc",
+      "title": "tcxOsc"
+    },
+    {
+      "type": "addons",
+      "name": "tcxHap",
+      "title": "tcxHap"
+    },
+    {
+      "type": "addons",
+      "name": "tcxTls",
+      "title": "tcxTls"
+    },
+    {
+      "type": "addons",
+      "name": "tcxWebSocket",
+      "title": "tcxWebSocket"
+    },
+    {
+      "type": "addons",
+      "name": "tcxQuadWarp",
+      "title": "tcxQuadWarp"
+    },
+    {
+      "type": "addons",
+      "name": "tcxImGui",
+      "title": "tcxImGui"
+    },
+    {
+      "type": "addons",
+      "name": "tcxCurl",
+      "title": "tcxCurl"
+    },
+    {
+      "type": "addons",
+      "name": "tcxGltf",
+      "title": "tcxGltf"
+    },
+    {
+      "type": "addons",
+      "name": "tcxObj",
+      "title": "tcxObj"
+    },
+    {
+      "type": "addons",
+      "name": "tcxInputReplay",
+      "title": "tcxInputReplay"
+    }
+  ],
+  "examples": [
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "3DPrimitivesExample",
+      "title": "3D Primitives",
+      "description": "Draw and rebuild lit 3D primitive meshes.",
+      "controls": "Compare primitive shapes and materials with direct lighting in screen coordinates. The scene uses Y-down coordinates and does not use cubemap lighting.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "easyCamExample",
+      "title": "Easy Cam",
+      "description": "Orbit a lit scene with mouse camera controls.",
+      "controls": "Drag to orbit and scroll to zoom; camera drawing is followed by a 2D overlay.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "meshTextureExample",
+      "title": "Mesh Texture",
+      "description": "Mesh Texture Mapping Example",
+      "controls": "Demonstrates how to apply textures to 3D primitives using Mesh::draw(Texture&). TEXTURE COORDINATE LAYOUT FOR EACH PRIMITIVE: 1. PLANE (createPlane) Simple UV mapping. Texture stretches across the entire plane. (0,0)-----------(1,0) |               | |   Texture     | |   Image       | |               | (0,1)-----------(1,1) 2. BOX (createBox) Each face has independent UV coordinates (0,0)-(1,1). The SAME texture is applied to all 6 faces. This is NOT a UV unwrap/cross layout. +-------+ /|  Top /|      Each face: / |     / |      (0,0)---(1,0) +-------+  |        |       | |  +---|--+         |  Tex  | | /Back|  /         |       | |/     | /        (0,1)---(1,1) +-------+ Front Face orientation (texture appears correctly when viewed from outside): - Front  (Z+): left-to-right = U, bottom-to-top = V - Back   (Z-): mirrored horizontally - Top    (Y+): looking down, left-to-right = U, front-to-back = V - Bottom (Y-): looking up, left-to-right = U, back-to-front = V - Right  (X+): front-to-back = U, bottom-to-top = V - Left   (X-): back-to-front = U, bottom-to-top = V 3. SPHERE (createSphere) Equirectangular (latitude-longitude) mapping. Same projection used for world maps and 360° photos. U (horizontal) = longitude: 0.0 = 0°, 1.0 = 360° (wraps around) V (vertical)   = latitude:  0.0 = North Pole, 1.0 = South Pole Texture image layout: (0,0)=========================(1,0) |                             |     <- North Pole (top edge) |      +----+                 | |     /      \\                |     <- Equator (middle) |    +        +               | |     \\      /                | |      +----+                 |     <- South Pole (bottom edge) (0,1)=========================(1,1) ^                       ^ 0° lon                  360° lon (same as 0°) NOTE: Poles will have texture distortion (singularity). For seamless wrapping, texture left edge must match right edge. 4. CYLINDER (createCylinder) Side: U wraps around circumference (0.0 = 0°, 1.0 = 360°) V = 0.0 at top, V = 1.0 at bottom Caps: Circular mapping centered at (0.5, 0.5) 5. CONE (createCone) Side: U wraps around circumference, V = 0.0 at apex, V = 1.0 at base Bottom cap: Circular mapping centered at (0.5, 0.5) 6. TORUS (createTorus) U = angle around the torus (0.0 = 0°, 1.0 = 360°) V = angle around the tube (0.0 = 0°, 1.0 = 360°) NOTE: createIcoSphere has no UV coordinates",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "meshAppendExample",
+      "title": "Mesh Append",
+      "description": "Demonstrates Mesh::append() and transform methods (translate, rotate, scale).",
+      "controls": "This example builds a 3D space station by combining multiple primitives (sphere, torus, cylinder, box, cone) into a single Mesh. Each primitive is transformed before being appended, allowing complex models to be constructed from simple building blocks. Key features demonstrated: - Mesh::append()   : Combine multiple meshes into one - Mesh::translate(): Move a mesh in 3D space - Mesh::rotateX/Y/Z(): Rotate a mesh around an axis - createSphere(), createTorus(), createCylinder(), createBox(), createCone()",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "coordinateConversionExample",
+      "title": "Coordinate Conversion",
+      "description": "Demonstrates worldToScreen and screenToWorld:",
+      "controls": "- worldToScreen: 3D object positions -> 2D screen labels - screenToWorld: mouse click -> 3D marker placement on Z=0 plane Note: These functions use the current view/projection matrices, so call them between cam.begin() and cam.end().",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "normalMapExample",
+      "title": "Normal Map",
+      "description": "Compare a material with and without a normal map.",
+      "controls": "A procedural tangent-space normal map changes lighting detail without changing the sphere geometry. Both spheres use the same base material.",
+      "width": 960,
+      "height": 720,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "pbrSpheresExample",
+      "title": "PBR Spheres",
+      "description": "Compare roughness and metallic material parameters.",
+      "controls": "A sphere grid varies the two parameters while keeping its base color fixed. Image-based lighting supplies the environment reflections metallic surfaces need.",
+      "width": 960,
+      "height": 720,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "projectorSimulationExample",
+      "title": "Projector Simulation",
+      "description": "Project an animated image onto a folded screen.",
+      "controls": "An Fbo supplies the projector's gobo texture. Lens shift moves the projected image upward without tilting the projector; the scene also uses IES lighting.",
+      "width": 1280,
+      "height": 720,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "fboMipmapExample",
+      "title": "FBO Mipmap",
+      "description": "Compare minified Fbo textures with and without mipmaps.",
+      "controls": "Both cubes use the same stripe pattern. As the camera moves away, mipmaps reduce the shimmering visible on the cube without them.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "pointCloudExample",
+      "title": "Point Cloud",
+      "description": "Draw a point cloud as a GPU-resident Mesh (PrimitiveMode::Points).",
+      "controls": "All three PointStyles are GPU-resident — they differ only in SHAPE: Pixel  - a true 1px GPU point primitive (ignores point size) Square - a billboarded quad splat, sized by setPointSize Round  - an anti-aliased disc splat G       cycle shape (Square / Round / Pixel) 1..6    point count (50k / 100k / 250k / 500k / 1M / 2M) [ ]     point size in logical px (Square/Round only) drag    orbit",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "depthTestExample",
+      "title": "Depth Test",
+      "description": "Compare depth testing with blended drawing.",
+      "controls": "Blended pipelines disable depth testing; restore it before drawing opaque 3D geometry.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "multiShadowExample",
+      "title": "Multi Shadow",
+      "description": "Render independent shadows from two moving spotlights.",
+      "controls": "Draw the scene in each light's shadow pass before the main material pass. Each light writes its own layer in the shared shadow map array.",
+      "width": 1280,
+      "height": 720,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "3d",
+      "name": "sunlightExample",
+      "title": "Sunlight",
+      "description": "Animate directional sunlight and city shadows.",
+      "controls": "An orthographic shadow volume covers the city block. The moving sun changes shadow direction and length; softness presets compare the shadow edges.",
+      "width": 1280,
+      "height": 720,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "animation",
+      "name": "customEaseExample",
+      "title": "Custom Ease",
+      "description": "Custom easing curves via Tween::ease(EaseFunction)",
+      "controls": "Three ways to feed a custom curve into a Tween: - FreehandCurveNode: draw the curve directly with the mouse (LUT) - PointCurveNode: tone-curve style editor with draggable control points - a plain code-defined lambda (no editor at all) Each editor is captured BY REFERENCE in the EaseFunction passed to ease(), so editing a curve changes the ball's motion immediately — the function is registered once and never re-set.",
+      "width": 1000,
+      "height": 610,
+      "webSupported": true,
+      "additionalFiles": [
+        "FreehandCurveNode.h",
+        "PointCurveNode.h"
+      ]
+    },
+    {
+      "type": "examples",
+      "group": "animation",
+      "name": "tweenExample",
+      "title": "Tween",
+      "description": "Compare easing curves with animated tweens.",
+      "controls": "Each row shows an easing curve and a Tween<float> moving along a track. Tweens update automatically and report completion through event listeners. Click to restart; keys 1-6 select easing and repeat modes.",
+      "width": 960,
+      "height": 800,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "communication",
+      "name": "serialExample",
+      "title": "Serial",
+      "description": "Send and receive text over a serial port.",
+      "controls": "Lists local ports and reconnects after disconnection. A serial device is needed to exchange data; select its path and baud rate in the app.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "events",
+      "name": "eventsExample",
+      "title": "Events",
+      "description": "Subscribe to input events and toggle listeners.",
+      "controls": "Keep EventListener objects alive to retain subscriptions; disconnecting one listener leaves the other input subscriptions active.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "events",
+      "name": "exitExample",
+      "title": "Exit",
+      "description": "Demonstrates exit confirmation dialog",
+      "controls": "Press Q or Escape to request exit Click X to query closeRequested; process quit queries exitRequested A confirmation dialog will appear before closing",
+      "width": 480,
+      "height": 200,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "font",
+      "name": "fontExample",
+      "title": "Font",
+      "description": "Compare font sizes, alignment, and line spacing.",
+      "controls": "Loads platform font paths and draws horizontal and vertical alignment guides.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "font",
+      "name": "fontPathExample",
+      "title": "Font Path",
+      "description": "Draw scalable text outlines and per-glyph paths.",
+      "controls": "Unlike atlas text, outline paths stay crisp under large transforms. The panels compare stroked paths, vertical writing, and animated glyph fills.",
+      "width": 1200,
+      "height": 760,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "font",
+      "name": "fontWrapExample",
+      "title": "Font Wrap",
+      "description": "Wrap text within horizontal and vertical layout bounds.",
+      "controls": "Compare line breaks and spacing with the displayed bounds.",
+      "width": 1200,
+      "height": 820,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "font",
+      "name": "fontTategakiExample",
+      "title": "Font Tategaki",
+      "description": "Compare horizontal and vertical Japanese text.",
+      "controls": "Vertical layout rotates or substitutes glyphs according to character type. The panels compare Latin and digit orientation policies.",
+      "width": 1100,
+      "height": 720,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "font",
+      "name": "bitmapStringExtendedExample",
+      "title": "Bitmap String Extended",
+      "description": "Demonstrates the extension points around drawBitmapString:",
+      "controls": "- UTF-8 + halfwidth/fullwidth aware rendering - tofu (missing-glyph) fallback for codepoints not in the registry - registerGlyph() lets you plug in custom bitmaps for any codepoint - compile16x13 / compile8x13 turn ASCII art into packed bytes at compile time, so you can hand-author glyphs without a tool - updateGlyph() lets you swap glyph data each frame for animation",
+      "width": 1280,
+      "height": 800,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "blendingExample",
+      "title": "Blending",
+      "description": "Blend mode comparison demo",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "clippingExample",
+      "title": "Clipping",
+      "description": "Scissor Clipping demo implementation",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "colorExample",
+      "title": "Color",
+      "description": "Compare color creation, conversion, and interpolation.",
+      "controls": "Draws labeled swatches so color values can be compared visually.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "fboExample",
+      "title": "FBO",
+      "description": "Render into an Fbo and draw its texture.",
+      "controls": "Offscreen drawing uses begin/end; the resulting image can be reused on screen.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "fboBlendModeExample",
+      "title": "FBO Blend Mode",
+      "description": "Compare blend modes on screen and in an Fbo.",
+      "controls": "The same additive scene is drawn directly and into an opaque Fbo. Both panes should show a white overlap, so the render target does not change blending.",
+      "width": 960,
+      "height": 540,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "graphicsExample",
+      "title": "Graphics",
+      "description": "Draw basic shapes and compare drawing styles.",
+      "controls": "Shows primitives, fills, outlines, and transforms in a single window.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "polylinesExample",
+      "title": "Polylines",
+      "description": "Build and draw polylines with curve operations.",
+      "controls": "Compare the paths and their sampled points on screen.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "curvesExample",
+      "title": "Curves",
+      "description": "",
+      "controls": "",
+      "width": 1100,
+      "height": 700,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "curveVariationsExample",
+      "title": "Curve Variations",
+      "description": "Six panels showing different ways to compose curves out of the new drawCurve / drawBezier / Path primitives.",
+      "controls": "",
+      "width": 1200,
+      "height": 760,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "roundedRectExample",
+      "title": "Rounded Rect",
+      "description": "Compares four rectangle drawing methods:",
+      "controls": "- drawRect: sharp corners - drawRectRounded: circular arc corners - drawRectSquircle: curvature-continuous corners (iOS-style) - drawSuperellipse: Lamé curve inscribed in the rect (Apple-icon-like)",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "strokeMeshExample",
+      "title": "Stroke Mesh",
+      "description": "Build reusable stroke geometry.",
+      "controls": "StrokeMesh turns a path into triangles for repeated drawing with stroke styling.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "strokeExample",
+      "title": "Stroke",
+      "description": "Draw connected strokes with adjustable styling.",
+      "controls": "Compare stroke caps and joins; use Space to switch the displayed mode.",
+      "width": 800,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "textureExample",
+      "title": "Texture",
+      "description": "Texture Filter / Wrap mode comparison demo",
+      "controls": "Top row: Filter comparison (Nearest / Linear / Cubic) - Slime Bottom row: Wrap comparison (Repeat / ClampToEdge / MirroredRepeat) - Brick",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "imageOpsExample",
+      "title": "Image Ops",
+      "description": "Compare image resizing and pixel operations.",
+      "controls": "Procedural source pixels make the effects visible without an external image.",
+      "width": 960,
+      "height": 760,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "stencilExample",
+      "title": "Stencil",
+      "description": "Draw only inside a shape, like a mask in Photoshop.",
+      "controls": "The stencil buffer is an invisible image the same size as the screen. While drawing in shape mode, shapes go into that invisible image instead of the screen, so no color appears. Switch to inside mode, and later drawing shows up only where the stencil shape was drawn. Like setColor() and setBlendMode(), setStencilDesc() switches the mode for everything drawn after it.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "graphics",
+      "name": "grabScreenExample",
+      "title": "Grab Screen",
+      "description": "Capture a finished frame and display a thumbnail.",
+      "controls": "Read back in afterFrame so the capture includes the completed frame. Upload the pixels there and display the texture during the next draw.",
+      "width": 800,
+      "height": 500,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "shader",
+      "name": "pushShaderExample",
+      "title": "Push Shader",
+      "description": "Apply a custom shader to ordinary drawing commands.",
+      "controls": "Compare the same shapes with and without pushShader/popShader. Immediate lines bypass this shader path; use triangle-based strokes instead.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true,
+      "additionalFiles": [
+        "shaders/effect.glsl"
+      ]
+    },
+    {
+      "type": "examples",
+      "group": "shader",
+      "name": "fullscreenShaderExample",
+      "title": "Fullscreen Shader",
+      "description": "Draw procedural effects with FullscreenShader.",
+      "controls": "Select among four effects with 1-4 or Space. Time, resolution, and mouse position are supplied as uniforms to a fullscreen draw.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true,
+      "additionalFiles": [
+        "shaders/effects.glsl"
+      ]
+    },
+    {
+      "type": "examples",
+      "group": "compute",
+      "name": "computeTextureExample",
+      "title": "Compute Texture",
+      "description": "Generate an image in a compute shader.",
+      "controls": "A storage image receives compute output and is drawn as a regular texture. Compute requires a supported backend; Web builds use WebGPU.",
+      "width": 256,
+      "height": 256,
+      "webSupported": true,
+      "additionalFiles": [
+        "texture.compute.glsl"
+      ]
+    },
+    {
+      "type": "examples",
+      "group": "compute",
+      "name": "computeParticlesExample",
+      "title": "Compute Particles",
+      "description": "Update particle positions on the GPU and draw them.",
+      "controls": "Particles chase the mouse; click to scatter them. A compute pass writes particle storage that the vertex shader then reads. Vertex storage reads require GPU support; Raspberry Pi 5 V3D lacks it.",
+      "width": 640,
+      "height": 480,
+      "webSupported": true,
+      "additionalFiles": [
+        "step.compute.glsl",
+        "particles.compute.glsl"
+      ]
+    },
+    {
+      "type": "examples",
+      "group": "compute",
+      "name": "computeReadbackExample",
+      "title": "Compute Readback",
+      "description": "Read a GPU sum synchronously.",
+      "controls": "A compute pass adds 1..100 with atomicAdd; read() waits for the GPU result. Synchronous storage readback is unavailable on Web; use readAsync there.",
+      "width": 480,
+      "height": 100,
+      "webSupported": false,
+      "additionalFiles": [
+        "sum.compute.glsl"
+      ]
+    },
+    {
+      "type": "examples",
+      "group": "compute",
+      "name": "computeReadbackAsyncExample",
+      "title": "Compute Readback Async",
+      "description": "Read a GPU sum without blocking the app.",
+      "controls": "readAsync delivers the result in a later update. Check the result before accessing its values; this path also works on WebGPU.",
+      "width": 480,
+      "height": 100,
+      "webSupported": true,
+      "additionalFiles": [
+        "sum.compute.glsl"
+      ]
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "asyncDialogExample",
+      "title": "Async Dialog",
+      "description": "Async Dialog Example",
+      "controls": "Works on all platforms including iOS",
+      "width": 480,
+      "height": 800,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "cursorExample",
+      "title": "Cursor",
+      "description": "Switch among system cursor shapes.",
+      "controls": "Move over the labeled regions to compare the cursors provided by the platform.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "dragDropExample",
+      "title": "Drag Drop",
+      "description": "Load image files dropped into the window.",
+      "controls": "Native drops supply file paths for previews; web drops supply only names.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "fileDialogExample",
+      "title": "File Dialog",
+      "description": "File Dialog Sample",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "filesOpenedExample",
+      "title": "Files Opened",
+      "description": "Receive files opened through the operating system.",
+      "controls": "Retain the filesOpened listener to receive Open With or app-icon file opens. Lists the paths and loads the first readable image; delivery is platform-dependent.",
+      "width": 800,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "imageLoaderExample",
+      "title": "Image Loader",
+      "description": "Image Loading Demo",
+      "controls": "Demonstrates loading and displaying images. Supported formats (via stb_image): - JPEG (.jpg, .jpeg) - PNG (.png) - with alpha transparency - GIF (.gif) - static only, first frame - BMP (.bmp) - TGA (.tga) - PSD (.psd) - composited view only - HDR (.hdr) - radiance format - PIC (.pic) - PNM (.ppm, .pgm) Note: TIFF is NOT supported.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "jsonXmlExample",
+      "title": "JSON XML",
+      "description": "Read and write structured JSON and XML data.",
+      "controls": "Shows serialization and access to values in both formats.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "keyboardExample",
+      "title": "Keyboard",
+      "description": "Display key presses, releases, and modifier state.",
+      "controls": "Use the event display to compare key codes and text input.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "mouseExample",
+      "title": "Mouse",
+      "description": "Display pointer motion, buttons, and scrolling.",
+      "controls": "Shows coordinates and event state while interacting with the window.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "input_output",
+      "name": "screenshotExample",
+      "title": "Screenshot",
+      "description": "Save screenshots of the window.",
+      "controls": "Requests a screenshot and displays the resulting file information.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "math",
+      "name": "noiseField2dExample",
+      "title": "Noise Field 2D",
+      "description": "Animate a two-dimensional noise field.",
+      "controls": "Noise samples drive a continuous field instead of independent random values.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "math",
+      "name": "vectorMathExample",
+      "title": "Vector Math",
+      "description": "Compare vector operations visually.",
+      "controls": "Shows vector arithmetic and geometric relationships with labeled drawings.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "network",
+      "name": "tcpExample",
+      "title": "TCP",
+      "description": "TCP Socket Sample (Server & Client)",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "network",
+      "name": "tcpAsyncExample",
+      "title": "TCP Async",
+      "description": "Asynchronous TCP send sample",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "network",
+      "name": "udpExample",
+      "title": "UDP",
+      "description": "UDP Socket Example",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "network",
+      "name": "networkInterfaceExample",
+      "title": "Network Interface",
+      "description": "Network Interface Example",
+      "controls": "Lists the host's network interfaces (tc::listNetworkInterfaces) and shows the \"most likely\" LAN address (tc::getLocalIp) — e.g. for telling the user which address to point a phone / remote at. Addresses are color-coded with the classification helpers (isLoopback / isPrivate / isLinkLocal).",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "network",
+      "name": "phonePanelExample",
+      "title": "Phone Panel",
+      "description": "Control a fullscreen app from a phone on the same trusted LAN.",
+      "controls": "Open the on-screen URL for color radios, a brightness fader, and live logs. A private-LAN (or loopback) bind, per-launch token, and payload/value limits bound input. Workers use runOnMainThread with a weak owner; onLog fills a locked ring. Escape stops and joins the server. HTTP has no TLS; see README.md.",
+      "width": 1280,
+      "height": 720,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "node",
+      "name": "grabExample",
+      "title": "Grab",
+      "description": "Mouse grab/drag test",
+      "controls": "",
+      "width": 650,
+      "height": 480,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "node",
+      "name": "hitTestExample",
+      "title": "Hit Test",
+      "description": "Route pointer events through a transformed node tree.",
+      "controls": "Hit testing uses each node's local coordinates. Compare overlapping nodes and event handling while interacting with the scene.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "node",
+      "name": "layoutModExample",
+      "title": "Layout Mod",
+      "description": "LayoutMod Demo Implementation",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "node",
+      "name": "nodeExample",
+      "title": "Node",
+      "description": "Compose animated nodes with local transforms.",
+      "controls": "Children inherit parent transforms and update automatically. Mouse positions are converted into each container's coordinate system.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "node",
+      "name": "scrollContainerExample",
+      "title": "Scroll Container",
+      "description": "ScrollContainer + LayoutMod + ScrollBar Demo",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "node",
+      "name": "tweenModExample",
+      "title": "Tween Mod",
+      "description": "TweenMod Animation Demo Implementation",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "node",
+      "name": "uiExample",
+      "title": "UI",
+      "description": "UI Components with ScrollContainer and LayoutMod",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "node",
+      "name": "customModExample",
+      "title": "Custom Mod",
+      "description": "Attach reusable behavior to nodes with custom Mods.",
+      "controls": "Draggable consumes the press to capture dragging. Shake removes the previous offset before updating; FollowMouse uses window coordinates.",
+      "width": 640,
+      "height": 400,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "sound",
+      "name": "audioDeviceExample",
+      "title": "Audio Device",
+      "description": "Live audio device + sample rate switching",
+      "controls": "A sine wave runs continuously through App::audioOut(). The ImGui panel lets the user pick a playback device and sample rate; each change calls AudioEngine::setup(settings), which tears down the device and restarts at the new settings. Active voices preserve their playback position across the swap (the sine just keeps phasing on). The audioDeviceChanged event fires after each successful setup() — the panel shows the latest event payload so you can see the resolved device name (which may differ from the requested one if a fallback happened) and whether it's the system default.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "sound",
+      "name": "audioRecorderExample",
+      "title": "Audio Recorder",
+      "description": "tc::AudioRecorder (master-mix WAV recording)",
+      "controls": "- App::audioOut() synthesizes a sine wave (the \"content audio\"). - AudioRecorder::start(\"recorded.wav\") taps the master mix at priority::Monitor and writes it to bin/data/recorded.wav on a background thread; the audio thread never blocks. - Recording starts automatically at launch and stops after 4 seconds, so running the example always yields a verifiable file. R toggles recording manually after that.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "sound",
+      "name": "audioSynthExample",
+      "title": "Audio Synth",
+      "description": "Real-time audio synthesis via App::audioOut()",
+      "controls": "Demonstrates the audioOut event listener path: - Override App::audioOut() to fill the device buffer with sine samples. - Touch frequency / amplitude from the UI thread (keyPressed) via atomic<float>; the audio thread reads them in audioOut(). - phase is only ever touched on the audio thread, so it stays plain. Also shows: - AudioSettings — opts into a 48 kHz / 256-frame buffer at startup. - listDevices() — enumerate available playback devices.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "sound",
+      "name": "beepSoundExample",
+      "title": "Beep Sound",
+      "description": "Debug beep sound presets",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "sound",
+      "name": "chipSoundExample",
+      "title": "Chip Sound",
+      "description": "Play synthesized notes, chords, and sound effects.",
+      "controls": "Click the labeled buttons to compare waveforms and short synthesized sounds.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "sound",
+      "name": "micInputExample",
+      "title": "Mic Input",
+      "description": "Microphone FFT Spectrum Visualization",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "sound",
+      "name": "soundPlayerExample",
+      "title": "Sound Player",
+      "description": "Sound Player Sample",
+      "controls": "Audio source: \"113 2b loose-pants 4.2 mono\" by astro_denticle https://freesound.org/ License: CC0 (Public Domain) Thanks to astro_denticle for sharing this great beat loop!",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "sound",
+      "name": "soundPlayerFFTExample",
+      "title": "Sound Player FFT",
+      "description": "FFT Spectrum Visualization",
+      "controls": "Audio Credit: Track: \"113 2b loose-pants 4.2 mono\" Author: astro_denticle Source: https://freesound.org/people/astro_denticle/ License: CC0 1.0 Universal (Public Domain) Thank you astro_denticle for releasing this awesome beat under CC0!",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "sound",
+      "name": "soundStreamExample",
+      "title": "Sound Stream",
+      "description": "Streaming Sound Player Sample",
+      "controls": "Demonstrates Sound::loadStream() — the file stays on disk and is decoded on demand by a background StreamWorker thread into a small ring buffer. Best for long files (BGM, podcasts) where full PCM in RAM is wasteful. Compare with soundPlayerExample (eager load, full PCM in RAM). Streaming constraints (vs eager load): - setSpeed() is ignored (decoder outputs engine-rate frames). - setPosition() incurs a seek + ring-buffer refill; see its API comment for measured latency to the first post-seek output callback. - Supported formats: WAV / MP3 / FLAC. (.ogg / .aac use load() instead.) Audio source: \"113 2b loose-pants 4.2 mono\" by astro_denticle https://freesound.org/ License: CC0 (Public Domain)",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "templates",
+      "name": "emptyExample",
+      "title": "Empty",
+      "description": "",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "threads",
+      "name": "threadChannelExample",
+      "title": "Thread Channel",
+      "description": "Exchange analysis work with a background thread.",
+      "controls": "ThreadChannel transfers requests and results without sharing a mutable pixel array. The main thread polls for completed analysis while continuing to draw.",
+      "width": 580,
+      "height": 380,
+      "webSupported": false,
+      "additionalFiles": [
+        "AnalysisThread.h"
+      ]
+    },
+    {
+      "type": "examples",
+      "group": "threads",
+      "name": "threadExample",
+      "title": "Thread",
+      "description": "Compare locked and unlocked worker data access.",
+      "controls": "Start and stop the worker with keys. The unlocked mode intentionally illustrates inconsistent reads; use locking for coherent shared data.",
+      "width": 640,
+      "height": 480,
+      "webSupported": false,
+      "additionalFiles": [
+        "threadedObject.h"
+      ]
+    },
+    {
+      "type": "examples",
+      "group": "utils",
+      "name": "clipboardExample",
+      "title": "Clipboard",
+      "description": "Copy text and receive platform paste events.",
+      "controls": "Use Cmd/Ctrl+V to receive clipboardPasted, including browser paste where on-demand clipboard reads are restricted.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "utils",
+      "name": "consoleExample",
+      "title": "Console",
+      "description": "Receive stdin commands and emit JSON responses.",
+      "controls": "Opt in with console::start; custom commands spawn or clear the displayed balls.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "utils",
+      "name": "timerExample",
+      "title": "Timer",
+      "description": "Schedule repeating and one-shot node callbacks.",
+      "controls": "Compare periodic color changes, a delayed message, and a canceled pulse timer.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "utils",
+      "name": "utilsExample",
+      "title": "Utils",
+      "description": "Display string, math, and time utility results.",
+      "controls": "Shows the results alongside the utility calls they illustrate.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "utils",
+      "name": "fileExample",
+      "title": "File",
+      "description": "Explore file paths, directories, and file streams.",
+      "controls": "Displays path operations and reads and writes sample files in the data directory.",
+      "width": 800,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "utils",
+      "name": "platformInfoExample",
+      "title": "Platform Info",
+      "description": "Display platform, graphics backend, and build information.",
+      "controls": "Compare compile-time platform detection with the active graphics backend.",
+      "width": 640,
+      "height": 560,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "utils",
+      "name": "systemInfoExample",
+      "title": "System Info",
+      "description": "Display device status and sensor readings.",
+      "controls": "Availability depends on the platform and hardware; some readings require OS permission and may be unavailable on desktop systems.",
+      "width": 480,
+      "height": 800,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "utils",
+      "name": "reflectExample",
+      "title": "Reflect",
+      "description": "Serialize reflected properties and load edited JSON.",
+      "controls": "Shows nested properties, enum labels, setters, and read-only values. The displayed sprites reflect the original and loaded property values.",
+      "width": 1040,
+      "height": 860,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "utils",
+      "name": "colorToolExample",
+      "title": "Color Tool",
+      "description": "Convert a hex color to TrussC's normalized RGB values.",
+      "controls": "Run ./bin/colorToolExample ff8000 to print RGB values and exit (0 on success, 1 for invalid arguments). With no arguments, open a small GUI; Escape exits. main.cpp only forwards argc/argv; argument handling stays here because TrussC has no app argument accessor. Color::fromHex does the conversion without a window or runtime. The no-arguments GUI pattern also appears in tools/src/main.cpp, in trusscli's main(). See README.md for build commands.",
+      "width": 640,
+      "height": 200,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "video",
+      "name": "videoGrabberExample",
+      "title": "Video Grabber",
+      "description": "Webcam input sample",
+      "controls": "Simple webcam capture demo. Permission is handled automatically - just call setup() and update(). If the camera is unplugged, onDisconnect fires and update() reopens it with setup() (same device, same size) every 2 seconds until it is back.",
+      "width": 800,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "video",
+      "name": "videoPlayerExample",
+      "title": "Video Player",
+      "description": "TrussC VideoPlayer sample",
+      "controls": "Demonstrates video playback using tc::VideoPlayer. - Space: Play/Pause - R: Restart from beginning - Left/Right arrows: Seek - Up/Down arrows: Volume - [ / ]: Speed down/up - L: Load video (enter path in console)",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "video",
+      "name": "videoPlayerWebExample",
+      "title": "Video Player Web",
+      "description": "TrussC VideoPlayer sample for Web",
+      "controls": "Web-only VideoPlayer sample using external URL. - Space: Play/Pause - R: Restart from beginning - Left/Right arrows: Seek - Up/Down arrows: Volume Video: \"Big Buck Bunny\" (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org Licensed under Creative Commons Attribution 3.0 https://creativecommons.org/licenses/by/3.0/ https://peach.blender.org/",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "video",
+      "name": "videoRecExample",
+      "title": "Video Rec",
+      "description": "the simplest possible screen recording",
+      "controls": "This is the empty template, plus one thing: a key that toggles recording. startRecording() / stopRecording() are free functions that record the whole window to a video file (native encoder, no ffmpeg) — that's all you need. any key : start / stop recording  (-> bin/data/recording.mp4) For codecs, fps, recording an Fbo, or the offline VideoWriter, see videoRecAdvancedExample.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "video",
+      "name": "videoRecAdvancedExample",
+      "title": "Video Rec Advanced",
+      "description": "the full recording toolbox",
+      "controls": "Shows every way to record, and makes the screen/Fbo distinction visible: GREEN box + \"drawn in fbo\"   — rendered INTO an Fbo (the clean output layer) WHITE box + \"drawn in draw()\" — rendered straight to the window in draw() So a recording's contents tell you exactly which surface it captured: r : ScreenRecorder, whole WINDOW  -> both boxes  (advanced_window.mp4) f : ScreenRecorder, the Fbo only  -> GREEN only  (advanced_fbo.mp4) e : VideoWriter, offline export of the Fbo (deterministic, exact 5s) -> GREEN only  (advanced_offline.mp4) ScreenRecorder = live, auto-captures every frame (window or fbo) at wall-clock speed until stop(). VideoWriter = low-level, you open() and feed addFrame() yourself for a fixed-rate, deterministic file. Both are native (no ffmpeg) and take a VideoRecordSettings { codec, fps, bitrate, ... } — e.g. add { .codec = VideoCodec::ProRes422 } (macOS) or { .codec = VideoCodec::HEVC }.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "video",
+      "name": "videoRecordAudioExample",
+      "title": "Video Record Audio",
+      "description": "ScreenRecorder + AAC audio track (macOS)",
+      "controls": "",
+      "width": 960,
+      "height": 540,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "video",
+      "name": "videoGrabberFrameQueueExample",
+      "title": "Video Grabber Frame Queue",
+      "description": "Timestamped frame queue (measurement capture)",
+      "controls": "getPixels()/isFrameNew() only ever see the LATEST frame: a camera running faster than the app loop silently loses frames, and a timestamp you take in update() lies whenever the main loop stalls. The frame queue fixes both: every frame is delivered exactly once, stamped on the CAPTURE thread with a monotonic (steady_clock) time that stays truthful even if the app freezes. Use it to sync camera frames against sensor logs, audio, or other clocks, or to use the camera as a measurement device. Press S to stall the main thread for 2 seconds: the preview freezes, but the filmstrip keeps its capture-time intervals at camera rate - no lost frames while the queue has room, no lying timestamps ever.",
+      "width": 960,
+      "height": 680,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "loopModeExample",
+      "title": "Loop Mode",
+      "description": "Compare frame scheduling modes and measured rates.",
+      "controls": "Switch between VSync, fixed rates, event-driven drawing, and decoupled updates. Event-driven mode redraws on input instead of continuously.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "multiWindowExample",
+      "title": "Multi Window",
+      "description": "Multi-window example",
+      "controls": "Press W to open a second window. It runs on its own vsync tick (its display's refresh rate), has its own Node tree, events and mouse, and can draw GPU resources from the main window directly (shared sokol_gfx context). Closing the second window leaves the main window running. Secondary windows: macOS / Windows / Linux; elsewhere W logs an error. Arrow keys move the second window with Window::setPosition(); F sends it fullscreen. Both act on THAT window. Inside an App, setWindowPosition() and setFullscreen() target that App's own window. For a projector or a video wall on a second display, move the window onto that display FIRST and then go fullscreen: fullscreen covers the display the window is currently on.",
+      "width": 800,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "windowControlExample",
+      "title": "Window Control",
+      "description": "The main window opens one SECONDARY window at setup and shows instructions.",
+      "controls": "keyPressed is per-window, so the focused window is the one that reacts: f -> toggle fullscreen on the FOCUSED window (works from either window). Secondary-only keys (focus the blue window): s/r/1/2/3 (see SubApp). The context-aware global functions (toggleFullscreen / saveScreenshot / ...) route to whichever window's tick is currently running. Secondary windows: macOS / Windows / Linux; elsewhere createWindow logs an error.",
+      "width": 800,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "imguiWindowsExample",
+      "title": "ImGui Windows",
+      "description": "Run independent ImGui panels in two windows.",
+      "controls": "Each App sets up its own ImGui context; W toggles the secondary window. Secondary windows require macOS, Windows, or Linux.",
+      "width": 800,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "easyCamWindowExample",
+      "title": "Easy Cam Window",
+      "description": "Orbit independent cameras in two windows.",
+      "controls": "Each window owns its camera and receives its own mouse input. Secondary windows require macOS, Windows, or Linux.",
+      "width": 800,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "noWindowModeExample",
+      "title": "No Window Mode",
+      "description": "Headless Mode Demo",
+      "controls": "This example demonstrates running a TrussC app without a window or graphics context. Useful for server applications, background services, or utilities that only need non-graphics features. Usage: - Press Ctrl+C to exit - Or call exitApp() programmatically Available features in headless mode: - Serial communication (tc::Serial) - Network: TCP/UDP sockets (tc::TcpClient, TcpServer, UdpSocket) - OSC: Open Sound Control (tcx::OscSender, tcx::OscReceiver) - File I/O: read/write files (tc::loadFile, saveFile, etc.) - JSON/XML parsing (tc::Json, tc::Xml) - Math utilities (tc::Vec2, Vec3, Mat4, noise, etc.) - Threading (tc::Thread, ThreadChannel) - Timers and timing (tc::getElapsedTime, headless::getElapsedTime) - Logging (tc::logNotice, logWarning, logError) - Console input (tc::console) NOT available in headless mode (no-op or skipped): - All graphics/drawing functions - Window management - Mouse/keyboard events - FBO (off-screen rendering) - Texture, Shader, Font (GPU resources) - Video player/grabber - ImGui",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "windowPositionExample",
+      "title": "Window Position",
+      "description": "Move a native window and display its position.",
+      "controls": "Arrow keys move the window; R resets its position. Window positioning depends on platform support and the window manager.",
+      "width": 480,
+      "height": 320,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "sharedFboExample",
+      "title": "Shared FBO",
+      "description": "Share one offscreen image across three windows.",
+      "controls": "One wide Fbo holds the whole picture. It is animated ONCE per frame, in the main window's update(). Three windows (this one plus two more) each show one third of it - left, center, right - so placed side by side they read as one picture: a multi-window video wall. R (in any of the three windows) puts them side by side again after you move them, with a small gap so the window frames don't overlap. Closing any window quits (setQuitOnClose on all three). Secondary windows: macOS / Windows / Linux; elsewhere only the left third shows.",
+      "width": 400,
+      "height": 300,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "toolPaletteExample",
+      "title": "Tool Palette",
+      "description": "Use a floating palette to control a canvas window.",
+      "controls": "The main window is a canvas: drag to paint. A small palette window, opened with WindowSettings::setParentWindow(), offers colors and brush sizes. The parent relation only keeps the palette above the canvas. It is not modal: the canvas keeps taking input while the palette is open. What the parent relation does differs a little by OS: only macOS moves the palette along with the canvas, Windows hides it while the canvas is minimized, and on Linux the window manager decides. See WindowSettings::setParentWindow. Secondary windows: macOS / Windows / Linux; elsewhere P logs an error.",
+      "width": 800,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "examples",
+      "group": "windowing",
+      "name": "windowGalleryExample",
+      "title": "Window Gallery",
+      "description": "Compare native window settings and frame rates.",
+      "controls": "SPACE opens the next window of the gallery. Each one is created with its own WindowSettings (decorated, swapInterval or size), plus a Window::setFps() target after it is created. Each window shows the fps it measures. ESC in a gallery window closes that one. Useful as a quick check on a new machine: borderless key input, fps per window, and what a minimized window does (updates keep counting, draws stop). Secondary windows: macOS / Windows / Linux; elsewhere SPACE logs an error.",
+      "width": 640,
+      "height": 480,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxBox2d",
+      "name": "example-basic",
+      "title": "Basic",
+      "description": "tcxBox2d Mod API sample (recommended starting point)",
+      "controls": "Click to spawn shapes that fall with 2D physics. Each shape is a plain Node carrying two Mods: - RigidBody2D       : the physics body (shape + material), drives the node - ColliderRenderer2D: draws the shape The world auto-steps each frame (no world.update() in update()), and the Mods sync the node transform automatically. Shapes flash white on impact via the RigidBody2D::onCollisionEnter event.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxBox2d",
+      "name": "example-collision",
+      "title": "Collision",
+      "description": "Collision callback demonstration",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxBox2d",
+      "name": "example-node",
+      "title": "Node",
+      "description": "tcxBox2d + Node integration sample",
+      "controls": "Body inherits from tc::Node and can be integrated into the Node tree. Managed with shared_ptr and added via root.addChild(), allowing batch processing with root.updateTree() / root.drawTree().",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxLut",
+      "name": "example-lut",
+      "title": "LUT",
+      "description": "LUT (Look-Up Table) color grading demo",
+      "controls": "Demonstrates 3D LUT color grading with 8 different color styles. Uses VideoGrabber for camera input and applies LUTs via GPU shader. Controls: 1-8: Select single LUT fullscreen 0 or SPACE: Return to 3x3 grid view",
+      "width": 960,
+      "height": 540,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxOsc",
+      "name": "example-osc-event",
+      "title": "OSC Event",
+      "description": "OSC Event-based Example",
+      "controls": "This sample receives OSC using \"event handler\" style. [IMPORTANT] About async processing and thread safety OSC reception runs on a separate thread, so event handlers are called from a different thread than the main thread (update/draw). Therefore, mutex protection is required when accessing shared data. Example: This sample protects receiveLogs_ with mutex - addReceiveLog(): writes with lock_guard<mutex> - draw(): reads with lock_guard<mutex> For synchronous processing, see example-osc-polling.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxOsc",
+      "name": "example-osc-polling",
+      "title": "OSC Polling",
+      "description": "OSC Polling-style Example",
+      "controls": "This sample receives OSC using \"polling\" style. [Features of polling style] - Messages are retrieved in update(), so processing happens on main thread - No mutex synchronization needed - simpler code - No event handler registration required For async processing, see example-osc-event.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxHap",
+      "name": "example-hap",
+      "title": "Hap",
+      "description": "",
+      "controls": "",
+      "width": 1280,
+      "height": 720,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxTls",
+      "name": "example-tls",
+      "title": "TLS",
+      "description": "TLS (HTTPS) Client Sample",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxWebSocket",
+      "name": "example-webSocket",
+      "title": "Web Socket",
+      "description": "",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxQuadWarp",
+      "name": "example-quadWarp",
+      "title": "Quad Warp",
+      "description": "",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxImGui",
+      "name": "example-basic",
+      "title": "Basic",
+      "description": "",
+      "controls": "",
+      "width": 960,
+      "height": 800,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxCurl",
+      "name": "example-curl",
+      "title": "Curl",
+      "description": "tcxCurl HTTPS client example",
+      "controls": "Fetches data from a public JSON API and displays the results. Press SPACE to fetch a new random entry.",
+      "width": 640,
+      "height": 320,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxGltf",
+      "name": "example-gltf",
+      "title": "glTF",
+      "description": "",
+      "controls": "",
+      "width": 1280,
+      "height": 720,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxObj",
+      "name": "example-basic",
+      "title": "Basic",
+      "description": "",
+      "controls": "",
+      "width": 800,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxInputReplay",
+      "name": "example-ringRecording",
+      "title": "Ring Recording",
+      "description": "",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    }
+  ]
+}

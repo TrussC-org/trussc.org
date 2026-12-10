@@ -6,12 +6,12 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
-# Path to trusscli (macOS)
-TRUSSC_REPO_DIR="$SCRIPT_DIR/../../TrussC"
-TRUSSCLI_BIN="$TRUSSC_REPO_DIR/tools/bin/trusscli.app/Contents/MacOS/trusscli"
+# trusscli from the framework checkout (see find_trusscli in common.sh)
+TRUSSC_REPO_DIR="$TRUSSC_ROOT"
+TRUSSCLI_BIN="$(find_trusscli || true)"
 
-if [ ! -f "$TRUSSCLI_BIN" ]; then
-    log_error "trusscli not found at: $TRUSSCLI_BIN"
+if [ -z "$TRUSSCLI_BIN" ]; then
+    log_error "trusscli not found in $TRUSSC_ROOT/tools/bin or on PATH"
     log_error "Please build trusscli first: ./tools/build_mac.command"
     exit 1
 fi

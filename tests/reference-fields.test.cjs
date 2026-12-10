@@ -16,8 +16,9 @@ for (const lang of ['en', 'ja', 'ko']) test(`all detail views render localized n
         assert.equal((html.match(/<div class="detail-details"/g) || []).length, copies);
         assert.ok(html.includes(lang === 'ja' ? notes.details_ja : lang === 'ko' ? notes.details_ko : 'English notes'));
         assert.ok(html.includes(lang === 'ja' ? notes.platformNote_ja : lang === 'ko' ? notes.platformNote_ko : notes.platformNote));
-        assert.ok(html.includes('if (a &lt; b) use(&quot;&lt;script&gt;&quot;);'));
-        assert.ok(html.includes("navTo('type','Target')"));
+        // the snippet is syntax-colored: compare its text with the color spans taken out
+        assert.ok(html.replace(/<\/?span[^>]*>/g, '').includes('if (a &lt; b) use(&quot;&lt;script&gt;&quot;);'));
+        assert.ok(html.includes('data-nav="type" data-name="Target"'));
         assert.ok(!html.includes('<script>'));
     }
 });

@@ -9,47 +9,42 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="guide.css">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/guide.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="nav">
-        <div class="nav-container">
-            <a href="index.html" class="nav-logo">
-                <!-- <span class="logo-text">TrussC</span> -->
-                <img src="assets/images/logo-navigator.svg" alt="TrussC" class="logo-img">
-            </a>
-            <button class="nav-toggle" aria-label="Open menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul class="nav-links">
-                <li><a href="reference/">Reference</a></li>
-                <li><a href="examples/">Examples</a></li>
-                <li><a href="addons/">Addons</a></li>
-                <li><a href="for-of-users.html" class="active">For oF Users</a></li>
-                <li><a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">Ask AI</a></li>
-                <li><a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="nav-cta" target="_blank" rel="noopener">Get Started</a></li>
-                <li class="lang-dropdown">
-                    <button class="nav-lang" onclick="this.parentElement.classList.toggle('open')"><img src="assets/images/globe.svg" alt="" class="lang-icon"> ▾</button>
-                    <ul class="lang-menu">
-                        <li><a href="/for-of-users.html" class="active">EN</a></li>
-                        <li><a href="/ja/for-of-users.html">日本語</a></li>
-                        <li><a href="/ko/for-of-users.html">한국어</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </nav>
+    <!-- nav:start -->
+    <nav class="nav"><div class="nav-in">
+        <a href="/" class="nav-logo"><img src="/assets/images/logo-navigator.svg" alt="TrussC"></a>
+        <button type="button" class="nav-menu-btn rule-btn" aria-expanded="false" aria-controls="nav-links" data-open="MENU" data-close="CLOSE">MENU</button>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="/reference/">Reference</a></li>
+            <li><a href="/examples/">Examples</a></li>
+            <li><a href="/addons/">Addons</a></li>
+            <li><a href="/for-of-users.html" aria-current="page">For oF Users</a></li>
+            <li><a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">Ask Gemini ↗</a></li>
+            <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor ↗</a></li>
+            <li><a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="nav-cta" target="_blank" rel="noopener">Get Started</a></li>
+            <li class="nav-lang">
+                <button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language">EN</button>
+                <ul>
+                    <li><a href="/for-of-users.html" lang="en" aria-current="true"><span>EN</span></a></li>
+                    <li><a href="/ja/for-of-users.html" lang="ja"><span>日本語</span></a></li>
+                    <li><a href="/ko/for-of-users.html" lang="ko"><span>한국어</span></a></li>
+                </ul>
+            </li>
+        </ul>
+    </div></nav>
+    <!-- nav:end -->
+
+    <main class="guide-sheet">
 
     <!-- Hero Section -->
     <header class="guide-hero">
         <div class="container">
             <p class="guide-hero-label">For openFrameworks Users</p>
             <h1 class="guide-hero-title">
-                TrussC for<br>
+                TrussC for
                 <span class="guide-hero-accent">oF Users</span>
             </h1>
             <p class="guide-hero-description">
@@ -76,13 +71,14 @@
     <!-- Same DNA Section -->
     <section id="same" class="section same-section">
         <div class="container">
+            <div class="section-rule" aria-hidden="true">01  WHAT STAYS THE SAME</div>
             <h2 class="section-title">What Stays the Same</h2>
             <p class="section-subtitle">oF users will feel right at home</p>
 
             <div class="same-grid">
                 <div class="same-card">
                     <div class="same-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="4 17 10 11 4 5"/>
                             <line x1="12" y1="19" x2="20" y2="19"/>
                         </svg>
@@ -98,7 +94,7 @@
 
                 <div class="same-card">
                     <div class="same-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"/>
                         </svg>
                     </div>
@@ -113,7 +109,7 @@
 
                 <div class="same-card">
                     <div class="same-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="18" height="18" rx="2"/>
                             <path d="M9 3v18"/>
                         </svg>
@@ -133,6 +129,7 @@
     <!-- Solutions Section -->
     <section id="solutions" class="section solutions-section">
         <div class="container">
+            <div class="section-rule" aria-hidden="true">02  PAIN POINTS SOLVED</div>
             <h2 class="section-title">Pain Points Solved</h2>
             <p class="section-subtitle">TrussC's answers to long-standing oF frustrations</p>
 
@@ -194,13 +191,13 @@
                 <div class="solution-answer">
                     <div class="solution-label answer-label">TrussC's Solution</div>
                     <h3>Automatic Management with shared_ptr</h3>
-                    <pre><code><span class="code-comment">// Automatic management with shared_ptr</span>
+                    <div class="codebox"><pre tabindex="0" aria-label="Code sample"><code><span class="code-comment">// Automatic management with shared_ptr</span>
 <span class="code-keyword">auto</span> parent = Node::create();
 <span class="code-keyword">auto</span> child = Node::create();
 parent->addChild(child);
 
 <span class="code-comment">// When parent is destroyed, children are automatically released</span>
-<span class="code-comment">// Circular references safely avoided with weak_ptr</span></code></pre>
+<span class="code-comment">// Circular references safely avoided with weak_ptr</span></code></pre></div>
                 </div>
             </div>
 
@@ -218,7 +215,7 @@ parent->addChild(child);
                 <div class="solution-answer">
                     <div class="solution-label answer-label">TrussC's Solution</div>
                     <h3>Safe Main-Thread Sync Timers</h3>
-                    <pre><code><span class="code-comment">// Safe delayed execution on main thread</span>
+                    <div class="codebox"><pre tabindex="0" aria-label="Code sample"><code><span class="code-comment">// Safe delayed execution on main thread</span>
 node->callAfter(<span class="code-number">3.0f</span>, []() {
     <span class="code-comment">// Runs on main thread after 3 seconds</span>
     <span class="code-comment">// No mutex needed, no data race worries</span>
@@ -227,7 +224,7 @@ node->callAfter(<span class="code-number">3.0f</span>, []() {
 <span class="code-comment">// Repeating execution is easy too</span>
 node->callEvery(<span class="code-number">1.0f</span>, []() {
     <span class="code-comment">// Runs every second</span>
-});</code></pre>
+});</code></pre></div>
                 </div>
             </div>
 
@@ -248,13 +245,13 @@ node->callEvery(<span class="code-number">1.0f</span>, []() {
                         Just use <code>beginStroke()</code> / <code>endStroke()</code>.<br>
                         Automatic line caps and joins, any thickness you want.
                     </p>
-                    <pre><code><span class="code-comment">// Beautiful thick lines with beginStroke/endStroke</span>
+                    <div class="codebox"><pre tabindex="0" aria-label="Code sample"><code><span class="code-comment">// Beautiful thick lines with beginStroke/endStroke</span>
 setStrokeWeight(<span class="code-number">5.0f</span>);  <span class="code-comment">// 5px thick line</span>
 beginStroke();
 vertex(<span class="code-number">0</span>, <span class="code-number">0</span>);
 vertex(<span class="code-number">100</span>, <span class="code-number">50</span>);
 vertex(<span class="code-number">200</span>, <span class="code-number">0</span>);
-endStroke();  <span class="code-comment">// Automatic caps and joins</span></code></pre>
+endStroke();  <span class="code-comment">// Automatic caps and joins</span></code></pre></div>
                 </div>
             </div>
 
@@ -264,6 +261,7 @@ endStroke();  <span class="code-comment">// Automatic caps and joins</span></cod
     <!-- Getting Started Section -->
     <section id="getting-started" class="section getting-started-section">
         <div class="container">
+            <div class="section-rule" aria-hidden="true">03  GETTING STARTED</div>
             <h2 class="section-title">Getting Started</h2>
             <p class="section-subtitle">oF users will feel right at home</p>
 
@@ -276,9 +274,9 @@ endStroke();  <span class="code-comment">// Automatic caps and joins</span></cod
                 </p>
 
                 <div class="directory-compare">
-                    <div class="directory-tree">
+                    <div class="directory-tree codebox">
                         <h4>openFrameworks</h4>
-                        <pre>
+                        <pre tabindex="0" aria-label="Code sample">
 of_v0.12.0/
 ├── addons/
 ├── apps/
@@ -289,9 +287,9 @@ of_v0.12.0/
 ├── projectGenerator/
 └── scripts/</pre>
                     </div>
-                    <div class="directory-tree">
+                    <div class="directory-tree codebox">
                         <h4>TrussC</h4>
-                        <pre>
+                        <pre tabindex="0" aria-label="Code sample">
 TrussC/
 ├── addons/
 ├── core/
@@ -308,7 +306,7 @@ TrussC/
                 </p>
 
                 <div class="guide-image">
-                    <img src="images/projectGenerator_generate.png" alt="TrussC projectGenerator">
+                    <img src="/images/projectGenerator_generate.png" alt="TrussC projectGenerator">
                 </div>
 
                 <h3>Just Start Coding</h3>
@@ -318,7 +316,7 @@ TrussC/
                     the coding experience is almost identical.
                 </p>
 
-                <pre><code><span class="code-keyword">void</span> tcApp::setup() {
+                <div class="codebox"><pre tabindex="0" aria-label="Code sample"><code><span class="code-keyword">void</span> tcApp::setup() {
     <span class="code-comment">// setup as usual</span>
 }
 
@@ -330,7 +328,7 @@ TrussC/
     clear(<span class="code-number">0.1</span>, <span class="code-number">0.1</span>, <span class="code-number">0.1</span>);
     setColor(<span class="code-number">1</span>, <span class="code-number">0.5</span>, <span class="code-number">0</span>);
     drawCircle(getWindowWidth()/<span class="code-number">2</span>, getWindowHeight()/<span class="code-number">2</span>, <span class="code-number">100</span>);
-}</code></pre>
+}</code></pre></div>
 
                 <p class="guide-conclusion">
                     Pretty similar, right?<br>
@@ -343,12 +341,13 @@ TrussC/
     <!-- API Reference Section -->
     <section id="api" class="section api-section">
         <div class="container">
+            <div class="section-rule" aria-hidden="true">04  API REFERENCE</div>
             <h2 class="section-title">API Reference</h2>
             <p class="section-subtitle">oF functions/types → TrussC equivalents</p>
 
             <!-- Filter -->
             <div class="api-filter">
-                <input type="text" id="api-search" placeholder="Search... (e.g., drawCircle, Vec3, Sound)">
+                <input type="text" id="api-search" aria-label="Search the API mapping" placeholder="Search... (e.g., drawCircle, Vec3, Sound)">
             </div>
 
             <!-- API Tables (dynamically loaded from of-mapping.json) -->
@@ -362,32 +361,44 @@ TrussC/
     <!-- CTA Section -->
     <section class="section cta-section">
         <div class="container">
+            <div class="section-rule" aria-hidden="true">05  READY TO START?</div>
             <h2>Ready to Start?</h2>
             <p>Your oF experience translates directly.</p>
             <div class="cta-buttons">
-                <a href="https://github.com/TrussC-org/TrussC" class="btn btn-primary btn-large" target="_blank">
-                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                <a href="https://github.com/TrussC-org/TrussC" class="btn btn-primary btn-large" target="_blank" rel="noopener">
+                    <svg class="cta-icon" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
                     </svg>
                     View on GitHub
                 </a>
-                <a href="index.html" class="btn btn-secondary btn-large">Back to Home</a>
+                <a href="/" class="btn btn-ghost btn-large">Back to Home</a>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-bottom">
-                <p>&copy; 2025 TrussC. Released under the <a href="license.html">MIT License</a>.</p>
-            </div>
-        </div>
-    </footer>
+    </main>
 
-    <script src="script.js"></script>
-    <script src="guide.js"></script>
-    <!-- TrussC docs assistant (health-gated; F1 reveals it) -->
+    <!-- footer:start -->
+    <footer class="footer"><div class="container footer-in">
+        <div><img src="/assets/images/logo-navigator.svg" alt="TrussC"><p>Post-OpenGL creative coding.</p>
+            <p class="footer-legal">&copy; 2026 TrussC. Released under the <a href="/license.html">MIT License</a>.</p></div>
+        <div class="footer-cols">
+            <div><h4>Resources</h4><ul>
+                <li><a href="https://github.com/TrussC-org/TrussC" target="_blank" rel="noopener">GitHub</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/wiki" target="_blank" rel="noopener">Documentation</a></li>
+                <li><a href="/examples/">Examples</a></li></ul></div>
+            <div><h4>Community</h4><ul>
+                <li><a href="https://discord.gg/7MRRny56VQ" target="_blank" rel="noopener">Discord</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/discussions" target="_blank" rel="noopener">Discussions</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/issues" target="_blank" rel="noopener">Issues</a></li>
+                <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor</a></li></ul></div>
+        </div>
+    </div></footer>
+    <!-- footer:end -->
+
+    <script src="/script.js"></script>
+    <script src="/guide.js"></script>
+    <!-- TrussC docs assistant (health-gated) -->
     <script defer src="/chat-widget.js" data-api="https://api.trussc.org"></script>
-  </body>
+</body>
 </html>

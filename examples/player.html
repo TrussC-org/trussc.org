@@ -4,325 +4,282 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Example | TrussC</title>
-    <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="description" content="TrussC interactive example running in WebAssembly.">
+    <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="examples.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 </head>
 <body>
-    <div class="player-page">
-        <!-- Header -->
-        <header class="player-header">
-            <div class="container">
-                <div class="player-header-content">
-                    <a href="index.html" class="player-back">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="15 18 9 12 15 6"/>
-                        </svg>
-                        Back to Examples
-                    </a>
-                    <h1 class="player-title" id="player-title">Loading...</h1>
-                    <div class="player-info">
-                        <span class="example-category" id="player-category" style="display: none;"></span>
-                    </div>
-                </div>
+    <!-- nav:start -->
+    <nav class="nav"><div class="nav-in">
+        <a href="/" class="nav-logo"><img src="/assets/images/logo-navigator.svg" alt="TrussC"></a>
+        <button type="button" class="nav-menu-btn rule-btn" aria-expanded="false" aria-controls="nav-links" data-open="MENU" data-close="CLOSE">MENU</button>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="/reference/">Reference</a></li>
+            <li><a href="/examples/" aria-current="page">Examples</a></li>
+            <li><a href="/addons/">Addons</a></li>
+            <li><a href="/for-of-users.html">For oF Users</a></li>
+            <li><a href="https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I" target="_blank" rel="noopener">Ask Gemini ↗</a></li>
+            <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor ↗</a></li>
+            <li><a href="https://github.com/TrussC-org/TrussC/blob/main/docs/GET_STARTED.md" class="nav-cta" target="_blank" rel="noopener">Get Started</a></li>
+        </ul>
+    </div></nav>
+    <!-- nav:end -->
+
+    <main class="container examples-page">
+        <header class="player-bar">
+            <a class="player-back" id="player-back" href="./">‹ EXAMPLES</a>
+            <h1 id="player-title">Example</h1>
+            <span class="label" id="player-category" hidden></span>
+            <div class="player-steps" id="player-steps" hidden>
+                <button class="rule-btn" id="previous" disabled>‹ PREV</button>
+                <button class="rule-btn" id="next" disabled>NEXT ›</button>
             </div>
         </header>
-
-        <!-- Main Content -->
-        <main class="player-content">
-            <div class="container">
-                <!-- WASM Player -->
-                <section class="player-section">
-                    <div class="player-wrapper" id="player-wrapper">
-                        <div class="player-loading" id="player-loading">
-                            <p>Loading WebAssembly...</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Source Code -->
-                <section class="source-section" id="source-section" style="display: none;">
-                    <div class="source-header">
-                        <h2 class="source-title">Source Code</h2>
-                        <div class="source-tabs" id="source-tabs">
-                            <button class="source-tab active" data-file="tcApp.cpp">tcApp.cpp</button>
-                            <button class="source-tab" data-file="tcApp.h">tcApp.h</button>
-                        </div>
-                        <a href="#" class="source-github" id="source-github" target="_blank">
-                            View on GitHub
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                <polyline points="15 3 21 3 21 9"/>
-                                <line x1="10" y1="14" x2="21" y2="3"/>
-                            </svg>
-                        </a>
-                    </div>
-                    <div class="source-content">
-                        <pre><code class="language-cpp" id="source-code">Loading source code...</code></pre>
-                    </div>
-                </section>
-            </div>
-        </main>
-
-        <!-- Footer -->
-        <footer class="footer">
-            <div class="container">
-                <div class="footer-bottom">
-                    <p>&copy; 2025 TrussC. Released under the <a href="../license.html">MIT License</a>.</p>
+        <div class="examples-notice" id="player-notice" role="status"><p id="player-notice-text">Loading example…</p><a class="btn btn-sm btn-ghost" id="error-back" href="./" hidden>Back to examples</a></div>
+        <div id="player-content" hidden>
+            <section class="example-sheet player-stage" id="stage" aria-label="Running example">
+                <span class="example-tick tl" id="figure-title"></span>
+                <div class="stage-surface" id="stage-surface">
+                    <div class="stage-loading" id="stage-loading" role="status"><span>LOADING</span></div>
                 </div>
-            </div>
-        </footer>
-    </div>
+                <span class="example-tick br" id="figure-size"></span>
+            </section>
+            <div class="player-copy"><p id="description"></p><p class="player-controls" id="controls"></p></div>
+            <section class="codebox player-source" aria-label="Source code">
+                <div class="source-bar">
+                    <div class="codebox-head seg" id="source-tabs" role="group" aria-label="Source file"></div>
+                    <a class="source-github" id="source-github" target="_blank" rel="noopener">VIEW ON GITHUB ↗</a>
+                </div>
+                <pre tabindex="0" aria-label="Source code, scroll to read"><code id="source-code">Loading source code…</code></pre>
+            </section>
+        </div>
+        <noscript><p class="examples-notice">Enable JavaScript to run an example and read its source.</p></noscript>
+    </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/glsl.min.js"></script>
-    <script src="../script.js"></script>
+    <!-- footer:start -->
+    <footer class="footer"><div class="container footer-in">
+        <div><img src="/assets/images/logo-navigator.svg" alt="TrussC"><p>Post-OpenGL creative coding.</p>
+            <p class="footer-legal">&copy; 2026 TrussC. Released under the <a href="/license.html">MIT License</a>.</p></div>
+        <div class="footer-cols">
+            <div><h4>Resources</h4><ul>
+                <li><a href="https://github.com/TrussC-org/TrussC" target="_blank" rel="noopener">GitHub</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/wiki" target="_blank" rel="noopener">Documentation</a></li>
+                <li><a href="/examples/">Examples</a></li></ul></div>
+            <div><h4>Community</h4><ul>
+                <li><a href="https://discord.gg/7MRRny56VQ" target="_blank" rel="noopener">Discord</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/discussions" target="_blank" rel="noopener">Discussions</a></li>
+                <li><a href="https://github.com/TrussC-org/TrussC/issues" target="_blank" rel="noopener">Issues</a></li>
+                <li><a href="https://github.com/sponsors/TrussC-org" target="_blank" rel="noopener">Sponsor</a></li></ul></div>
+        </div>
+    </div></footer>
+    <!-- footer:end -->
+
+    <script src="/script.js"></script>
     <script src="code-reference.js"></script>
     <script>
-        const WASM_BASE_URL = 'https://wasm.trussc.org';
-        const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/TrussC-org/TrussC/main';
-
-        let currentExample = null;
-        let currentType = null;
-        let currentGroup = null;
-
-        // Generate title from name (e.g., "graphicsExample" -> "Graphics")
-        function nameToTitle(name) {
-            return name.replace(/Example$/, '').replace(/^example-/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+        const params = new URLSearchParams(location.search);
+        const get = id => document.getElementById(id);
+        const state = new URLSearchParams();
+        // Explicit URL state survives reloads, new tabs and multiple prev/next steps.
+        for (const key of ['cat', 'q']) if (params.has(key)) state.set(key, params.get(key));
+        if (!params.has('cat') && !params.has('q') && document.referrer) {
+            const referrer = new URL(document.referrer);
+            if (referrer.origin === location.origin && /\/examples\/(index\.html)?$/.test(referrer.pathname)) {
+                for (const key of ['cat', 'q']) if (referrer.searchParams.has(key)) state.set(key, referrer.searchParams.get(key));
+            }
         }
-
-        async function initPlayer() {
-            const params = new URLSearchParams(window.location.search);
-            const type = params.get('type') || 'examples';
-            const group = params.get('group');
-            const name = params.get('name');
-
-            if (!name || !group) {
-                showError('No example specified. Please select an example from the list.');
+        function listUrl() { return './' + (state.size ? '?' + state : ''); }
+        function updateBackLinks() {
+            get('player-back').href = listUrl();
+            get('error-back').href = listUrl();
+        }
+        updateBackLinks();
+        const node = (tag, className, text) => {
+            const el = document.createElement(tag);
+            el.className = className;
+            if (text !== undefined) el.textContent = text;
+            return el;
+        };
+        function showError(message) {
+            get('player-title').textContent = 'Example unavailable';
+            get('player-notice-text').textContent = message;
+            get('player-notice').hidden = false;
+            get('error-back').hidden = false;
+            get('player-content').hidden = true;
+        }
+        function exampleUrl(example) {
+            const query = new URLSearchParams(state);
+            for (const key of ['type', 'group', 'name']) query.set(key, example[key]);
+            return 'player.html?' + query;
+        }
+        function setupNavigation(data, example) {
+            const category = state.get('cat') === 'addons' || data.groups.some(g => g.type === 'examples' && g.name === state.get('cat')) ? state.get('cat') : '';
+            const words = (state.get('q') || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+            const visible = data.examples.filter(e => (!category || (category === 'addons' ? e.type === 'addons' : e.type === 'examples' && e.group === category)) &&
+                words.every(word => `${e.title} ${e.name} ${e.group} ${e.description}`.toLowerCase().includes(word)));
+            const index = visible.indexOf(example);
+            for (const [id, offset] of [['previous', -1], ['next', 1]]) {
+                const target = index >= 0 ? visible[index + offset] : null;
+                get(id).disabled = !target;
+                if (target) {
+                    get(id).setAttribute('aria-label', `${offset < 0 ? 'Previous' : 'Next'} example: ${target.title}`);
+                    get(id).onclick = () => { location.href = exampleUrl(target); };
+                }
+            }
+            get('player-steps').hidden = false;
+        }
+        function setupStage(example, path, github) {
+            const width = Number(example.width) > 0 ? Number(example.width) : 960;
+            const height = Number(example.height) > 0 ? Number(example.height) : 600;
+            const stage = get('stage'), surface = get('stage-surface'), loading = get('stage-loading');
+            stage.style.setProperty('--stage-width', width + 'px');
+            stage.style.setProperty('--stage-limit', (80 * width / height) + 'vh');
+            stage.style.setProperty('--stage-ratio', `${width} / ${height}`);
+            get('figure-title').textContent = 'FIG. ' + example.title.toUpperCase();
+            get('figure-size').textContent = `${width} × ${height}`;
+            if (!example.webSupported) {
+                loading.hidden = true;
+                const img = document.createElement('img');
+                img.alt = '';
+                img.onerror = () => img.remove();
+                img.src = `https://wasm.trussc.org/thumbs/${path}.webp`;
+                const message = node('div', 'stage-message');
+                const link = node('a', '', 'View source on GitHub ↗');
+                link.href = github;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                message.append(node('p', '', 'This example runs natively only.'), link);
+                surface.append(img, message);
                 return;
             }
-
+            const iframe = document.createElement('iframe');
+            iframe.title = example.title + ' — interactive example';
+            iframe.allow = 'autoplay; fullscreen; microphone; camera';
+            iframe.tabIndex = 0;
+            // Keep the original canvas viewport, then scale it to fit the sheet.
+            iframe.style.width = width + 'px';
+            iframe.style.height = height + 'px';
+            const resize = () => { iframe.style.transform = `scale(${surface.clientWidth / width})`; };
+            new ResizeObserver(resize).observe(surface);
+            let timeout;
+            const failure = () => {
+                clearTimeout(timeout);
+                loading.hidden = true;
+                iframe.remove();
+                const message = node('div', 'stage-message');
+                message.append(node('p', '', 'Could not load this example.'));
+                const retry = node('button', 'btn btn-sm btn-ghost', 'Try again');
+                retry.onclick = () => location.reload();
+                message.append(retry);
+                surface.append(message);
+            };
+            iframe.onerror = failure;
+            iframe.onload = () => {
+                clearTimeout(timeout);
+                loading.hidden = true;
+                iframe.focus({ preventScroll: true });
+            };
+            surface.addEventListener('mouseenter', () => iframe.focus({ preventScroll: true }));
+            surface.addEventListener('click', () => iframe.focus({ preventScroll: true }));
+            timeout = setTimeout(failure, 45000);
+            iframe.src = `https://wasm.trussc.org/wasm/${path}.html`;
+            surface.prepend(iframe);
+            resize();
+        }
+        // Small local tokenizer: preserve source text and leave strings/comments intact.
+        function renderCode(text) {
+            const fragment = document.createDocumentFragment();
+            const tokens = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#[^\n]*|\b[A-Za-z_][A-Za-z0-9_]*\b|\b\d+(?:\.\d+)?\b/gm;
+            const keywords = new Set('alignas auto bool break case char class const constexpr continue default delete do double else enum explicit false float for if int namespace new nullptr override private protected public return sizeof static struct switch template this true typename unsigned using virtual void volatile while'.split(' '));
+            let end = 0;
+            for (const match of text.matchAll(tokens)) {
+                fragment.append(document.createTextNode(text.slice(end, match.index)));
+                const token = match[0];
+                const kind = token.startsWith('//') || token.startsWith('/*') ? 'comment' :
+                    /^\s*#/.test(token) ? 'preprocessor' : /^["']/.test(token) ? 'string' :
+                    /^\d/.test(token) ? 'number' : keywords.has(token) ? 'keyword' : 'function';
+                fragment.append(node('span', 'code-' + kind, token));
+                end = match.index + token.length;
+            }
+            fragment.append(document.createTextNode(text.slice(end)));
+            get('source-code').replaceChildren(fragment);
+            if (window.CodeRef) CodeRef.enable(get('source-code'));
+        }
+        function setupSource(example, path) {
+            const files = [...new Set(['tcApp.cpp', 'tcApp.h', ...(example.additionalFiles || [])])];
+            let request = 0;
+            const cache = new Map();
+            async function select(file, button) {
+                const version = ++request;
+                get('source-tabs').querySelectorAll('button').forEach(tab => {
+                    tab.classList.toggle('on', tab === button);
+                    tab.setAttribute('aria-pressed', String(tab === button));
+                });
+                const filePath = file.split('/').map(encodeURIComponent).join('/');
+                get('source-github').href = `https://github.com/TrussC-org/TrussC/blob/main/${path}/src/${filePath}`;
+                const code = get('source-code');
+                code.textContent = 'Loading source code…';
+                code.setAttribute('aria-busy', 'true');
+                try {
+                    if (!cache.has(file)) {
+                        const response = await fetch(`https://raw.githubusercontent.com/TrussC-org/TrussC/main/${path}/src/${filePath}`, { signal: AbortSignal.timeout(20000) });
+                        if (!response.ok) throw new Error(response.status === 404 ? 'File not found.' : 'Source unavailable.');
+                        cache.set(file, await response.text());
+                    }
+                    if (version === request) renderCode(cache.get(file));
+                } catch (error) {
+                    if (version === request) code.textContent = `Could not load ${file}. Select the file again to retry, or view it on GitHub.`;
+                } finally {
+                    if (version === request) code.setAttribute('aria-busy', 'false');
+                }
+            }
+            for (const file of files) {
+                const button = node('button', '');
+                button.type = 'button';
+                button.title = file;
+                button.append(node('span', '', file.split('/').pop()));
+                button.onclick = () => select(file, button);
+                get('source-tabs').append(button);
+            }
+            select(files[0], get('source-tabs').firstElementChild);
+        }
+        (async () => {
+            if (!params.get('group') || !params.get('name')) {
+                showError('No example specified. Choose an example from the list.');
+                return;
+            }
             try {
-                // Load examples.json
-                const response = await fetch('examples.json');
-                if (!response.ok) throw new Error('Failed to load examples.json');
+                const response = await fetch('catalogue.json');
+                if (!response.ok) throw new Error('Catalogue unavailable');
                 const data = await response.json();
-
-                // Find the example
-                let example = null;
-                if (type === 'addons' && data.addons[group]) {
-                    example = data.addons[group].items.find(e => e.name === name);
-                } else if (data.examples[group]) {
-                    example = data.examples[group].items.find(e => e.name === name);
+                const example = data.examples.find(e => e.type === (params.get('type') || 'examples') &&
+                    e.group === params.get('group') && e.name === params.get('name'));
+                if (!example) { showError('Example not found. Choose an example from the list.'); return; }
+                const group = data.groups.find(g => g.type === example.type && g.name === example.group);
+                document.title = `${example.title} | TrussC Examples`;
+                get('player-title').textContent = example.title;
+                get('player-category').textContent = group.title;
+                get('player-category').hidden = false;
+                for (const key of ['description', 'controls']) {
+                    get(key).textContent = example[key];
+                    get(key).hidden = !example[key];
                 }
-
-                if (!example) {
-                    showError(`Example "${name}" not found.`);
-                    return;
-                }
-
-                currentExample = example;
-                currentType = type;
-                currentGroup = group;
-                const title = nameToTitle(example.name);
-
-                // Set player size
-                const wrapper = document.getElementById('player-wrapper');
-                if (example.width && example.height) {
-                    wrapper.style.width = example.width + 'px';
-                    wrapper.style.height = example.height + 'px';
-                    wrapper.style.maxWidth = example.width + 'px';
-                    wrapper.style.maxHeight = example.height + 'px';
-                    wrapper.style.aspectRatio = 'unset';
-                }
-
-                // Update page info
-                document.title = `${title} | TrussC`;
-                document.getElementById('player-title').textContent = title;
-
-                const cat = document.getElementById('player-category');
-                cat.textContent = group;
-                cat.style.display = '';
-
-                const loading = document.getElementById('player-loading');
-                const basePath = type === 'examples' ? `examples/${group}` : `addons/${group}`;
-                const thumb = `${WASM_BASE_URL}/thumbs/${basePath}/${example.name}.png`;
-                const wasm = `${WASM_BASE_URL}/wasm/${basePath}/${example.name}.html`;
-
-                // webSupportedが明示的にfalseの場合は非対応表示
-                if (example.webSupported === false) {
-                    loading.style.display = 'none';
-
-                    // The overlay text needs room even when the example window is small
-                    const minHeight = 240;
-                    if (example.height && example.height < minHeight) {
-                        wrapper.style.height = minHeight + 'px';
-                        wrapper.style.maxHeight = minHeight + 'px';
-                    }
-
-                    // サムネイル画像を背景に表示
-                    const thumbImg = document.createElement('img');
-                    thumbImg.className = 'player-thumb-bg';
-                    thumbImg.src = thumb;
-                    thumbImg.alt = title;
-                    thumbImg.onerror = function() {
-                        this.style.display = 'none';
-                        wrapper.classList.add('no-thumb');
-                    };
-                    wrapper.appendChild(thumbImg);
-
-                    // オーバーレイ
-                    const unsupported = document.createElement('div');
-                    unsupported.className = 'player-unsupported';
-                    unsupported.innerHTML = `
-                        <p class="unsupported-title">Not Available in WebAssembly</p>
-                        <p class="unsupported-desc">This example requires features not supported in the browser.<br>Please run it locally with the native build.</p>
-                    `;
-                    wrapper.appendChild(unsupported);
-                } else {
-                    // Create iframe for WASM
-                    const iframe = document.createElement('iframe');
-                    iframe.className = 'player-frame';
-                    iframe.src = wasm;
-                    iframe.allow = 'autoplay; fullscreen; microphone; camera';
-                    iframe.tabIndex = 0;  // Make iframe focusable
-
-                    iframe.onload = () => {
-                        loading.style.display = 'none';
-                        // Focus iframe for keyboard input
-                        iframe.focus();
-                    };
-
-                    // Focus iframe when mouse enters the player area
-                    wrapper.addEventListener('mouseenter', () => {
-                        iframe.focus();
-                    });
-
-                    // Also focus on click (for touch devices)
-                    wrapper.addEventListener('click', () => {
-                        iframe.focus();
-                    });
-
-                    wrapper.appendChild(iframe);
-                }
-
-                // Load source code
-                loadSourceCode(example);
-
+                get('player-notice').hidden = true;
+                get('player-content').hidden = false;
+                const path = [example.type, example.group, example.name].map(encodeURIComponent).join('/');
+                setupNavigation(data, example);
+                setupStage(example, path, `https://github.com/TrussC-org/TrussC/tree/main/${path}/src`);
+                setupSource(example, path);
             } catch (error) {
-                console.error('Error:', error);
-                showError('Failed to load example. Please try again later.');
+                showError('Could not load this example. Please reload to try again.');
             }
-        }
-
-        async function loadSourceCode(example) {
-            const sourceSection = document.getElementById('source-section');
-            const sourceCode = document.getElementById('source-code');
-            const sourceGithub = document.getElementById('source-github');
-
-            // Determine source path based on type and group
-            let basePath;
-            if (currentType === 'addons') {
-                basePath = `addons/${currentGroup}/${example.name}`;
-            } else {
-                basePath = `examples/${currentGroup}/${example.name}`;
-            }
-
-            // Set GitHub link
-            sourceGithub.href = `https://github.com/TrussC-org/TrussC/tree/main/${basePath}/src`;
-
-            // Load tcApp.cpp
-            try {
-                const cppUrl = `${GITHUB_RAW_BASE}/${basePath}/src/tcApp.cpp`;
-                const response = await fetch(cppUrl);
-                if (response.ok) {
-                    const code = await response.text();
-                    sourceCode.textContent = code;
-                    sourceCode.className = 'language-cpp';
-                    sourceCode.removeAttribute('data-highlighted');
-                    hljs.highlightElement(sourceCode);
-                    sourceSection.style.display = '';
-
-                    // Enable hover-to-reference dictionary on the code (lazy-loads API data)
-                    if (window.CodeRef) window.CodeRef.enable(sourceCode);
-
-                    // Setup tab switching
-                    setupSourceTabs(basePath);
-                }
-            } catch (error) {
-                console.error('Failed to load source:', error);
-            }
-        }
-
-        function setupSourceTabs(basePath) {
-            const tabsContainer = document.getElementById('source-tabs');
-            const sourceCode = document.getElementById('source-code');
-
-            // Add additional file tabs from config
-            if (currentExample && currentExample.additionalFiles) {
-                currentExample.additionalFiles.forEach(file => {
-                    const tab = document.createElement('button');
-                    tab.className = 'source-tab';
-                    tab.dataset.file = file;
-                    tab.textContent = file.split('/').pop(); // Show filename only
-                    tabsContainer.appendChild(tab);
-                });
-            }
-
-            const tabs = document.querySelectorAll('.source-tab');
-
-            tabs.forEach(tab => {
-                tab.addEventListener('click', async (e) => {
-                    e.preventDefault();
-                    const scrollY = window.scrollY;
-
-                    tabs.forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
-
-                    const file = tab.dataset.file;
-                    const url = `${GITHUB_RAW_BASE}/${basePath}/src/${file}`;
-
-                    try {
-                        sourceCode.textContent = 'Loading...';
-                        const response = await fetch(url);
-                        if (response.ok) {
-                            const code = await response.text();
-                            sourceCode.textContent = code;
-                            sourceCode.className = file.endsWith('.glsl') ? 'language-glsl' : 'language-cpp';
-                            sourceCode.removeAttribute('data-highlighted');
-                            hljs.highlightElement(sourceCode);
-                        } else {
-                            sourceCode.textContent = `// ${file} not found`;
-                            sourceCode.className = '';
-                        }
-                    } catch (error) {
-                        sourceCode.textContent = `// Failed to load ${file}`;
-                        sourceCode.className = '';
-                    }
-
-                    window.scrollTo(0, scrollY);
-                });
-            });
-        }
-
-        function showError(message) {
-            document.getElementById('player-title').textContent = 'Error';
-            document.getElementById('player-loading').innerHTML = `
-                <div class="error-message">
-                    <p>${message}</p>
-                    <p><a href="index.html">Return to Examples</a></p>
-                </div>
-            `;
-        }
-
-        // Initialize on load
-        initPlayer();
+        })();
     </script>
+    <!-- TrussC docs assistant (health-gated) -->
+    <script defer src="/chat-widget.js" data-api="https://api.trussc.org"></script>
 </body>
 </html>
