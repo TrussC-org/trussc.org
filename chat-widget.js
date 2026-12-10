@@ -34,7 +34,7 @@
     .cw-bubble.show { display: inline-flex; }
     .cw-bubble:hover { background: var(--color-primary-light,#f9da88); }
     .cw-bubble:active { background: var(--color-primary-dark,#e0a92e); }
-    .cw-bubble svg { width: 19px; height: 19px; fill: none; stroke: var(--on-primary,#1a1400); stroke-width: 2; }
+    .cw-bubble svg { width: 19px; height: 19px; flex: none; fill: none; stroke: var(--on-primary,#1a1400); stroke-width: 2; }
 
     .cw-panel {
       position: fixed; right: 22px; bottom: 22px; z-index: 9999; display: none; flex-direction: column; overflow: hidden;
@@ -114,7 +114,8 @@
     /* Mobile: full-screen overlay with room for the keyboard. */
     @media (max-width: 480px) {
       .cw-panel { inset: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
-      .cw-bubble { right: 16px; bottom: 16px; }
+      .cw-bubble { right: 16px; bottom: 16px; width: 46px; padding: 0; justify-content: center; }
+      .cw-bubble .cw-label { display: none; }
     }
   `;
   var style = document.createElement('style');
@@ -124,8 +125,8 @@
   // --- DOM --------------------------------------------------------------------
   var root = document.createElement('div');
   root.innerHTML = `
-    <button class="cw-bubble" aria-label="Open TrussC assistant">
-      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Ask AI
+    <button class="cw-bubble" aria-label="Open Docs AI">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="cw-label">Docs AI</span>
     </button>
     <div class="cw-panel">
       <div class="cw-head">
@@ -180,17 +181,17 @@
       more: '詳しくは: ',
       sources: '出典',
       research: function (q) { return '\u300C' + q + '\u300Dで再検索中\u2026'; },
-      privacy: '質問と回答は改善のため6か月保存します\nIPアドレスそのものは保存せず、そこから作った値だけを残します',
+      privacy: '質問と回答は改善のため6か月保存するよ\nIPアドレスそのものは保存しないで、そこから作った値だけ残すよ',
     },
     ko: {
       greeting: '질문 있어?',
       placeholder: '뭐든 물어봐',
-      suggestions: '이런 질문은 어때요?',
-      chips: ['곡선은 어떻게 그리나요?', '셰이더 예제 있어요?', 'openFrameworks에서 왔어요'],
+      suggestions: '이런 질문 어때?',
+      chips: ['곡선은 어떻게 그려?', '셰이더 예제 있어?', 'openFrameworks에서 왔어'],
       more: '자세히: ',
       sources: '출처',
       research: function (q) { return '"' + q + '"(으)로 다시 검색 중\u2026'; },
-      privacy: '질문과 답변은 개선을 위해 6개월간 보관합니다\nIP 주소 자체는 저장하지 않고, 그로부터 만든 값만 남깁니다',
+      privacy: '질문과 답변은 개선을 위해 6개월 동안 보관해\nIP 주소 자체는 저장하지 않고, 그걸로 만든 값만 남겨',
     },
   };
   var STR = I18N[LANG];
@@ -226,16 +227,31 @@
   // re-curates, so stale ids naturally fall off the end.
   var pinned = (_store && Array.isArray(_store.p)) ? _store.p : [];
 
+  // Panel state across same-tab page loads (e.g. a reference link in an answer):
+  // saved on pagehide, so the panel reopens at the same scroll position on the next page.
+  var NAV_KEY = 'trussc-chat-nav';
+  var navState = null;
+  try { navState = JSON.parse(sessionStorage.getItem(NAV_KEY)); sessionStorage.removeItem(NAV_KEY); } catch (e) {}
+  window.addEventListener('pagehide', function () {
+    try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ open: panel.classList.contains('open'), scroll: msgs.scrollTop })); } catch (e) {}
+  });
+
   // Health gate: only reveal on F1 if the server answers.
   fetch(API + '/health').then(function (r) { return r.json(); })
-    .then(function (j) { online = !!j.ok; if (online) bubble.classList.add('show'); })
+    .then(function (j) {
+      online = !!j.ok;
+      if (!online) return;
+      bubble.classList.add('show');
+      if (navState && navState.open) openPanel(true);
+    })
     .catch(function () { online = false; });
 
-  function openPanel() {
+  // `restoring`: reopened by the page itself, so it leaves the page's focus alone.
+  function openPanel(restoring) {
     if (!online) return;
     bubble.classList.remove('show');
     panel.classList.add('open');
-    qEl.focus();
+    if (restoring !== true) qEl.focus();
     if (msgs.children.length) return;          // already populated this session
     if (convo.length) {
       // restore a prior conversation across tab closes (text bubbles only)
@@ -243,6 +259,8 @@
         if (convo[i].role === 'user') addUser(convo[i].content);
         else { var rb = addBot(convo[i].content); var rbl = rb.el.querySelector('.cw-blink'); if (rbl) rbl.classList.remove('cw-blink'); }
       }
+      if (navState && typeof navState.scroll === 'number') msgs.scrollTop = navState.scroll;
+      navState = null;
     } else {
       var b = addBot(GREETING);
       var blink = b.el.querySelector('.cw-blink'); if (blink) blink.classList.remove('cw-blink');
@@ -279,6 +297,14 @@
   root.querySelector('.cw-copy').addEventListener('click', function (e) { copyConvo(e.currentTarget); });
   // Per-code-block copy (event delegation — bubbles survive innerHTML rebuilds during streaming).
   msgs.addEventListener('click', function (e) {
+    // Site links: same tab while the page stays visible (the panel follows via pagehide),
+    // a new tab while the panel covers it.
+    var a = e.target && e.target.closest ? e.target.closest('a[data-cw-site]') : null;
+    if (a) {
+      if (panelCovers()) { a.target = '_blank'; a.rel = 'noopener'; }
+      else { a.removeAttribute('target'); a.removeAttribute('rel'); }
+      return;
+    }
     var chip = e.target && e.target.closest ? e.target.closest('.cw-chip') : null;
     if (chip) { qEl.value = chip.textContent; send(); return; }
     var btn = e.target && e.target.closest ? e.target.closest('.cw-codecopy') : null;
@@ -297,6 +323,17 @@
       });
   }
 
+  // Other sites always open in a new tab. Site pages are marked and decided on click.
+  function link(href, label) {
+    var same = false;
+    try { same = new URL(href, location.href).origin === location.origin; } catch (e) {}
+    return '<a href="' + href + '"' + (same ? ' data-cw-site' : ' target="_blank" rel="noopener"') + '>' + label + '</a>';
+  }
+  // The panel "covers" the page when less than this much page is visible to its left
+  // (always true for the full-screen phone layout).
+  var MIN_VISIBLE_PAGE = 360;
+  function panelCovers() { return panel.getBoundingClientRect().left < MIN_VISIBLE_PAGE; }
+
   // --- rendering: escape, then ```code``` → <pre>, links, inline `code`, <br> --
   function render(text) {
     var parts = String(text).split(/```/);
@@ -309,7 +346,7 @@
       return i % 2
         ? '<div class="cw-pre"><button class="cw-codecopy" type="button">copy</button><pre>' + paint(p.replace(/^[a-zA-Z]*\n/, '').replace(/\n$/, '')) + '</pre></div>'
         : esc(p)
-            .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+            .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]+)\)/g, function (m, label, href) { return link(href, label); })
             .replace(/`([^`]+)`/g, '<code>$1</code>')
             .replace(/\n/g, '<br>');
     }).join('');
@@ -438,14 +475,14 @@
         var html = rsHtml + render(bot.buf);
         if (links && links.length) {
           html += '<div class="cw-reflinks">' + STR.more +
-            links.filter(function (l) { return l && typeof l === 'object'; }).map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join(' · ') +
+            links.filter(function (l) { return l && typeof l === 'object'; }).map(function (l) { return link(esc(l.url), esc(l.label)); }).join(' · ') +
             '</div>';
         }
         if (srcs && srcs.length) {
           html += '<details class="cw-sources"><summary>' + STR.sources + ' (' + srcs.length + ')</summary>' +
             srcs.map(function (s) {
               if (!s || typeof s !== 'object') return '';
-              var t = s.link ? '<a href="' + esc(s.link) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' : esc(s.title);
+              var t = s.link ? link(esc(s.link), esc(s.title)) : esc(s.title);
               var sc = typeof s.score === 'number' && isFinite(s.score) ? ' · ' + s.score.toFixed(2) : '';
               return '<div class="cw-src"><span class="cw-tag">[' + esc(s.source) + ']</span> ' + t + sc + '</div>';
             }).join('') +
