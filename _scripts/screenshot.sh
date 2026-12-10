@@ -9,6 +9,8 @@
 # SHOT_DELAY       アプリが応答してから撮るまでの秒数（既定 1.5）
 # examples.json の item に "screenshotDelay": 秒 を書くと、その example だけ待ち時間を変えられる
 # "screenshotMouse": [x, y] を書くと、撮る前にマウスをウィンドウ内のその位置（px）へ動かす
+# "screenshotClick": 秒 を書くと、待ったあと screenshotMouse の位置をクリックして、その秒数だけ待ってから撮る
+# "screenshotDrag": [x, y, dx, dy] を書くと、起動の 1 秒後に (x, y) から (x+dx, y+dy) まで左ボタンでドラッグしてから、待って撮る
 # "screenshotWindow": 番号 を書くと、そのウィンドウを撮る（ウィンドウを複数開く example は指定が必須）
 
 set -e
@@ -250,6 +252,8 @@ for sample_input in "${samples[@]}"; do
 
     delay=$(get_item_field "$sample" "$addon_hint" screenshotDelay)
     mouse=($(get_item_field "$sample" "$addon_hint" screenshotMouse))
+    drag=($(get_item_field "$sample" "$addon_hint" screenshotDrag))
+    click_wait=$(get_item_field "$sample" "$addon_hint" screenshotClick)
     shot_window=$(get_item_field "$sample" "$addon_hint" screenshotWindow)
     window_arg="${shot_window:+,\"window\":$shot_window}"
     delay="${delay:-$SHOT_DELAY}"
@@ -283,8 +287,32 @@ for sample_input in "${samples[@]}"; do
                 -d "{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"id\":3,\"params\":{\"name\":\"tc_mouse_move\",\"arguments\":{\"x\":${mouse[0]},\"y\":${mouse[1]}${window_arg}}}}" >/dev/null || true
         fi
 
+        # カメラを回す example などは、撮る前にドラッグする（screenshotDrag）: 押す、10 段階で動かす、離す
+        if [[ ${#drag[@]} -eq 4 ]]; then
+            mcp_call() {
+                curl -s --max-time 5 -X POST "http://localhost:${mcp_port}/mcp" \
+                    -H "Content-Type: application/json" \
+                    -d "{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"id\":5,\"params\":{\"name\":\"$1\",\"arguments\":{\"x\":$2,\"y\":$3,\"button\":0${window_arg}}}}" >/dev/null || true
+            }
+            sleep 1
+            mcp_call tc_mouse_press "${drag[0]}" "${drag[1]}"
+            for step in 1 2 3 4 5 6 7 8 9 10; do
+                mcp_call tc_mouse_move "$((drag[0] + drag[2] * step / 10))" "$((drag[1] + drag[3] * step / 10))"
+                sleep 0.03
+            done
+            mcp_call tc_mouse_release "$((drag[0] + drag[2]))" "$((drag[1] + drag[3]))"
+        fi
+
         # 絵が出そろうまで待つ（既定 SHOT_DELAY、example ごとに screenshotDelay）
         sleep "$delay"
+
+        # クリックに反応する example は、撮る直前にクリックして少し待つ（screenshotClick）
+        if [[ -n "$click_wait" && ${#mouse[@]} -eq 2 ]]; then
+            curl -s --max-time 5 -X POST "http://localhost:${mcp_port}/mcp" \
+                -H "Content-Type: application/json" \
+                -d "{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"id\":4,\"params\":{\"name\":\"tc_mouse_click\",\"arguments\":{\"x\":${mouse[0]},\"y\":${mouse[1]}${window_arg}}}}" >/dev/null || true
+            sleep "$click_wait"
+        fi
 
         # save_screenshot (path に特殊文字が無い前提)
         curl -s --max-time 10 -X POST "http://localhost:${mcp_port}/mcp" \

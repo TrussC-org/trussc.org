@@ -13,6 +13,8 @@
           "name": "easyCamExample",
           "width": 960,
           "height": 600,
+          "screenshotDrag": [480, 300, 50, 30],
+          "screenshotDelay": 1,
           "webSupported": true
         },
         {
@@ -302,6 +304,7 @@
           "height": 480,
           "screenshotMouse": [320, 240],
           "screenshotDelay": 2,
+          "screenshotClick": 0.3,
           "webSupported": true,
           "additionalFiles": ["step.compute.glsl", "particles.compute.glsl"]
         },
