@@ -64,7 +64,10 @@
 .sec-l { position: sticky; top: 90px; align-self: start; }
 .sec-l .no { font: 600 3rem/1 var(--font-mono); letter-spacing: -0.04em; color: var(--color-primary); }
 .sec-l h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 14px 0 8px; line-height: 1.2; }
-.sec-l p { color: var(--color-text-muted); font-size: 0.92rem; }
+.sec-l p { color: var(--color-text-muted); font-size: 0.92rem; text-wrap: pretty; }
+/* Break Japanese at phrase boundaries and keep Korean words whole, so no line ends up with one or two characters */
+:lang(ja) .sec-l p { word-break: auto-phrase; }
+:lang(ko) .sec-l p { word-break: keep-all; }
 
 .list > div { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid var(--color-border-light); }
 .list > div:first-child { border-top: 1px solid var(--color-text); }
