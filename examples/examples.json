@@ -33,12 +33,14 @@
           "name": "coordinateConversionExample",
           "width": 960,
           "height": 600,
+          "screenshotMouse": [430, 330],
+          "screenshotClick": 0.3,
           "webSupported": true
         },
         {
           "name": "normalMapExample",
           "width": 960,
-          "height": 720,
+          "height": 600,
           "webSupported": true
         },
         {
@@ -49,8 +51,8 @@
         },
         {
           "name": "projectorSimulationExample",
-          "width": 1280,
-          "height": 720,
+          "width": 960,
+          "height": 600,
           "webSupported": true
         },
         {
@@ -159,9 +161,9 @@
           "webSupported": true
         },
         {
-          "name": "bitmapStringExtendedExample",
-          "width": 1280,
-          "height": 800,
+          "name": "bitmapStringExample",
+          "width": 960,
+          "height": 600,
           "webSupported": true
         }
       ]
@@ -196,7 +198,7 @@
         {
           "name": "fboBlendModeExample",
           "width": 960,
-          "height": 540,
+          "height": 600,
           "webSupported": true
         },
         {
@@ -258,6 +260,7 @@
           "name": "stencilExample",
           "width": 960,
           "height": 600,
+          "screenshotMouse": [790, 200],
           "webSupported": true
         },
         {
@@ -381,6 +384,8 @@
           "name": "mouseExample",
           "width": 960,
           "height": 600,
+          "screenshotDrag": [560, 180, 230, 240],
+          "screenshotDelay": 0.5,
           "webSupported": true
         },
         {
@@ -404,6 +409,7 @@
           "name": "vectorMathExample",
           "width": 960,
           "height": 600,
+          "screenshotMouse": [560, 330],
           "webSupported": true
         }
       ]
@@ -449,14 +455,18 @@
       "items": [
         {
           "name": "grabExample",
-          "width": 650,
-          "height": 480,
+          "width": 960,
+          "height": 600,
+          "screenshotDrag": [420, 300, 400, 150],
+          "screenshotDelay": 0.5,
           "webSupported": true
         },
         {
           "name": "hitTestExample",
           "width": 960,
           "height": 600,
+          "screenshotMouse": [280, 400],
+          "screenshotClick": 0.3,
           "webSupported": true
         },
         {
@@ -469,6 +479,7 @@
           "name": "nodeExample",
           "width": 960,
           "height": 600,
+          "screenshotMouse": [430, 250],
           "webSupported": true
         },
         {
@@ -487,12 +498,16 @@
           "name": "uiExample",
           "width": 960,
           "height": 600,
+          "screenshotMouse": [130, 350],
+          "screenshotClick": 0.3,
           "webSupported": true
         },
         {
           "name": "customModExample",
-          "width": 640,
-          "height": 400,
+          "width": 960,
+          "height": 600,
+          "screenshotMouse": [520, 420],
+          "screenshotDelay": 2,
           "webSupported": true
         }
       ]
