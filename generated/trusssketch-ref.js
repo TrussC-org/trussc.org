@@ -7,7 +7,7 @@
 // Do not edit directly.
 
 const TrussCAPI = {
-    "version": "v0.9.0 (Lua)",
+    "version": "v0.9.1 (Lua)",
     "lang": "lua",
     "categories": [
         {
@@ -1724,20 +1724,10 @@ const TrussCAPI = {
                     "params": "x, y, w, h",
                     "params_typed": "x, y, w, h",
                     "return_type": "(nothing)",
-                    "desc": "Saves the current clipping rectangle and limits drawing to a new rectangle inside it.",
-                    "keywords": [
-                        "clip",
-                        "clipping",
-                        "stack",
-                        "save",
-                        "glscissor",
-                        "mask",
-                        "region",
-                        "nested",
-                        "intersection"
-                    ],
-                    "desc_ja": "現在のクリッピング矩形を保存し、描画をその内側の新しい矩形に制限する。",
-                    "desc_ko": "현재 클리핑 사각형을 저장하고 그리기를 그 안쪽의 새 사각형으로 제한한다."
+                    "desc": "Saves clipping and intersects it with a viewport-local rectangle.",
+                    "keywords": [],
+                    "desc_ja": "クリッピングを保存し、viewport 座標の矩形との重なりに制限します。",
+                    "desc_ko": "클리핑을 저장하고 viewport 좌표의 사각형과 겹치는 부분으로 제한합니다."
                 },
                 {
                     "name": "pushStyle",
@@ -1808,8 +1798,8 @@ const TrussCAPI = {
                         "compositing",
                         "ofenableblendmode"
                     ],
-                    "desc_ja": "これ以降の描画が使うブレンドモードを設定する。",
-                    "desc_ko": "이후 그리기에 사용할 블렌드 모드를 설정한다."
+                    "desc_ja": "これ以降の描画が使うブレンドモードを設定します。",
+                    "desc_ko": "이후 그리기에 사용할 블렌드 모드를 설정합니다."
                 },
                 {
                     "name": "setCurveResolution",
@@ -5123,7 +5113,7 @@ const TrussCAPI = {
                     "desc_ko": "고정 레이트 업데이트 스텝 수의 상한을 반환한다."
                 },
                 {
-                    "name": "getWindowPosition",
+                    "name": "getWindowPos",
                     "params": "",
                     "params_typed": "",
                     "return_type": "IVec2",
@@ -5384,7 +5374,7 @@ const TrussCAPI = {
                     "desc_ko": "Windows, macOS, X11에서 클라이언트 영역 크기를 유지하면서 창의 표준 장식을 전환합니다."
                 },
                 {
-                    "name": "setWindowPosition",
+                    "name": "setWindowPos",
                     "params": "x, y",
                     "params_typed": "x, y",
                     "return_type": "(nothing)",
@@ -5948,6 +5938,16 @@ const TrussCAPI = {
                     ],
                     "desc_ja": "コンソール出力の最小レベルを設定する。",
                     "desc_ko": "콘솔 출력의 최소 레벨을 설정한다."
+                },
+                {
+                    "name": "setCurrentThreadName",
+                    "params": "name",
+                    "params_typed": "name",
+                    "return_type": "(nothing)",
+                    "desc": "Names the calling thread, including raw std::thread workers, in every build. Windows uses SetThreadDescription with UTF-8 conversion; unsupported platforms retain a local record and make no OS call. This does not register a profiler thread.",
+                    "keywords": [],
+                    "desc_ja": "すべてのビルドで、std::thread を含む呼び出し元スレッドに名前を付けます。Windows は UTF-8 を変換して SetThreadDescription を使い、未対応環境ではローカルに名前を保存します。プロファイラーへの登録は行いません。",
+                    "desc_ko": "모든 빌드에서 std::thread를 포함한 호출 스레드의 이름을 지정합니다. Windows는 UTF-8을 변환하여 SetThreadDescription을 사용하고 지원하지 않는 플랫폼은 로컬 기록을 유지합니다. 프로파일러 스레드를 등록하지 않습니다."
                 },
                 {
                     "name": "setFileLogLevel",
@@ -7338,7 +7338,7 @@ const TrussCAPI = {
             "name": "3D Camera",
             "functions": [
                 {
-                    "name": "getCameraPosition",
+                    "name": "getCameraPos",
                     "params": "",
                     "params_typed": "",
                     "return_type": "Vec3",
@@ -7540,7 +7540,7 @@ const TrussCAPI = {
                     "desc_ko": "현재 창에서 조명 등록을 해제한다."
                 },
                 {
-                    "name": "setCameraPosition",
+                    "name": "setCameraPos",
                     "params": "pos",
                     "params_typed": "pos",
                     "return_type": "(nothing)",
@@ -7556,7 +7556,7 @@ const TrussCAPI = {
                     "desc_ko": "조명 계산에 사용할 카메라 위치를 설정한다."
                 },
                 {
-                    "name": "setCameraPosition",
+                    "name": "setCameraPos",
                     "params": "x, y, z",
                     "params_typed": "x, y, z",
                     "return_type": "(nothing)",
@@ -8140,16 +8140,6 @@ const TrussCAPI = {
                     "desc_ko": "활성 모드와 관계없이 사용자 지정 블렌드 슬롯의 복사본을 반환합니다."
                 },
                 {
-                    "name": "getHeight",
-                    "params": "",
-                    "params_typed": "",
-                    "return_type": "number",
-                    "desc": "Returns the current drawing target's height.",
-                    "keywords": [],
-                    "desc_ja": "現在の描画先の高さを返す。",
-                    "desc_ko": "현재 그리기 대상의 높이를 반환한다."
-                },
-                {
                     "name": "getProjectionMatrix",
                     "params": "",
                     "params_typed": "",
@@ -8176,16 +8166,6 @@ const TrussCAPI = {
                     "desc_ko": "리소스 로드를 동시에 준비하는 설정 개수를 반환합니다."
                 },
                 {
-                    "name": "getSize",
-                    "params": "",
-                    "params_typed": "",
-                    "return_type": "Vec2",
-                    "desc": "Returns the width and height of the active drawing target as a Vec2.",
-                    "keywords": [],
-                    "desc_ja": "現在の描画先の幅と高さを Vec2 で返す。",
-                    "desc_ko": "현재 그리기 대상의 너비와 높이를 Vec2로 반환한다."
-                },
-                {
                     "name": "getStencilDesc",
                     "params": "",
                     "params_typed": "",
@@ -8200,6 +8180,16 @@ const TrussCAPI = {
                     "desc_ko": "현재 Style의 스텐실 설정을 반환합니다."
                 },
                 {
+                    "name": "getSystemAppearance",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "Appearance",
+                    "desc": "Returns the cached system appearance as Light or Dark, never Auto.",
+                    "keywords": [],
+                    "desc_ja": "キャッシュされたシステムの外観を Light または Dark で返します。Auto は返しません。",
+                    "desc_ko": "캐시된 시스템 외관을 Light 또는 Dark로 반환하며 Auto는 반환하지 않습니다."
+                },
+                {
                     "name": "getViewMatrix",
                     "params": "",
                     "params_typed": "",
@@ -8210,14 +8200,34 @@ const TrussCAPI = {
                     "desc_ko": "현재 렌더 타깃의 카메라 뷰 행렬을 반환한다."
                 },
                 {
-                    "name": "getWidth",
+                    "name": "getViewportHeight",
                     "params": "",
                     "params_typed": "",
                     "return_type": "number",
-                    "desc": "Returns the current drawing target's width.",
+                    "desc": "Returns the current viewport height.",
                     "keywords": [],
-                    "desc_ja": "現在の描画先の幅を返す。",
-                    "desc_ko": "현재 그리기 대상의 너비를 반환한다."
+                    "desc_ja": "現在の viewport の高さを返します。",
+                    "desc_ko": "현재 viewport의 높이를 반환합니다."
+                },
+                {
+                    "name": "getViewportSize",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "Vec2",
+                    "desc": "Returns the current viewport size as Vec2.",
+                    "keywords": [],
+                    "desc_ja": "現在の viewport のサイズを Vec2 で返します。",
+                    "desc_ko": "현재 viewport의 크기를 Vec2로 반환합니다."
+                },
+                {
+                    "name": "getViewportWidth",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "number",
+                    "desc": "Returns the current viewport width.",
+                    "keywords": [],
+                    "desc_ja": "現在の viewport の幅を返します。",
+                    "desc_ko": "현재 viewport의 너비를 반환합니다."
                 },
                 {
                     "name": "getWindowTitle",
@@ -8270,6 +8280,46 @@ const TrussCAPI = {
                     "desc_ko": "스크린샷 비동기 저장의 완료 이벤트를 반환한다."
                 },
                 {
+                    "name": "popViewport",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "(nothing)",
+                    "desc": "Restores the viewport and camera saved by pushViewport.",
+                    "keywords": [],
+                    "desc_ja": "pushViewport で保存した viewport とカメラを復元します。",
+                    "desc_ko": "pushViewport로 저장한 viewport와 카메라를 복원합니다."
+                },
+                {
+                    "name": "pushViewport",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "(nothing)",
+                    "desc": "Saves the viewport and camera and enters a viewport.",
+                    "keywords": [],
+                    "desc_ja": "viewport とカメラを保存し、新しい viewport に入ります。",
+                    "desc_ko": "viewport와 카메라를 저장하고 새 viewport에 진입합니다."
+                },
+                {
+                    "name": "pushViewport",
+                    "params": "rect",
+                    "params_typed": "rect",
+                    "return_type": "(nothing)",
+                    "desc": "Saves the viewport and camera and enters a viewport.",
+                    "keywords": [],
+                    "desc_ja": "viewport とカメラを保存し、新しい viewport に入ります。",
+                    "desc_ko": "viewport와 카메라를 저장하고 새 viewport에 진입합니다."
+                },
+                {
+                    "name": "pushViewportNormalized",
+                    "params": "rect",
+                    "params_typed": "rect",
+                    "return_type": "(nothing)",
+                    "desc": "Saves the current viewport and enters a viewport in 0–1 units of it.",
+                    "keywords": [],
+                    "desc_ja": "現在の viewport を保存し、その 0〜1 の単位で新しい viewport に入ります。",
+                    "desc_ko": "현재 viewport를 저장하고 해당 viewport의 0–1 단위로 새 viewport에 진입합니다."
+                },
+                {
                     "name": "remainder",
                     "params": "x, y",
                     "params_typed": "x, y",
@@ -8292,6 +8342,16 @@ const TrussCAPI = {
                     ],
                     "desc_ja": "保存値や Style の他の状態を変えずに stencil 設定を既定に戻します。",
                     "desc_ko": "저장된 바이트나 다른 Style 상태를 바꾸지 않고 스텐실 설정을 기본값으로 되돌립니다."
+                },
+                {
+                    "name": "resetViewport",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "(nothing)",
+                    "desc": "Returns to the viewport saved by the last push, or the full target.",
+                    "keywords": [],
+                    "desc_ja": "最後の push で保存した viewport、または描画先全体に戻します。",
+                    "desc_ko": "마지막 push로 저장한 viewport 또는 전체 그리기 대상으로 돌아갑니다."
                 },
                 {
                     "name": "runtime",
@@ -8406,6 +8466,36 @@ const TrussCAPI = {
                     ],
                     "desc_ja": "非表示中の更新を制御します。デスクトップの処理停止や Android の CPU バックグラウンド処理に使い、iOS の有効化は未対応です。",
                     "desc_ko": "숨김 업데이트를 제어하여 데스크톱 작업을 멈추거나 Android CPU 백그라운드 작업을 켭니다. iOS 활성화는 아직 지원하지 않습니다."
+                },
+                {
+                    "name": "setViewport",
+                    "params": "rect",
+                    "params_typed": "rect",
+                    "return_type": "(nothing)",
+                    "desc": "Changes the viewport relative to the last saved viewport, without pushing.",
+                    "keywords": [],
+                    "desc_ja": "最後の push で保存した viewport を基準に、push せず描画範囲を変更します。",
+                    "desc_ko": "마지막 push로 저장한 viewport를 기준으로 push 없이 그리기 영역을 변경합니다."
+                },
+                {
+                    "name": "setViewportNormalized",
+                    "params": "rect",
+                    "params_typed": "rect",
+                    "return_type": "(nothing)",
+                    "desc": "Changes the viewport using 0–1 units of the last saved viewport.",
+                    "keywords": [],
+                    "desc_ja": "最後の push で保存した viewport を基準に、0〜1 の単位で描画範囲を変更します。",
+                    "desc_ko": "마지막 push로 저장한 viewport를 기준으로 0–1 단위로 그리기 영역을 변경합니다."
+                },
+                {
+                    "name": "setWindowAppearance",
+                    "params": "appearance",
+                    "params_typed": "appearance",
+                    "return_type": "(nothing)",
+                    "desc": "Sets native chrome appearance for the App token's window or the sole open window.",
+                    "keywords": [],
+                    "desc_ja": "App トークンのウィンドウ、または唯一開いているウィンドウの外観を設定します。",
+                    "desc_ko": "App 토큰의 윈도우 또는 유일하게 열린 윈도우의 네이티브 외관을 설정합니다."
                 },
                 {
                     "name": "tanh",
@@ -10451,6 +10541,22 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "AppearanceEventArgs",
+            "desc": "Carries the resolved process appearance after a system change.",
+            "keywords": [],
+            "desc_ja": "システム変更後のプロセスの外観を伝えます。",
+            "desc_ko": "시스템 변경 후 결정된 프로세스 외관을 전달합니다.",
+            "properties": [
+                {
+                    "name": "appearanceEventArgs.appearance",
+                    "type": "Appearance",
+                    "desc": "The new system appearance: Light or Dark, never Auto.",
+                    "desc_ja": "新しいシステムの外観です。Light または Dark で、Auto にはなりません。",
+                    "desc_ko": "새 시스템 외관이며 Light 또는 Dark이고 Auto가 되지 않습니다."
+                }
+            ]
+        },
+        {
             "name": "AudioDeviceChangedArgs",
             "desc": "Carries information about the audio device opened by the engine.",
             "keywords": [
@@ -11321,7 +11427,7 @@ const TrussCAPI = {
         },
         {
             "name": "BuildInfo",
-            "desc": "Provides build configuration timestamps.",
+            "desc": "Provides timestamps from the latest build.",
             "keywords": [
                 "build date",
                 "version",
@@ -11329,8 +11435,8 @@ const TrussCAPI = {
                 "compile time",
                 "metadata"
             ],
-            "desc_ja": "ビルド設定時の日時情報を提供する。",
-            "desc_ko": "빌드 구성 시점의 날짜와 시간 정보를 제공한다.",
+            "desc_ja": "最後のビルドの日時情報を提供する。",
+            "desc_ko": "마지막 빌드의 날짜와 시간 정보를 제공한다.",
             "related": [
                 "Platform"
             ],
@@ -11367,9 +11473,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the day of the month when the build was configured.",
-                    "desc_ja": "ビルドを構成した日の月内の日付を返す。",
-                    "desc_ko": "빌드를 구성한 날짜의 일을 반환한다."
+                    "desc": "Returns the day of the month when the app was built.",
+                    "desc_ja": "ビルドした日の月内の日付を返す。",
+                    "desc_ko": "앱을 빌드한 날짜의 일을 반환한다."
                 },
                 {
                     "name": "BuildInfo.hour",
@@ -11379,9 +11485,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the hour when the build was configured.",
-                    "desc_ja": "ビルドを構成した時刻の時を返す。",
-                    "desc_ko": "빌드를 구성한 시간의 시를 반환한다."
+                    "desc": "Returns the hour when the app was built.",
+                    "desc_ja": "ビルドした時刻の時を返す。",
+                    "desc_ko": "앱을 빌드한 시간의 시를 반환한다."
                 },
                 {
                     "name": "BuildInfo.minute",
@@ -11391,9 +11497,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the minute when the build was configured.",
-                    "desc_ja": "ビルドを構成した時刻の分を返す。",
-                    "desc_ko": "빌드를 구성한 시간의 분을 반환한다."
+                    "desc": "Returns the minute when the app was built.",
+                    "desc_ja": "ビルドした時刻の分を返す。",
+                    "desc_ko": "앱을 빌드한 시간의 분을 반환한다."
                 },
                 {
                     "name": "BuildInfo.month",
@@ -11403,9 +11509,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the month when the build was configured.",
-                    "desc_ja": "ビルドを構成した月を返す。",
-                    "desc_ko": "빌드를 구성한 월을 반환한다."
+                    "desc": "Returns the month when the app was built.",
+                    "desc_ja": "ビルドした月を返す。",
+                    "desc_ko": "앱을 빌드한 월을 반환한다."
                 },
                 {
                     "name": "BuildInfo.second",
@@ -11415,9 +11521,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the second when the build was configured.",
-                    "desc_ja": "ビルドを構成した時刻の秒を返す。",
-                    "desc_ko": "빌드를 구성한 시간의 초를 반환한다."
+                    "desc": "Returns the second when the app was built.",
+                    "desc_ja": "ビルドした時刻の秒を返す。",
+                    "desc_ko": "앱을 빌드한 시간의 초를 반환한다."
                 },
                 {
                     "name": "BuildInfo.time",
@@ -11451,9 +11557,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the year when the build was configured.",
-                    "desc_ja": "ビルドを構成した年を返す。",
-                    "desc_ko": "빌드를 구성한 연도를 반환한다."
+                    "desc": "Returns the year when the app was built.",
+                    "desc_ja": "ビルドした年を返す。",
+                    "desc_ko": "앱을 빌드한 연도를 반환한다."
                 }
             ]
         },
@@ -11508,9 +11614,42 @@ const TrussCAPI = {
                     "desc": "Stores the viewport width for this camera snapshot.",
                     "desc_ja": "カメラスナップショットのビューポート幅を保持する。",
                     "desc_ko": "카메라 스냅샷의 뷰포트 너비를 보관한다."
+                },
+                {
+                    "name": "cameraContext.viewX",
+                    "type": "number",
+                    "desc": "Stores the viewport origin X in screen coordinates.",
+                    "desc_ja": "画面座標で viewport の原点 X を保持します。",
+                    "desc_ko": "화면 좌표로 viewport의 원점 X를 보관합니다."
+                },
+                {
+                    "name": "cameraContext.viewY",
+                    "type": "number",
+                    "desc": "Stores the viewport origin Y in screen coordinates.",
+                    "desc_ja": "画面座標で viewport の原点 Y を保持します。",
+                    "desc_ko": "화면 좌표로 viewport의 원점 Y를 보관합니다."
+                },
+                {
+                    "name": "cameraContext.viewportBounded",
+                    "type": "boolean",
+                    "desc": "Enables viewport bounds checks for screen picking.",
+                    "desc_ja": "画面のピッキングで viewport の境界判定を有効にします。",
+                    "desc_ko": "화면 피킹에서 viewport 경계 검사를 활성화합니다."
                 }
             ],
             "methods": [
+                {
+                    "name": "cameraContext:containsScreenPoint",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": "x, y"
+                        }
+                    ],
+                    "desc": "Tests whether a screen point is inside the viewport.",
+                    "desc_ja": "画面の点が viewport 内かを調べます。",
+                    "desc_ko": "화면의 점이 viewport 안에 있는지 검사합니다."
+                },
                 {
                     "name": "cameraContext:screenPointToRay",
                     "signatures": [
@@ -13156,7 +13295,7 @@ const TrussCAPI = {
                     "desc_ko": "카메라의 시야각을 반환한다."
                 },
                 {
-                    "name": "easyCam:getPosition",
+                    "name": "easyCam:getPos",
                     "return": "Vec3",
                     "signatures": [
                         ""
@@ -14889,18 +15028,6 @@ const TrussCAPI = {
                     "desc": "Selects horizontal or vertical text layout.",
                     "desc_ja": "テキストの横書きまたは縦書きを選択する。",
                     "desc_ko": "텍스트의 가로쓰기 또는 세로쓰기를 선택한다."
-                },
-                {
-                    "name": "font:stringWidth",
-                    "signatures": [
-                        {
-                            "ret": "number",
-                            "params": "text"
-                        }
-                    ],
-                    "desc": "Returns the text width through the getWidth compatibility alias.",
-                    "desc_ja": "互換用の getWidth の別名としてテキストの幅を返す。",
-                    "desc_ko": "getWidth의 호환용 별칭으로 텍스트 너비를 반환한다."
                 }
             ],
             "static_methods": [
@@ -17524,7 +17651,7 @@ const TrussCAPI = {
                     "desc_ko": "빛의 진행 방향을 반환한다."
                 },
                 {
-                    "name": "light:getPosition",
+                    "name": "light:getPos",
                     "return": "Vec3",
                     "signatures": [
                         ""
@@ -25895,6 +26022,13 @@ const TrussCAPI = {
             ],
             "properties": [
                 {
+                    "name": "runtimeEvents.appearanceChanged",
+                    "type": "Event",
+                    "desc": "Fires on the main thread once per resolved system appearance change.",
+                    "desc_ja": "システムの外観の実際の変更ごとに、メインスレッドで 1 回通知します。",
+                    "desc_ko": "결정된 시스템 외관이 실제로 바뀔 때마다 메인 스레드에서 한 번 알립니다."
+                },
+                {
                     "name": "runtimeEvents.console",
                     "type": "Event",
                     "desc": "Called when a command line arrives from standard input.",
@@ -29736,6 +29870,18 @@ const TrussCAPI = {
                     "desc_ko": "명시적인 채널 라우팅의 스냅샷을 반환한다."
                 },
                 {
+                    "name": "sound:getCurrentTime",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Return the playback position.",
+                    "desc_ja": "再生位置を返す。",
+                    "desc_ko": "재생 위치를 반환한다."
+                },
+                {
                     "name": "sound:getDuration",
                     "signatures": [
                         {
@@ -29772,16 +29918,16 @@ const TrussCAPI = {
                     "desc_ko": "저장된 스테레오 좌우 밸런스를 반환한다."
                 },
                 {
-                    "name": "sound:getPosition",
+                    "name": "sound:getPos",
                     "signatures": [
                         {
                             "ret": "number",
                             "params": ""
                         }
                     ],
-                    "desc": "Return the playback position.",
-                    "desc_ja": "再生位置を返す。",
-                    "desc_ko": "재생 위치를 반환한다."
+                    "desc": "Returns the playback position as a fraction from 0 to 1.",
+                    "desc_ja": "再生位置を 0〜1 の割合で返す。",
+                    "desc_ko": "재생 위치를 0~1 비율로 반환한다."
                 },
                 {
                     "name": "sound:getSpeed",
@@ -29984,6 +30130,18 @@ const TrussCAPI = {
                     "desc_ko": "입력 채널에서 출력 채널로의 명시적인 라우팅을 설정한다."
                 },
                 {
+                    "name": "sound:setCurrentTime",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "seconds"
+                        }
+                    ],
+                    "desc": "Seek to a playback time.",
+                    "desc_ja": "指定した再生時刻にシークする。",
+                    "desc_ko": "지정한 재생 시각으로 시크한다."
+                },
+                {
                     "name": "sound:setLoop",
                     "signatures": [
                         {
@@ -30020,16 +30178,16 @@ const TrussCAPI = {
                     "desc_ko": "스테레오 좌우 밸런스를 설정한다."
                 },
                 {
-                    "name": "sound:setPosition",
+                    "name": "sound:setPos",
                     "signatures": [
                         {
                             "ret": "(nothing)",
-                            "params": "seconds"
+                            "params": "fraction"
                         }
                     ],
-                    "desc": "Seek to a playback time.",
-                    "desc_ja": "指定した再生時刻にシークする。",
-                    "desc_ko": "지정한 재생 시각으로 시크한다."
+                    "desc": "Seeks to a playback position given as a fraction from 0 to 1.",
+                    "desc_ja": "0〜1 の割合で指定した再生位置にシークする。",
+                    "desc_ko": "0~1 비율로 지정한 재생 위치로 시크한다."
                 },
                 {
                     "name": "sound:setSpeed",
@@ -35835,7 +35993,7 @@ const TrussCAPI = {
                     "desc_ko": "NV12의 휘도 평면 포인터를 반환한다."
                 },
                 {
-                    "name": "videoPlayer:getPosition",
+                    "name": "videoPlayer:getPos",
                     "signatures": [
                         {
                             "ret": "number",
@@ -36355,7 +36513,7 @@ const TrussCAPI = {
                     "desc_ko": "재생을 일시정지하거나 재개한다."
                 },
                 {
-                    "name": "videoPlayer:setPosition",
+                    "name": "videoPlayer:setPos",
                     "signatures": [
                         {
                             "ret": "(nothing)",
@@ -36374,9 +36532,9 @@ const TrussCAPI = {
                             "params": "seconds"
                         }
                     ],
-                    "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. HapPlayer uses it for hard audio resynchronization.",
-                    "desc_ja": "Linux の再生の遅れを補正し始める閾値（既定値0.5秒）を設定します。遅れの上限ではなく、実際の遅れはキーフレーム間隔とデコード速度で決まります。HapPlayer では音声への強制同期補正に使います。",
-                    "desc_ko": "Linux 재생 지연 보정을 시작할 임계값(기본값 0.5초)을 설정합니다. 지연의 상한이 아니며 실제 지연은 키프레임 간격과 디코딩 속도에 따라 달라집니다. HapPlayer는 오디오 강제 동기화 보정에 사용합니다."
+                    "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. `tcx::hap::Player` uses it for hard audio resynchronization.",
+                    "desc_ja": "Linux の再生の遅れを補正し始める閾値（既定値0.5秒）を設定します。遅れの上限ではなく、実際の遅れはキーフレーム間隔とデコード速度で決まります。`tcx::hap::Player` では音声への強制同期補正に使います。",
+                    "desc_ko": "Linux 재생 지연 보정을 시작할 임계값(기본값 0.5초)을 설정합니다. 지연의 상한이 아니며 실제 지연은 키프레임 간격과 디코딩 속도에 따라 달라집니다. `tcx::hap::Player`는 오디오 강제 동기화 보정에 사용합니다."
                 },
                 {
                     "name": "videoPlayer:setSpeed",
@@ -36716,7 +36874,7 @@ const TrussCAPI = {
                     "desc_ko": "저장된 스테레오 팬을 반환한다."
                 },
                 {
-                    "name": "videoPlayerBase:getPosition",
+                    "name": "videoPlayerBase:getPos",
                     "signatures": [
                         {
                             "ret": "number",
@@ -37116,7 +37274,7 @@ const TrussCAPI = {
                     "desc_ko": "재생을 일시정지하거나 재개한다."
                 },
                 {
-                    "name": "videoPlayerBase:setPosition",
+                    "name": "videoPlayerBase:setPos",
                     "signatures": [
                         {
                             "ret": "(nothing)",
@@ -37135,9 +37293,9 @@ const TrussCAPI = {
                             "params": "seconds"
                         }
                     ],
-                    "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. HapPlayer uses it for hard audio resynchronization.",
-                    "desc_ja": "Linux の再生の遅れを補正し始める閾値（既定値0.5秒）を設定します。遅れの上限ではなく、実際の遅れはキーフレーム間隔とデコード速度で決まります。HapPlayer では音声への強制同期補正に使います。",
-                    "desc_ko": "Linux 재생 지연 보정을 시작할 임계값(기본값 0.5초)을 설정합니다. 지연의 상한이 아니며 실제 지연은 키프레임 간격과 디코딩 속도에 따라 달라집니다. HapPlayer는 오디오 강제 동기화 보정에 사용합니다."
+                    "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. `tcx::hap::Player` uses it for hard audio resynchronization.",
+                    "desc_ja": "Linux の再生の遅れを補正し始める閾値（既定値0.5秒）を設定します。遅れの上限ではなく、実際の遅れはキーフレーム間隔とデコード速度で決まります。`tcx::hap::Player` では音声への強制同期補正に使います。",
+                    "desc_ko": "Linux 재생 지연 보정을 시작할 임계값(기본값 0.5초)을 설정합니다. 지연의 상한이 아니며 실제 지연은 키프레임 간격과 디코딩 속도에 따라 달라집니다. `tcx::hap::Player`는 오디오 강제 동기화 보정에 사용합니다."
                 },
                 {
                     "name": "videoPlayerBase:setSpeed",
@@ -37585,6 +37743,18 @@ const TrussCAPI = {
                     "desc_ko": "이 윈도우에 현재 연결된 App을 반환한다."
                 },
                 {
+                    "name": "window:getAppearance",
+                    "signatures": [
+                        {
+                            "ret": "Appearance",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this window's requested appearance, initially Auto.",
+                    "desc_ja": "このウィンドウの外観の指定値を返します。初期値は Auto です。",
+                    "desc_ko": "이 윈도우의 요청된 외관을 반환합니다. 초기값은 Auto입니다."
+                },
+                {
                     "name": "window:getFps",
                     "signatures": [
                         {
@@ -37609,7 +37779,7 @@ const TrussCAPI = {
                     "desc_ko": "이 윈도우의 콘텐츠 영역 높이를 반환한다."
                 },
                 {
-                    "name": "window:getPosition",
+                    "name": "window:getPos",
                     "signatures": [
                         {
                             "ret": "IVec2",
@@ -37729,6 +37899,18 @@ const TrussCAPI = {
                     "desc_ko": "열린 윈도우에 요청한 표시 상태를 반환합니다."
                 },
                 {
+                    "name": "window:setAppearance",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "appearance"
+                        }
+                    ],
+                    "desc": "Sets this window's requested native chrome appearance, initially Auto.",
+                    "desc_ja": "このウィンドウの外観の指定値を設定します。初期値は Auto です。",
+                    "desc_ko": "이 윈도우의 요청된 네이티브 외관을 설정합니다. 초기값은 Auto입니다."
+                },
+                {
                     "name": "window:setClearColor",
                     "signatures": [
                         {
@@ -37825,7 +38007,7 @@ const TrussCAPI = {
                     "desc_ko": "이 윈도우의 업데이트와 그리기 빈도를 개별적으로 설정한다."
                 },
                 {
-                    "name": "window:setPosition",
+                    "name": "window:setPos",
                     "signatures": [
                         {
                             "ret": "(nothing)",
@@ -38394,6 +38576,36 @@ const TrussCAPI = {
         }
     ],
     "enums": [
+        {
+            "name": "Appearance",
+            "desc": "Selects automatic, light, or dark native window appearance.",
+            "keywords": [],
+            "values": [
+                {
+                    "name": "Auto",
+                    "value": 0,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Light",
+                    "value": 1,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Dark",
+                    "value": 2,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                }
+            ],
+            "desc_ja": "ウィンドウの外観を自動・ライト・ダークから選びます。",
+            "desc_ko": "윈도우 외관을 자동, 밝게, 어둡게 중에서 선택합니다."
+        },
         {
             "name": "AudioBackend",
             "desc": "Selects the audio engine backend.",

@@ -242,19 +242,9 @@ const TrussSketchAPI = {
      "desc": "Returns a copy of the custom blend slot, regardless of the active mode."
     },
     {
-     "name": "getHeight",
-     "snippet": "getHeight()",
-     "desc": "Returns the current drawing target's height."
-    },
-    {
      "name": "getProjectionMatrix",
      "snippet": "getProjectionMatrix()",
      "desc": "Returns the current drawing target's camera projection matrix."
-    },
-    {
-     "name": "getSize",
-     "snippet": "getSize()",
-     "desc": "Returns the width and height of the active drawing target as a Vec2."
     },
     {
      "name": "getStencilDesc",
@@ -267,14 +257,44 @@ const TrussSketchAPI = {
      "desc": "Returns the current drawing target's camera view matrix."
     },
     {
-     "name": "getWidth",
-     "snippet": "getWidth()",
-     "desc": "Returns the current drawing target's width."
+     "name": "getViewportHeight",
+     "snippet": "getViewportHeight()",
+     "desc": "Returns the current viewport height."
+    },
+    {
+     "name": "getViewportSize",
+     "snippet": "getViewportSize()",
+     "desc": "Returns the current viewport size as Vec2."
+    },
+    {
+     "name": "getViewportWidth",
+     "snippet": "getViewportWidth()",
+     "desc": "Returns the current viewport width."
+    },
+    {
+     "name": "popViewport",
+     "snippet": "popViewport()",
+     "desc": "Restores the viewport and camera saved by pushViewport."
+    },
+    {
+     "name": "pushViewport",
+     "snippet": "pushViewport()",
+     "desc": "Saves the viewport and camera and enters a viewport."
+    },
+    {
+     "name": "pushViewportNormalized",
+     "snippet": "pushViewportNormalized(${1:rect})",
+     "desc": "Saves the current viewport and enters a viewport in 0–1 units of it."
     },
     {
      "name": "resetStencilDesc",
      "snippet": "resetStencilDesc()",
      "desc": "Restores the default stencil descriptor without clearing stored bytes or other Style state."
+    },
+    {
+     "name": "resetViewport",
+     "snippet": "resetViewport()",
+     "desc": "Returns to the viewport saved by the last push, or the full target."
     },
     {
      "name": "setCustomBlendDesc",
@@ -285,6 +305,16 @@ const TrussSketchAPI = {
      "name": "setStencilDesc",
      "snippet": "setStencilDesc(${1:desc})",
      "desc": "Applies one stencil descriptor to subsequent drawing as Style state."
+    },
+    {
+     "name": "setViewport",
+     "snippet": "setViewport(${1:rect})",
+     "desc": "Changes the viewport relative to the last saved viewport, without pushing."
+    },
+    {
+     "name": "setViewportNormalized",
+     "snippet": "setViewportNormalized(${1:rect})",
+     "desc": "Changes the viewport using 0–1 units of the last saved viewport."
     }
    ]
   },
@@ -437,8 +467,8 @@ const TrussSketchAPI = {
    "name": "graphics_camera",
    "functions": [
     {
-     "name": "getCameraPosition",
-     "snippet": "getCameraPosition()",
+     "name": "getCameraPos",
+     "snippet": "getCameraPos()",
      "desc": "Returns the camera position stored for lighting."
     },
     {
@@ -547,8 +577,8 @@ const TrussSketchAPI = {
      "desc": "Unregisters a light from the current window."
     },
     {
-     "name": "setCameraPosition",
-     "snippet": "setCameraPosition(${1:pos})",
+     "name": "setCameraPos",
+     "snippet": "setCameraPos(${1:pos})",
      "desc": "Sets the camera position used for lighting calculations."
     },
     {
@@ -879,7 +909,7 @@ const TrussSketchAPI = {
     {
      "name": "pushScissor",
      "snippet": "pushScissor(${1:x}, ${2:y}, ${3:w}, ${4:h})",
-     "desc": "Saves the current clipping rectangle and limits drawing to a new rectangle inside it."
+     "desc": "Saves clipping and intersects it with a viewport-local rectangle."
     },
     {
      "name": "pushStyle",
@@ -1387,6 +1417,11 @@ const TrussSketchAPI = {
      "desc": "Returns how many resource loads can prepare at once."
     },
     {
+     "name": "getSystemAppearance",
+     "snippet": "getSystemAppearance()",
+     "desc": "Returns the cached system appearance as Light or Dark, never Auto."
+    },
+    {
      "name": "getWindowTitle",
      "snippet": "getWindowTitle()",
      "desc": "Returns the current Window title."
@@ -1460,6 +1495,11 @@ const TrussSketchAPI = {
      "name": "setUpdateWhileHidden",
      "snippet": "setUpdateWhileHidden(${1:allow})",
      "desc": "Controls updates while hidden: pause desktop work or opt in to Android background CPU work; iOS opt-in is not supported yet."
+    },
+    {
+     "name": "setWindowAppearance",
+     "snippet": "setWindowAppearance(${1:appearance})",
+     "desc": "Sets native chrome appearance for the App token's window or the sole open window."
     },
     {
      "name": "tanh",
@@ -1957,6 +1997,11 @@ const TrussSketchAPI = {
      "desc": "Sets the minimum severity for console output."
     },
     {
+     "name": "setCurrentThreadName",
+     "snippet": "setCurrentThreadName(${1:name})",
+     "desc": "Names the calling thread, including raw std::thread workers, in every build. Windows uses SetThreadDescription with UTF-8 conversion; unsupported platforms retain a local record and make no OS call. This does not register a profiler thread."
+    },
+    {
      "name": "setFileLogLevel",
      "snippet": "setFileLogLevel(${1:level})",
      "desc": "Sets the minimum severity for log file output."
@@ -2317,8 +2362,8 @@ const TrussSketchAPI = {
      "desc": "Returns the limit on fixed-rate update steps."
     },
     {
-     "name": "getWindowPosition",
-     "snippet": "getWindowPosition()",
+     "name": "getWindowPos",
+     "snippet": "getWindowPos()",
      "desc": "Returns the current window’s position in OS screen coordinates; returns (-1, -1) when unavailable."
     },
     {
@@ -2397,8 +2442,8 @@ const TrussSketchAPI = {
      "desc": "Shows or hides window decorations while keeping the client size on Windows, macOS and X11."
     },
     {
-     "name": "setWindowPosition",
-     "snippet": "setWindowPosition(${1:x}, ${2:y})",
+     "name": "setWindowPos",
+     "snippet": "setWindowPos(${1:x}, ${2:y})",
      "desc": "Moves the window to a screen position."
     },
     {
@@ -3363,6 +3408,41 @@ const TrussSketchAPI = {
    ]
   },
   {
+   "name": "Appearance",
+   "desc": "Selects automatic, light, or dark native window appearance.",
+   "static_methods": [
+    {
+     "name": "Auto",
+     "snippet": "Auto",
+     "return": "Appearance",
+     "desc": "= 0"
+    },
+    {
+     "name": "Light",
+     "snippet": "Light",
+     "return": "Appearance",
+     "desc": "= 1"
+    },
+    {
+     "name": "Dark",
+     "snippet": "Dark",
+     "return": "Appearance",
+     "desc": "= 2"
+    }
+   ]
+  },
+  {
+   "name": "AppearanceEventArgs",
+   "desc": "Carries the resolved process appearance after a system change.",
+   "properties": [
+    {
+     "name": "appearance",
+     "type": "Appearance",
+     "desc": "The new system appearance: Light or Dark, never Auto."
+    }
+   ]
+  },
+  {
    "name": "AudioBackend",
    "desc": "Selects the audio engine backend.",
    "static_methods": [
@@ -4245,7 +4325,7 @@ const TrussSketchAPI = {
   },
   {
    "name": "BuildInfo",
-   "desc": "Provides build configuration timestamps.",
+   "desc": "Provides timestamps from the latest build.",
    "static_methods": [
     {
      "name": "date",
@@ -4263,31 +4343,31 @@ const TrussSketchAPI = {
      "name": "day",
      "snippet": "day()",
      "return": "int",
-     "desc": "Returns the day of the month when the build was configured."
+     "desc": "Returns the day of the month when the app was built."
     },
     {
      "name": "hour",
      "snippet": "hour()",
      "return": "int",
-     "desc": "Returns the hour when the build was configured."
+     "desc": "Returns the hour when the app was built."
     },
     {
      "name": "minute",
      "snippet": "minute()",
      "return": "int",
-     "desc": "Returns the minute when the build was configured."
+     "desc": "Returns the minute when the app was built."
     },
     {
      "name": "month",
      "snippet": "month()",
      "return": "int",
-     "desc": "Returns the month when the build was configured."
+     "desc": "Returns the month when the app was built."
     },
     {
      "name": "second",
      "snippet": "second()",
      "return": "int",
-     "desc": "Returns the second when the build was configured."
+     "desc": "Returns the second when the app was built."
     },
     {
      "name": "time",
@@ -4305,7 +4385,7 @@ const TrussSketchAPI = {
      "name": "year",
      "snippet": "year()",
      "return": "int",
-     "desc": "Returns the year when the build was configured."
+     "desc": "Returns the year when the app was built."
     }
    ]
   },
@@ -4337,9 +4417,30 @@ const TrussSketchAPI = {
      "name": "viewW",
      "type": "float",
      "desc": "Stores the viewport width for this camera snapshot."
+    },
+    {
+     "name": "viewX",
+     "type": "float",
+     "desc": "Stores the viewport origin X in screen coordinates."
+    },
+    {
+     "name": "viewY",
+     "type": "float",
+     "desc": "Stores the viewport origin Y in screen coordinates."
+    },
+    {
+     "name": "viewportBounded",
+     "type": "bool",
+     "desc": "Enables viewport bounds checks for screen picking."
     }
    ],
    "methods": [
+    {
+     "name": "containsScreenPoint",
+     "snippet": "containsScreenPoint(${1:x}, ${2:y})",
+     "return": "bool",
+     "desc": "Tests whether a screen point is inside the viewport."
+    },
     {
      "name": "screenPointToRay",
      "snippet": "screenPointToRay(${1:screenX}, ${2:screenY})",
@@ -6494,8 +6595,8 @@ const TrussSketchAPI = {
      "desc": "Returns the camera's field of view."
     },
     {
-     "name": "getPosition",
-     "snippet": "getPosition()",
+     "name": "getPos",
+     "snippet": "getPos()",
      "return": "Vec3",
      "desc": "Returns the camera's position."
     },
@@ -7394,12 +7495,6 @@ const TrussSketchAPI = {
      "snippet": "setWritingMode(${1:mode})",
      "return": "void",
      "desc": "Selects horizontal or vertical text layout."
-    },
-    {
-     "name": "stringWidth",
-     "snippet": "stringWidth(${1:text})",
-     "return": "float",
-     "desc": "Returns the text width through the getWidth compatibility alias."
     }
    ],
    "static_methods": [
@@ -8798,8 +8893,8 @@ const TrussSketchAPI = {
      "desc": "Returns the light's travel direction."
     },
     {
-     "name": "getPosition",
-     "snippet": "getPosition()",
+     "name": "getPos",
+     "snippet": "getPos()",
      "return": "const Vec3 &",
      "desc": "Returns the light's position."
     },
@@ -13376,6 +13471,11 @@ const TrussSketchAPI = {
    "desc": "Holds the events that belong to the whole process rather than to one window.",
    "properties": [
     {
+     "name": "appearanceChanged",
+     "type": "Event<AppearanceEventArgs>",
+     "desc": "Fires on the main thread once per resolved system appearance change."
+    },
+    {
      "name": "console",
      "type": "Event<ConsoleEventArgs>",
      "desc": "Called when a command line arrives from standard input."
@@ -15380,6 +15480,12 @@ const TrussSketchAPI = {
      "desc": "Return a snapshot of the explicit channel routing."
     },
     {
+     "name": "getCurrentTime",
+     "snippet": "getCurrentTime()",
+     "return": "float",
+     "desc": "Return the playback position."
+    },
+    {
      "name": "getDuration",
      "snippet": "getDuration()",
      "return": "float",
@@ -15398,10 +15504,10 @@ const TrussSketchAPI = {
      "desc": "Return the stored stereo balance."
     },
     {
-     "name": "getPosition",
-     "snippet": "getPosition()",
+     "name": "getPos",
+     "snippet": "getPos()",
      "return": "float",
-     "desc": "Return the playback position."
+     "desc": "Returns the playback position as a fraction from 0 to 1."
     },
     {
      "name": "getSpeed",
@@ -15500,6 +15606,12 @@ const TrussSketchAPI = {
      "desc": "Set explicit routing from source channels to output channels."
     },
     {
+     "name": "setCurrentTime",
+     "snippet": "setCurrentTime(${1:seconds})",
+     "return": "void",
+     "desc": "Seek to a playback time."
+    },
+    {
      "name": "setLoop",
      "snippet": "setLoop(${1:loop})",
      "return": "void",
@@ -15518,10 +15630,10 @@ const TrussSketchAPI = {
      "desc": "Set the stereo balance."
     },
     {
-     "name": "setPosition",
-     "snippet": "setPosition(${1:seconds})",
+     "name": "setPos",
+     "snippet": "setPos(${1:fraction})",
      "return": "void",
-     "desc": "Seek to a playback time."
+     "desc": "Seeks to a playback position given as a fraction from 0 to 1."
     },
     {
      "name": "setSpeed",
@@ -18869,8 +18981,8 @@ const TrussSketchAPI = {
      "desc": "Returns a pointer to the NV12 luma plane."
     },
     {
-     "name": "getPosition",
-     "snippet": "getPosition()",
+     "name": "getPos",
+     "snippet": "getPos()",
      "return": "float",
      "desc": "Returns the normalized playback position."
     },
@@ -19127,8 +19239,8 @@ const TrussSketchAPI = {
      "desc": "Pauses or resumes playback."
     },
     {
-     "name": "setPosition",
-     "snippet": "setPosition(${1:pct})",
+     "name": "setPos",
+     "snippet": "setPos(${1:pct})",
      "return": "void",
      "desc": "Seek to a normalized playback position."
     },
@@ -19136,7 +19248,7 @@ const TrussSketchAPI = {
      "name": "setResyncThreshold",
      "snippet": "setResyncThreshold(${1:seconds})",
      "return": "void",
-     "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. HapPlayer uses it for hard audio resynchronization."
+     "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. `tcx::hap::Player` uses it for hard audio resynchronization."
     },
     {
      "name": "setSpeed",
@@ -19308,8 +19420,8 @@ const TrussSketchAPI = {
      "desc": "Returns the stored stereo pan."
     },
     {
-     "name": "getPosition",
-     "snippet": "getPosition()",
+     "name": "getPos",
+     "snippet": "getPos()",
      "return": "float",
      "desc": "Return the normalized playback position."
     },
@@ -19506,8 +19618,8 @@ const TrussSketchAPI = {
      "desc": "Pauses or resumes playback."
     },
     {
-     "name": "setPosition",
-     "snippet": "setPosition(${1:pct})",
+     "name": "setPos",
+     "snippet": "setPos(${1:pct})",
      "return": "void",
      "desc": "Seek to a normalized playback position."
     },
@@ -19515,7 +19627,7 @@ const TrussSketchAPI = {
      "name": "setResyncThreshold",
      "snippet": "setResyncThreshold(${1:seconds})",
      "return": "void",
-     "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. HapPlayer uses it for hard audio resynchronization."
+     "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. `tcx::hap::Player` uses it for hard audio resynchronization."
     },
     {
      "name": "setSpeed",
@@ -19743,6 +19855,12 @@ const TrussSketchAPI = {
      "desc": "Returns the App currently attached to this window."
     },
     {
+     "name": "getAppearance",
+     "snippet": "getAppearance()",
+     "return": "Appearance",
+     "desc": "Returns this window's requested appearance, initially Auto."
+    },
+    {
      "name": "getFps",
      "snippet": "getFps()",
      "return": "float",
@@ -19755,8 +19873,8 @@ const TrussSketchAPI = {
      "desc": "Returns this window's content height."
     },
     {
-     "name": "getPosition",
-     "snippet": "getPosition()",
+     "name": "getPos",
+     "snippet": "getPos()",
      "return": "IVec2",
      "desc": "Reads this window’s position in OS screen coordinates; use it on desktop when you need the decorated frame location. Returns (-1, -1) when unavailable."
     },
@@ -19815,6 +19933,12 @@ const TrussSketchAPI = {
      "desc": "Returns this open window's requested visibility."
     },
     {
+     "name": "setAppearance",
+     "snippet": "setAppearance(${1:appearance})",
+     "return": "void",
+     "desc": "Sets this window's requested native chrome appearance, initially Auto."
+    },
+    {
      "name": "setClearColor",
      "snippet": "setClearColor(${1:c})",
      "return": "void",
@@ -19863,8 +19987,8 @@ const TrussSketchAPI = {
      "desc": "Sets separate update and drawing rates for this window."
     },
     {
-     "name": "setPosition",
-     "snippet": "setPosition(${1:x}, ${2:y})",
+     "name": "setPos",
+     "snippet": "setPos(${1:x}, ${2:y})",
      "return": "void",
      "desc": "Move this window on the desktop, in screen coordinates with the primary display's top-left at (0, 0); a display left of or above the primary one has negative coordinates. To fill a second display, move the window there first and then call setFullscreen — fullscreen covers the display the window is currently on"
     },

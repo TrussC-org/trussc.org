@@ -6,7 +6,7 @@
 // Do not edit directly.
 
 const TrussCAPI = {
-    "version": "v0.9.0",
+    "version": "v0.9.1",
     "lang": "all",
     "categories": [
         {
@@ -335,16 +335,16 @@ const TrussCAPI = {
                     "snippet": "void tcApp::draw() {\n    float hue = fmodf(getElapsedTime() * 0.1f, 1.0f); // cycles through hues\n    setColorHSB(hue, 0.8f, 1.0f);\n    drawCircle(getWidth() / 2, getHeight() / 2, 50);\n}\n",
                     "examples": [
                         {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
                             "name": "polylinesExample",
                             "group": "graphics"
                         },
                         {
                             "name": "noiseField2dExample",
                             "group": "math"
+                        },
+                        {
+                            "name": "soundPlayerFFTExample",
+                            "group": "sound"
                         }
                     ]
                 },
@@ -949,9 +949,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -959,7 +959,7 @@ const TrussCAPI = {
                             "group": "font"
                         },
                         {
-                            "name": "bitmapStringExtendedExample",
+                            "name": "bitmapStringExample",
                             "group": "font"
                         }
                     ]
@@ -983,9 +983,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -993,7 +993,7 @@ const TrussCAPI = {
                             "group": "font"
                         },
                         {
-                            "name": "bitmapStringExtendedExample",
+                            "name": "bitmapStringExample",
                             "group": "font"
                         }
                     ]
@@ -1017,9 +1017,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -1027,7 +1027,7 @@ const TrussCAPI = {
                             "group": "font"
                         },
                         {
-                            "name": "bitmapStringExtendedExample",
+                            "name": "bitmapStringExample",
                             "group": "font"
                         }
                     ]
@@ -1051,9 +1051,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -1061,7 +1061,7 @@ const TrussCAPI = {
                             "group": "font"
                         },
                         {
-                            "name": "bitmapStringExtendedExample",
+                            "name": "bitmapStringExample",
                             "group": "font"
                         }
                     ]
@@ -1085,9 +1085,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -1095,7 +1095,7 @@ const TrussCAPI = {
                             "group": "font"
                         },
                         {
-                            "name": "bitmapStringExtendedExample",
+                            "name": "bitmapStringExample",
                             "group": "font"
                         }
                     ]
@@ -1119,9 +1119,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -1129,7 +1129,7 @@ const TrussCAPI = {
                             "group": "font"
                         },
                         {
-                            "name": "bitmapStringExtendedExample",
+                            "name": "bitmapStringExample",
                             "group": "font"
                         }
                     ]
@@ -1990,8 +1990,12 @@ const TrussCAPI = {
                             "group": "graphics"
                         },
                         {
-                            "name": "AllFeaturesExample",
-                            "group": "tests"
+                            "name": "keyboardExample",
+                            "group": "input_output"
+                        },
+                        {
+                            "name": "uiExample",
+                            "group": "node"
                         }
                     ]
                 },
@@ -2023,8 +2027,12 @@ const TrussCAPI = {
                             "group": "graphics"
                         },
                         {
-                            "name": "AllFeaturesExample",
-                            "group": "tests"
+                            "name": "keyboardExample",
+                            "group": "input_output"
+                        },
+                        {
+                            "name": "uiExample",
+                            "group": "node"
                         }
                     ]
                 },
@@ -2344,8 +2352,8 @@ const TrussCAPI = {
                             "group": "graphics"
                         },
                         {
-                            "name": "reflectExample",
-                            "group": "utils"
+                            "name": "stencilExample",
+                            "group": "graphics"
                         }
                     ]
                 },
@@ -2375,8 +2383,8 @@ const TrussCAPI = {
                             "group": "graphics"
                         },
                         {
-                            "name": "reflectExample",
-                            "group": "utils"
+                            "name": "stencilExample",
+                            "group": "graphics"
                         }
                     ]
                 },
@@ -2816,7 +2824,7 @@ const TrussCAPI = {
                             "group": "windowing"
                         },
                         {
-                            "name": "bitmapStringExtendedExample",
+                            "name": "fontTategakiExample",
                             "group": "font"
                         }
                     ]
@@ -2846,12 +2854,12 @@ const TrussCAPI = {
                     "snippet": "void tcApp::draw() {\n    setTextAlign(Center, Center);\n    drawBitmapString(\"CENTERED\", getWidth() / 2, getHeight() / 2);\n    font.drawString(\"CENTERED\", getWidth() / 2, getHeight() / 2 + 40); // font: a loaded Font member\n}\n",
                     "examples": [
                         {
-                            "name": "fontExample",
+                            "name": "bitmapStringExample",
                             "group": "font"
                         },
                         {
-                            "name": "bitmapStringExtendedExample",
-                            "group": "font"
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
                         }
                     ]
                 },
@@ -2885,12 +2893,12 @@ const TrussCAPI = {
                             "group": "shader"
                         },
                         {
-                            "name": "grabExample",
-                            "group": "node"
-                        },
-                        {
                             "name": "customEaseExample",
                             "group": "animation"
+                        },
+                        {
+                            "name": "graphicsExample",
+                            "group": "graphics"
                         }
                     ]
                 },
@@ -2924,12 +2932,12 @@ const TrussCAPI = {
                             "group": "shader"
                         },
                         {
-                            "name": "grabExample",
-                            "group": "node"
-                        },
-                        {
                             "name": "customEaseExample",
                             "group": "animation"
+                        },
+                        {
+                            "name": "graphicsExample",
+                            "group": "graphics"
                         }
                     ]
                 },
@@ -2963,12 +2971,12 @@ const TrussCAPI = {
                             "group": "shader"
                         },
                         {
-                            "name": "grabExample",
-                            "group": "node"
-                        },
-                        {
                             "name": "customEaseExample",
                             "group": "animation"
+                        },
+                        {
+                            "name": "graphicsExample",
+                            "group": "graphics"
                         }
                     ]
                 },
@@ -3002,12 +3010,12 @@ const TrussCAPI = {
                             "group": "shader"
                         },
                         {
-                            "name": "grabExample",
-                            "group": "node"
-                        },
-                        {
                             "name": "customEaseExample",
                             "group": "animation"
+                        },
+                        {
+                            "name": "graphicsExample",
+                            "group": "graphics"
                         }
                     ]
                 }
@@ -3045,6 +3053,10 @@ const TrussCAPI = {
                     "snippet": "disableDepthTest();\ndrawBitmapString(\"score: 10\", 20, 20);\n",
                     "examples": [
                         {
+                            "name": "coordinateConversionExample",
+                            "group": "3d"
+                        },
+                        {
                             "name": "depthTestExample",
                             "group": "3d"
                         },
@@ -3075,11 +3087,15 @@ const TrussCAPI = {
                         "isDepthTestEnabled",
                         "setBlendMode"
                     ],
-                    "details": "- Ordinary blend-mode drawing starts with depth testing off. With it enabled, a pixel passes when it is as near as or nearer than the stored depth (LESS_EQUAL).\n- `Add`, `Screen`, `Multiply` and `Subtract` test depth without writing it, so previously drawn opaque geometry hides them while draws using the same blend mode can combine in either order. `Alpha` (the default, also used for opaque 3D) and `Disabled` keep writing depth.\n- A translucent `Alpha` shape also writes depth, hiding anything drawn behind it afterwards. For correct transparency, draw opaque objects first, then translucent ones from back to front; TrussC does not sort draws.\n- Applies to the current blend mode and subsequent blend changes, style resets, image draws, and child Node draws.\n- `EasyCam::begin()` saves the target's depth flag and enables it through this same path, keeping the current blend mode. `end()` restores the saved flag and pipeline. Explicit `disableDepthTest()` inside the camera takes effect immediately.\n- Outside camera scopes the flag persists across frames until changed. Fbo entry and return inherit the flag; each active target has its own flag and camera stack. Fbos have a depth buffer.\n- Use `disableDepthTest()` for overlays that should ignore scene depth. Perspective screen setup separately selects its depth-tested 3D pipeline.",
-                    "details_ja": "- 通常のブレンドモードでの描画では深度テストは最初は無効です。有効時は保存された深度と同じか手前のピクセルが描かれます（LESS_EQUAL）。\n- `Add`、`Screen`、`Multiply`、`Subtract` は深度を判定しますが、書き込みません。そのため、先に描いた不透明な物体には隠れますが、同じモードのブレンド描画同士はどちらの順序でも合成できます。`Alpha`（既定値で、不透明な 3D 描画にも使用します）と `Disabled` は深度を書き込みます。\n- 半透明の `Alpha` の図形も深度を書き込むため、そのあとに奥へ描いたものは隠れます。透明度を正しく合成するには、不透明な物体を先に描き、次に半透明の物体を奥から手前へ描いてください（TrussC は描画順を並べ替えません）。\n- 現在のブレンドモードと、その後のブレンド変更、スタイルリセット、画像描画、子 Node の描画に適用されます。\n- `EasyCam::begin()` は描画先の深度フラグを保存し、この関数と同じ経路で有効にします。現在のブレンドモードを維持し、`end()` で保存したフラグとパイプラインを復元します。カメラ内の明示的な `disableDepthTest()` も即座に反映されます。\n- カメラの範囲外では変更するまでフレームをまたいで維持されます。Fbo への移行と復帰時にはフラグを引き継ぎます。各描画先は独自のフラグとカメラスタックを持ち、Fbo には深度バッファがあります。\n- シーンの深度を無視する重ね描きには `disableDepthTest()` を使ってください。透視投影の画面設定は別途、深度テスト付きの3Dパイプラインを選択します。",
-                    "details_ko": "- 일반 블렌드 모드 그리기는 깊이 테스트가 꺼진 상태로 시작합니다. 켜면 저장된 깊이와 같거나 더 가까운 픽셀이 통과합니다(LESS_EQUAL).\n- `Add`, `Screen`, `Multiply`, `Subtract`는 깊이를 판정하지만 기록하지 않습니다. 따라서 먼저 그린 불투명 물체에는 가려지지만 같은 모드의 블렌드 그리기끼리는 어느 순서로든 합성할 수 있습니다. `Alpha`(기본값이며 불투명 3D 그리기에도 사용합니다)와 `Disabled`는 깊이를 기록합니다.\n- 반투명 `Alpha` 도형도 깊이를 기록하므로 이후에 그 뒤에 그린 것은 가려집니다. 투명도를 올바르게 합성하려면 불투명 물체를 먼저 그리고 반투명 물체를 먼 곳에서 가까운 곳 순서로 그려야 하며, TrussC는 그리기 순서를 정렬하지 않습니다.\n- 현재 블렌드 모드와 이후 블렌드 변경, 스타일 초기화, 이미지 그리기, 자식 Node 그리기에 적용됩니다.\n- `EasyCam::begin()`은 타깃의 깊이 플래그를 저장하고 이 함수와 같은 경로로 활성화하며 현재 블렌드 모드를 유지합니다. `end()`는 저장한 플래그와 파이프라인을 복원합니다. 카메라 안에서 명시적으로 호출한 `disableDepthTest()`도 즉시 적용됩니다.\n- 카메라 범위 밖에서는 변경할 때까지 프레임을 넘어 유지됩니다. Fbo 진입과 복귀 시 플래그를 이어받으며 각 타깃은 자체 플래그와 카메라 스택을 가집니다. Fbo에는 깊이 버퍼가 있습니다.\n- 씬 깊이를 무시할 오버레이에는 `disableDepthTest()`를 사용하세요. 원근 화면 설정은 별도로 깊이 테스트를 사용하는 3D 파이프라인을 선택합니다.",
+                    "details": "- Ordinary blend-mode drawing starts with depth testing off. With it enabled, a pixel passes when it is as near as or nearer than the stored depth (LESS_EQUAL).\n- `Add`, `Screen`, `Multiply` and `Subtract` test depth without writing it, so previously drawn opaque geometry hides them while draws using the same blend mode can combine in either order. `Alpha` (the default, also used for opaque 3D) and `Disabled` keep writing depth.\n- A translucent `Alpha` shape also writes depth, hiding anything drawn behind it afterwards. For correct transparency, draw opaque objects first, then translucent ones from back to front; TrussC does not sort draws.\n- Applies to the current blend mode and subsequent blend changes, style resets, image draws, and child Node draws.\n- `EasyCam::begin()` saves the target's depth flag and enables it through this same path, keeping the current blend mode. `end()` restores the saved flag and pipeline. Explicit `disableDepthTest()` inside the camera takes effect immediately.\n- Outside camera scopes the flag persists across frames until changed. Fbo entry and return inherit the flag; each active target has its own flag and camera stack. Fbos have a depth buffer.\n- Use `disableDepthTest()` for overlays that should ignore scene depth. Perspective screen setup separately selects its depth-tested 3D pipeline. It stays selected through `popStyle()`, `resetStyle()` and the style reset before each Node's `draw()`, so 3D shapes on the default screen hide each other by depth without this call; an explicit `setBlendMode()`, `enableDepthTest()` or `disableDepthTest()` replaces it with a blend pipeline that follows the flag.",
+                    "details_ja": "- 通常のブレンドモードでの描画では深度テストは最初は無効です。有効時は保存された深度と同じか手前のピクセルが描かれます（LESS_EQUAL）。\n- `Add`、`Screen`、`Multiply`、`Subtract` は深度を判定しますが、書き込みません。そのため、先に描いた不透明な物体には隠れますが、同じモードのブレンド描画同士はどちらの順序でも合成できます。`Alpha`（既定値で、不透明な 3D 描画にも使用します）と `Disabled` は深度を書き込みます。\n- 半透明の `Alpha` の図形も深度を書き込むため、そのあとに奥へ描いたものは隠れます。透明度を正しく合成するには、不透明な物体を先に描き、次に半透明の物体を奥から手前へ描いてください（TrussC は描画順を並べ替えません）。\n- 現在のブレンドモードと、その後のブレンド変更、スタイルリセット、画像描画、子 Node の描画に適用されます。\n- `EasyCam::begin()` は描画先の深度フラグを保存し、この関数と同じ経路で有効にします。現在のブレンドモードを維持し、`end()` で保存したフラグとパイプラインを復元します。カメラ内の明示的な `disableDepthTest()` も即座に反映されます。\n- カメラの範囲外では変更するまでフレームをまたいで維持されます。Fbo への移行と復帰時にはフラグを引き継ぎます。各描画先は独自のフラグとカメラスタックを持ち、Fbo には深度バッファがあります。\n- シーンの深度を無視する重ね描きには `disableDepthTest()` を使ってください。透視投影の画面設定は別途、深度テスト付きの3Dパイプラインを選択します。このパイプラインは `popStyle()`、`resetStyle()`、各 Node の `draw()` の前のスタイルリセットを通しても選択されたままなので、既定の画面では、この関数を呼ばなくても 3D の図形は深度に従って互いを隠します。`setBlendMode()`、`enableDepthTest()`、`disableDepthTest()` を明示的に呼ぶと、フラグに従うブレンド用パイプラインに切り替わります。",
+                    "details_ko": "- 일반 블렌드 모드 그리기는 깊이 테스트가 꺼진 상태로 시작합니다. 켜면 저장된 깊이와 같거나 더 가까운 픽셀이 통과합니다(LESS_EQUAL).\n- `Add`, `Screen`, `Multiply`, `Subtract`는 깊이를 판정하지만 기록하지 않습니다. 따라서 먼저 그린 불투명 물체에는 가려지지만 같은 모드의 블렌드 그리기끼리는 어느 순서로든 합성할 수 있습니다. `Alpha`(기본값이며 불투명 3D 그리기에도 사용합니다)와 `Disabled`는 깊이를 기록합니다.\n- 반투명 `Alpha` 도형도 깊이를 기록하므로 이후에 그 뒤에 그린 것은 가려집니다. 투명도를 올바르게 합성하려면 불투명 물체를 먼저 그리고 반투명 물체를 먼 곳에서 가까운 곳 순서로 그려야 하며, TrussC는 그리기 순서를 정렬하지 않습니다.\n- 현재 블렌드 모드와 이후 블렌드 변경, 스타일 초기화, 이미지 그리기, 자식 Node 그리기에 적용됩니다.\n- `EasyCam::begin()`은 타깃의 깊이 플래그를 저장하고 이 함수와 같은 경로로 활성화하며 현재 블렌드 모드를 유지합니다. `end()`는 저장한 플래그와 파이프라인을 복원합니다. 카메라 안에서 명시적으로 호출한 `disableDepthTest()`도 즉시 적용됩니다.\n- 카메라 범위 밖에서는 변경할 때까지 프레임을 넘어 유지됩니다. Fbo 진입과 복귀 시 플래그를 이어받으며 각 타깃은 자체 플래그와 카메라 스택을 가집니다. Fbo에는 깊이 버퍼가 있습니다.\n- 씬 깊이를 무시할 오버레이에는 `disableDepthTest()`를 사용하세요. 원근 화면 설정은 별도로 깊이 테스트를 사용하는 3D 파이프라인을 선택합니다. 이 파이프라인은 `popStyle()`, `resetStyle()`, 각 Node의 `draw()` 전 스타일 초기화를 거쳐도 선택된 상태로 유지되므로, 기본 화면에서는 이 함수를 호출하지 않아도 3D 도형이 깊이에 따라 서로를 가립니다. `setBlendMode()`, `enableDepthTest()`, `disableDepthTest()`를 명시적으로 호출하면 플래그를 따르는 블렌드 파이프라인으로 바뀝니다.",
                     "snippet": "enableDepthTest();\ndrawBox(100);\ndisableDepthTest();\n",
                     "examples": [
+                        {
+                            "name": "coordinateConversionExample",
+                            "group": "3d"
+                        },
                         {
                             "name": "depthTestExample",
                             "group": "3d"
@@ -3115,12 +3131,12 @@ const TrussCAPI = {
                     "details_ko": "- 채우기가 켜져 있는 동안 도형은 현재 색상으로 채워진 영역으로 그려집니다. `noFill()`을 사용하면 대신 외곽선만 그려집니다. TrussC는 openFrameworks와 마찬가지로 채우기와 외곽선이 서로 배타적입니다. 둘 중 하나를 켜면 다른 하나는 자동으로 꺼지므로, 한 번의 호출로 채우기와 외곽선을 동시에 그릴 수는 없습니다.\n- 기본값은 채우기 켜짐입니다.\n- `pushStyle()` / `popStyle()`을 사용하면 다른 드로잉 스타일과 함께 이 상태도 저장·복원할 수 있습니다. `resetStyle()`도 이 상태를 채우기 켜짐으로 되돌립니다.\n- 현재 상태는 `isFillEnabled()`로 확인할 수 있습니다.",
                     "examples": [
                         {
-                            "name": "hitTestExample",
-                            "group": "node"
-                        },
-                        {
                             "name": "curveVariationsExample",
                             "group": "graphics"
+                        },
+                        {
+                            "name": "customEaseExample",
+                            "group": "animation"
                         }
                     ]
                 },
@@ -3581,16 +3597,16 @@ const TrussCAPI = {
                         "pushStyle",
                         "popMatrix"
                     ],
-                    "details": "- `popStyle()` takes the style saved by the matching `pushStyle()` off the stack and makes it current again. The color, fill and stroke, point and curve settings, text alignment, and blend mode all return at once. See `pushStyle` for the full list of saved items and for how TrussC resets the style before each Node's `draw()`.\n- If nothing is left on the stack (more pops than pushes), a rate-limited warning is logged and nothing happens. The stack and the current style stay as they are. Inside a Node's `draw()`, a pop that would remove a style pushed outside that node is refused in the same way.\n- The depth test setting is not saved by `pushStyle()` and is not restored by `popStyle()`. `popStyle()` restores the blend mode with the current depth test setting, so call `disableDepthTest()` yourself when you want the depth test off.",
-                    "details_ja": "- `popStyle()` は、対応する `pushStyle()` がスタックに保存したスタイルを取り出し、現在の状態に戻します。色、塗りとストローク、点や曲線の設定、文字の配置、ブレンドモードがまとめて戻ります。保存される項目の一覧と、Node の `draw()` の前にスタイルがリセットされる仕組みは `pushStyle` を参照してください。\n- スタックに何も残っていない状態で呼ぶと（push より pop が多い場合）、頻度を抑えた警告が出力され、何も起こりません。スタックと現在のスタイルはそのまま保たれます。Node の `draw()` の中では、その Node の外で push されたスタイルを取り出そうとする pop も、同じように無視されます。\n- デプステストの設定は `pushStyle()` で保存されず、`popStyle()` でも復元されません。`popStyle()` は現在のデプステスト設定のままブレンドモードを戻すため、デプステストを無効にしたい場合は `disableDepthTest()` を明示的に呼んでください。",
-                    "details_ko": "- `popStyle()`은 대응하는 `pushStyle()`이 스택에 저장한 스타일을 꺼내어 현재 상태로 되돌립니다. 색상, 채우기와 스트로크, 포인트·곡선 설정, 텍스트 정렬, 블렌드 모드가 한꺼번에 돌아갑니다. 저장되는 항목의 목록과 Node의 `draw()` 전에 스타일이 초기화되는 방식은 `pushStyle`을 참고하세요.\n- 스택에 아무것도 남지 않은 상태에서 호출하면(push보다 pop이 많은 경우) 빈도를 제한한 경고가 출력되고 아무 일도 일어나지 않습니다. 스택과 현재 스타일은 그대로 유지됩니다. Node의 `draw()` 안에서는 그 Node 바깥에서 push된 스타일을 꺼내려는 pop도 같은 방식으로 무시됩니다.\n- 깊이 테스트 설정은 `pushStyle()`로 저장되지 않고 `popStyle()`로 복원되지도 않습니다. `popStyle()`은 현재 깊이 테스트 설정 그대로 블렌드 모드를 되돌리므로, 깊이 테스트를 끄려면 `disableDepthTest()`를 명시적으로 호출하세요.",
+                    "details": "- `popStyle()` takes the style saved by the matching `pushStyle()` off the stack and makes it current again. The color, fill and stroke, point and curve settings, text alignment, and blend mode all return at once. See `pushStyle` for the full list of saved items and for how TrussC resets the style before each Node's `draw()`.\n- If nothing is left on the stack (more pops than pushes), a rate-limited warning is logged and nothing happens. The stack and the current style stay as they are. Inside a Node's `draw()`, a pop that would remove a style pushed outside that node is refused in the same way.\n- The depth test setting is not saved by `pushStyle()` and is not restored by `popStyle()`. `popStyle()` restores the blend mode with the current depth test setting, so call `disableDepthTest()` yourself when you want the depth test off. The depth-tested 3D pipeline that perspective screen setup selects stays selected when the restored blend mode is the one it already has.",
+                    "details_ja": "- `popStyle()` は、対応する `pushStyle()` がスタックに保存したスタイルを取り出し、現在の状態に戻します。色、塗りとストローク、点や曲線の設定、文字の配置、ブレンドモードがまとめて戻ります。保存される項目の一覧と、Node の `draw()` の前にスタイルがリセットされる仕組みは `pushStyle` を参照してください。\n- スタックに何も残っていない状態で呼ぶと（push より pop が多い場合）、頻度を抑えた警告が出力され、何も起こりません。スタックと現在のスタイルはそのまま保たれます。Node の `draw()` の中では、その Node の外で push されたスタイルを取り出そうとする pop も、同じように無視されます。\n- デプステストの設定は `pushStyle()` で保存されず、`popStyle()` でも復元されません。`popStyle()` は現在のデプステスト設定のままブレンドモードを戻すため、デプステストを無効にしたい場合は `disableDepthTest()` を明示的に呼んでください。透視投影の画面設定が選択した深度テスト付きの3Dパイプラインは、戻すブレンドモードがそのパイプラインと同じなら選択されたままです。",
+                    "details_ko": "- `popStyle()`은 대응하는 `pushStyle()`이 스택에 저장한 스타일을 꺼내어 현재 상태로 되돌립니다. 색상, 채우기와 스트로크, 포인트·곡선 설정, 텍스트 정렬, 블렌드 모드가 한꺼번에 돌아갑니다. 저장되는 항목의 목록과 Node의 `draw()` 전에 스타일이 초기화되는 방식은 `pushStyle`을 참고하세요.\n- 스택에 아무것도 남지 않은 상태에서 호출하면(push보다 pop이 많은 경우) 빈도를 제한한 경고가 출력되고 아무 일도 일어나지 않습니다. 스택과 현재 스타일은 그대로 유지됩니다. Node의 `draw()` 안에서는 그 Node 바깥에서 push된 스타일을 꺼내려는 pop도 같은 방식으로 무시됩니다.\n- 깊이 테스트 설정은 `pushStyle()`로 저장되지 않고 `popStyle()`로 복원되지도 않습니다. `popStyle()`은 현재 깊이 테스트 설정 그대로 블렌드 모드를 되돌리므로, 깊이 테스트를 끄려면 `disableDepthTest()`를 명시적으로 호출하세요. 원근 화면 설정이 선택한 깊이 테스트 3D 파이프라인은 되돌리는 블렌드 모드가 그 파이프라인과 같으면 선택된 상태로 유지됩니다.",
                     "examples": [
                         {
-                            "name": "fontExample",
-                            "group": "font"
+                            "name": "curvesExample",
+                            "group": "graphics"
                         },
                         {
-                            "name": "curvesExample",
+                            "name": "graphicsExample",
                             "group": "graphics"
                         }
                     ]
@@ -3600,31 +3616,19 @@ const TrussCAPI = {
                     "params": "x, y, w, h",
                     "params_typed": "float x, float y, float w, float h",
                     "return_type": "void",
-                    "desc": "Saves the current clipping rectangle and limits drawing to a new rectangle inside it.",
-                    "keywords": [
-                        "clip",
-                        "clipping",
-                        "stack",
-                        "save",
-                        "glscissor",
-                        "mask",
-                        "region",
-                        "nested",
-                        "intersection"
-                    ],
-                    "desc_ja": "現在のクリッピング矩形を保存し、描画をその内側の新しい矩形に制限する。",
-                    "desc_ko": "현재 클리핑 사각형을 저장하고 그리기를 그 안쪽의 새 사각형으로 제한한다.",
+                    "desc": "Saves clipping and intersects it with a viewport-local rectangle.",
+                    "keywords": [],
+                    "desc_ja": "クリッピングを保存し、viewport 座標の矩形との重なりに制限します。",
+                    "desc_ko": "클리핑을 저장하고 viewport 좌표의 사각형과 겹치는 부분으로 제한합니다.",
                     "related": [
                         "popScissor",
-                        "setScissor",
-                        "resetScissor",
-                        "RectNode::setClipping",
-                        "drawRect"
+                        "scopedViewport",
+                        "RectNode::setClipping"
                     ],
-                    "details": "- After this call, only the pixels inside the rectangle are drawn; everything outside is left unchanged. Always pair it with `popScissor()` in the same `draw()`.\n- `x`, `y` are the top-left corner and `w`, `h` the size, in the logical coordinates of the current render target: the same units as `drawRect()`. `pushScissor(10, 10, 200, 100)` clips to the rectangle that `drawRect(10, 10, 200, 100)` fills. TrussC converts to framebuffer pixels for you, so do not multiply by `getDpiScale()`. In pixelPerfect mode and inside an `Fbo`, logical coordinates are pixels already.\n- The rectangle is not affected by `translate()`, `rotate()`, `scale()` or a camera. It is always measured from the top-left corner of the window or `Fbo`. To clip an area that moves with a node, use `RectNode::setClipping(true)`, which converts the node's position for you.\n- Nested calls are intersected with the current rectangle, so an inner rectangle never extends beyond the outer one. When they do not overlap, nothing is drawn until the matching `popScissor()`.\n- After conversion to framebuffer pixels, values are cut down to whole pixels.\n- Each window starts a frame with clipping off and an empty stack. Leftover scissor state is discarded. A push left without its pop also logs a warning that names the depth, at most once per second while it continues; a plain `setScissor()` left on is reset without a warning. Clipping is not reset before each Node's `draw()`.\n- `fbo.begin()` starts with no clipping and an empty stack, and the window's clipping returns after `fbo.end()`. Pushes left unpopped inside an `Fbo` are discarded at `end()` with a warning.\n- A `RectNode` with clipping enabled uses this same stack, so a `pushScissor()` inside such a node is intersected with the node's area.",
-                    "details_ja": "- 呼んだあとは、矩形の内側のピクセルだけが描かれ、外側は変わりません。必ず同じ `draw()` の中で `popScissor()` と組にしてください。\n- `x`、`y` は左上の角、`w`、`h` は大きさで、現在の描画先の論理座標で指定します。`drawRect()` と同じ単位です。`pushScissor(10, 10, 200, 100)` は、`drawRect(10, 10, 200, 100)` が塗る矩形に切り抜きます。フレームバッファのピクセルへの変換は TrussC が行うので、`getDpiScale()` を掛ける必要はありません。pixelPerfect モードと `Fbo` の中では、論理座標がそのままピクセルです。\n- 矩形は `translate()`、`rotate()`、`scale()` やカメラの影響を受けません。常にウィンドウまたは `Fbo` の左上から測ります。ノードと一緒に動く範囲を切り抜きたい場合は、ノードの位置の変換を代わりに行ってくれる `RectNode::setClipping(true)` を使ってください。\n- 入れ子にすると現在の矩形との重なり部分になるため、内側の矩形が外側からはみ出すことはありません。重なりがない場合は、対応する `popScissor()` まで何も描かれません。\n- フレームバッファのピクセルに変換したあと、値は整数のピクセルに切り捨てられます。\n- 各ウィンドウはフレームの始めにクリッピングなし、スタックが空の状態に戻ります。残ったシザーの状態は破棄されます。pop し忘れた push があるときは、深さを示す警告も、続く間は最大で毎秒 1 回出ます。`setScissor()` をかけたままにした場合は、警告なしでリセットされます。各 Node の `draw()` の前にはリセットされません。\n- `fbo.begin()` はクリッピングなし、スタックが空の状態から始まり、`fbo.end()` のあとはウィンドウのクリッピングに戻ります。`Fbo` の中で pop されなかった push は、`end()` で警告とともに破棄されます。\n- クリッピングを有効にした `RectNode` も同じスタックを使うため、そのノードの中での `pushScissor()` はノードの範囲との重なり部分になります。",
-                    "details_ko": "- 호출한 뒤에는 사각형 안쪽의 픽셀만 그려지고 바깥쪽은 바뀌지 않습니다. 반드시 같은 `draw()` 안에서 `popScissor()`와 짝을 맞추세요.\n- `x`, `y`는 왼쪽 위 모서리, `w`, `h`는 크기이며, 현재 그리기 대상의 논리 좌표로 지정합니다. `drawRect()`와 같은 단위입니다. `pushScissor(10, 10, 200, 100)`은 `drawRect(10, 10, 200, 100)`이 채우는 사각형으로 잘라냅니다. 프레임버퍼 픽셀로의 변환은 TrussC가 하므로 `getDpiScale()`을 곱할 필요가 없습니다. pixelPerfect 모드와 `Fbo` 안에서는 논리 좌표가 곧 픽셀입니다.\n- 사각형은 `translate()`, `rotate()`, `scale()`이나 카메라의 영향을 받지 않습니다. 항상 창 또는 `Fbo`의 왼쪽 위에서 측정합니다. 노드와 함께 움직이는 영역을 잘라내려면 노드의 위치 변환을 대신 해 주는 `RectNode::setClipping(true)`를 사용하세요.\n- 중첩하면 현재 사각형과 겹치는 부분이 되므로 안쪽 사각형이 바깥쪽을 벗어나지 않습니다. 겹치지 않으면 대응하는 `popScissor()`까지 아무것도 그려지지 않습니다.\n- 프레임버퍼 픽셀로 변환한 뒤 값은 정수 픽셀로 잘려 내려갑니다.\n- 각 창은 프레임 시작 시 클리핑 없음, 빈 스택 상태로 돌아갑니다. 남은 시저 상태는 버립니다. pop하지 않은 push가 있으면 깊이를 나타내는 경고도 출력하며, 계속되면 최대 초당 한 번 출력합니다. `setScissor()`만 켜 둔 경우에는 경고 없이 초기화합니다. 각 Node의 `draw()` 전에는 초기화하지 않습니다.\n- `fbo.begin()`은 클리핑 없음, 빈 스택 상태에서 시작하며 `fbo.end()` 이후에는 창의 클리핑으로 돌아갑니다. `Fbo` 안에서 pop되지 않은 push는 `end()`에서 경고와 함께 버려집니다.\n- 클리핑을 켠 `RectNode`도 같은 스택을 쓰므로, 그런 노드 안에서의 `pushScissor()`는 노드 영역과 겹치는 부분이 됩니다.",
-                    "snippet": "void tcApp::draw() {\n    pushScissor(50, 50, 200, 100);             // same units as drawRect()\n    setColor(0.2f, 0.6f, 1.0f);\n    drawCircle(150, 100, 120);                // only the part inside the rectangle appears\n    popScissor();\n}\n",
+                    "details": "- `x`, `y`, `w`, `h` are logical coordinates from the current viewport’s top-left, in the same units as `drawRect()`. Window points are converted to framebuffer pixels once; pixelPerfect and Fbo coordinates are already pixels. The converted values are truncated to whole pixels.\n- Nested calls intersect the current clip. Fbo begins with its own unclipped target and empty stack; ending it restores the parent’s clipping.\n- Pair every push on the same target. Unmatched pushes warn and are discarded at frame start or Fbo end; window frame warnings are limited to once per second. Keep the pair together:\n```cpp\nvoid tcApp::draw() { pushScissor(10, 10, 100, 50);\n    popScissor();\n}\n```\n- Transforms and cameras do not affect the rectangle. For clipping that follows a Node, enable its own clipping:\n```cpp\nvoid tcApp::setup() {\n    setClipping(true);\n}\n```",
+                    "details_ja": "- `x`、`y`、`w`、`h` は現在の viewport の左上からの論理座標です。`drawRect()` と同じ単位を使います。ウィンドウではフレームバッファのピクセルに一度だけ変換します。pixelPerfect と Fbo ではピクセルを使います。変換後の値は整数のピクセルに切り捨てます。\n- 入れ子の呼び出しでは現在の範囲との重なりを使います。Fbo は自身のクリッピングなし、空のスタックで始まり、終了すると親のクリッピングを復元します。\n- 同じ描画先で push と pop を対応させてください。閉じていない push はフレーム開始時や Fbo 終了時に警告して破棄します。ウィンドウのフレーム警告は毎秒 1 回までです。組にして使ってください。\n```cpp\nvoid tcApp::draw() { pushScissor(10, 10, 100, 50);\n    popScissor();\n}\n```\n- 変換行列やカメラは矩形に影響しません。Node に追従させる場合は自身のクリッピングを有効にしてください。\n```cpp\nvoid tcApp::setup() {\n    setClipping(true);\n}\n```",
+                    "details_ko": "- `x`, `y`, `w`, `h`는 현재 viewport의 왼쪽 위를 기준으로 한 논리 좌표입니다. `drawRect()`와 같은 단위를 사용합니다. 창에서는 프레임버퍼 픽셀로 한 번 변환하며 pixelPerfect와 Fbo에서는 픽셀을 사용합니다. 변환한 값은 정수 픽셀로 버림합니다.\n- 중첩 호출은 현재 클리핑과 겹치는 부분을 사용합니다. Fbo는 자체 클리핑 없음과 빈 스택으로 시작하고 종료 시 부모의 클리핑을 복원합니다.\n- 같은 대상에서 push와 pop을 대응시킵니다. 닫지 않은 push는 프레임 시작이나 Fbo 종료 시 경고하고 버립니다. 창 프레임 경고는 초당 한 번으로 제한합니다. 짝을 함께 사용합니다.\n```cpp\nvoid tcApp::draw() { pushScissor(10, 10, 100, 50);\n    popScissor();\n}\n```\n- 변환 행렬이나 카메라는 사각형에 영향을 주지 않습니다. Node를 따라 자르려면 자체 클리핑을 활성화합니다.\n```cpp\nvoid tcApp::setup() {\n    setClipping(true);\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    auto viewport = scopedViewport(Rect(40, 30, 200, 100));\n    pushScissor(10, 10, 100, 50);\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n    popScissor();\n}\n",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -3657,11 +3661,11 @@ const TrussCAPI = {
                     "snippet": "void tcApp::draw() {\n    pushStyle();\n    setColor(1, 0, 0);\n    noFill();  // outline only\n    drawRect(10, 10, 100, 100);\n    popStyle();  // color and fill/stroke back to what they were before\n}\n",
                     "examples": [
                         {
-                            "name": "fontExample",
-                            "group": "font"
+                            "name": "curvesExample",
+                            "group": "graphics"
                         },
                         {
-                            "name": "curvesExample",
+                            "name": "graphicsExample",
                             "group": "graphics"
                         }
                     ]
@@ -3691,12 +3695,12 @@ const TrussCAPI = {
                             "group": "graphics"
                         },
                         {
-                            "name": "blendingExample",
-                            "group": "graphics"
-                        },
-                        {
                             "name": "depthTestExample",
                             "group": "3d"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
                         }
                     ]
                 },
@@ -3795,16 +3799,16 @@ const TrussCAPI = {
                         "compositing",
                         "ofenableblendmode"
                     ],
-                    "desc_ja": "これ以降の描画が使うブレンドモードを設定する。",
-                    "desc_ko": "이후 그리기에 사용할 블렌드 모드를 설정한다.",
+                    "desc_ja": "これ以降の描画が使うブレンドモードを設定します。",
+                    "desc_ko": "이후 그리기에 사용할 블렌드 모드를 설정합니다.",
                     "related": [
                         "BlendMode",
                         "getBlendMode",
                         "clear"
                     ],
-                    "details": "- Applies to shapes, images, Font::drawString and GlyphBatch::draw on windows and Fbos, including MSAA. Text coverage scales source alpha; Multiply and Screen premultiply that covered source automatically. Custom uses BlendDesc::premultiplySource, like shapes and images. The mode persists until changed.\n\nWith a Font loaded in setup(), draw additive text, then restore Alpha:\n```cpp\nsetBlendMode(BlendMode::Add);\nfont.drawString(\"Glow\", 20, 20);\nresetBlendMode();\n```\n\n- `setBlendMode()` chooses how new drawing is combined with what is already on the target. The modes are `BlendMode::Alpha` (the default, normal alpha blending), `Add` (additive), `Multiply`, `Screen`, `Subtract`, and `Disabled` (no blending; the new color simply overwrites the old one).\n- `Custom` selects the slot stored by `setCustomBlendDesc`; `getBlendMode()` then returns `Custom`. See `BlendDesc` for literal equations and the no-depth-write rule.\n- The mode stays in effect until you change it. It works the same way on the main window and inside an `Fbo`, it carries over to later frames, and it is passed on to a later `Fbo::begin()`. A forgotten `Add` or `Multiply` can therefore affect drawing you did not intend. When you are done with a temporary mode, call `resetBlendMode()` or wrap the change in `pushStyle()` and `popStyle()`.\n- With `Add`, the resulting RGB is `sourceRGB * sourceAlpha + destinationRGB` (RGB factors `SRC_ALPHA` and `ONE`). With `Screen`, the source RGB is multiplied by its alpha first, and the RGB factors are `ONE` and `ONE_MINUS_SRC_COLOR`.\n- For the output alpha, `Alpha`, `Multiply` and `Screen` use `sourceAlpha + destinationAlpha * (1 - sourceAlpha)` (alpha factors `ONE` and `ONE_MINUS_SRC_ALPHA`). For example, drawing twice with alpha `0.5` on a transparent target gives `0.75`. `Add` and `Subtract` add the two alpha values (alpha factors `ONE` and `ONE`). `Disabled` overwrites without blending.\n- With depth testing active (compare LESS_EQUAL), `Add`, `Screen`, `Multiply` and `Subtract` test depth without writing it, so previously drawn opaque geometry hides them while draws using the same blend mode can combine in either order. `Alpha` (the default, also used for opaque 3D) and `Disabled` keep writing depth.\n- A translucent `Alpha` shape also writes depth, hiding anything drawn behind it afterwards. For correct transparency, draw opaque objects first, then translucent ones from back to front; TrussC does not sort draws.",
-                    "details_ja": "- ウィンドウと Fbo（MSAA を含む）の図形、画像、Font::drawString、GlyphBatch::draw に適用します。文字の被覆率を描画元のアルファに掛け、Multiply と Screen ではその描画元を自動で乗算済みにします。Custom は図形・画像と同じ BlendDesc::premultiplySource に従います。変更するまでモードは維持されます。\n\nsetup() で読み込んだ Font を使い、加算で文字を描いて Alpha に戻します。\n```cpp\nsetBlendMode(BlendMode::Add);\nfont.drawString(\"Glow\", 20, 20);\nresetBlendMode();\n```\n\n- `setBlendMode()` は、これから描くものを、すでに描かれている内容とどのように合成するかを選びます。モードは `BlendMode::Alpha`（デフォルト。通常のアルファブレンディング）、`Add`（加算）、`Multiply`（乗算）、`Screen`（スクリーン）、`Subtract`（減算）、`Disabled`（ブレンドせず、新しい色でそのまま上書き）です。\n- `Custom` は `setCustomBlendDesc` で保存したスロットを選択し、`getBlendMode()` も `Custom` を返します。式の適用と深度を書き込まない規則は `BlendDesc` を参照してください。\n- 設定したモードは、変更するまで有効です。メインウィンドウでも `Fbo` の中でも同じように働き、次のフレームにも、その後の `Fbo::begin()` にも引き継がれます。そのため、`Add` や `Multiply` を戻し忘れると、意図しない描画にも影響します。一時的なモードが済んだら `resetBlendMode()` を呼ぶか、変更を `pushStyle()` と `popStyle()` で囲んでください。\n- `Add` では、合成後の RGB は `sourceRGB * sourceAlpha + destinationRGB` になります（RGB の係数は `SRC_ALPHA` と `ONE`）。`Screen` では、描画元の RGB にあらかじめアルファを掛け、RGB の係数は `ONE` と `ONE_MINUS_SRC_COLOR` になります。\n- 出力のアルファは、`Alpha`、`Multiply`、`Screen` では `sourceAlpha + destinationAlpha * (1 - sourceAlpha)` です（アルファの係数は `ONE` と `ONE_MINUS_SRC_ALPHA`）。たとえば、透明な描画先にアルファ `0.5` で 2 回重ねると `0.75` になります。`Add` と `Subtract` は両方のアルファを足します（アルファの係数は `ONE` と `ONE`）。`Disabled` はブレンドせずに上書きします。\n- デプステストが有効なとき（LESS_EQUAL 比較）、`Add`、`Screen`、`Multiply`、`Subtract` は深度を判定しますが、書き込みません。そのため、先に描いた不透明な物体には隠れますが、同じモードのブレンド描画同士はどちらの順序でも合成できます。`Alpha`（既定値で、不透明な 3D 描画にも使用します）と `Disabled` は深度を書き込みます。\n- 半透明の `Alpha` の図形も深度を書き込むため、そのあとに奥へ描いたものは隠れます。透明度を正しく合成するには、不透明な物体を先に描き、次に半透明の物体を奥から手前へ描いてください（TrussC は描画順を並べ替えません）。",
-                    "details_ko": "- 창과 Fbo(MSAA 포함)의 도형, 이미지, Font::drawString, GlyphBatch::draw에 적용됩니다. 텍스트 커버리지는 소스 알파에 곱해지며 Multiply와 Screen은 해당 소스를 자동으로 사전 곱셈합니다. Custom은 도형 및 이미지와 같은 BlendDesc::premultiplySource를 따릅니다. 모드는 변경할 때까지 유지됩니다.\n\nsetup()에서 로드한 Font로 가산 텍스트를 그린 다음 Alpha로 복원합니다.\n```cpp\nsetBlendMode(BlendMode::Add);\nfont.drawString(\"Glow\", 20, 20);\nresetBlendMode();\n```\n\n- `setBlendMode()`는 지금부터 그리는 내용을 이미 그려진 내용과 어떻게 합성할지 선택합니다. 모드는 `BlendMode::Alpha`(기본값, 일반 알파 블렌딩), `Add`(가산), `Multiply`(곱셈), `Screen`(스크린), `Subtract`(감산), `Disabled`(블렌딩 없이 새 색으로 그대로 덮어쓰기)입니다.\n- `Custom`은 `setCustomBlendDesc`로 저장한 슬롯을 선택하며 `getBlendMode()`도 `Custom`을 반환합니다. 수식 적용과 깊이를 기록하지 않는 규칙은 `BlendDesc`를 참조하십시오.\n- 설정한 모드는 바꾸기 전까지 유지됩니다. 메인 윈도우에서도 `Fbo` 안에서도 똑같이 동작하며, 다음 프레임에도, 이후의 `Fbo::begin()`에도 이어집니다. 그래서 `Add`나 `Multiply`를 되돌리는 것을 잊으면 의도하지 않은 그리기에도 영향을 줍니다. 임시 모드가 끝나면 `resetBlendMode()`를 호출하거나 변경을 `pushStyle()`과 `popStyle()`로 감싸세요.\n- `Add`에서는 합성된 RGB가 `sourceRGB * sourceAlpha + destinationRGB`가 됩니다(RGB 계수는 `SRC_ALPHA`와 `ONE`). `Screen`에서는 소스 RGB에 알파를 미리 곱하며, RGB 계수는 `ONE`과 `ONE_MINUS_SRC_COLOR`입니다.\n- 출력 알파는 `Alpha`, `Multiply`, `Screen`에서는 `sourceAlpha + destinationAlpha * (1 - sourceAlpha)`입니다(알파 계수는 `ONE`과 `ONE_MINUS_SRC_ALPHA`). 예를 들어 투명한 대상에 알파 `0.5`로 두 번 겹쳐 그리면 `0.75`가 됩니다. `Add`와 `Subtract`는 두 알파 값을 더합니다(알파 계수는 `ONE`과 `ONE`). `Disabled`는 블렌딩 없이 덮어씁니다.\n- 깊이 테스트가 활성화되어 있으면(LESS_EQUAL 비교) `Add`, `Screen`, `Multiply`, `Subtract`는 깊이를 판정하지만 기록하지 않습니다. 따라서 먼저 그린 불투명 물체에는 가려지지만 같은 모드의 블렌드 그리기끼리는 어느 순서로든 합성할 수 있습니다. `Alpha`(기본값이며 불투명 3D 그리기에도 사용합니다)와 `Disabled`는 깊이를 기록합니다.\n- 반투명 `Alpha` 도형도 깊이를 기록하므로 이후에 그 뒤에 그린 것은 가려집니다. 투명도를 올바르게 합성하려면 불투명 물체를 먼저 그리고 반투명 물체를 먼 곳에서 가까운 곳 순서로 그려야 하며, TrussC는 그리기 순서를 정렬하지 않습니다.",
+                    "details": "- Every `Shader` draw captures the current `setBlendMode()` / `setCustomBlendDesc()` state, including `drawVertices()` and submitted quads, on windows and inside Fbos. Later changes do not alter recorded draws. `createPipelineDesc()` still controls layout, depth, culling and topology, but its blend state is ignored; `load()` warns on every load when it differs from the base default. Choose blending in `tcApp::draw()`:\n```cpp\nvoid tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n}\n```\n- `FullscreenShader` keeps its no-blend overwrite. Use a plain `Shader` for a blended full-screen overlay.\n- For `Screen`, `Multiply`, or Custom with `premultiplySource = true`, a custom fragment shader must output premultiplied RGB itself. TrussC keeps your shader and does not replace it with the built-in premultiplication shader. In the fragment shader, write:\n```glsl\nfrag_color = vec4(color.rgb * color.a, color.a);\n```\nThe C++ setting alone cannot transform a custom shader's output.\n\n- Applies to shapes, images, Font::drawString and GlyphBatch::draw on windows and Fbos, including MSAA. Text coverage scales source alpha; Multiply and Screen premultiply that covered source automatically. Custom uses BlendDesc::premultiplySource, like shapes and images. The mode persists until changed.\n\nWith a Font loaded in setup(), draw additive text, then restore Alpha:\n```cpp\nsetBlendMode(BlendMode::Add);\nfont.drawString(\"Glow\", 20, 20);\nresetBlendMode();\n```\n\n- `setBlendMode()` chooses how new drawing is combined with what is already on the target. The modes are `BlendMode::Alpha` (the default, normal alpha blending), `Add` (additive), `Multiply`, `Screen`, `Subtract`, and `Disabled` (no blending; the new color simply overwrites the old one).\n- `Custom` selects the slot stored by `setCustomBlendDesc`; `getBlendMode()` then returns `Custom`. See `BlendDesc` for literal equations and the no-depth-write rule.\n- The mode stays in effect until you change it. It works the same way on the main window and inside an `Fbo`, it carries over to later frames, and it is passed on to a later `Fbo::begin()`. A forgotten `Add` or `Multiply` can therefore affect drawing you did not intend. When you are done with a temporary mode, call `resetBlendMode()` or wrap the change in `pushStyle()` and `popStyle()`.\n- With `Add`, the resulting RGB is `sourceRGB * sourceAlpha + destinationRGB` (RGB factors `SRC_ALPHA` and `ONE`). With `Screen`, the source RGB is multiplied by its alpha first, and the RGB factors are `ONE` and `ONE_MINUS_SRC_COLOR`.\n- For the output alpha, `Alpha`, `Multiply` and `Screen` use `sourceAlpha + destinationAlpha * (1 - sourceAlpha)` (alpha factors `ONE` and `ONE_MINUS_SRC_ALPHA`). For example, drawing twice with alpha `0.5` on a transparent target gives `0.75`. `Add` and `Subtract` add the two alpha values (alpha factors `ONE` and `ONE`). `Disabled` overwrites without blending.\n- With depth testing active (compare LESS_EQUAL), `Add`, `Screen`, `Multiply` and `Subtract` test depth without writing it, so previously drawn opaque geometry hides them while draws using the same blend mode can combine in either order. `Alpha` (the default, also used for opaque 3D) and `Disabled` keep writing depth.\n- A translucent `Alpha` shape also writes depth, hiding anything drawn behind it afterwards. For correct transparency, draw opaque objects first, then translucent ones from back to front; TrussC does not sort draws.",
+                    "details_ja": "- ウィンドウと Fbo の各 `Shader` 描画は、`drawVertices()` と quad の送信を含め、描画時の `setBlendMode()` / `setCustomBlendDesc()` を記録します。後の変更は記録済みの描画に影響しません。`createPipelineDesc()` は配置・深度・カリング・トポロジーを設定しますが、ブレンド設定は無視します。基本値と異なる場合は `load()` のたびに警告します。`tcApp::draw()` でブレンドを指定します。\n```cpp\nvoid tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n}\n```\n- `FullscreenShader` はブレンドせずに上書きします。ブレンドする全画面オーバーレイには通常の `Shader` を使います。\n- `Screen`、`Multiply`、または `premultiplySource = true` の Custom では、独自のフラグメントシェーダーで RGB にアルファを掛けて出力する必要があります。TrussC は独自のシェーダーを組み込みの乗算用シェーダーに差し替えません。フラグメントシェーダーでは次のように出力します。\n```glsl\nfrag_color = vec4(color.rgb * color.a, color.a);\n```\nC++ の設定だけで独自のシェーダーの出力を変換する API はありません。\n\n- ウィンドウと Fbo（MSAA を含む）の図形、画像、Font::drawString、GlyphBatch::draw に適用します。文字の被覆率を描画元のアルファに掛け、Multiply と Screen ではその描画元を自動で乗算済みにします。Custom は図形・画像と同じ BlendDesc::premultiplySource に従います。変更するまでモードは維持されます。\n\nsetup() で読み込んだ Font を使い、加算で文字を描いて Alpha に戻します。\n```cpp\nsetBlendMode(BlendMode::Add);\nfont.drawString(\"Glow\", 20, 20);\nresetBlendMode();\n```\n\n- `setBlendMode()` は、これから描くものを、すでに描かれている内容とどのように合成するかを選びます。モードは `BlendMode::Alpha`（デフォルト。通常のアルファブレンディング）、`Add`（加算）、`Multiply`（乗算）、`Screen`（スクリーン）、`Subtract`（減算）、`Disabled`（ブレンドせず、新しい色でそのまま上書き）です。\n- `Custom` は `setCustomBlendDesc` で保存したスロットを選択し、`getBlendMode()` も `Custom` を返します。式の適用と深度を書き込まない規則は `BlendDesc` を参照してください。\n- 設定したモードは、変更するまで有効です。メインウィンドウでも `Fbo` の中でも同じように働き、次のフレームにも、その後の `Fbo::begin()` にも引き継がれます。そのため、`Add` や `Multiply` を戻し忘れると、意図しない描画にも影響します。一時的なモードが済んだら `resetBlendMode()` を呼ぶか、変更を `pushStyle()` と `popStyle()` で囲んでください。\n- `Add` では、合成後の RGB は `sourceRGB * sourceAlpha + destinationRGB` になります（RGB の係数は `SRC_ALPHA` と `ONE`）。`Screen` では、描画元の RGB にあらかじめアルファを掛け、RGB の係数は `ONE` と `ONE_MINUS_SRC_COLOR` になります。\n- 出力のアルファは、`Alpha`、`Multiply`、`Screen` では `sourceAlpha + destinationAlpha * (1 - sourceAlpha)` です（アルファの係数は `ONE` と `ONE_MINUS_SRC_ALPHA`）。たとえば、透明な描画先にアルファ `0.5` で 2 回重ねると `0.75` になります。`Add` と `Subtract` は両方のアルファを足します（アルファの係数は `ONE` と `ONE`）。`Disabled` はブレンドせずに上書きします。\n- デプステストが有効なとき（LESS_EQUAL 比較）、`Add`、`Screen`、`Multiply`、`Subtract` は深度を判定しますが、書き込みません。そのため、先に描いた不透明な物体には隠れますが、同じモードのブレンド描画同士はどちらの順序でも合成できます。`Alpha`（既定値で、不透明な 3D 描画にも使用します）と `Disabled` は深度を書き込みます。\n- 半透明の `Alpha` の図形も深度を書き込むため、そのあとに奥へ描いたものは隠れます。透明度を正しく合成するには、不透明な物体を先に描き、次に半透明の物体を奥から手前へ描いてください（TrussC は描画順を並べ替えません）。",
+                    "details_ko": "- 창과 Fbo의 각 `Shader` 그리기는 `drawVertices()`와 quad 제출을 포함하여 그리기 시점의 `setBlendMode()` / `setCustomBlendDesc()` 상태를 기록합니다. 이후 변경은 기록된 그리기에 영향을 주지 않습니다. `createPipelineDesc()`는 배치, 깊이, 컬링, 토폴로지를 설정하지만 블렌드 설정은 무시합니다. 기본값과 다르면 `load()`를 호출할 때마다 경고합니다. `tcApp::draw()`에서 블렌드를 지정합니다.\n```cpp\nvoid tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n}\n```\n- `FullscreenShader`는 블렌딩 없이 덮어씁니다. 블렌드하는 전체 화면 오버레이에는 일반 `Shader`를 사용합니다.\n- `Screen`, `Multiply`, 또는 `premultiplySource = true`인 Custom에서는 사용자 프래그먼트 셰이더가 RGB에 알파를 곱하여 출력해야 합니다. TrussC는 사용자 셰이더를 내장 사전 곱셈 셰이더로 교체하지 않습니다. 프래그먼트 셰이더에서는 다음과 같이 출력합니다.\n```glsl\nfrag_color = vec4(color.rgb * color.a, color.a);\n```\nC++ 설정만으로 사용자 셰이더 출력을 변환하는 API는 없습니다.\n\n- 창과 Fbo(MSAA 포함)의 도형, 이미지, Font::drawString, GlyphBatch::draw에 적용됩니다. 텍스트 커버리지는 소스 알파에 곱해지며 Multiply와 Screen은 해당 소스를 자동으로 사전 곱셈합니다. Custom은 도형 및 이미지와 같은 BlendDesc::premultiplySource를 따릅니다. 모드는 변경할 때까지 유지됩니다.\n\nsetup()에서 로드한 Font로 가산 텍스트를 그린 다음 Alpha로 복원합니다.\n```cpp\nsetBlendMode(BlendMode::Add);\nfont.drawString(\"Glow\", 20, 20);\nresetBlendMode();\n```\n\n- `setBlendMode()`는 지금부터 그리는 내용을 이미 그려진 내용과 어떻게 합성할지 선택합니다. 모드는 `BlendMode::Alpha`(기본값, 일반 알파 블렌딩), `Add`(가산), `Multiply`(곱셈), `Screen`(스크린), `Subtract`(감산), `Disabled`(블렌딩 없이 새 색으로 그대로 덮어쓰기)입니다.\n- `Custom`은 `setCustomBlendDesc`로 저장한 슬롯을 선택하며 `getBlendMode()`도 `Custom`을 반환합니다. 수식 적용과 깊이를 기록하지 않는 규칙은 `BlendDesc`를 참조하십시오.\n- 설정한 모드는 바꾸기 전까지 유지됩니다. 메인 윈도우에서도 `Fbo` 안에서도 똑같이 동작하며, 다음 프레임에도, 이후의 `Fbo::begin()`에도 이어집니다. 그래서 `Add`나 `Multiply`를 되돌리는 것을 잊으면 의도하지 않은 그리기에도 영향을 줍니다. 임시 모드가 끝나면 `resetBlendMode()`를 호출하거나 변경을 `pushStyle()`과 `popStyle()`로 감싸세요.\n- `Add`에서는 합성된 RGB가 `sourceRGB * sourceAlpha + destinationRGB`가 됩니다(RGB 계수는 `SRC_ALPHA`와 `ONE`). `Screen`에서는 소스 RGB에 알파를 미리 곱하며, RGB 계수는 `ONE`과 `ONE_MINUS_SRC_COLOR`입니다.\n- 출력 알파는 `Alpha`, `Multiply`, `Screen`에서는 `sourceAlpha + destinationAlpha * (1 - sourceAlpha)`입니다(알파 계수는 `ONE`과 `ONE_MINUS_SRC_ALPHA`). 예를 들어 투명한 대상에 알파 `0.5`로 두 번 겹쳐 그리면 `0.75`가 됩니다. `Add`와 `Subtract`는 두 알파 값을 더합니다(알파 계수는 `ONE`과 `ONE`). `Disabled`는 블렌딩 없이 덮어씁니다.\n- 깊이 테스트가 활성화되어 있으면(LESS_EQUAL 비교) `Add`, `Screen`, `Multiply`, `Subtract`는 깊이를 판정하지만 기록하지 않습니다. 따라서 먼저 그린 불투명 물체에는 가려지지만 같은 모드의 블렌드 그리기끼리는 어느 순서로든 합성할 수 있습니다. `Alpha`(기본값이며 불투명 3D 그리기에도 사용합니다)와 `Disabled`는 깊이를 기록합니다.\n- 반투명 `Alpha` 도형도 깊이를 기록하므로 이후에 그 뒤에 그린 것은 가려집니다. 투명도를 올바르게 합성하려면 불투명 물체를 먼저 그리고 반투명 물체를 먼 곳에서 가까운 곳 순서로 그려야 하며, TrussC는 그리기 순서를 정렬하지 않습니다.",
                     "snippet": "void tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n    drawCircle(100, 100, 50);\n    resetBlendMode();  // back to Alpha before drawing anything else\n}\n",
                     "examples": [
                         {
@@ -4134,12 +4138,12 @@ const TrussCAPI = {
                             "group": "font"
                         },
                         {
-                            "name": "strokeExample",
-                            "group": "graphics"
-                        },
-                        {
                             "name": "grabExample",
                             "group": "node"
+                        },
+                        {
+                            "name": "strokeExample",
+                            "group": "graphics"
                         }
                     ]
                 }
@@ -4729,7 +4733,7 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "multiShadowExample",
+                            "name": "projectorSimulationExample",
                             "group": "3d"
                         }
                     ]
@@ -5451,16 +5455,16 @@ const TrussCAPI = {
                     "snippet": "// Ball.cpp (class Ball : public Node)\nvoid Ball::update() {\n    float mx = getGlobalMouseX();   // window coordinates, not local to this node\n    float my = getGlobalMouseY();\n}\n",
                     "examples": [
                         {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
                             "name": "fullscreenShaderExample",
                             "group": "shader"
                         },
                         {
-                            "name": "hitTestExample",
-                            "group": "node"
+                            "name": "graphicsExample",
+                            "group": "graphics"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
                         }
                     ]
                 },
@@ -5488,16 +5492,16 @@ const TrussCAPI = {
                     "snippet": "// Ball.cpp (class Ball : public Node)\nvoid Ball::update() {\n    float mx = getGlobalMouseX();   // window coordinates, not local to this node\n    float my = getGlobalMouseY();\n}\n",
                     "examples": [
                         {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
                             "name": "fullscreenShaderExample",
                             "group": "shader"
                         },
                         {
-                            "name": "hitTestExample",
-                            "group": "node"
+                            "name": "graphicsExample",
+                            "group": "graphics"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
                         }
                     ]
                 },
@@ -5523,10 +5527,6 @@ const TrussCAPI = {
                     "details_ko": "- 현재 윈도우에 저장된 이전 X 좌표를 float로 반환하며 초기값은 0입니다. 좌표 단위와 대상 윈도우 선택은 `getGlobalMouseX`를 참조하세요.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 0을 반환합니다(`events` 참조).",
                     "snippet": "void tcApp::update() {\n    float dx = getGlobalMouseX() - getGlobalPMouseX();   // how far the mouse moved since the previous frame\n    float dy = getGlobalMouseY() - getGlobalPMouseY();\n}\n",
                     "examples": [
-                        {
-                            "name": "mouseExample",
-                            "group": "input_output"
-                        },
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
@@ -5556,10 +5556,6 @@ const TrussCAPI = {
                     "details_ko": "- 현재 윈도우에 저장된 이전 Y 좌표를 float로 반환하며 초기값은 0입니다.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 0을 반환합니다(`events` 참조).",
                     "snippet": "void tcApp::update() {\n    float dx = getGlobalMouseX() - getGlobalPMouseX();   // how far the mouse moved since the previous frame\n    float dy = getGlobalMouseY() - getGlobalPMouseY();\n}\n",
                     "examples": [
-                        {
-                            "name": "mouseExample",
-                            "group": "input_output"
-                        },
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
@@ -5625,12 +5621,16 @@ const TrussCAPI = {
                     "snippet": "void tcApp::draw() {\n    Vec2 pos = getMousePos();\n    drawCircle(pos.x, pos.y, 12.0f);\n}\n",
                     "examples": [
                         {
+                            "name": "vectorMathExample",
+                            "group": "math"
+                        },
+                        {
                             "name": "customModExample",
                             "group": "node"
                         },
                         {
-                            "name": "AllFeaturesExample",
-                            "group": "tests"
+                            "name": "coordinateConversionExample",
+                            "group": "3d"
                         }
                     ]
                 },
@@ -5659,12 +5659,12 @@ const TrussCAPI = {
                     "snippet": "void tcApp::draw() {\n    drawCircle(getMouseX(), getMouseY(), 10);   // follows the mouse\n}\n",
                     "examples": [
                         {
-                            "name": "computeParticlesExample",
-                            "group": "compute"
+                            "name": "nodeExample",
+                            "group": "node"
                         },
                         {
-                            "name": "polylinesExample",
-                            "group": "graphics"
+                            "name": "computeParticlesExample",
+                            "group": "compute"
                         }
                     ]
                 },
@@ -5693,12 +5693,12 @@ const TrussCAPI = {
                     "snippet": "void tcApp::draw() {\n    drawCircle(getMouseX(), getMouseY(), 10);   // follows the mouse\n}\n",
                     "examples": [
                         {
-                            "name": "computeParticlesExample",
-                            "group": "compute"
+                            "name": "nodeExample",
+                            "group": "node"
                         },
                         {
-                            "name": "polylinesExample",
-                            "group": "graphics"
+                            "name": "computeParticlesExample",
+                            "group": "compute"
                         }
                     ]
                 },
@@ -5777,6 +5777,10 @@ const TrussCAPI = {
                     "details_ko": "- `getWindowWidth()`와 `getWindowHeight()`를 `Vec2`의 부동소수점 성분으로 반환합니다.\n- `WindowSettings::pixelPerfect`가 활성화되어 있으면 프레임버퍼 픽셀 수입니다. 비활성화되어 있으면 프레임버퍼의 각 치수를 현재 윈도우의 DPI 배율로 나눈 뒤 정수로 버림합니다.\n- `Fbo`가 활성화된 동안에도 윈도우 크기를 반환합니다. 현재 윈도우 선택과 메인 스레드에서의 접근은 `getMousePos`에 설명되어 있습니다.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 0을 반환합니다(`events` 참조).",
                     "snippet": "void tcApp::draw() {\n    Vec2 size = getWindowSize();\n    drawCircle(size.x * 0.5f, size.y * 0.5f, 40.0f);\n}\n",
                     "examples": [
+                        {
+                            "name": "mouseExample",
+                            "group": "input_output"
+                        },
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
@@ -5922,6 +5926,10 @@ const TrussCAPI = {
                     "details_ko": "- `KEY_SPACE`나 대문자 `'A'` 같은 키 코드를 전달합니다. 해당 코드가 기록된 집합에 없으면 `false`를 반환합니다. 입력 상태 조회 함수는 키보드나 마우스를 직접 조회하지 않고 현재 윈도우에 기록된 이벤트를 읽으므로 메인 스레드 콜백에서 호출하세요.\n- 포커스를 잃으면 해당 창에서 누르고 있는 모든 키와 보조 키가 해제되어 눌림 상태 조회 함수가 `false`를 반환합니다.\n- 알려진 문제: [#908](https://github.com/TrussC-org/TrussC/issues/908)(윈도우마다 입력 상태 갱신 시점이 다름).\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 0을 반환합니다(`events` 참조).",
                     "snippet": "void tcApp::update() {\n    if (isKeyPressed(KEY_ESCAPE)) exitApp();\n}\n",
                     "examples": [
+                        {
+                            "name": "keyboardExample",
+                            "group": "input_output"
+                        },
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
@@ -6547,8 +6555,12 @@ const TrussCAPI = {
                     "details_ko": "- 현재 윈도우의 업데이트 간격을 초 단위 `double`로 반환하며 첫 업데이트 전에는 0입니다. 모든 윈도우는 `steady_clock`을 사용합니다. VSYNC/동기 업데이트는 실측 간격이며 고정 독립 업데이트와 headless는 `1 / updateFps`입니다. 첫 실측 업데이트는 네이티브 틱 간격 추정값을 씁니다.",
                     "examples": [
                         {
-                            "name": "vectorMathExample",
-                            "group": "math"
+                            "name": "clippingExample",
+                            "group": "graphics"
+                        },
+                        {
+                            "name": "keyboardExample",
+                            "group": "input_output"
                         }
                     ]
                 },
@@ -6609,16 +6621,16 @@ const TrussCAPI = {
                     "details_ko": "- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 0을 반환합니다(`events` 참조).",
                     "examples": [
                         {
-                            "name": "bitmapStringExtendedExample",
-                            "group": "font"
-                        },
-                        {
                             "name": "pointCloudExample",
                             "group": "3d"
                         },
                         {
                             "name": "fontPathExample",
                             "group": "font"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
                         }
                     ]
                 },
@@ -7890,6 +7902,10 @@ const TrussCAPI = {
                     "snippet": "void tcApp::draw() {\n    float t = getElapsedTimef();\n    drawCircle(200.0f + 50.0f * sin(t), 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
+                            "name": "vectorMathExample",
+                            "group": "math"
+                        },
+                        {
                             "name": "emptyExample",
                             "group": "templates"
                         }
@@ -8656,10 +8672,6 @@ const TrussCAPI = {
                             "group": "compute"
                         },
                         {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
                             "name": "customModExample",
                             "group": "node"
                         }
@@ -8695,10 +8707,6 @@ const TrussCAPI = {
                             "group": "compute"
                         },
                         {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
                             "name": "customModExample",
                             "group": "node"
                         }
@@ -8732,10 +8740,6 @@ const TrussCAPI = {
                         {
                             "name": "computeParticlesExample",
                             "group": "compute"
-                        },
-                        {
-                            "name": "vectorMathExample",
-                            "group": "math"
                         },
                         {
                             "name": "customModExample",
@@ -9134,12 +9138,12 @@ const TrussCAPI = {
                     "snippet": "void tcApp::setup() {\n    float opacity = clamp(1.2f, 0.0f, 1.0f);\n}\n",
                     "examples": [
                         {
-                            "name": "textureExample",
-                            "group": "graphics"
-                        },
-                        {
                             "name": "customEaseExample",
                             "group": "animation"
+                        },
+                        {
+                            "name": "keyboardExample",
+                            "group": "input_output"
                         },
                         {
                             "name": "uiExample",
@@ -9363,11 +9367,11 @@ const TrussCAPI = {
                             "group": "graphics"
                         },
                         {
-                            "name": "normalMapExample",
-                            "group": "3d"
+                            "name": "graphicsExample",
+                            "group": "graphics"
                         },
                         {
-                            "name": "graphicsExample",
+                            "name": "curveVariationsExample",
                             "group": "graphics"
                         }
                     ]
@@ -9518,7 +9522,7 @@ const TrussCAPI = {
                     "details_ko": "- `abs(x)`는 `x`의 크기를 반환합니다. 예를 들어 `abs(-2.5f)`는 `2.5f`를 반환합니다. 인수가 `float`이면 반환값도 `float`입니다.\n- 표준 라이브러리 함수이므로 `using namespace std;`를 사용하면 네임스페이스 지정을 생략할 수 있습니다. `tc`의 멤버는 아닙니다.",
                     "examples": [
                         {
-                            "name": "imageOpsExample",
+                            "name": "clippingExample",
                             "group": "graphics"
                         }
                     ]
@@ -10000,17 +10004,7 @@ const TrussCAPI = {
                     ],
                     "details": "- The standard-library function `floor(x)` returns the largest integer value less than or equal to `x`; for example, `floor(-1.2f)` returns `-2.0f`, rather than truncating toward zero.\n- A `float` argument produces a `float` result, not an integer type.",
                     "details_ja": "- 標準ライブラリの関数 `floor(x)` は、`x` 以下で最大の整数値を返します。例えば、`floor(-1.2f)` は `-2.0f` を返し、ゼロの方向への切り捨てにはなりません。\n- 引数が `float` なら戻り値も `float` で、整数型にはなりません。",
-                    "details_ko": "- 표준 라이브러리 함수 `floor(x)`는 `x` 이하인 가장 큰 정숫값을 반환합니다. 예를 들어 `floor(-1.2f)`는 `-2.0f`를 반환하며, 0 방향으로 소수 부분을 버리지 않습니다.\n- 인수가 `float`이면 반환값도 `float`이며 정수형으로 바뀌지 않습니다.",
-                    "examples": [
-                        {
-                            "name": "textureExample",
-                            "group": "graphics"
-                        },
-                        {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        }
-                    ]
+                    "details_ko": "- 표준 라이브러리 함수 `floor(x)`는 `x` 이하인 가장 큰 정숫값을 반환합니다. 예를 들어 `floor(-1.2f)`는 `-2.0f`를 반환하며, 0 방향으로 소수 부분을 버리지 않습니다.\n- 인수가 `float`이면 반환값도 `float`이며 정수형으로 바뀌지 않습니다."
                 },
                 {
                     "name": "fmod",
@@ -10037,15 +10031,15 @@ const TrussCAPI = {
                     "details_ko": "- 표준 라이브러리 함수 `fmod(x, y)`는 `x`와 `y`의 정확한 몫을 0 방향으로 잘라 낸 정수를 `n`으로 하여 수학적 나머지 `x - n * y`를 반환합니다. 부동소수점 연산으로 `x - trunc(x / y) * y`를 계산하면 중간 반올림으로 결과가 달라질 수 있으므로 동등한 구현이 아닙니다.\n- 입력이 유한하고 `y`가 0이 아니면, 0이 아닌 결과의 부호는 `x`와 같고 크기는 `abs(y)`보다 작습니다. `fmod(-5.5f, 2.0f)`는 `-1.5f`를 반환합니다. 지정한 구간 안의 값이 필요하면 `wrap`을 사용합니다.\n- 제수가 0이면 정의역 오류가 발생합니다. TrussC에서 별도의 인수 검사나 대체값을 제공하지 않습니다.",
                     "examples": [
                         {
-                            "name": "noiseField2dExample",
+                            "name": "vectorMathExample",
                             "group": "math"
                         },
                         {
-                            "name": "scrollContainerExample",
-                            "group": "node"
+                            "name": "stencilExample",
+                            "group": "graphics"
                         },
                         {
-                            "name": "vectorMathExample",
+                            "name": "noiseField2dExample",
                             "group": "math"
                         }
                     ]
@@ -10576,10 +10570,6 @@ const TrussCAPI = {
                         {
                             "name": "imageOpsExample",
                             "group": "graphics"
-                        },
-                        {
-                            "name": "normalMapExample",
-                            "group": "3d"
                         }
                     ]
                 },
@@ -10936,7 +10926,7 @@ const TrussCAPI = {
                     "desc_ko": "애플리케이션 윈도우를 앞으로 올리고 포커스를 부여하도록 요청한다.",
                     "related": [
                         "Window::bringToFront",
-                        "setWindowPosition",
+                        "setWindowPos",
                         "setFullscreen"
                     ],
                     "details": "- Returns no success status and does nothing if the required native window or Linux display connection is unavailable.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and does nothing (see `events`).\n- To raise a different window, for example a palette window from the main window's code, call `Window::bringToFront()` on its handle.",
@@ -11055,7 +11045,7 @@ const TrussCAPI = {
                     "desc_ko": "플랫폼의 디스플레이 배율을 반환한다.",
                     "related": [
                         "getDpiScale",
-                        "getWindowPosition"
+                        "getWindowPos"
                     ],
                     "details": "- macOS returns the main display mode's pixel width divided by its logical width, falling back to 1.0 if unavailable. iOS returns the main screen scale, Android returns the sokol DPI scale, and Web returns the browser device pixel ratio.\n- Windows caches the first result: it tries the existing window DPI, then system DPI, then device-capability DPI, divided by 96, with 1.0 as the fallback. Desktop queries can be used before window creation.\n- Linux reads `Xft.dpi` from X resources and divides it by 96. It returns 1.0 when no display or setting is available.",
                     "details_ja": "- macOS はメインディスプレイの表示モードの実ピクセル幅を論理幅で割り、取得できない場合は 1.0 を返します。iOS はメイン画面のスケール、Android は sokol の DPI スケール、Web はブラウザーのデバイスピクセル比を返します。\n- Windows は初回の結果を保存します。既存ウィンドウの DPI、システム DPI、デバイス情報の DPI の順に取得を試み、96 で割ります。取得できない場合は 1.0 です。デスクトップではウィンドウ生成前にも呼び出せます。\n- Linux は X リソースの `Xft.dpi` を読み、96 で割ります。ディスプレイや設定を取得できない場合は 1.0 を返します。",
@@ -11227,7 +11217,7 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "getWindowPosition",
+                    "name": "getWindowPos",
                     "params": "",
                     "params_typed": "",
                     "return_type": "IVec2",
@@ -11242,12 +11232,38 @@ const TrussCAPI = {
                     "desc_ja": "現在のウィンドウ位置を OS スクリーン座標で返します。取得できない場合は (-1, -1) を返します。",
                     "desc_ko": "현재 윈도우 위치를 OS 스크린 좌표로 반환합니다. 조회할 수 없으면 (-1, -1)을 반환합니다.",
                     "related": [
-                        "setWindowPosition",
+                        "setWindowPos",
                         "getDisplayScaleFactor"
                     ],
-                    "details": "- Web, iOS and Android always return `(-1, -1)`, and so does a closed or not-yet-open Window. After checking `Platform::isDesktop()` and `isOpen()`, `(-1, -1)` comes back only on Linux without X11 or when the OS call fails, and then a warning is logged:\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = getWindowPosition();\n    }\n}\n```\n- No public API tells a failed query apart from a real position at `(-1, -1)`, so don't use that value alone as a success check.\n- Position is the decorated frame top-left in OS screen coordinates relative to the primary screen top-left; negative coordinates are allowed. macOS uses screen points, Windows native screen coordinates, and X11 device coordinates. These are separate from logical content sizes and framebuffer pixels.\n- Move first, then enter fullscreen on that screen. The getter reports the real WM position, including clamping.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and returns 0 (see `events`).",
-                    "details_ja": "- Web・iOS・Android は常に `(-1, -1)` を返し、閉じた、またはまだ開いていない Window も同じです。`Platform::isDesktop()` と `isOpen()` を確かめれば、`(-1, -1)` が返るのは X11 のない Linux と、OS の呼び出しが失敗したときだけです。そのときは警告が出ます：\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = getWindowPosition();\n    }\n}\n```\n- 取得の失敗と実際の位置 `(-1, -1)` を区別する公開 API はないため、この値だけで成功を判定しないでください。\n- 位置はプライマリ画面左上を原点とする OS 画面座標で、装飾込み外枠の左上です。負座標も指定できます。macOS は画面のポイント、Windows はネイティブ画面座標、X11 はデバイス座標です。内容の論理サイズやフレームバッファのピクセルとは別です。\n- 移動してから fullscreen にすると移動先の画面を使います。取得値は WM の丸めも含む実位置です。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して 0 を返します（`events` を参照）。",
-                    "details_ko": "- Web, iOS, Android는 항상 `(-1, -1)`을 반환하며, 닫혔거나 아직 열리지 않은 Window도 마찬가지입니다. `Platform::isDesktop()`과 `isOpen()`을 확인하면 `(-1, -1)`이 반환되는 경우는 X11이 없는 Linux와 OS 호출이 실패한 경우뿐입니다. 이때는 경고가 출력됩니다:\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = getWindowPosition();\n    }\n}\n```\n- 조회 실패와 실제 위치 `(-1, -1)`을 구별하는 공개 API가 없으므로 이 값만으로 성공 여부를 판단하지 마세요.\n- 위치는 기본 화면 왼쪽 위를 원점으로 하는 OS 화면 좌표이며 장식을 포함한 외곽 프레임의 왼쪽 위입니다. 음수 좌표도 허용합니다. macOS는 화면 포인트, Windows는 네이티브 화면 좌표, X11은 장치 좌표를 사용합니다. 논리 콘텐츠 크기 및 프레임버퍼 픽셀과 별개입니다.\n- 먼저 이동한 뒤 fullscreen을 켜면 이동한 화면을 사용합니다. 조회는 WM의 위치 제한을 포함한 실제 위치를 반환합니다.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 0을 반환합니다(`events` 참조).",
+                    "details": "- Web, iOS and Android always return `(-1, -1)`, and so does a closed or not-yet-open Window. After checking `Platform::isDesktop()` and `isOpen()`, `(-1, -1)` comes back only on Linux without X11 or when the OS call fails, and then a warning is logged:\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = getWindowPos();\n    }\n}\n```\n- No public API tells a failed query apart from a real position at `(-1, -1)`, so don't use that value alone as a success check.\n- Position is the decorated frame top-left in OS screen coordinates relative to the primary screen top-left; negative coordinates are allowed. macOS uses screen points, Windows native screen coordinates, and X11 device coordinates. These are separate from logical content sizes and framebuffer pixels.\n- Move first, then enter fullscreen on that screen. The getter reports the real WM position, including clamping.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and returns 0 (see `events`).",
+                    "details_ja": "- Web・iOS・Android は常に `(-1, -1)` を返し、閉じた、またはまだ開いていない Window も同じです。`Platform::isDesktop()` と `isOpen()` を確かめれば、`(-1, -1)` が返るのは X11 のない Linux と、OS の呼び出しが失敗したときだけです。そのときは警告が出ます：\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = getWindowPos();\n    }\n}\n```\n- 取得の失敗と実際の位置 `(-1, -1)` を区別する公開 API はないため、この値だけで成功を判定しないでください。\n- 位置はプライマリ画面左上を原点とする OS 画面座標で、装飾込み外枠の左上です。負座標も指定できます。macOS は画面のポイント、Windows はネイティブ画面座標、X11 はデバイス座標です。内容の論理サイズやフレームバッファのピクセルとは別です。\n- 移動してから fullscreen にすると移動先の画面を使います。取得値は WM の丸めも含む実位置です。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して 0 を返します（`events` を参照）。",
+                    "details_ko": "- Web, iOS, Android는 항상 `(-1, -1)`을 반환하며, 닫혔거나 아직 열리지 않은 Window도 마찬가지입니다. `Platform::isDesktop()`과 `isOpen()`을 확인하면 `(-1, -1)`이 반환되는 경우는 X11이 없는 Linux와 OS 호출이 실패한 경우뿐입니다. 이때는 경고가 출력됩니다:\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = getWindowPos();\n    }\n}\n```\n- 조회 실패와 실제 위치 `(-1, -1)`을 구별하는 공개 API가 없으므로 이 값만으로 성공 여부를 판단하지 마세요.\n- 위치는 기본 화면 왼쪽 위를 원점으로 하는 OS 화면 좌표이며 장식을 포함한 외곽 프레임의 왼쪽 위입니다. 음수 좌표도 허용합니다. macOS는 화면 포인트, Windows는 네이티브 화면 좌표, X11은 장치 좌표를 사용합니다. 논리 콘텐츠 크기 및 프레임버퍼 픽셀과 별개입니다.\n- 먼저 이동한 뒤 fullscreen을 켜면 이동한 화면을 사용합니다. 조회는 WM의 위치 제한을 포함한 실제 위치를 반환합니다.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 0을 반환합니다(`events` 참조).",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
+                    ]
+                },
+                {
+                    "name": "getWindowPosition",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "IVec2",
+                    "desc": "Deprecated: use getWindowPos instead. Removed in v1.0.0.",
+                    "keywords": [],
+                    "desc_ja": "非推奨。代わりに getWindowPos を使う。v1.0.0 で削除される。",
+                    "desc_ko": "사용 중단됨. 대신 getWindowPos를 사용한다. v1.0.0에서 제거된다.",
+                    "related": [
+                        "getWindowPos"
+                    ],
+                    "deprecated": {
+                        "reason": "Use getWindowPos() instead. Will be removed in v1.0.0",
+                        "replacement": "getWindowPos"
+                    },
+                    "details": "- Renamed to `getWindowPos()`; it behaves the same. Call `getWindowPos()` instead.",
+                    "details_ja": "- `getWindowPos()` に名前が変わりました。動作は同じです。代わりに `getWindowPos()` を呼んでください。",
+                    "details_ko": "- `getWindowPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `getWindowPos()`를 호출하세요.",
+                    "snippet": "void tcApp::setup() {\n    IVec2 position = getWindowPos();\n}\n",
                     "platforms": [
                         "macos",
                         "windows",
@@ -11797,7 +11813,7 @@ const TrussCAPI = {
                     "platformNote_ko": "- 데스크톱에서 지원합니다. iOS, Android, Web에서는 아무 작업도 하지 않습니다.\n"
                 },
                 {
-                    "name": "setWindowPosition",
+                    "name": "setWindowPos",
                     "params": "x, y",
                     "params_typed": "int x, int y",
                     "return_type": "void",
@@ -11812,13 +11828,13 @@ const TrussCAPI = {
                     "desc_ja": "画面上の指定位置にウィンドウを移動する。",
                     "desc_ko": "윈도우를 지정한 화면 위치로 이동한다.",
                     "related": [
-                        "getWindowPosition",
+                        "getWindowPos",
                         "bringWindowToFront"
                     ],
-                    "details": "- On macOS, Windows and Linux X11, size/position requests are ignored while fullscreen, including invalid arguments, with exactly one Notice per call. Nothing is queued; exit restores the entry geometry. Wait for fullscreen exit to finish before changing size or position. macOS also ignores requests while entering or exiting; X11 waits for WM confirmation.\n- Notice: `setWindowPosition() ignored while fullscreen; call it once isFullscreen() returns false`. On macOS the phase text is `ignored: the window is entering fullscreen` or `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false`. Secondary targets include `on \"Preview\"` after the call name.\n- Position is the decorated frame top-left in OS screen coordinates relative to the primary screen top-left; negative coordinates are allowed. macOS uses screen points, Windows native screen coordinates, and X11 device coordinates. These are separate from logical content sizes and framebuffer pixels.\n- Move first, then enter fullscreen on that screen. The getter reports the real WM position, including clamping.\n- On Linux, the window manager can replace a position requested early, for example in `setup()`, with its own initial placement. If that happens, adjust it on the window-manager side, in its settings or window rules.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and does nothing (see `events`).",
-                    "details_ja": "- macOS・Windows・Linux X11 では fullscreen 中のサイズ・位置要求は無効な引数も含め無視し、呼び出しごとに Notice を 1 回出します。予約・再実行はせず、終了時には開始前の位置とサイズに戻ります。サイズ・位置はフルスクリーンの終了が完了してから指定してください。macOS は開始・終了アニメーション中も無視し、X11 は WM の確認を待ちます。\n- Notice は `setWindowPosition() ignored while fullscreen; call it once isFullscreen() returns false` です。macOS の移行中は `ignored: the window is entering fullscreen` または `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false` になります。副窓では呼び出し名の後に `on \"Preview\"` のようにタイトルを付けます。\n- 位置はプライマリ画面左上を原点とする OS 画面座標で、装飾込み外枠の左上です。負座標も指定できます。macOS は画面のポイント、Windows はネイティブ画面座標、X11 はデバイス座標です。内容の論理サイズやフレームバッファのピクセルとは別です。\n- 移動してから fullscreen にすると移動先の画面を使います。取得値は WM の丸めも含む実位置です。\n- Linux では、`setup()` の中など早い時点で指定した位置が、ウィンドウマネージャーの初期配置で上書きされることがあります。そうなった場合は、ウィンドウマネージャー側の設定やウィンドウルールで調整してください。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して何もしません（`events` を参照）。",
-                    "details_ko": "- macOS, Windows, Linux X11에서는 fullscreen 중 크기·위치 요청을 잘못된 인수도 포함해 무시하고 호출마다 Notice를 한 번 출력합니다. 예약하거나 재실행하지 않으며 종료 시 진입 전 위치와 크기를 복원합니다. 전체화면 종료가 완료된 뒤 크기·위치를 지정하십시오. macOS는 진입·종료 애니메이션 중에도 무시하고 X11은 WM 확인을 기다립니다.\n- Notice는 `setWindowPosition() ignored while fullscreen; call it once isFullscreen() returns false`입니다.\n- 위치는 기본 화면 왼쪽 위를 원점으로 하는 OS 화면 좌표이며 장식을 포함한 외곽 프레임의 왼쪽 위입니다. 음수 좌표도 허용합니다. macOS는 화면 포인트, Windows는 네이티브 화면 좌표, X11은 장치 좌표를 사용합니다. 논리 콘텐츠 크기 및 프레임버퍼 픽셀과 별개입니다.\n- 먼저 이동한 뒤 fullscreen을 켜면 이동한 화면을 사용합니다. 조회는 WM의 위치 제한을 포함한 실제 위치를 반환합니다.\n- Linux에서는 `setup()` 안처럼 이른 시점에 지정한 위치가 윈도우 매니저의 초기 배치로 덮어써질 수 있습니다. 그런 경우에는 윈도우 매니저 쪽 설정이나 창 규칙에서 조정하세요.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 아무 동작도 하지 않습니다(`events` 참조).",
-                    "snippet": "void tcApp::setup() {\n    setWindowPosition(-1920, 0);\n    setFullscreen(true); // move first, then fullscreen on that screen\n}\n",
+                    "details": "- On macOS, Windows and Linux X11, size/position requests are ignored while fullscreen, including invalid arguments, with exactly one Notice per call. Nothing is queued; exit restores the entry geometry. Wait for fullscreen exit to finish before changing size or position. macOS also ignores requests while entering or exiting; X11 waits for WM confirmation.\n- Notice: `setWindowPos() ignored while fullscreen; call it once isFullscreen() returns false`. On macOS the phase text is `ignored: the window is entering fullscreen` or `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false`. Secondary targets include `on \"Preview\"` after the call name.\n- Position is the decorated frame top-left in OS screen coordinates relative to the primary screen top-left; negative coordinates are allowed. macOS uses screen points, Windows native screen coordinates, and X11 device coordinates. These are separate from logical content sizes and framebuffer pixels.\n- Move first, then enter fullscreen on that screen. The getter reports the real WM position, including clamping.\n- On Linux, the window manager can replace a position requested early, for example in `setup()`, with its own initial placement. If that happens, adjust it on the window-manager side, in its settings or window rules.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and does nothing (see `events`).",
+                    "details_ja": "- macOS・Windows・Linux X11 では fullscreen 中のサイズ・位置要求は無効な引数も含め無視し、呼び出しごとに Notice を 1 回出します。予約・再実行はせず、終了時には開始前の位置とサイズに戻ります。サイズ・位置はフルスクリーンの終了が完了してから指定してください。macOS は開始・終了アニメーション中も無視し、X11 は WM の確認を待ちます。\n- Notice は `setWindowPos() ignored while fullscreen; call it once isFullscreen() returns false` です。macOS の移行中は `ignored: the window is entering fullscreen` または `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false` になります。副窓では呼び出し名の後に `on \"Preview\"` のようにタイトルを付けます。\n- 位置はプライマリ画面左上を原点とする OS 画面座標で、装飾込み外枠の左上です。負座標も指定できます。macOS は画面のポイント、Windows はネイティブ画面座標、X11 はデバイス座標です。内容の論理サイズやフレームバッファのピクセルとは別です。\n- 移動してから fullscreen にすると移動先の画面を使います。取得値は WM の丸めも含む実位置です。\n- Linux では、`setup()` の中など早い時点で指定した位置が、ウィンドウマネージャーの初期配置で上書きされることがあります。そうなった場合は、ウィンドウマネージャー側の設定やウィンドウルールで調整してください。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して何もしません（`events` を参照）。",
+                    "details_ko": "- macOS, Windows, Linux X11에서는 fullscreen 중 크기·위치 요청을 잘못된 인수도 포함해 무시하고 호출마다 Notice를 한 번 출력합니다. 예약하거나 재실행하지 않으며 종료 시 진입 전 위치와 크기를 복원합니다. 전체화면 종료가 완료된 뒤 크기·위치를 지정하십시오. macOS는 진입·종료 애니메이션 중에도 무시하고 X11은 WM 확인을 기다립니다.\n- Notice는 `setWindowPos() ignored while fullscreen; call it once isFullscreen() returns false`입니다.\n- 위치는 기본 화면 왼쪽 위를 원점으로 하는 OS 화면 좌표이며 장식을 포함한 외곽 프레임의 왼쪽 위입니다. 음수 좌표도 허용합니다. macOS는 화면 포인트, Windows는 네이티브 화면 좌표, X11은 장치 좌표를 사용합니다. 논리 콘텐츠 크기 및 프레임버퍼 픽셀과 별개입니다.\n- 먼저 이동한 뒤 fullscreen을 켜면 이동한 화면을 사용합니다. 조회는 WM의 위치 제한을 포함한 실제 위치를 반환합니다.\n- Linux에서는 `setup()` 안처럼 이른 시점에 지정한 위치가 윈도우 매니저의 초기 배치로 덮어써질 수 있습니다. 그런 경우에는 윈도우 매니저 쪽 설정이나 창 규칙에서 조정하세요.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 아무 동작도 하지 않습니다(`events` 참조).",
+                    "snippet": "void tcApp::setup() {\n    setWindowPos(-1920, 0);\n    setFullscreen(true); // move first, then fullscreen on that screen\n}\n",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -11833,6 +11849,32 @@ const TrussCAPI = {
                     "platformNote": "- Position and size work on macOS, Windows and Linux X11 (desktop GLX and Pi X11/EGL). Headless KMS, Web, iOS and Android do not support position and log a Warning; the getter returns `IVec2(-1, -1)`.\n",
                     "platformNote_ja": "- 位置とサイズは macOS・Windows・Linux X11（desktop GLX、Pi X11/EGL）で対応します。headless KMS・Web・iOS・Android は位置操作に非対応で Warning を出し、取得は `IVec2(-1, -1)` を返します。\n",
                     "platformNote_ko": "- 위치와 크기는 macOS, Windows, Linux X11(desktop GLX, Pi X11/EGL)에서 지원합니다. headless KMS, Web, iOS, Android는 위치를 지원하지 않아 Warning을 출력하고 조회는 `IVec2(-1, -1)`을 반환합니다.\n"
+                },
+                {
+                    "name": "setWindowPosition",
+                    "params": "x, y",
+                    "params_typed": "int x, int y",
+                    "return_type": "void",
+                    "desc": "Deprecated: use setWindowPos instead. Removed in v1.0.0.",
+                    "keywords": [],
+                    "desc_ja": "非推奨。代わりに setWindowPos を使う。v1.0.0 で削除される。",
+                    "desc_ko": "사용 중단됨. 대신 setWindowPos를 사용한다. v1.0.0에서 제거된다.",
+                    "related": [
+                        "setWindowPos"
+                    ],
+                    "deprecated": {
+                        "reason": "Use setWindowPos() instead. Will be removed in v1.0.0",
+                        "replacement": "setWindowPos"
+                    },
+                    "details": "- Renamed to `setWindowPos()`; it behaves the same. Call `setWindowPos()` instead.",
+                    "details_ja": "- `setWindowPos()` に名前が変わりました。動作は同じです。代わりに `setWindowPos()` を呼んでください。",
+                    "details_ko": "- `setWindowPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `setWindowPos()`를 호출하세요.",
+                    "snippet": "void tcApp::setup() {\n    setWindowPos(100, 100);\n}\n",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
+                    ]
                 },
                 {
                     "name": "setWindowSize",
@@ -11851,7 +11893,7 @@ const TrussCAPI = {
                     "related": [
                         "getWindowSize",
                         "setWindowSizeLogical",
-                        "setWindowPosition"
+                        "setWindowPos"
                     ],
                     "details": "- On macOS, Windows and Linux X11, size/position requests are ignored while fullscreen, including invalid arguments, with exactly one Notice per call. Nothing is queued; exit restores the entry geometry. Wait for fullscreen exit to finish before changing size or position. macOS also ignores requests while entering or exiting; X11 waits for WM confirmation.\n- Notice: `setWindowSize() ignored while fullscreen; call it once isFullscreen() returns false`. On macOS the phase text is `ignored: the window is entering fullscreen` or `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false`. Secondary targets include `on \"Preview\"` after the call name.\n- `width` and `height` specify the content size in logical pixels, or framebuffer pixels when `pixelPerfect` is enabled.\n- On Linux, the window manager can replace a size requested early, for example in `setup()`, with its own initial placement. If that happens, adjust it on the window-manager side, in its settings or window rules.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and does nothing (see `events`).",
                     "details_ja": "- macOS・Windows・Linux X11 では fullscreen 中のサイズ・位置要求は無効な引数も含め無視し、呼び出しごとに Notice を 1 回出します。予約・再実行はせず、終了時には開始前の位置とサイズに戻ります。サイズ・位置はフルスクリーンの終了が完了してから指定してください。macOS は開始・終了アニメーション中も無視し、X11 は WM の確認を待ちます。\n- Notice は `setWindowSize() ignored while fullscreen; call it once isFullscreen() returns false` です。macOS の移行中は `ignored: the window is entering fullscreen` または `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false` になります。副窓では呼び出し名の後に `on \"Preview\"` のようにタイトルを付けます。\n- `width` と `height` は内容領域のサイズです。単位は論理ピクセルですが、`pixelPerfect` が有効な場合はフレームバッファのピクセルです。\n- Linux では、`setup()` の中など早い時点で指定したサイズが、ウィンドウマネージャーの初期配置で上書きされることがあります。そうなった場合は、ウィンドウマネージャー側の設定やウィンドウルールで調整してください。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して何もしません（`events` を参照）。",
@@ -11915,12 +11957,26 @@ const TrussCAPI = {
                     "desc_ko": "윈도우 제목을 설정한다.",
                     "related": [
                         "setWindowSize",
-                        "setWindowPosition"
+                        "setWindowPos"
                     ],
                     "details": "- Changes the resolved Window title. Development builds mark every Window with \" [MCP]\" unless it is already present.\n- Web updates `document.title`; the initial WindowSettings title is also applied, even when the HTML5 update-title flag is false.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and does nothing (see `events`).",
                     "details_ja": "- 解決した Window のタイトルを変更します。開発ビルドではすべての Window に \" [MCP]\" を付け、重複は避けます。\n- Web では `document.title` を更新します。HTML5 のタイトル更新フラグが false でも、起動時の WindowSettings のタイトルを適用します。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して何もしません（`events` を参照）。",
                     "details_ko": "- 해석한 Window의 제목을 바꿉니다. 개발 빌드는 모든 Window에 \" [MCP]\"를 붙이고 중복을 피합니다.\n- Web에서는 `document.title`을 갱신합니다. HTML5 제목 갱신 플래그가 false여도 초기 WindowSettings 제목을 적용합니다.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 아무 동작도 하지 않습니다(`events` 참조).",
-                    "snippet": "void tcApp::setup() {\n    setWindowTitle(\"TrussC Sketch\");\n}\n"
+                    "snippet": "void tcApp::setup() {\n    setWindowTitle(\"TrussC Sketch\");\n}\n",
+                    "examples": [
+                        {
+                            "name": "videoPlayerWebExample",
+                            "group": "video"
+                        },
+                        {
+                            "name": "eventsExample",
+                            "group": "events"
+                        },
+                        {
+                            "name": "jsonXmlExample",
+                            "group": "input_output"
+                        }
+                    ]
                 },
                 {
                     "name": "startRecording",
@@ -12559,6 +12615,46 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getObservedClasses",
+                    "params": "root",
+                    "params_typed": "const Node & root",
+                    "return_type": "std::vector<ObservedClass>",
+                    "desc": "Lists observed dynamic and base classes under a live Node, merged and sorted by full type name.",
+                    "keywords": [],
+                    "desc_ja": "生存 Node 以下で観測した動的な型と基底型を、完全な型名で統合して並べた一覧を返します。",
+                    "desc_ko": "생존 Node 아래에서 관측한 동적 타입과 기반 타입을 전체 타입 이름으로 병합하고 정렬하여 반환합니다.",
+                    "details": "Call only on the main thread, for example in tcApp::update. Includes the root and every descendant; detached/deleted Nodes, Mods, non-Node helpers, and never-instantiated types outside the reached hierarchy are outside this view. Instances count only the exact dynamic type, not base subobjects. Recursive base-only rows have zero instances. All strings/vectors are owned. Different hot reload generations merge by full name; if their hierarchies differ, bases is the union of their direct bases. No RTTI work runs in the sampler.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { for (const auto& c : tc::getObservedClasses(*this)) tc::logNotice(\"Class\") << c.type << \" x\" << c.instances; }\n};\n```\n\nItanium ABI targets use runtime class RTTI (GCC/Clang on Linux/macOS/Web/iOS/Android); target linkage must be validated on each SDK. MSVC/clang-cl returns empty bases with inheritanceAvailable=false. Unknown RTTI kinds are also unavailable. Check the flag before interpreting an empty base list:\n\n```cpp\nvoid tcApp::update() { for (const auto& c : tc::getObservedClasses(*this)) if (!c.inheritanceAvailable) tc::logNotice(\"Class\") << c.type << \" bases unavailable\"; }\n```",
+                    "details_ja": "メインスレッドのみで、例えば tcApp::update から呼び出してください。ルートとすべての子孫を含みます。未接続・破棄済みの Node、Mod、Node 以外のヘルパー、到達した継承階層の外にある未生成の型は対象外です。instances は動的な型そのものの数で、基底部分の数ではありません。再帰的に到達した基底型のみの行は 0 になります。文字列とベクトルはすべて結果が所有します。ホットリロードの世代が異なっても完全な型名で統合し、継承関係が変わった場合は直接基底型の和集合を返します。サンプラーでは RTTI を処理しません。\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { for (const auto& c : tc::getObservedClasses(*this)) tc::logNotice(\"Class\") << c.type << \" x\" << c.instances; }\n};\n```\n\nItanium ABI の環境（Linux/macOS/Web/iOS/Android の GCC/Clang）では実行時のクラス RTTI を使用します。各 SDK のリンク確認が必要です。MSVC/clang-cl では bases が空で inheritanceAvailable=false になります。未知の RTTI 種別も利用不可です。空の基底一覧を解釈する前にフラグを確認してください。\n\n```cpp\nvoid tcApp::update() { for (const auto& c : tc::getObservedClasses(*this)) if (!c.inheritanceAvailable) tc::logNotice(\"Class\") << c.type << \" bases unavailable\"; }\n```",
+                    "details_ko": "메인 스레드에서만 호출하며 tcApp::update 등에서 사용합니다. 루트와 모든 하위 노드를 포함합니다. 연결되지 않거나 삭제된 Node, Mod, Node 이외의 헬퍼, 도달한 상속 계층 밖의 미생성 타입은 포함하지 않습니다. instances는 정확한 동적 타입의 개수이며 기반 하위 객체 수가 아닙니다. 재귀적으로 도달한 기반 타입만 있는 행은 0입니다. 결과가 모든 문자열과 벡터를 소유합니다. 핫 리로드 세대가 달라도 전체 타입 이름으로 병합하며 상속 관계가 바뀌면 직접 기반 타입의 합집합을 반환합니다. 샘플러에서는 RTTI를 처리하지 않습니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { for (const auto& c : tc::getObservedClasses(*this)) tc::logNotice(\"Class\") << c.type << \" x\" << c.instances; }\n};\n```\n\nItanium ABI 환경(Linux/macOS/Web/iOS/Android의 GCC/Clang)에서는 런타임 클래스 RTTI를 사용합니다. 각 SDK에서 링크 검증이 필요합니다. MSVC/clang-cl에서는 bases가 비어 있고 inheritanceAvailable=false입니다. 알 수 없는 RTTI 종류도 사용할 수 없습니다. 빈 기반 목록을 해석하기 전에 플래그를 확인합니다.\n\n```cpp\nvoid tcApp::update() { for (const auto& c : tc::getObservedClasses(*this)) if (!c.inheritanceAvailable) tc::logNotice(\"Class\") << c.type << \" bases unavailable\"; }\n```",
+                    "snippet": "struct tcApp : tc::App {\n    void update() override { for (const auto& c : tc::getObservedClasses(*this)) tc::logNotice(\"Class\") << c.type << \" x\" << c.instances; }\n};",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "getProfile",
+                    "params": "seconds, thread",
+                    "params_typed": "double seconds = 0, uint64_t thread = 0",
+                    "return_type": "Profile",
+                    "desc": "Returns function, call-graph edge, live-instance and class sample counts for a trailing window.",
+                    "keywords": [],
+                    "desc_ja": "直近のウィンドウの関数、コールグラフのエッジ、生存インスタンス、クラスのサンプル数を返します。",
+                    "desc_ko": "최근 구간의 함수, 호출 그래프 에지, 생존 인스턴스 및 클래스별 샘플 수를 반환합니다.",
+                    "details": "In Release and MinSizeRel, returns an empty Profile with running=false.\n```cpp\nauto profile = tc::getProfile();\nif (!tc::isProfilingSupported()) return;\n```\n\nSampling intervals are randomized around 1/sampleHz so samples do not lock to the frame rate. Call on the main thread. GPU execution time is not measured; no GPU execution timing API exists here. Present counts main-thread swapchain acquisition, native presentation and screenshot readback; Idle covers OS-loop waiting. Per-phase arrays use static_cast<size_t>(ProfilePhase::Present). Counts estimate elapsed time, not invocation counts.\n\nZero seconds selects the retained window; positive seconds selects its trailing part up to the retention window. Stop freezes the window. Cleaned-up or destroyed Nodes fold into their classes, and rows expire with their samples. instances counts distinct sampled IDs, including retired ones. Window events and Node input handlers are attributed as Event.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { auto profile = tc::getProfile(10); (void)profile; }\n};\n```\n\nProfiling can continue across hot reloads: symbols and executable ranges refresh after each guest unload/load, and stored samples keep their resolved names. Each function has one row keyed by (address, module, name), shared by edges and call trees. Across reload generations, unchanged functions merge; rows at the same address stay separate only when the name or module differs. Caution: a sample captured before unload and resolved afterward can still see missing or replacement code, including RTTI. This rare race is not synchronized with the loader.\n```cpp\nauto profile = tc::getProfile();\n```\n\nCaution: macOS/Linux hot-reload guests intentionally use -O0, so user-code timings are unoptimized. MSVC guests retain configured optimization (/O2 in RelWithDebInfo). To measure real cost, disable hot reload (remove TC_HOT_RELOAD) and profile a normal RelWithDebInfo build.\n```sh\ntrusscli build --relwithdebinfo\n```\n\nFunctions are ordered by self descending, then total descending. Nodes and classes are ordered by samples descending.\n\nOn macOS, each function has one row keyed by its runtime LC_FUNCTION_STARTS address, module and name. An exact symbol-address match uses the demangled symbol; an unexported start uses module-basename+0xfunction-start-offset. __stubs/__auth_stubs retain separate [stub] module-basename+0xoffset rows; module keeps the full path. Use RelWithDebInfo to retain symbols from your own code. Images with missing or rejected function starts use nearest-symbol grouping; without a symbol address, they share an image-base row. The profiler logs table availability once per encountered image per reload epoch. Return addresses use PC minus one before finding the function.\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& f : profile.functions) tc::logNotice(\"Profile\") << f.name << \" \" << f.module << \" \" << f.address;\n```\n\nPresent can include waiting for vsync. Idle covers OS-loop waits. Exclude both when estimating active CPU work.\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& c : profile.classes)\n    tc::logNotice(\"CPU samples\") << c.type << \" \" << (c.samples - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Present)] - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Idle)]);\n```\n\nEdges link adjacent captured frames, caller -> callee, using the same (address, module, name) keys as functions. Each distinct caller/callee key pair counts once per sample, including recursive self-edges. Edges sort by samples descending, then caller name, then callee name. Counts estimate sampled stack presence, not call counts; edges have no byPhase breakdown.\n```cpp\nfor (const auto& e : tc::getProfile().edges)\n    tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n```\n\nOn Linux, static and local functions are named from the ELF symbol table, using the same symbol for the demangled name and runtime function-start address. Stripped binaries fall back to dynamic symbols or module+offset. Linux GL swap waits are attributed as Present.\n\nmacOS and Linux desktop arm64/x86-64, and Windows x64 built with MSVC or clang-cl (excluding ARM64, ARM64EC, and MinGW) are supported. While profiling, Linux signals main unconditionally and other threads that ran since the previous check and are in state R with SIGRTMIN + 4 and SA_RESTART. The R filter reduces but cannot eliminate EINTR in application or third-party code. poll, select, epoll_wait, nanosleep/clock_nanosleep, and socket calls with a receive/send timeout can still return early with EINTR; retry interrupted waits. Include <poll.h> and <cerrno> on Linux for this retry example:\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nNode and class byPhase arrays follow the table order and their length comes from ProfilePhase::Count; Count is a non-serialized sentinel. An unphased scope inherits its outer phase, and the innermost Node owns the sample. A mid-frame addChild whose setup() runs inside the frame appears as Setup inside that frame. GPU execution time is not measured. Present may include vsync waits; Idle is where OS-loop waiting appears.\n\nProfile::unattributed counts accepted samples with no active scope, including startup gaps or code outside framework entries. It should be small because OS-loop waits are tagged Idle. A large value warrants checking where main-thread work runs; these samples remain in samples and function/edge output.\n```cpp\nauto p = tc::getProfile();\ntc::logNotice(\"Profile\") << p.unattributed << \" / \" << p.samples;\n```\n\nLinux PLT hits use the same [stub] prefix as macOS stubs: `[stub] <target>` for a recognized .plt or .plt.sec entry, or `[stub] <module>+0x<offset>` for a section fallback, including .plt.got and PLT headers. The row address is the entry start when named, otherwise the section start.\n\nOn Windows, names come from local PDBs through DbgHelp (no symbol server; _NT_SYMBOL_PATH is ignored). A module without a matching PDB, such as a system DLL, is named from its export table when an export starts the function; other functions show module+0xOFFSET rows keyed by function start. Incremental-link thunks show as [stub] <target>, with a decorated C++ target undecorated and an extern \"C\" target kept as is; only a thunk name that cannot be parsed shows [stub] <module>+0x<offset>. Hot-reload guests link with /PDBALTPATH:none and currently use offsets. DbgHelp options are process-wide, and concurrent use of DbgHelp elsewhere in the process is unsupported.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nThe second argument is a profiler thread ID; omitted or zero selects main. Explicit main preserves all existing main-thread results. Non-main functions, samples, dropped, truncated, and unattributed describe that thread; nodes, classes, and edges are empty, and no Node/phase attribution is inherited. macOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture.\n```cpp\nauto p = tc::getProfile();\nif (!p.threads.empty()) p = tc::getProfile(10, p.threads.front().id);\n```\n\nCaution: an unknown ID, or an ID from a replaced run, throws std::invalid_argument. Reset preserves IDs; start replaces them.\n```cpp\ntry { auto p = tc::getProfile(10, savedThreadId); }\ncatch (const std::invalid_argument&) { savedThreadId = 0; }\n```\n\nThreads and OS names refresh at start and about every 10 ms on macOS, and about every 100 ms on Linux and Windows. Exited and zero-sample rows remain in the run. There is no audio opt-in or exclusion. Non-main samples have no Node or phase attribution.\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nCaution: macOS checks TH_STATE_RUNNING before suspension; Linux samples non-main threads only when their CPU clock advanced since the previous check and a retained task stat FD reports R. Time spent runnable but waiting for a CPU is not counted for non-main threads. The first observation and clock read errors fall through to the stat check. Both can race with a state change; these counts are not exact scheduled CPU time. Sleeping threads are skipped without a dropped record. Threads shorter than the discovery interval (~10 ms on macOS, ~100 ms on Linux and Windows) can be missed.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nCaution: missing stack bounds (pthread bounds on macOS or a readable mapping containing SP on Linux) produce a leaf-only truncated sample; system code without frame pointers can also produce incomplete stacks. Capturing any thread, including audio or a lock owner, can delay real-time output; device audio validation is still required.\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\nCaution: Windows skips a non-main thread on cycle-time read errors. The sampled share of short-burst threads can be off by about ±10%; use cpuSeconds for a thread's CPU share. Suspending audio or a lock-owning thread can delay real-time output; device audio validation is still required.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```",
+                    "details_ja": "Release と MinSizeRel では running=false の空の Profile を返します。\n```cpp\nauto profile = tc::getProfile();\nif (!tc::isProfilingSupported()) return;\n```\n\nサンプルがフレームレートに同期しないように、サンプリング間隔を 1/sampleHz の前後でランダム化します。 メインスレッドで呼び出してください。GPU の実行時間は計測しません。GPU の実行時間を取得する API はありません。Present はメインスレッドのスワップチェーン取得、ネイティブの表示とスクリーンショット読み戻しを表し、Idle は OS ループの待機を表します。フェーズ配列には static_cast<size_t>(ProfilePhase::Present) でアクセスします。サンプル数は経過時間の推定で、呼び出し回数ではありません。\n\nseconds がゼロなら保存ウィンドウ全体、正なら保存範囲内の直近部分を選びます。停止するとウィンドウを固定します。終了処理済み・破棄済みの Node はクラスに集計し、行はサンプルとともに期限切れになります。instances は破棄済み分を含む、サンプルされた異なる ID の数です。Event の帰属は今後の PR 用で、この版にイベントフック API はありません。\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { auto profile = tc::getProfile(10); (void)profile; }\n};\n```\n\nホットリロード中もプロファイリングを継続できます。guest のアンロード・ロードごとにシンボルと実行範囲を更新し、保存済みサンプルの解決済みの名前を保持します。関数ごとに (address, module, name) をキーにした 1 行へ集約し、エッジとコールツリーにも同じキーを使います。リロードの世代をまたいでも変化のない関数は統合し、同じアドレスの行は名前またはモジュールが異なる場合だけ分離します。注意：アンロード前に取得し、その後に解決するサンプルは、RTTI を含め、消失したコードや置換後のコードを参照する場合があります。このまれな競合はローダーと同期しません。\n```cpp\nauto profile = tc::getProfile();\n```\n\n注意：macOS/Linux のホットリロード guest は反復を速めるため意図的に -O0 を使うので、ユーザーコードの計測値は未最適化です。MSVC の guest は設定済みの最適化（RelWithDebInfo では /O2）を維持します。実際のコストを測るには TC_HOT_RELOAD を削除してホットリロードを無効にし、通常の RelWithDebInfo ビルドでプロファイリングしてください。\n```sh\ntrusscli build --relwithdebinfo\n```\n\n関数は self の降順で、同数なら total の降順で並びます。Node とクラスは samples の降順で並びます。\n\nmacOS では関数ごとに 1 行へ集約し、LC_FUNCTION_STARTS の実行時の関数開始アドレス、モジュール、名前をキーにします。シンボルのアドレスが開始位置と一致すればデマングルしたシンボル名を使い、非公開の開始位置にはモジュールのベース名+0x関数開始オフセットを使います。__stubs/__auth_stubs は [stub] モジュールのベース名+0xoffset の独立した行を保持し、module にはフルパスを保持します。自分のコードのシンボルを保持するには RelWithDebInfo を使用してください。関数開始テーブルが存在しないか拒否されたイメージは最寄りのシンボルで集約し、シンボルアドレスもなければイメージのベースアドレスの行にまとめます。プロファイラーはリロードの世代ごとに、参照したイメージのテーブルの有効性を 1 回ログへ記録します。戻りアドレスは PC から 1 を引いてから関数を検索します。\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& f : profile.functions) tc::logNotice(\"Profile\") << f.name << \" \" << f.module << \" \" << f.address;\n```\n\nmacOS のPresent には垂直同期の待機も含まれます。OS ループの待機は Idle に表示します。CPU の実作業を推定する際は両方を除外してください。\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& c : profile.classes)\n    tc::logNotice(\"CPU samples\") << c.type << \" \" << (c.samples - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Present)] - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Idle)]);\n```\n\nエッジは取得した隣接フレームを caller -> callee の方向で結び、functions と同じ (address, module, name) のキーを使います。呼び出し元と呼び出し先のキーの組ごとにサンプル内で一度数え、再帰の自己エッジも含みます。samples の降順、caller 名、callee 名の順で並びます。サンプルされたスタックに現れる頻度の推定値で、呼び出し回数ではありません。エッジには byPhase の内訳はありません。\n```cpp\nfor (const auto& e : tc::getProfile().edges)\n    tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n```\n\nLinux では ELF シンボルテーブルから静的関数とローカル関数の名前を取得し、同じシンボルからデマングルした名前と実行時の関数開始アドレスを取得します。シンボルを削除したバイナリでは、動的シンボルまたは module+offset にフォールバックします。Linux の GL スワップの待機は Present に帰属します。\n\nmacOS と Linux デスクトップの arm64/x86-64、および MSVC または clang-cl でビルドした Windows x64（ARM64、ARM64EC、MinGW は対象外）に対応します。Linux では SIGRTMIN + 4 と SA_RESTART を使い、メインは無条件で、他のスレッドは前回の確認から実行され、状態が R の場合に割り込みます。R 判定を使っても、アプリや外部ライブラリでの EINTR をなくすことはできません。poll、select、epoll_wait、nanosleep/clock_nanosleep、受信・送信タイムアウト付きのソケット呼び出しは EINTR で早く戻ることがあるため、中断された待機を再試行してください。Linux では次の例に <poll.h> と <cerrno> をインクルードしてください。\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nNode とクラスの byPhase 配列は表の順で、長さは ProfilePhase::Count から決まります。Count はシリアライズしない番兵値です。フェーズを指定しないスコープは外側のフェーズを継承し、最も内側の Node に帰属します。フレーム中の addChild により setup() がその場で実行されると、そのフレーム内の Setup として表示します。GPU の実行時間は計測しません。Present には垂直同期の待機が含まれる場合があり、OS ループの待機は Idle に表示します。\n\nProfile::unattributed は有効なスコープがないサンプル数です。起動時の隙間やフレームワークの入口外の処理が含まれます。OS ループの待機を Idle に分類するため、通常は小さい値です。大きい場合はメインスレッドの処理場所を確認してください。これらのサンプルも samples と関数・エッジの出力に保持します。\n```cpp\nauto p = tc::getProfile();\ntc::logNotice(\"Profile\") << p.unattributed << \" / \" << p.samples;\n```\n\nLinux の PLT 内のサンプルには、macOS のスタブと同じ [stub] 接頭辞を付けます。認識できる .plt または .plt.sec エントリは `[stub] <target>`、.plt.got や PLT ヘッダーを含むセクション単位のフォールバックは `[stub] <module>+0x<offset>` と表示します。名前を取得できる場合はエントリ先頭、それ以外はセクション先頭を行のアドレスに使います。\n\nWindows では DbgHelp を通じてローカル PDB から名前を取得します。シンボルサーバーは使わず、_NT_SYMBOL_PATH は無視します。システム DLL など、一致する PDB がないモジュールでは、関数の開始位置にエクスポートがあればエクスポートテーブルから名前を取得します。それ以外の関数は、関数開始アドレスをキーにした module+0xOFFSET の行を使います。インクリメンタルリンクのサンクは [stub] <target> と表示します。C++ の装飾名はアンデコレートし、extern \"C\" の名前はそのまま使います。サンク名を解析できない場合だけ [stub] <module>+0x<offset> と表示します。ホットリロードの guest は /PDBALTPATH:none でリンクするため、現在はオフセットを使います。DbgHelp のオプションはプロセス全体で共有し、プロセス内の別の場所で DbgHelp を同時に使うことには対応しません。\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\n第2引数はプロファイラーのスレッド ID です。省略または 0 はメインを選択します。明示的なメインの指定でも従来の結果を保持します。非メインでは関数と samples、dropped、truncated、unattributed は選択したスレッドを表し、nodes、classes、edges は空で、Node やフェーズの帰属は継承しません。macOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。\n```cpp\nauto p = tc::getProfile();\nif (!p.threads.empty()) p = tc::getProfile(10, p.threads.front().id);\n```\n\n注意: 不明な ID や置き換えた実行の ID は std::invalid_argument を送出します。reset は ID を保持し、start は置き換えます。\n```cpp\ntry { auto p = tc::getProfile(10, savedThreadId); }\ncatch (const std::invalid_argument&) { savedThreadId = 0; }\n```\n\n開始時と、macOS では約 10 ms ごと、Linux と Windows では約 100 ms ごとにスレッドと OS 名を更新します。終了した行とサンプル数がゼロの行も実行中の一覧に保持します。オーディオの参加設定や除外はありません。メイン以外のサンプルには Node やフェーズを帰属させません。\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\n注意：macOS は停止前に TH_STATE_RUNNING を確認し、Linux はメイン以外のスレッドについて、前回の確認から CPU クロックが進み、保持した task stat FD が R を示す場合にサンプリングします。実行可能でも CPU を待っている時間は、メイン以外では計上しません。初回とクロックの読み取りエラー時は stat の判定に進みます。どちらも状態変更と競合するため、件数は実際の CPU 時間の厳密な計測ではありません。待機中のスレッドは dropped に数えずスキップします。検出間隔（macOS では約 10 ms、Linux と Windows では約 100 ms）より短命なスレッドは見逃す場合があります。\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n注意：スタック境界（macOS の pthread 境界、Linux の SP を含む読み取り可能なマッピング）が得られない場合は leaf のみを保持して truncated に数えます。フレームポインターのないシステムコードでもスタックが不完全になる場合があります。オーディオやロックを保持するスレッドを含め、スレッドの停止はリアルタイム出力を遅らせる場合があり、実機での音声検証が必要です。\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\n注意：Windows はサイクル時間の読み取りに失敗したメイン以外のスレッドをその tick では捕捉しません。短時間だけ動くスレッドのサンプル上の割合は ±10% 程度ずれることがあります。スレッドの CPU 使用割合には cpuSeconds を使ってください。オーディオやロックを保持するスレッドの停止はリアルタイム出力を遅らせる場合があり、実機での音声検証が必要です。\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```",
+                    "details_ko": "Release와 MinSizeRel에서는 running=false인 빈 Profile을 반환합니다.\n```cpp\nauto profile = tc::getProfile();\nif (!tc::isProfilingSupported()) return;\n```\n\n샘플이 프레임 속도에 동기화되지 않도록 샘플링 간격을 1/sampleHz 전후로 무작위화합니다. 메인 스레드에서 호출합니다. GPU 실행 시간은 측정하지 않습니다. GPU 실행 시간을 가져오는 API는 없습니다. Present는 메인 스레드의 스왑체인 획득, 네이티브 표시 및 스크린샷 읽기를 집계하며 Idle은 OS 루프 대기를 집계합니다. 단계 배열에는 static_cast<size_t>(ProfilePhase::Present)로 접근합니다. 샘플 수는 경과 시간의 추정치이며 호출 횟수가 아닙니다.\n\nseconds가 0이면 보존 구간 전체를, 양수이면 보존 범위 내 최근 부분을 선택합니다. 중지하면 구간을 고정합니다. 정리되거나 삭제된 Node는 클래스에 집계하며 행은 샘플과 함께 만료됩니다. instances는 삭제된 인스턴스를 포함하여 샘플링된 서로 다른 ID 수입니다. 창 이벤트와 Node 입력 핸들러를 Event로 집계합니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { auto profile = tc::getProfile(10); (void)profile; }\n};\n```\n\n핫 리로드 중에도 프로파일링을 계속할 수 있습니다. guest 언로드 및 로드마다 심볼과 실행 범위를 갱신하며 저장된 샘플의 해석된 이름을 유지합니다. 함수마다 (address, module, name)을 키로 한 행으로 집계하며 에지와 호출 트리에도 같은 키를 사용합니다. 리로드 세대에 걸쳐 바뀌지 않은 함수는 병합하며 같은 주소의 행은 이름이나 모듈이 다를 때만 분리합니다. 주의: 언로드 전에 캡처하고 이후에 해석하는 샘플은 RTTI를 포함하여 사라지거나 교체된 코드를 참조할 수 있습니다. 이 드문 경합은 로더와 동기화하지 않습니다.\n```cpp\nauto profile = tc::getProfile();\n```\n\n주의: macOS/Linux 핫 리로드 guest는 반복 작업을 빠르게 하려고 의도적으로 -O0를 사용하므로 사용자 코드의 측정값은 최적화되지 않은 상태입니다. MSVC guest는 설정된 최적화(RelWithDebInfo에서는 /O2)를 유지합니다. 실제 비용을 측정하려면 TC_HOT_RELOAD를 제거하여 핫 리로드를 비활성화하고 일반 RelWithDebInfo 빌드를 프로파일링합니다.\n```sh\ntrusscli build --relwithdebinfo\n```\n\n함수는 self 내림차순으로 정렬하며 값이 같으면 total 내림차순으로 정렬합니다. Node와 클래스는 samples 내림차순으로 정렬합니다.\n\nmacOS에서는 함수마다 한 행으로 집계하며 LC_FUNCTION_STARTS의 실행 중 함수 시작 주소, 모듈, 이름을 키로 사용합니다. 심볼 주소가 시작 위치와 일치하면 디맹글된 심볼 이름을 사용하고, 비공개 시작 위치에는 모듈 기본 이름+0x함수시작오프셋을 사용합니다. __stubs/__auth_stubs는 [stub] 모듈 기본 이름+0xoffset의 별도 행을 유지하며 module에는 전체 경로를 유지합니다. 자체 코드의 심볼을 유지하려면 RelWithDebInfo를 사용합니다. 함수 시작 테이블이 없거나 거부된 이미지는 가장 가까운 심볼로 집계하며 심볼 주소도 없으면 이미지 기본 주소의 한 행으로 집계합니다. 프로파일러는 리로드 세대마다 참조한 이미지의 테이블 사용 가능 여부를 한 번 기록합니다. 반환 주소는 PC에서 1을 뺀 다음 함수를 검색합니다.\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& f : profile.functions) tc::logNotice(\"Profile\") << f.name << \" \" << f.module << \" \" << f.address;\n```\n\nPresent에는 수직 동기화 대기도 포함합니다. OS 루프 대기는 Idle에 표시합니다. CPU의 실제 작업을 추정할 때는 두 단계를 제외합니다.\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& c : profile.classes)\n    tc::logNotice(\"CPU samples\") << c.type << \" \" << (c.samples - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Present)] - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Idle)]);\n```\n\n에지는 수집한 인접 프레임을 caller -> callee 방향으로 연결하며 functions와 같은 (address, module, name) 키를 사용합니다. 서로 다른 호출자 및 피호출자 키 쌍마다 샘플 내에서 한 번 집계하며 재귀 자기 에지도 포함합니다. samples 내림차순, caller 이름, callee 이름 순으로 정렬합니다. 샘플링된 스택에 나타나는 빈도를 추정하며 호출 횟수를 나타내지 않습니다. 에지에는 byPhase 내역을 제공하지 않습니다.\n```cpp\nfor (const auto& e : tc::getProfile().edges)\n    tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n```\n\nLinux에서는 ELF 심볼 테이블에서 정적 함수와 로컬 함수의 이름을 가져오며, 같은 심볼에서 디맹글된 이름과 실행 중 함수 시작 주소를 가져옵니다. 심볼이 제거된 바이너리는 동적 심볼 또는 module+offset으로 폴백합니다. Linux GL 스왑 대기를 Present로 집계합니다.\n\nmacOS와 Linux 데스크톱 arm64/x86-64 및 MSVC 또는 clang-cl로 빌드한 Windows x64(ARM64, ARM64EC, MinGW 제외)를 지원합니다. Linux에서는 SIGRTMIN + 4와 SA_RESTART를 사용하여 메인은 항상, 다른 스레드는 이전 확인 이후 실행되었고 상태가 R일 때 인터럽트합니다. R 필터는 애플리케이션이나 외부 라이브러리의 EINTR를 줄이지만 제거하지는 못합니다. poll, select, epoll_wait, nanosleep/clock_nanosleep 및 수신/송신 타임아웃이 있는 소켓 호출은 EINTR로 일찍 반환할 수 있으므로 중단된 대기를 재시도합니다. Linux에서는 다음 예제에 <poll.h>와 <cerrno>를 포함합니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nNode 및 클래스의 byPhase 배열은 표 순서를 따르며 길이는 ProfilePhase::Count에서 결정합니다. Count는 직렬화하지 않는 센티널입니다. 단계를 지정하지 않은 스코프는 바깥 단계를 상속하며 가장 안쪽 Node에 샘플을 귀속합니다. 프레임 중 addChild로 setup()이 즉시 실행되면 해당 프레임 안의 Setup으로 표시합니다. GPU 실행 시간은 측정하지 않습니다. Present에는 수직 동기화 대기가 포함될 수 있으며 OS 루프 대기는 Idle에 표시합니다.\n\nProfile::unattributed는 활성 스코프가 없는 샘플 수를 집계합니다. 시작 시점의 틈이나 프레임워크 진입점 밖의 작업을 포함합니다. OS 루프 대기를 Idle로 분류하므로 일반적으로 작은 값이어야 합니다. 값이 크면 메인 스레드 작업의 실행 위치를 확인합니다. 이 샘플도 samples와 함수 및 에지 출력에 유지합니다.\n```cpp\nauto p = tc::getProfile();\ntc::logNotice(\"Profile\") << p.unattributed << \" / \" << p.samples;\n```\n\nLinux PLT 샘플에는 macOS 스텁과 같은 [stub] 접두사를 표시합니다. 인식 가능한 .plt 또는 .plt.sec 항목은 `[stub] <target>`으로, .plt.got 및 PLT 헤더를 포함한 섹션 단위 폴백은 `[stub] <module>+0x<offset>`으로 표시합니다. 이름을 확인한 경우 항목 시작 주소를, 그 외에는 섹션 시작 주소를 행의 주소로 사용합니다.\n\nWindows에서는 DbgHelp를 통해 로컬 PDB에서 이름을 가져옵니다. 심볼 서버는 사용하지 않으며 _NT_SYMBOL_PATH는 무시합니다. 시스템 DLL처럼 일치하는 PDB가 없는 모듈은 함수 시작 위치에 내보내기가 있으면 내보내기 테이블에서 이름을 가져옵니다. 나머지 함수는 함수 시작 주소를 키로 하는 module+0xOFFSET 행을 사용합니다. 증분 링크 썽크는 [stub] <target>으로 표시합니다. C++ 장식 이름은 역장식하고 extern \"C\" 이름은 그대로 사용합니다. 썽크 이름을 파싱할 수 없는 경우에만 [stub] <module>+0x<offset>으로 표시합니다. 핫 리로드 guest는 /PDBALTPATH:none으로 링크하므로 현재 오프셋을 사용합니다. DbgHelp 옵션은 프로세스 전체에서 공유하며 프로세스 내 다른 위치에서 DbgHelp를 동시에 사용하는 방식은 지원하지 않습니다.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\n두 번째 인수는 프로파일러 스레드 ID입니다. 생략하거나 0을 지정하면 메인을 선택합니다. 메인 ID를 명시해도 기존 결과를 유지합니다. 메인이 아닌 경우 함수와 samples, dropped, truncated, unattributed는 선택한 스레드를 나타내며 nodes, classes, edges는 비어 있고 Node나 단계 귀속을 상속하지 않습니다. macOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다.\n```cpp\nauto p = tc::getProfile();\nif (!p.threads.empty()) p = tc::getProfile(10, p.threads.front().id);\n```\n\n주의: 알 수 없는 ID나 교체한 실행의 ID는 std::invalid_argument를 발생시킵니다. reset은 ID를 유지하고 start는 교체합니다.\n```cpp\ntry { auto p = tc::getProfile(10, savedThreadId); }\ncatch (const std::invalid_argument&) { savedThreadId = 0; }\n```\n\n시작 시점과 macOS에서는 약 10 ms마다, Linux와 Windows에서는 약 100 ms마다 스레드와 OS 이름을 갱신합니다. 종료한 행과 샘플 수가 0인 행도 실행 목록에 유지합니다. 오디오의 참여 설정이나 제외는 없습니다. 메인이 아닌 샘플에는 Node나 단계를 귀속하지 않습니다.\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\n주의: macOS는 정지 전에 TH_STATE_RUNNING을 확인하며 Linux는 메인이 아닌 스레드의 CPU 클록이 이전 확인 이후 증가하고 유지한 task stat FD가 R을 나타낼 때 샘플링합니다. 실행 가능하지만 CPU를 기다리는 시간은 메인이 아닌 스레드에서 집계하지 않습니다. 첫 관측과 클록 읽기 오류 시에는 stat 판정을 수행합니다. 둘 다 상태 변경과 경합할 수 있으며 실제 CPU 할당 시간을 정확히 측정하지는 않습니다. 대기 중인 스레드는 dropped에 포함하지 않고 건너뜁니다. 검색 간격(macOS에서는 약 10 ms, Linux와 Windows에서는 약 100 ms)보다 수명이 짧은 스레드는 놓칠 수 있습니다.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n주의: 스택 경계(macOS의 pthread 경계 또는 Linux의 SP를 포함하는 읽기 가능한 매핑)를 얻지 못하면 leaf만 유지하고 truncated에 집계합니다. 프레임 포인터가 없는 시스템 코드도 불완전한 스택을 만들 수 있습니다. 오디오나 잠금을 보유한 스레드를 포함한 모든 스레드의 정지는 실시간 출력을 지연시킬 수 있으므로 실제 장치에서 오디오 검증이 필요합니다.\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\n주의: Windows는 사이클 시간 읽기에 실패한 메인이 아닌 스레드를 해당 tick에서 건너뜁니다. 짧게 실행되는 스레드의 샘플 비율은 ±10% 정도 어긋날 수 있습니다. 스레드의 CPU 사용 비율에는 cpuSeconds를 사용하세요. 오디오나 잠금을 보유한 스레드의 정지는 실시간 출력을 지연시킬 수 있으므로 실제 장치에서 오디오 검증이 필요합니다.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```",
+                    "snippet": "struct tcApp : tc::App {\n    void update() override {\n        for (const auto& e : tc::getProfile().edges)\n            tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n    }\n};",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
                     "name": "getVersion",
                     "params": "",
                     "params_typed": "",
@@ -12691,6 +12787,46 @@ const TrussCAPI = {
                     "details": "- Returns whether the calling thread ID equals the ID recorded by the first `getMainThreadId()` call; the recorded ID is shared across the process.\n- The framework records it on the main thread during windowed and headless startup. When using these utilities independently, call `getMainThreadId()` on the intended main thread before starting workers.",
                     "details_ja": "- 呼び出したスレッドの ID が、最初の `getMainThreadId()` で記録した ID と一致するかどうかを返します。記録した ID はプロセス全体で共有します。\n- フレームワークはウィンドウ付き・ヘッドレスのどちらの起動でも、メインスレッドで ID を記録します。これらのユーティリティを単独で使う場合は、ワーカーを開始する前に、メインとして扱うスレッドで `getMainThreadId()` を呼んでください。",
                     "details_ko": "- 호출한 스레드의 ID가 첫 `getMainThreadId()` 호출에서 기록한 ID와 같은지 반환합니다. 기록한 ID는 프로세스 전체에서 공유합니다.\n- 프레임워크는 창이 있는 실행과 헤드리스 실행 모두 시작 시 메인 스레드에서 ID를 기록합니다. 이 유틸리티를 독립적으로 사용한다면 워커를 시작하기 전에 메인으로 사용할 스레드에서 `getMainThreadId()`를 호출하세요.",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "isProfiling",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "bool",
+                    "desc": "Returns whether the sampler is running.",
+                    "keywords": [],
+                    "desc_ja": "サンプラーが実行中かを返します。",
+                    "desc_ko": "샘플러가 실행 중인지 반환합니다.",
+                    "details": "In Release and MinSizeRel, always returns false.\n```cpp\nif (tc::isProfiling()) tc::stopProfiling();\n```\n\nCall on the main thread. GPU execution time is not measured; no GPU execution timing API exists here. Present counts main-thread swapchain acquisition, native presentation and screenshot readback; Idle covers OS-loop waiting. Per-phase arrays use static_cast<size_t>(ProfilePhase::Present). Counts estimate elapsed time, not invocation counts.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { if (tc::isProfiling()) { auto profile = tc::getProfile(); (void)profile; } }\n};\n```\n\nIf the sampler stops on an error, a warning logs the reason and isProfiling() returns false; the MCP running field also becomes false. Exception warnings include what() when available and repeat for each occurrence. After a failed target resume, the warning is deferred to a main-thread isProfiling(), control, or profile-read call, before any store lock or join. Profiler control calls made by a diagnostic log listener are ignored to prevent reentrant joins.\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```",
+                    "details_ja": "Release と MinSizeRel では常に false を返します。\n```cpp\nif (tc::isProfiling()) tc::stopProfiling();\n```\n\nメインスレッドで呼び出してください。GPU の実行時間は計測しません。GPU の実行時間を取得する API はありません。Present はメインスレッドのスワップチェーン取得、ネイティブの表示とスクリーンショット読み戻しを表し、Idle は OS ループの待機を表します。フェーズ配列には static_cast<size_t>(ProfilePhase::Present) でアクセスします。サンプル数は経過時間の推定で、呼び出し回数ではありません。\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { if (tc::isProfiling()) { auto profile = tc::getProfile(); (void)profile; } }\n};\n```\n\nサンプラーがエラーで停止すると、理由を警告に記録し、isProfiling() は false を返します。MCP の running も false になります。例外の what() を取得できる場合は警告に含め、発生するたびに警告を記録します。対象スレッドの再開に失敗した場合は、メインスレッドから isProfiling()、制御関数、またはプロファイル読み取り関数を呼び出した際に、保存用ロックの取得や join より前に警告を記録します。診断ログのリスナー内からのプロファイラー制御呼び出しは、再入による join を防ぐため無視します。\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```",
+                    "details_ko": "Release와 MinSizeRel에서는 항상 false를 반환합니다.\n```cpp\nif (tc::isProfiling()) tc::stopProfiling();\n```\n\n메인 스레드에서 호출합니다. GPU 실행 시간은 측정하지 않습니다. GPU 실행 시간을 가져오는 API는 없습니다. Present는 메인 스레드의 스왑체인 획득, 네이티브 표시 및 스크린샷 읽기를 집계하며 Idle은 OS 루프 대기를 집계합니다. 단계 배열에는 static_cast<size_t>(ProfilePhase::Present)로 접근합니다. 샘플 수는 경과 시간의 추정치이며 호출 횟수가 아닙니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { if (tc::isProfiling()) { auto profile = tc::getProfile(); (void)profile; } }\n};\n```\n\n샘플러가 오류로 중지되면 경고에 이유를 기록하고 isProfiling()은 false를 반환합니다. MCP의 running도 false가 됩니다. 예외의 what()을 사용할 수 있으면 경고에 포함하며 발생할 때마다 경고를 기록합니다. 대상 스레드 재개에 실패하면 메인 스레드에서 isProfiling(), 제어 함수 또는 프로파일 읽기 함수를 호출할 때 저장소 잠금이나 join 전에 경고를 기록합니다. 진단 로그 리스너 안에서 호출한 프로파일러 제어 함수는 재진입에 따른 join을 방지하기 위해 무시합니다.\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```",
+                    "snippet": "struct tcApp : tc::App {\n    void update() override { if (tc::isProfiling()) { auto profile = tc::getProfile(); (void)profile; } }\n};",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "isProfilingSupported",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "bool",
+                    "desc": "Reports whether this build includes a sampler for this platform.",
+                    "keywords": [],
+                    "desc_ja": "このビルドに現在のプラットフォーム用サンプラーが含まれるかを返します。",
+                    "desc_ko": "이 빌드에 현재 플랫폼용 샘플러가 포함되어 있는지 반환합니다.",
+                    "details": "The profiler is included in every configuration except Release and MinSizeRel on every OS; there is no user override. `trusscli build` defaults to RelWithDebInfo; `trusscli build --release` has no profiler. For CMake, use RelWithDebInfo (or Debug); with a multi-config generator, select it at build time.\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nReturns true only when TC_PROFILER is enabled and a sampler exists: macOS and Linux desktop arm64/x86-64, and Windows x64 built with MSVC or clang-cl (excluding ARM64, ARM64EC, and MinGW). Returns false in Release/MinSizeRel, Web, iOS, Android, and unsupported architectures.\n```cpp\nif (!tc::isProfilingSupported()) return;\n```\n\nTrue does not guarantee that startProfiling succeeds; for example, the Linux profiler signal may already be taken.\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Profiler could not start\";\n```",
+                    "details_ja": "プロファイラーはすべての OS で Release と MinSizeRel 以外の構成に含まれ、ユーザーによる上書き設定はありません。`trusscli build` の既定値は RelWithDebInfo です。`trusscli build --release` にはプロファイラーが含まれません。CMake では RelWithDebInfo または Debug を使用します。複数構成のジェネレーターではビルド時に選択します。\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nTC_PROFILER が有効で、macOS と Linux デスクトップの arm64/x86-64、および MSVC または clang-cl でビルドした Windows x64（ARM64、ARM64EC、MinGW は対象外）用サンプラーがある場合だけ true を返します。Release/MinSizeRel、Web、iOS、Android、未対応のアーキテクチャでは false を返します。\n```cpp\nif (!tc::isProfilingSupported()) return;\n```\n\ntrue でも startProfiling の成功は保証しません。例えば Linux のプロファイラー用シグナルが使用中の場合は開始できません。\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Profiler could not start\";\n```",
+                    "details_ko": "프로파일러는 모든 OS에서 Release와 MinSizeRel을 제외한 모든 구성에 포함하며 사용자 재정의 설정은 제공하지 않습니다. `trusscli build`는 기본적으로 RelWithDebInfo를 사용합니다. `trusscli build --release`에는 프로파일러를 포함하지 않습니다. CMake에서는 RelWithDebInfo 또는 Debug를 사용하며 다중 구성 생성기에서는 빌드할 때 선택합니다.\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nTC_PROFILER가 활성화되어 있고 macOS와 Linux 데스크톱 arm64/x86-64 및 MSVC 또는 clang-cl로 빌드한 Windows x64(ARM64, ARM64EC, MinGW 제외)용 샘플러가 있을 때만 true를 반환합니다. Release/MinSizeRel, Web, iOS, Android 및 지원하지 않는 아키텍처에서는 false를 반환합니다.\n```cpp\nif (!tc::isProfilingSupported()) return;\n```\n\ntrue여도 startProfiling의 성공을 보장하지 않습니다. 예를 들어 Linux 프로파일러 시그널을 이미 사용 중이면 시작하지 못합니다.\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Profiler could not start\";\n```",
+                    "snippet": "void tcApp::keyPressed(int key) {\n    if (key != 'p') return;\n    if (!isProfilingSupported()) {\n        logNotice() << \"Profiler is not available in this build (use RelWithDebInfo)\";\n        return;\n    }\n    if (isProfiling()) stopProfiling();\n    else startProfiling();\n}",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -12925,10 +13061,6 @@ const TrussCAPI = {
                     "snippet": "void tcApp::setup() {\n    setConsoleLogLevel(LogLevel::Verbose);\n    logVerbose(\"setup\") << \"Window size: \" << getWidth() << \" x \" << getHeight();\n}\n",
                     "examples": [
                         {
-                            "name": "nodeExample",
-                            "group": "node"
-                        },
-                        {
                             "name": "graphicsExample",
                             "group": "graphics"
                         },
@@ -13151,6 +13283,26 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "resetProfiling",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "void",
+                    "desc": "Clears samples without changing the running state.",
+                    "keywords": [],
+                    "desc_ja": "実行状態を変えずにサンプルを消去します。",
+                    "desc_ko": "실행 상태를 바꾸지 않고 샘플을 지웁니다.",
+                    "details": "In Release and MinSizeRel, does nothing.\n```cpp\ntc::resetProfiling();\n```\n\nCall on the main thread. GPU execution time is not measured; no GPU execution timing API exists here. Present counts main-thread swapchain acquisition, native presentation and screenshot readback; Idle covers OS-loop waiting. Per-phase arrays use static_cast<size_t>(ProfilePhase::Present). Counts estimate elapsed time, not invocation counts.\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { tc::resetProfiling(); }\n};\n```",
+                    "details_ja": "Release と MinSizeRel では何もしません。\n```cpp\ntc::resetProfiling();\n```\n\nメインスレッドで呼び出してください。GPU の実行時間は計測しません。GPU の実行時間を取得する API はありません。Present はメインスレッドのスワップチェーン取得、ネイティブの表示とスクリーンショット読み戻しを表し、Idle は OS ループの待機を表します。フェーズ配列には static_cast<size_t>(ProfilePhase::Present) でアクセスします。サンプル数は経過時間の推定で、呼び出し回数ではありません。\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { tc::resetProfiling(); }\n};\n```",
+                    "details_ko": "Release와 MinSizeRel에서는 아무 작업도 하지 않습니다.\n```cpp\ntc::resetProfiling();\n```\n\n메인 스레드에서 호출합니다. GPU 실행 시간은 측정하지 않습니다. GPU 실행 시간을 가져오는 API는 없습니다. Present는 메인 스레드의 스왑체인 획득, 네이티브 표시 및 스크린샷 읽기를 집계하며 Idle은 OS 루프 대기를 집계합니다. 단계 배열에는 static_cast<size_t>(ProfilePhase::Present)로 접근합니다. 샘플 수는 경과 시간의 추정치이며 호출 횟수가 아닙니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { tc::resetProfiling(); }\n};\n```",
+                    "snippet": "struct tcApp : tc::App {\n    void setup() override { tc::resetProfiling(); }\n};",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
                     "name": "runOnMainThread",
                     "params": "fn",
                     "params_typed": "std::function<void ()> fn",
@@ -13277,6 +13429,26 @@ const TrussCAPI = {
                             "name": "jsonXmlExample",
                             "group": "input_output"
                         },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "setCurrentThreadName",
+                    "params": "name",
+                    "params_typed": "const std::string & name",
+                    "return_type": "void",
+                    "desc": "Names the calling thread, including raw std::thread workers, in every build. Windows uses SetThreadDescription with UTF-8 conversion; unsupported platforms retain a local record and make no OS call. This does not register a profiler thread.",
+                    "keywords": [],
+                    "desc_ja": "すべてのビルドで、std::thread を含む呼び出し元スレッドに名前を付けます。Windows は UTF-8 を変換して SetThreadDescription を使い、未対応環境ではローカルに名前を保存します。プロファイラーへの登録は行いません。",
+                    "desc_ko": "모든 빌드에서 std::thread를 포함한 호출 스레드의 이름을 지정합니다. Windows는 UTF-8을 변환하여 SetThreadDescription을 사용하고 지원하지 않는 플랫폼은 로컬 기록을 유지합니다. 프로파일러 스레드를 등록하지 않습니다.",
+                    "details": "Names the calling thread, including raw std::thread workers, in every build. Windows uses SetThreadDescription with UTF-8 conversion; unsupported platforms retain a local record and make no OS call. This does not register a profiler thread.\n```cpp\nstd::thread worker([] { tc::setCurrentThreadName(\"osc-recv\"); });\nworker.join();\n```\nLinux and macOS truncate at a complete UTF-8 code point within 15 and 63 bytes and log one warning per truncated naming call.\n```cpp\ntc::setCurrentThreadName(\"12345678901234567890\");\n```",
+                    "details_ja": "すべてのビルドで、std::thread を含む呼び出し元スレッドに名前を付けます。Windows は UTF-8 を変換して SetThreadDescription を使い、未対応環境ではローカルに名前を保存します。プロファイラーへの登録は行いません。\n```cpp\nstd::thread worker([] { tc::setCurrentThreadName(\"osc-recv\"); });\nworker.join();\n```\nLinux は 15 バイト、macOS は 63 バイト以内の UTF-8 文字境界で切り詰め、切り詰めた命名呼び出しごとに警告を 1 回記録します。\n```cpp\ntc::setCurrentThreadName(\"12345678901234567890\");\n```",
+                    "details_ko": "모든 빌드에서 std::thread를 포함한 호출 스레드의 이름을 지정합니다. Windows는 UTF-8을 변환하여 SetThreadDescription을 사용하고 지원하지 않는 플랫폼은 로컬 기록을 유지합니다. 프로파일러 스레드를 등록하지 않습니다.\n```cpp\nstd::thread worker([] { tc::setCurrentThreadName(\"osc-recv\"); });\nworker.join();\n```\nLinux는 15바이트, macOS는 63바이트 이내의 UTF-8 문자 경계에서 자르고 잘린 이름 지정 호출마다 경고를 한 번 기록합니다.\n```cpp\ntc::setCurrentThreadName(\"12345678901234567890\");\n```",
+                    "snippet": "std::thread worker([] { tc::setCurrentThreadName(\"osc-recv\"); });\nworker.join();",
+                    "examples": [
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
@@ -13465,6 +13637,46 @@ const TrussCAPI = {
                             "name": "utilsExample",
                             "group": "utils"
                         },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "startProfiling",
+                    "params": "sampleHz, windowSeconds",
+                    "params_typed": "double sampleHz = 1000, double windowSeconds = 60",
+                    "return_type": "bool",
+                    "desc": "Starts sampling at 1000 Hz by default and returns whether it started. macOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture.",
+                    "keywords": [],
+                    "desc_ja": "既定値 1000 Hz でサンプリングを開始し、開始できたかを返します。macOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。",
+                    "desc_ko": "기본값 1000 Hz로 샘플링을 시작하고 시작 여부를 반환합니다. macOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다.",
+                    "details": "The profiler is included in every configuration except Release and MinSizeRel on every OS; there is no user override. `trusscli build` defaults to RelWithDebInfo; `trusscli build --release` has no profiler. For CMake, use RelWithDebInfo (or Debug); with a multi-config generator, select it at build time. GCC/Clang builds outside Release/MinSizeRel preserve frame pointers; Apple macOS builds also link with -no_deduplicate so identical functions keep their own names, while Release/MinSizeRel keep deduplication.\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nIn Release and MinSizeRel, returns false and warns on every call to build with RelWithDebInfo (or Debug).\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Use RelWithDebInfo (or Debug)\";\n```\n\nSampling intervals are randomized around 1/sampleHz so samples do not lock to the frame rate. Call on the main thread. GPU execution time is not measured; no GPU execution timing API exists here. Present counts main-thread swapchain acquisition, native presentation and screenshot readback; Idle covers OS-loop waiting. Per-phase arrays use static_cast<size_t>(ProfilePhase::Present). Counts estimate elapsed time, not invocation counts.\n\nmacOS and Linux desktop arm64/x86-64, and Windows x64 built with MSVC or clang-cl (excluding ARM64, ARM64EC, and MinGW) are supported. Other platforms return false and warn on every call. sampleHz and windowSeconds must be finite and positive; the interval must fit the clock. Starting again replaces the session.\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};\n```\n\nProfiling can continue across hot reloads: symbols and executable ranges refresh after each guest unload/load, and stored samples keep their resolved names. Each function has one row keyed by (address, module, name), shared by edges and call trees. Across reload generations, unchanged functions merge; rows at the same address stay separate only when the name or module differs. Caution: a sample captured before unload and resolved afterward can still see missing or replacement code, including RTTI. This rare race is not synchronized with the loader.\n```cpp\nauto profile = tc::getProfile();\n```\n\nCaution: macOS/Linux hot-reload guests intentionally use -O0, so user-code timings are unoptimized. MSVC guests retain configured optimization (/O2 in RelWithDebInfo). To measure real cost, disable hot reload (remove TC_HOT_RELOAD) and profile a normal RelWithDebInfo build.\n```sh\ntrusscli build --relwithdebinfo\n```\n\nOn Linux, SIGRTMIN + 4 must initially have its default disposition and be unblocked on main. After the first session, a host-owned inert handler stays installed for the process lifetime, including after stop; reserve this signal until process exit. Later starts reuse that handler. A blocked signal on a non-main thread produces drops; the profiler never unmasks it. Changing the handler concurrently is unsupported. There is no signal-selection API.\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```\n\nWhile profiling, Linux signals main unconditionally and other threads that ran since the previous check and are in state R with SIGRTMIN + 4 and SA_RESTART. The R filter reduces but cannot eliminate EINTR in application or third-party code. poll, select, epoll_wait, nanosleep/clock_nanosleep, and socket calls with a receive/send timeout can still return early with EINTR; retry interrupted waits. Include <poll.h> and <cerrno> on Linux for this retry example:\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nOn Linux, static and local functions are named from the ELF symbol table, using the same symbol for the demangled name and runtime function-start address. Stripped binaries fall back to dynamic symbols or module+offset. Linux GL swap waits are attributed as Present.\n\nIf ResumeThread fails on Windows, further capture stops and store locking and DbgHelp cleanup are skipped, but local cache destruction still frees heap memory and can block on an allocator lock held by the suspended target thread, leaving stopProfiling() waiting to join.\n```cpp\ntc::stopProfiling();\n```\n\nOn Windows, names come from local PDBs through DbgHelp (no symbol server; _NT_SYMBOL_PATH is ignored). A module without a matching PDB, such as a system DLL, is named from its export table when an export starts the function; other functions show module+0xOFFSET rows keyed by function start. Incremental-link thunks show as [stub] <target>, with a decorated C++ target undecorated and an extern \"C\" target kept as is; only a thunk name that cannot be parsed shows [stub] <module>+0x<offset>. Hot-reload guests link with /PDBALTPATH:none and currently use offsets. DbgHelp options are process-wide, and concurrent use of DbgHelp elsewhere in the process is unsupported.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nmacOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture.\n\nThreads and OS names refresh at start and about every 10 ms on macOS, and about every 100 ms on Linux and Windows. Exited and zero-sample rows remain in the run. There is no audio opt-in or exclusion. Non-main samples have no Node or phase attribution.\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nOn macOS the sampler runs at the main thread’s QoS (user-interactive) because it suspends running threads; other platforms keep the default priority.\n\nCaution: macOS checks TH_STATE_RUNNING before suspension; Linux samples non-main threads only when their CPU clock advanced since the previous check and a retained task stat FD reports R. Time spent runnable but waiting for a CPU is not counted for non-main threads. The first observation and clock read errors fall through to the stat check. Both can race with a state change; these counts are not exact scheduled CPU time. Sleeping threads are skipped without a dropped record. Threads shorter than the discovery interval (~10 ms on macOS, ~100 ms on Linux and Windows) can be missed.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nCaution: missing stack bounds (pthread bounds on macOS or a readable mapping containing SP on Linux) produce a leaf-only truncated sample; system code without frame pointers can also produce incomplete stacks. Capturing any thread, including audio or a lock owner, can delay real-time output; device audio validation is still required.\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\nCaution: if thread_resume fails on macOS, further capture stops. Local cache destruction can still block on an allocator lock held by the suspended target, so stopProfiling can wait indefinitely. This existing exceptional failure is not recoverable here.\n```cpp\ntc::stopProfiling();\n```\n\nCaution: Windows skips a non-main thread on cycle-time read errors. The sampled share of short-burst threads can be off by about ±10%; use cpuSeconds for a thread's CPU share. Suspending audio or a lock-owning thread can delay real-time output; device audio validation is still required.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nIf the sampler stops on an error, a warning logs the reason and isProfiling() returns false; the MCP running field also becomes false. Exception warnings include what() when available and repeat for each occurrence. After a failed target resume, the warning is deferred to a main-thread isProfiling(), control, or profile-read call, before any store lock or join. Profiler control calls made by a diagnostic log listener are ignored to prevent reentrant joins.\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```\n\nRestart after a resume-failure warning is allowed; if the app then hangs, a thread stayed suspended — restart the app.\n```cpp\nif (!tc::isProfiling()) tc::startProfiling();\n```",
+                    "details_ja": "プロファイラーはすべての OS で Release と MinSizeRel 以外の構成に含まれ、ユーザーによる上書き設定はありません。`trusscli build` の既定値は RelWithDebInfo です。`trusscli build --release` にはプロファイラーが含まれません。CMake では RelWithDebInfo または Debug を使用します。複数構成のジェネレーターではビルド時に選択します。 Release/MinSizeRel 以外の GCC/Clang ビルドではフレームポインターを保持します。Apple の macOS ビルドでは -no_deduplicate も指定して同一の関数がそれぞれの名前を保つようにし、Release/MinSizeRel では重複排除を維持します。\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nRelease と MinSizeRel では false を返し、RelWithDebInfo または Debug でのビルドを促す警告を呼び出しのたびに表示します。\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Use RelWithDebInfo (or Debug)\";\n```\n\nサンプルがフレームレートに同期しないように、サンプリング間隔を 1/sampleHz の前後でランダム化します。 メインスレッドで呼び出してください。GPU の実行時間は計測しません。GPU の実行時間を取得する API はありません。Present はメインスレッドのスワップチェーン取得、ネイティブの表示とスクリーンショット読み戻しを表し、Idle は OS ループの待機を表します。フェーズ配列には static_cast<size_t>(ProfilePhase::Present) でアクセスします。サンプル数は経過時間の推定で、呼び出し回数ではありません。\n\nmacOS と Linux デスクトップの arm64/x86-64、および MSVC または clang-cl でビルドした Windows x64（ARM64、ARM64EC、MinGW は対象外）に対応します。他のプラットフォームでは false を返し、呼び出しのたびに警告します。sampleHz と windowSeconds は有限の正数で、間隔はクロックで表現できる必要があります。再度開始するとセッションを置き換えます。\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};\n```\n\nホットリロード中もプロファイリングを継続できます。guest のアンロード・ロードごとにシンボルと実行範囲を更新し、保存済みサンプルの解決済みの名前を保持します。関数ごとに (address, module, name) をキーにした 1 行へ集約し、エッジとコールツリーにも同じキーを使います。リロードの世代をまたいでも変化のない関数は統合し、同じアドレスの行は名前またはモジュールが異なる場合だけ分離します。注意：アンロード前に取得し、その後に解決するサンプルは、RTTI を含め、消失したコードや置換後のコードを参照する場合があります。このまれな競合はローダーと同期しません。\n```cpp\nauto profile = tc::getProfile();\n```\n\n注意：macOS/Linux のホットリロード guest は反復を速めるため意図的に -O0 を使うので、ユーザーコードの計測値は未最適化です。MSVC の guest は設定済みの最適化（RelWithDebInfo では /O2）を維持します。実際のコストを測るには TC_HOT_RELOAD を削除してホットリロードを無効にし、通常の RelWithDebInfo ビルドでプロファイリングしてください。\n```sh\ntrusscli build --relwithdebinfo\n```\n\nLinux では SIGRTMIN + 4 が初回に既定の処理で、メインでブロックされていない必要があります。最初のセッション以降、停止後もホスト所有の無効化済みハンドラーをプロセス終了まで保持します。このシグナルはプロセスの存続期間中、予約してください。再開時は同じハンドラーを使います。他のスレッドがブロックしている場合は dropped に数え、マスクを解除しません。ハンドラーの同時変更には対応しません。別のシグナルを選ぶ API はありません。\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```\n\nLinux では SIGRTMIN + 4 と SA_RESTART を使い、メインは無条件で、他のスレッドは前回の確認から実行され、状態が R の場合に割り込みます。R 判定を使っても、アプリや外部ライブラリでの EINTR をなくすことはできません。poll、select、epoll_wait、nanosleep/clock_nanosleep、受信・送信タイムアウト付きのソケット呼び出しは EINTR で早く戻ることがあるため、中断された待機を再試行してください。Linux では次の例に <poll.h> と <cerrno> をインクルードしてください。\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nLinux では ELF シンボルテーブルから静的関数とローカル関数の名前を取得し、同じシンボルからデマングルした名前と実行時の関数開始アドレスを取得します。シンボルを削除したバイナリでは、動的シンボルまたは module+offset にフォールバックします。Linux の GL スワップの待機は Present に帰属します。\n\nWindows で ResumeThread に失敗すると、その後の捕捉を停止し、ストアのロックと DbgHelp の後処理を省きますが、ローカルキャッシュの破棄はヒープを解放するため、停止中の対象スレッドが保持するアロケーターのロックで停止し、stopProfiling() が join を待ち続ける場合があります。\n```cpp\ntc::stopProfiling();\n```\n\nWindows では DbgHelp を通じてローカル PDB から名前を取得します。シンボルサーバーは使わず、_NT_SYMBOL_PATH は無視します。システム DLL など、一致する PDB がないモジュールでは、関数の開始位置にエクスポートがあればエクスポートテーブルから名前を取得します。それ以外の関数は、関数開始アドレスをキーにした module+0xOFFSET の行を使います。インクリメンタルリンクのサンクは [stub] <target> と表示します。C++ の装飾名はアンデコレートし、extern \"C\" の名前はそのまま使います。サンク名を解析できない場合だけ [stub] <module>+0x<offset> と表示します。ホットリロードの guest は /PDBALTPATH:none でリンクするため、現在はオフセットを使います。DbgHelp のオプションはプロセス全体で共有し、プロセス内の別の場所で DbgHelp を同時に使うことには対応しません。\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nmacOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。\n\n開始時と、macOS では約 10 ms ごと、Linux と Windows では約 100 ms ごとにスレッドと OS 名を更新します。終了した行とサンプル数がゼロの行も実行中の一覧に保持します。オーディオの参加設定や除外はありません。メイン以外のサンプルには Node やフェーズを帰属させません。\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nmacOS では実行中のスレッドを停止するため、サンプラーはメインスレッドと同じ QoS（user-interactive）で動作し、他のプラットフォームではデフォルトの優先度を維持します。\n\n注意：macOS は停止前に TH_STATE_RUNNING を確認し、Linux はメイン以外のスレッドについて、前回の確認から CPU クロックが進み、保持した task stat FD が R を示す場合にサンプリングします。実行可能でも CPU を待っている時間は、メイン以外では計上しません。初回とクロックの読み取りエラー時は stat の判定に進みます。どちらも状態変更と競合するため、件数は実際の CPU 時間の厳密な計測ではありません。待機中のスレッドは dropped に数えずスキップします。検出間隔（macOS では約 10 ms、Linux と Windows では約 100 ms）より短命なスレッドは見逃す場合があります。\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n注意：スタック境界（macOS の pthread 境界、Linux の SP を含む読み取り可能なマッピング）が得られない場合は leaf のみを保持して truncated に数えます。フレームポインターのないシステムコードでもスタックが不完全になる場合があります。オーディオやロックを保持するスレッドを含め、スレッドの停止はリアルタイム出力を遅らせる場合があり、実機での音声検証が必要です。\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\n注意：macOS で thread_resume が失敗すると、その後の捕捉を停止します。ローカルキャッシュの破棄が停止中の対象が保持するアロケーターロックでブロックし、stopProfiling が無期限に待機する場合があります。この既存の例外的な失敗からの復旧には対応しません。\n```cpp\ntc::stopProfiling();\n```\n\n注意：Windows はサイクル時間の読み取りに失敗したメイン以外のスレッドをその tick では捕捉しません。短時間だけ動くスレッドのサンプル上の割合は ±10% 程度ずれることがあります。スレッドの CPU 使用割合には cpuSeconds を使ってください。オーディオやロックを保持するスレッドの停止はリアルタイム出力を遅らせる場合があり、実機での音声検証が必要です。\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nサンプラーがエラーで停止すると、理由を警告に記録し、isProfiling() は false を返します。MCP の running も false になります。例外の what() を取得できる場合は警告に含め、発生するたびに警告を記録します。対象スレッドの再開に失敗した場合は、メインスレッドから isProfiling()、制御関数、またはプロファイル読み取り関数を呼び出した際に、保存用ロックの取得や join より前に警告を記録します。診断ログのリスナー内からのプロファイラー制御呼び出しは、再入による join を防ぐため無視します。\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```\n\n再開失敗の warning の後も、もう一度開始できます。その後アプリが固まった場合は、スレッドが停止したまま残っているので、アプリを再起動してください。\n```cpp\nif (!tc::isProfiling()) tc::startProfiling();\n```",
+                    "details_ko": "프로파일러는 모든 OS에서 Release와 MinSizeRel을 제외한 모든 구성에 포함하며 사용자 재정의 설정은 제공하지 않습니다. `trusscli build`는 기본적으로 RelWithDebInfo를 사용합니다. `trusscli build --release`에는 프로파일러를 포함하지 않습니다. CMake에서는 RelWithDebInfo 또는 Debug를 사용하며 다중 구성 생성기에서는 빌드할 때 선택합니다. Release/MinSizeRel 이외의 GCC/Clang 빌드는 프레임 포인터를 유지합니다. Apple macOS 빌드는 -no_deduplicate도 지정하여 동일한 함수가 각자의 이름을 유지하도록 하며 Release/MinSizeRel에서는 중복 제거를 유지합니다.\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nRelease와 MinSizeRel에서는 false를 반환하며 RelWithDebInfo 또는 Debug로 빌드하도록 호출할 때마다 경고합니다.\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Use RelWithDebInfo (or Debug)\";\n```\n\n샘플이 프레임 속도에 동기화되지 않도록 샘플링 간격을 1/sampleHz 전후로 무작위화합니다. 메인 스레드에서 호출합니다. GPU 실행 시간은 측정하지 않습니다. GPU 실행 시간을 가져오는 API는 없습니다. Present는 메인 스레드의 스왑체인 획득, 네이티브 표시 및 스크린샷 읽기를 집계하며 Idle은 OS 루프 대기를 집계합니다. 단계 배열에는 static_cast<size_t>(ProfilePhase::Present)로 접근합니다. 샘플 수는 경과 시간의 추정치이며 호출 횟수가 아닙니다.\n\nmacOS와 Linux 데스크톱 arm64/x86-64 및 MSVC 또는 clang-cl로 빌드한 Windows x64(ARM64, ARM64EC, MinGW 제외)를 지원합니다. 다른 플랫폼에서는 false를 반환하고 호출할 때마다 경고합니다. sampleHz와 windowSeconds는 유한한 양수여야 하며 간격은 클록으로 표현 가능해야 합니다. 다시 시작하면 세션을 교체합니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};\n```\n\n핫 리로드 중에도 프로파일링을 계속할 수 있습니다. guest 언로드 및 로드마다 심볼과 실행 범위를 갱신하며 저장된 샘플의 해석된 이름을 유지합니다. 함수마다 (address, module, name)을 키로 한 행으로 집계하며 에지와 호출 트리에도 같은 키를 사용합니다. 리로드 세대에 걸쳐 바뀌지 않은 함수는 병합하며 같은 주소의 행은 이름이나 모듈이 다를 때만 분리합니다. 주의: 언로드 전에 캡처하고 이후에 해석하는 샘플은 RTTI를 포함하여 사라지거나 교체된 코드를 참조할 수 있습니다. 이 드문 경합은 로더와 동기화하지 않습니다.\n```cpp\nauto profile = tc::getProfile();\n```\n\n주의: macOS/Linux 핫 리로드 guest는 반복 작업을 빠르게 하려고 의도적으로 -O0를 사용하므로 사용자 코드의 측정값은 최적화되지 않은 상태입니다. MSVC guest는 설정된 최적화(RelWithDebInfo에서는 /O2)를 유지합니다. 실제 비용을 측정하려면 TC_HOT_RELOAD를 제거하여 핫 리로드를 비활성화하고 일반 RelWithDebInfo 빌드를 프로파일링합니다.\n```sh\ntrusscli build --relwithdebinfo\n```\n\nLinux에서는 SIGRTMIN + 4가 처음에는 기본 처리이고 메인에서 차단되지 않아야 합니다. 첫 세션 이후에는 정지 후에도 호스트가 소유한 비활성 핸들러를 프로세스 수명 동안 유지하므로 종료할 때까지 이 시그널을 예약합니다. 재시작은 같은 핸들러를 사용합니다. 다른 스레드가 시그널을 차단하면 dropped에 집계하며 마스크를 해제하지 않습니다. 핸들러 동시 변경은 지원하지 않으며 다른 시그널을 선택하는 API는 없습니다.\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```\n\nLinux에서는 SIGRTMIN + 4와 SA_RESTART를 사용하여 메인은 항상, 다른 스레드는 이전 확인 이후 실행되었고 상태가 R일 때 인터럽트합니다. R 필터는 애플리케이션이나 외부 라이브러리의 EINTR를 줄이지만 제거하지는 못합니다. poll, select, epoll_wait, nanosleep/clock_nanosleep 및 수신/송신 타임아웃이 있는 소켓 호출은 EINTR로 일찍 반환할 수 있으므로 중단된 대기를 재시도합니다. Linux에서는 다음 예제에 <poll.h>와 <cerrno>를 포함합니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nLinux에서는 ELF 심볼 테이블에서 정적 함수와 로컬 함수의 이름을 가져오며, 같은 심볼에서 디맹글된 이름과 실행 중 함수 시작 주소를 가져옵니다. 심볼이 제거된 바이너리는 동적 심볼 또는 module+offset으로 폴백합니다. Linux GL 스왑 대기를 Present로 집계합니다.\n\nWindows에서 ResumeThread가 실패하면 이후 캡처를 중지하고 저장소 잠금과 DbgHelp 정리를 생략하지만 로컬 캐시 소멸은 힙 메모리를 해제하므로 중단된 대상 스레드가 보유한 할당자 잠금에서 멈추어 stopProfiling()이 join을 계속 기다릴 수 있습니다.\n```cpp\ntc::stopProfiling();\n```\n\nWindows에서는 DbgHelp를 통해 로컬 PDB에서 이름을 가져옵니다. 심볼 서버는 사용하지 않으며 _NT_SYMBOL_PATH는 무시합니다. 시스템 DLL처럼 일치하는 PDB가 없는 모듈은 함수 시작 위치에 내보내기가 있으면 내보내기 테이블에서 이름을 가져옵니다. 나머지 함수는 함수 시작 주소를 키로 하는 module+0xOFFSET 행을 사용합니다. 증분 링크 썽크는 [stub] <target>으로 표시합니다. C++ 장식 이름은 역장식하고 extern \"C\" 이름은 그대로 사용합니다. 썽크 이름을 파싱할 수 없는 경우에만 [stub] <module>+0x<offset>으로 표시합니다. 핫 리로드 guest는 /PDBALTPATH:none으로 링크하므로 현재 오프셋을 사용합니다. DbgHelp 옵션은 프로세스 전체에서 공유하며 프로세스 내 다른 위치에서 DbgHelp를 동시에 사용하는 방식은 지원하지 않습니다.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nmacOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다.\n\n시작 시점과 macOS에서는 약 10 ms마다, Linux와 Windows에서는 약 100 ms마다 스레드와 OS 이름을 갱신합니다. 종료한 행과 샘플 수가 0인 행도 실행 목록에 유지합니다. 오디오의 참여 설정이나 제외는 없습니다. 메인이 아닌 샘플에는 Node나 단계를 귀속하지 않습니다.\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nmacOS에서는 실행 중인 스레드를 정지하므로 샘플러가 메인 스레드와 같은 QoS(user-interactive)로 실행되며 다른 플랫폼에서는 기본 우선순위를 유지합니다.\n\n주의: macOS는 정지 전에 TH_STATE_RUNNING을 확인하며 Linux는 메인이 아닌 스레드의 CPU 클록이 이전 확인 이후 증가하고 유지한 task stat FD가 R을 나타낼 때 샘플링합니다. 실행 가능하지만 CPU를 기다리는 시간은 메인이 아닌 스레드에서 집계하지 않습니다. 첫 관측과 클록 읽기 오류 시에는 stat 판정을 수행합니다. 둘 다 상태 변경과 경합할 수 있으며 실제 CPU 할당 시간을 정확히 측정하지는 않습니다. 대기 중인 스레드는 dropped에 포함하지 않고 건너뜁니다. 검색 간격(macOS에서는 약 10 ms, Linux와 Windows에서는 약 100 ms)보다 수명이 짧은 스레드는 놓칠 수 있습니다.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n주의: 스택 경계(macOS의 pthread 경계 또는 Linux의 SP를 포함하는 읽기 가능한 매핑)를 얻지 못하면 leaf만 유지하고 truncated에 집계합니다. 프레임 포인터가 없는 시스템 코드도 불완전한 스택을 만들 수 있습니다. 오디오나 잠금을 보유한 스레드를 포함한 모든 스레드의 정지는 실시간 출력을 지연시킬 수 있으므로 실제 장치에서 오디오 검증이 필요합니다.\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\n주의: macOS에서 thread_resume이 실패하면 이후 캡처를 중지합니다. 로컬 캐시 해제가 정지한 대상이 보유한 할당자 잠금에서 차단되어 stopProfiling이 무기한 대기할 수 있습니다. 이 기존의 예외적인 실패 복구는 지원하지 않습니다.\n```cpp\ntc::stopProfiling();\n```\n\n주의: Windows는 사이클 시간 읽기에 실패한 메인이 아닌 스레드를 해당 tick에서 건너뜁니다. 짧게 실행되는 스레드의 샘플 비율은 ±10% 정도 어긋날 수 있습니다. 스레드의 CPU 사용 비율에는 cpuSeconds를 사용하세요. 오디오나 잠금을 보유한 스레드의 정지는 실시간 출력을 지연시킬 수 있으므로 실제 장치에서 오디오 검증이 필요합니다.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n샘플러가 오류로 중지되면 경고에 이유를 기록하고 isProfiling()은 false를 반환합니다. MCP의 running도 false가 됩니다. 예외의 what()을 사용할 수 있으면 경고에 포함하며 발생할 때마다 경고를 기록합니다. 대상 스레드 재개에 실패하면 메인 스레드에서 isProfiling(), 제어 함수 또는 프로파일 읽기 함수를 호출할 때 저장소 잠금이나 join 전에 경고를 기록합니다. 진단 로그 리스너 안에서 호출한 프로파일러 제어 함수는 재진입에 따른 join을 방지하기 위해 무시합니다.\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```\n\n재개 실패 경고 후에도 다시 시작할 수 있습니다. 그 후 앱이 멈추면 스레드가 정지된 채 남아 있는 것이므로 앱을 다시 시작하세요.\n```cpp\nif (!tc::isProfiling()) tc::startProfiling();\n```",
+                    "snippet": "struct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "stopProfiling",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "void",
+                    "desc": "Stops sampling and preserves the last window.",
+                    "keywords": [],
+                    "desc_ja": "サンプリングを停止し、最後のウィンドウを保存します。",
+                    "desc_ko": "샘플링을 중지하고 마지막 보존 구간을 유지합니다.",
+                    "details": "In Release and MinSizeRel, does nothing.\n```cpp\ntc::stopProfiling();\n```\n\nCall on the main thread. GPU execution time is not measured; no GPU execution timing API exists here. Present counts main-thread swapchain acquisition, native presentation and screenshot readback; Idle covers OS-loop waiting. Per-phase arrays use static_cast<size_t>(ProfilePhase::Present). Counts estimate elapsed time, not invocation counts.\n\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```",
+                    "details_ja": "Release と MinSizeRel では何もしません。\n```cpp\ntc::stopProfiling();\n```\n\nメインスレッドで呼び出してください。GPU の実行時間は計測しません。GPU の実行時間を取得する API はありません。Present はメインスレッドのスワップチェーン取得、ネイティブの表示とスクリーンショット読み戻しを表し、Idle は OS ループの待機を表します。フェーズ配列には static_cast<size_t>(ProfilePhase::Present) でアクセスします。サンプル数は経過時間の推定で、呼び出し回数ではありません。\n\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```",
+                    "details_ko": "Release와 MinSizeRel에서는 아무 작업도 하지 않습니다.\n```cpp\ntc::stopProfiling();\n```\n\n메인 스레드에서 호출합니다. GPU 실행 시간은 측정하지 않습니다. GPU 실행 시간을 가져오는 API는 없습니다. Present는 메인 스레드의 스왑체인 획득, 네이티브 표시 및 스크린샷 읽기를 집계하며 Idle은 OS 루프 대기를 집계합니다. 단계 배열에는 static_cast<size_t>(ProfilePhase::Present)로 접근합니다. 샘플 수는 경과 시간의 추정치이며 호출 횟수가 아닙니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```",
+                    "snippet": "struct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};",
+                    "examples": [
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
@@ -14370,8 +14582,16 @@ const TrussCAPI = {
                     "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
                     "examples": [
                         {
-                            "name": "utilsExample",
-                            "group": "utils"
+                            "name": "nodeExample",
+                            "group": "node"
+                        },
+                        {
+                            "name": "vectorMathExample",
+                            "group": "math"
+                        },
+                        {
+                            "name": "layoutModExample",
+                            "group": "node"
                         }
                     ]
                 },
@@ -14400,8 +14620,16 @@ const TrussCAPI = {
                     "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
                     "examples": [
                         {
-                            "name": "utilsExample",
-                            "group": "utils"
+                            "name": "nodeExample",
+                            "group": "node"
+                        },
+                        {
+                            "name": "vectorMathExample",
+                            "group": "math"
+                        },
+                        {
+                            "name": "layoutModExample",
+                            "group": "node"
                         }
                     ]
                 },
@@ -14430,8 +14658,16 @@ const TrussCAPI = {
                     "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
                     "examples": [
                         {
-                            "name": "utilsExample",
-                            "group": "utils"
+                            "name": "nodeExample",
+                            "group": "node"
+                        },
+                        {
+                            "name": "vectorMathExample",
+                            "group": "math"
+                        },
+                        {
+                            "name": "layoutModExample",
+                            "group": "node"
                         }
                     ]
                 },
@@ -14460,8 +14696,16 @@ const TrussCAPI = {
                     "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
                     "examples": [
                         {
-                            "name": "utilsExample",
-                            "group": "utils"
+                            "name": "nodeExample",
+                            "group": "node"
+                        },
+                        {
+                            "name": "vectorMathExample",
+                            "group": "math"
+                        },
+                        {
+                            "name": "layoutModExample",
+                            "group": "node"
                         }
                     ]
                 },
@@ -14490,8 +14734,16 @@ const TrussCAPI = {
                     "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
                     "examples": [
                         {
-                            "name": "utilsExample",
-                            "group": "utils"
+                            "name": "nodeExample",
+                            "group": "node"
+                        },
+                        {
+                            "name": "vectorMathExample",
+                            "group": "math"
+                        },
+                        {
+                            "name": "layoutModExample",
+                            "group": "node"
                         }
                     ]
                 },
@@ -14929,9 +15181,9 @@ const TrussCAPI = {
                         "getExecutablePath",
                         "setDataPathToResources"
                     ],
-                    "details": "- On macOS, Windows, Linux and iOS, returns the parent directory of `getExecutablePath()` as an `fs::path`; a trailing separator is not added.\n- If the executable path is empty, Windows and iOS return an empty path, while Linux returns `\".\"`.\n- For executable-path lookup and its platform limits, see `getExecutablePath`.",
-                    "details_ja": "- macOS、Windows、Linux、iOS では、`getExecutablePath()` の親ディレクトリを `fs::path` で返します。末尾の区切り文字は追加しません。\n- 実行ファイルのパスが空の場合、Windows と iOS は空のパスを返し、Linux は `\".\"` を返します。\n- 実行ファイルのパスの取得方法とプラットフォームごとの制限については `getExecutablePath` を参照してください。",
-                    "details_ko": "- macOS, Windows, Linux, iOS에서는 `getExecutablePath()`의 상위 디렉터리를 `fs::path`로 반환하며 끝에 구분자를 추가하지 않습니다.\n- 실행 파일 경로가 비어 있으면 Windows와 iOS는 빈 경로를 반환하고 Linux는 `\".\"`을 반환합니다.\n- 실행 파일 경로 조회 방법과 플랫폼별 제한은 `getExecutablePath`를 참조하세요.",
+                    "details": "- On macOS, Windows, Linux and iOS, returns the parent directory of `getExecutablePath()` as an `fs::path`; a trailing separator is not added.\n- If the executable path is empty, Windows and iOS return an empty path, while Linux returns `\".\"`.\n- For executable-path lookup and its platform limits, see `getExecutablePath`.\n```cpp\nvoid tcApp::setup() { auto path = getExecutableDir(); }\n```\n\nPackage executable-relative files with `trusscli pack --release`. Packaging reads `pack.json` and writes to `pack/`; the Hub action is Pack. Until v1.0.0, `dist` is a deprecated alias and `dist.json` is a warning-producing fallback; `pack.json` takes precedence when both exist. When only `dist.json` exists, rename it before packaging:\n```sh\nmv dist.json pack.json\ntrusscli pack --release\n```",
+                    "details_ja": "- macOS、Windows、Linux、iOS では、`getExecutablePath()` の親ディレクトリを `fs::path` で返します。末尾の区切り文字は追加しません。\n- 実行ファイルのパスが空の場合、Windows と iOS は空のパスを返し、Linux は `\".\"` を返します。\n- 実行ファイルのパスの取得方法とプラットフォームごとの制限については `getExecutablePath` を参照してください。\n```cpp\nvoid tcApp::setup() { auto path = getExecutableDir(); }\n```\n\n実行ファイルを基準にしたファイルは `trusscli pack --release` でパッケージ化します。`pack.json` を読み込み、`pack/` に出力します。Hub のボタン名は Pack です。v1.0.0 までは `dist` が非推奨の別名として残り、`pack.json` がない場合は警告付きで `dist.json` を読み込みます。両方ある場合は `pack.json` を優先します。`dist.json` だけがある場合は、パッケージ化する前に名前を変更します。\n```sh\nmv dist.json pack.json\ntrusscli pack --release\n```",
+                    "details_ko": "- macOS, Windows, Linux, iOS에서는 `getExecutablePath()`의 상위 디렉터리를 `fs::path`로 반환하며 끝에 구분자를 추가하지 않습니다.\n- 실행 파일 경로가 비어 있으면 Windows와 iOS는 빈 경로를 반환하고 Linux는 `\".\"`을 반환합니다.\n- 실행 파일 경로 조회 방법과 플랫폼별 제한은 `getExecutablePath`를 참조하세요.\n```cpp\nvoid tcApp::setup() { auto path = getExecutableDir(); }\n```\n\n실행 파일 기준의 파일은 `trusscli pack --release`로 패키징합니다. `pack.json`을 읽고 `pack/`에 출력합니다. Hub 버튼 이름은 Pack입니다. v1.0.0까지 `dist`는 더 이상 권장하지 않는 별칭으로 남고 `pack.json`이 없으면 경고와 함께 `dist.json`을 읽습니다. 두 파일이 있으면 `pack.json`을 우선합니다. `dist.json`만 있으면 패키징 전에 이름을 변경합니다.\n```sh\nmv dist.json pack.json\ntrusscli pack --release\n```",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -17127,6 +17379,10 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
+                            "name": "normalMapExample",
+                            "group": "3d"
+                        },
+                        {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
@@ -17140,7 +17396,7 @@ const TrussCAPI = {
             "name": "3D Camera",
             "functions": [
                 {
-                    "name": "getCameraPosition",
+                    "name": "getCameraPos",
                     "params": "",
                     "params_typed": "",
                     "return_type": "const Vec3 &",
@@ -17155,21 +17411,43 @@ const TrussCAPI = {
                     "desc_ja": "ライティング用に保存されたカメラ位置を返す。",
                     "desc_ko": "조명용으로 저장된 카메라 위치를 반환한다.",
                     "related": [
-                        "setCameraPosition",
+                        "setCameraPos",
                         "setMaterial",
-                        "EasyCam::getPosition",
+                        "EasyCam::getPos",
                         "EasyCam::begin",
                         "EasyCam::end"
                     ],
-                    "details": "- Returns `const Vec3&` to the current render target's stored world-space camera position, used for specular and PBR view vectors. The initial value is `(0, 0, 0)`.\n- This is the value set by `setCameraPosition()`, not a position derived from the current view matrix. `EasyCam::begin()` and screen-projection setup do not update it; use `setCameraPosition(camera.getPosition())` when lighting should follow an EasyCam.\n- Each render target stores its own value. `EasyCam::end()` restores the value saved by its matching `begin()`.",
-                    "details_ja": "- 現在の描画先に保存されたワールド座標のカメラ位置を `const Vec3&` で返します。スペキュラ反射と PBR の視線ベクトルに使う値で、初期値は `(0, 0, 0)` です。\n- `setCameraPosition()` で設定した値であり、現在のビュー行列から求める位置ではありません。`EasyCam::begin()` や画面投影の設定では更新しないため、ライティングを EasyCam に合わせる場合は `setCameraPosition(camera.getPosition())` を使います。\n- 描画先ごとに独立した値を保存します。`EasyCam::end()` は、対応する `begin()` で保存した値に戻します。",
-                    "details_ko": "- 현재 렌더링 대상에 저장된 월드 좌표 카메라 위치를 `const Vec3&`로 반환합니다. 스페큘러 반사와 PBR 시선 벡터에 사용하는 값이며 초기값은 `(0, 0, 0)`입니다.\n- 현재 뷰 행렬에서 계산한 위치가 아니라 `setCameraPosition()`으로 설정한 값입니다. `EasyCam::begin()`이나 화면 투영 설정은 이 값을 갱신하지 않으므로 조명이 EasyCam을 따르게 하려면 `setCameraPosition(camera.getPosition())`을 사용합니다.\n- 렌더링 대상마다 별도의 값을 저장합니다. `EasyCam::end()`는 대응하는 `begin()`에서 저장한 값으로 되돌립니다.",
+                    "details": "- Returns `const Vec3&` to the current render target's stored world-space camera position, used for specular and PBR view vectors. The initial value is `(0, 0, 0)`.\n- This is the value set by `setCameraPos()`, not a position derived from the current view matrix. `EasyCam::begin()` and screen-projection setup do not update it; use `setCameraPos(camera.getPos())` when lighting should follow an EasyCam.\n- Each render target stores its own value. `EasyCam::end()` restores the value saved by its matching `begin()`.",
+                    "details_ja": "- 現在の描画先に保存されたワールド座標のカメラ位置を `const Vec3&` で返します。スペキュラ反射と PBR の視線ベクトルに使う値で、初期値は `(0, 0, 0)` です。\n- `setCameraPos()` で設定した値であり、現在のビュー行列から求める位置ではありません。`EasyCam::begin()` や画面投影の設定では更新しないため、ライティングを EasyCam に合わせる場合は `setCameraPos(camera.getPos())` を使います。\n- 描画先ごとに独立した値を保存します。`EasyCam::end()` は、対応する `begin()` で保存した値に戻します。",
+                    "details_ko": "- 현재 렌더링 대상에 저장된 월드 좌표 카메라 위치를 `const Vec3&`로 반환합니다. 스페큘러 반사와 PBR 시선 벡터에 사용하는 값이며 초기값은 `(0, 0, 0)`입니다.\n- 현재 뷰 행렬에서 계산한 위치가 아니라 `setCameraPos()`로 설정한 값입니다. `EasyCam::begin()`이나 화면 투영 설정은 이 값을 갱신하지 않으므로 조명이 EasyCam을 따르게 하려면 `setCameraPos(camera.getPos())`를 사용합니다.\n- 렌더링 대상마다 별도의 값을 저장합니다. `EasyCam::end()`는 대응하는 `begin()`에서 저장한 값으로 되돌립니다.",
+                    "snippet": "EasyCam cam; // tcApp member\nvoid tcApp::draw() {\n    cam.begin();\n    setCameraPos(cam.getPos()); // begin() does not update it\n    Vec3 eye = getCameraPos();\n    cam.end();\n}\n",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
                     ]
+                },
+                {
+                    "name": "getCameraPosition",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "const Vec3 &",
+                    "desc": "Deprecated: use getCameraPos instead. Removed in v1.0.0.",
+                    "keywords": [],
+                    "desc_ja": "非推奨。代わりに getCameraPos を使う。v1.0.0 で削除される。",
+                    "desc_ko": "사용 중단됨. 대신 getCameraPos를 사용한다. v1.0.0에서 제거된다.",
+                    "related": [
+                        "getCameraPos"
+                    ],
+                    "deprecated": {
+                        "reason": "Use getCameraPos() instead. Will be removed in v1.0.0",
+                        "replacement": "getCameraPos"
+                    },
+                    "details": "- Renamed to `getCameraPos()`; it behaves the same. Call `getCameraPos()` instead.",
+                    "details_ja": "- `getCameraPos()` に名前が変わりました。動作は同じです。代わりに `getCameraPos()` を呼んでください。",
+                    "details_ko": "- `getCameraPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `getCameraPos()`를 호출하세요.",
+                    "snippet": "void tcApp::draw() {\n    Vec3 eye = getCameraPos();\n}\n"
                 },
                 {
                     "name": "getFarClip",
@@ -17407,7 +17685,7 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "easyCamExample",
+                            "name": "normalMapExample",
                             "group": "3d"
                         }
                     ]
@@ -17443,7 +17721,7 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "easyCamExample",
+                            "name": "normalMapExample",
                             "group": "3d"
                         }
                     ]
@@ -17568,7 +17846,7 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "setCameraPosition",
+                    "name": "setCameraPos",
                     "params": "pos",
                     "params_typed": "const Vec3 & pos",
                     "return_type": "void",
@@ -17583,31 +17861,32 @@ const TrussCAPI = {
                     "desc_ja": "ライティング計算に使うカメラ位置を設定する。",
                     "desc_ko": "조명 계산에 사용할 카메라 위치를 설정한다.",
                     "related": [
-                        "getCameraPosition",
+                        "getCameraPos",
                         "setMaterial",
                         "EasyCam",
                         "Fbo"
                     ],
-                    "details": "- Accepts a `Vec3` or `x, y, z` in world coordinates and stores it in the current render target's camera state for specular and PBR view-vector calculations.\n- This function does not change the view or projection matrix. A newly initialized camera state uses `(0, 0, 0)`.\n- The value follows render-target and camera scopes rather than a single global setting; `getCameraPosition()` reads the current value.",
-                    "details_ja": "- ワールド座標の `Vec3` または `x, y, z` を受け取り、鏡面反射や PBR の視線ベクトル計算用として、現在の描画先のカメラ状態に保存します。\n- ビュー行列や投影行列は変更しません。新しく初期化されたカメラ状態の値は `(0, 0, 0)` です。\n- 値は単一のグローバル設定ではなく、描画先とカメラのスコープに従います。現在の値は `getCameraPosition()` で取得します。",
-                    "details_ko": "- 월드 좌표의 `Vec3` 또는 `x, y, z`를 받아 정반사와 PBR 시선 벡터 계산을 위해 현재 렌더 타깃의 카메라 상태에 저장합니다.\n- 뷰 행렬이나 투영 행렬은 변경하지 않습니다. 새로 초기화된 카메라 상태의 값은 `(0, 0, 0)`입니다.\n- 값은 하나의 전역 설정이 아니라 렌더 타깃과 카메라 범위를 따릅니다. 현재 값은 `getCameraPosition()`으로 읽습니다.",
+                    "details": "- Accepts a `Vec3` or `x, y, z` in world coordinates and stores it in the current render target's camera state for specular and PBR view-vector calculations.\n- This function does not change the view or projection matrix. A newly initialized camera state uses `(0, 0, 0)`.\n- The value follows render-target and camera scopes rather than a single global setting; `getCameraPos()` reads the current value.",
+                    "details_ja": "- ワールド座標の `Vec3` または `x, y, z` を受け取り、鏡面反射や PBR の視線ベクトル計算用として、現在の描画先のカメラ状態に保存します。\n- ビュー行列や投影行列は変更しません。新しく初期化されたカメラ状態の値は `(0, 0, 0)` です。\n- 値は単一のグローバル設定ではなく、描画先とカメラのスコープに従います。現在の値は `getCameraPos()` で取得します。",
+                    "details_ko": "- 월드 좌표의 `Vec3` 또는 `x, y, z`를 받아 정반사와 PBR 시선 벡터 계산을 위해 현재 렌더 타깃의 카메라 상태에 저장합니다.\n- 뷰 행렬이나 투영 행렬은 변경하지 않습니다. 새로 초기화된 카메라 상태의 값은 `(0, 0, 0)`입니다.\n- 값은 하나의 전역 설정이 아니라 렌더 타깃과 카메라 범위를 따릅니다. 현재 값은 `getCameraPos()`로 읽습니다.",
+                    "snippet": "EasyCam cam; // tcApp member\nvoid tcApp::draw() {\n    cam.begin();\n    setCameraPos(cam.getPos()); // lighting follows the camera\n    // draw lit shapes here\n    cam.end();\n}\n",
                     "examples": [
                         {
                             "name": "pbrSpheresExample",
                             "group": "3d"
                         },
                         {
-                            "name": "easyCamExample",
+                            "name": "normalMapExample",
                             "group": "3d"
                         },
                         {
-                            "name": "multiShadowExample",
+                            "name": "easyCamExample",
                             "group": "3d"
                         }
                     ]
                 },
                 {
-                    "name": "setCameraPosition",
+                    "name": "setCameraPos",
                     "params": "x, y, z",
                     "params_typed": "float x, float y, float z",
                     "return_type": "void",
@@ -17622,28 +17901,71 @@ const TrussCAPI = {
                     "desc_ja": "ライティング計算に使うカメラ位置を設定する。",
                     "desc_ko": "조명 계산에 사용할 카메라 위치를 설정한다.",
                     "related": [
-                        "getCameraPosition",
+                        "getCameraPos",
                         "setMaterial",
                         "EasyCam",
                         "Fbo"
                     ],
-                    "details": "- Accepts a `Vec3` or `x, y, z` in world coordinates and stores it in the current render target's camera state for specular and PBR view-vector calculations.\n- This function does not change the view or projection matrix. A newly initialized camera state uses `(0, 0, 0)`.\n- The value follows render-target and camera scopes rather than a single global setting; `getCameraPosition()` reads the current value.",
-                    "details_ja": "- ワールド座標の `Vec3` または `x, y, z` を受け取り、鏡面反射や PBR の視線ベクトル計算用として、現在の描画先のカメラ状態に保存します。\n- ビュー行列や投影行列は変更しません。新しく初期化されたカメラ状態の値は `(0, 0, 0)` です。\n- 値は単一のグローバル設定ではなく、描画先とカメラのスコープに従います。現在の値は `getCameraPosition()` で取得します。",
-                    "details_ko": "- 월드 좌표의 `Vec3` 또는 `x, y, z`를 받아 정반사와 PBR 시선 벡터 계산을 위해 현재 렌더 타깃의 카메라 상태에 저장합니다.\n- 뷰 행렬이나 투영 행렬은 변경하지 않습니다. 새로 초기화된 카메라 상태의 값은 `(0, 0, 0)`입니다.\n- 값은 하나의 전역 설정이 아니라 렌더 타깃과 카메라 범위를 따릅니다. 현재 값은 `getCameraPosition()`으로 읽습니다.",
+                    "details": "- Accepts a `Vec3` or `x, y, z` in world coordinates and stores it in the current render target's camera state for specular and PBR view-vector calculations.\n- This function does not change the view or projection matrix. A newly initialized camera state uses `(0, 0, 0)`.\n- The value follows render-target and camera scopes rather than a single global setting; `getCameraPos()` reads the current value.",
+                    "details_ja": "- ワールド座標の `Vec3` または `x, y, z` を受け取り、鏡面反射や PBR の視線ベクトル計算用として、現在の描画先のカメラ状態に保存します。\n- ビュー行列や投影行列は変更しません。新しく初期化されたカメラ状態の値は `(0, 0, 0)` です。\n- 値は単一のグローバル設定ではなく、描画先とカメラのスコープに従います。現在の値は `getCameraPos()` で取得します。",
+                    "details_ko": "- 월드 좌표의 `Vec3` 또는 `x, y, z`를 받아 정반사와 PBR 시선 벡터 계산을 위해 현재 렌더 타깃의 카메라 상태에 저장합니다.\n- 뷰 행렬이나 투영 행렬은 변경하지 않습니다. 새로 초기화된 카메라 상태의 값은 `(0, 0, 0)`입니다.\n- 값은 하나의 전역 설정이 아니라 렌더 타깃과 카메라 범위를 따릅니다. 현재 값은 `getCameraPos()`로 읽습니다.",
+                    "snippet": "EasyCam cam; // tcApp member\nvoid tcApp::draw() {\n    cam.begin();\n    setCameraPos(cam.getPos()); // lighting follows the camera\n    // draw lit shapes here\n    cam.end();\n}\n",
                     "examples": [
                         {
                             "name": "pbrSpheresExample",
                             "group": "3d"
                         },
                         {
-                            "name": "easyCamExample",
+                            "name": "normalMapExample",
                             "group": "3d"
                         },
                         {
-                            "name": "multiShadowExample",
+                            "name": "easyCamExample",
                             "group": "3d"
                         }
                     ]
+                },
+                {
+                    "name": "setCameraPosition",
+                    "params": "pos",
+                    "params_typed": "const Vec3 & pos",
+                    "return_type": "void",
+                    "desc": "Deprecated: use setCameraPos instead. Removed in v1.0.0.",
+                    "keywords": [],
+                    "desc_ja": "非推奨。代わりに setCameraPos を使う。v1.0.0 で削除される。",
+                    "desc_ko": "사용 중단됨. 대신 setCameraPos를 사용한다. v1.0.0에서 제거된다.",
+                    "related": [
+                        "setCameraPos"
+                    ],
+                    "deprecated": {
+                        "reason": "Use setCameraPos() instead. Will be removed in v1.0.0",
+                        "replacement": "setCameraPos"
+                    },
+                    "details": "- Renamed to `setCameraPos()`; it behaves the same. Call `setCameraPos()` instead.",
+                    "details_ja": "- `setCameraPos()` に名前が変わりました。動作は同じです。代わりに `setCameraPos()` を呼んでください。",
+                    "details_ko": "- `setCameraPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `setCameraPos()`를 호출하세요.",
+                    "snippet": "EasyCam cam; // tcApp member\nvoid tcApp::draw() {\n    cam.begin();\n    setCameraPos(cam.getPos()); // lighting follows the camera\n    // draw lit shapes here\n    cam.end();\n}\n"
+                },
+                {
+                    "name": "setCameraPosition",
+                    "params": "x, y, z",
+                    "params_typed": "float x, float y, float z",
+                    "return_type": "void",
+                    "desc": "Deprecated: use setCameraPos instead. Removed in v1.0.0.",
+                    "keywords": [],
+                    "desc_ja": "非推奨。代わりに setCameraPos を使う。v1.0.0 で削除される。",
+                    "desc_ko": "사용 중단됨. 대신 setCameraPos를 사용한다. v1.0.0에서 제거된다.",
+                    "related": [
+                        "setCameraPos"
+                    ],
+                    "deprecated": {
+                        "reason": "Use setCameraPos() instead. Will be removed in v1.0.0",
+                        "replacement": "setCameraPos"
+                    },
+                    "details": "- Renamed to `setCameraPos()`; it behaves the same. Call `setCameraPos()` instead.",
+                    "details_ja": "- `setCameraPos()` に名前が変わりました。動作は同じです。代わりに `setCameraPos()` を呼んでください。",
+                    "details_ko": "- `setCameraPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `setCameraPos()`를 호출하세요.",
+                    "snippet": "EasyCam cam; // tcApp member\nvoid tcApp::draw() {\n    cam.begin();\n    setCameraPos(cam.getPos()); // lighting follows the camera\n    // draw lit shapes here\n    cam.end();\n}\n"
                 },
                 {
                     "name": "setEnvironment",
@@ -17680,8 +18002,8 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "projectorSimulationExample",
-                            "group": "3d"
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
                         }
                     ]
                 },
@@ -17755,11 +18077,11 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "projectorSimulationExample",
+                            "name": "sunlightExample",
                             "group": "3d"
                         },
                         {
-                            "name": "sunlightExample",
+                            "name": "projectorSimulationExample",
                             "group": "3d"
                         }
                     ]
@@ -18050,15 +18372,15 @@ const TrussCAPI = {
                     "snippet": "// tcApp.h: Mesh mesh;\nvoid tcApp::setup() {\n    mesh = createSphere(50.0f, 32);\n}\n",
                     "examples": [
                         {
-                            "name": "coordinateConversionExample",
-                            "group": "3d"
-                        },
-                        {
                             "name": "meshAppendExample",
                             "group": "3d"
                         },
                         {
                             "name": "pbrSpheresExample",
+                            "group": "3d"
+                        },
+                        {
+                            "name": "meshTextureExample",
                             "group": "3d"
                         }
                     ]
@@ -19268,8 +19590,8 @@ const TrussCAPI = {
                     "snippet": "// tcApp.h (inside class tcApp : public App)\nEventListener consoleListener;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    consoleListener = runtime().events().console.listen([](ConsoleEventArgs& e) {\n        if (!e.args.empty() && e.args[0] == \"hello\") logNotice() << \"hi!\";\n    });\n    console::start();\n}\n",
                     "examples": [
                         {
-                            "name": "vectorMathExample",
-                            "group": "math"
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
                         }
                     ]
                 },
@@ -19592,23 +19914,48 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getDefaultContext",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "internal::RenderContext &",
+                    "desc": "Deprecated: use the free drawing functions instead. Removed in v1.0.0.",
+                    "keywords": [],
+                    "desc_ja": "非推奨。代わりに描画用の関数を直接使う。v1.0.0 で削除される。",
+                    "desc_ko": "사용 중단됨. 대신 그리기 함수를 직접 사용한다. v1.0.0에서 제거된다.",
+                    "related": [
+                        "setColor",
+                        "drawRect"
+                    ],
+                    "deprecated": {
+                        "reason": "Use internal::getDefaultContext() instead. Will be removed in v1.0.0",
+                        "replacement": "internal::getDefaultContext"
+                    },
+                    "details": "- The render context is internal. Draw with the free functions such as `setColor()` and `drawRect()`. Code that really needs the context can call `internal::getDefaultContext()`.",
+                    "details_ja": "- 描画コンテキストは内部用です。`setColor()` や `drawRect()` などの関数で描画してください。どうしてもコンテキストが必要なコードは `internal::getDefaultContext()` を呼べます。",
+                    "details_ko": "- 렌더 컨텍스트는 내부용입니다. `setColor()`, `drawRect()` 같은 함수로 그리세요. 컨텍스트가 꼭 필요한 코드는 `internal::getDefaultContext()`를 호출할 수 있습니다.",
+                    "snippet": "void tcApp::draw() {\n    setColor(1.0f, 0.5f, 0.0f);\n    drawRect(20, 20, 100, 60);\n}\n"
+                },
+                {
                     "name": "getHeight",
                     "params": "",
                     "params_typed": "",
                     "return_type": "int",
-                    "desc": "Returns the current drawing target's height.",
+                    "desc": "Deprecated: use getWindowHeight() for the window, or getViewportHeight() for the current drawing target. Removed in v1.0.0.",
                     "keywords": [],
-                    "desc_ja": "現在の描画先の高さを返す。",
-                    "desc_ko": "현재 그리기 대상의 높이를 반환한다.",
+                    "desc_ja": "非推奨。window には getWindowHeight()、現在の描画先には getViewportHeight() を使う。v1.0.0 で削除される。",
+                    "desc_ko": "사용 중단됨. window에는 getWindowHeight(), 현재 그리기 대상에는 getViewportHeight()를 사용한다. v1.0.0에서 제거된다.",
                     "related": [
-                        "getWidth",
-                        "getSize",
-                        "getWindowHeight"
+                        "getWindowHeight",
+                        "getViewportHeight"
                     ],
-                    "details": "- Returns an integer height in the active target's drawing coordinate units; see `getWidth` for FBO, DPI, pixel-perfect, and window-getter behavior.",
-                    "details_ja": "- 現在の描画先の描画座標単位で、整数の高さを返します。FBO、DPI、pixelPerfect、ウィンドウ専用の取得関数の扱いは `getWidth` を参照してください。",
-                    "details_ko": "- 현재 그리기 대상의 그리기 좌표 단위로 정수 높이를 반환합니다. FBO, DPI, pixelPerfect, 윈도우 전용 조회 함수 동작은 `getWidth`를 참조하세요.",
-                    "snippet": "void tcApp::draw() {\n    drawCircle(100, getHeight() * 0.5f, 40);\n}\n"
+                    "deprecated": {
+                        "reason": "Use getWindowHeight() for the window, or getViewportHeight() for the current drawing target (Fbo or viewport). Will be removed in v1.0.0",
+                        "replacement": "getWindowHeight"
+                    },
+                    "details": "- Called outside a Node (a free function, or a class that is not a Node), this returns the current drawing target's height, the same as `getViewportHeight()`. That is the Fbo's height inside `fbo.begin()`/`end()`, and the viewport's height after a viewport is set.\n```cpp\nFbo fbo; // tcApp member\nvoid tcApp::draw() {\n    fbo.begin();\n    drawRect(0, 0, getViewportWidth(), getViewportHeight()); // the Fbo's size\n    fbo.end();\n}\n```\n- For the window's height everywhere, including inside an Fbo, use `getWindowHeight()`. In most code outside a Node, this is the one you want.\n```cpp\n// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n```\n- Inside a Node (including `tcApp`), `getHeight()` is the Node member and keeps returning the Node's height; it is not deprecated.",
+                    "details_ja": "- Node の外（自由関数や、Node ではない class の中）で呼ぶと、現在の描画先の高さを返します。`getViewportHeight()` と同じです。`fbo.begin()`〜`end()` の中では Fbo の高さ、viewport を指定した後はその viewport の高さになります。\n```cpp\nFbo fbo; // tcApp member\nvoid tcApp::draw() {\n    fbo.begin();\n    drawRect(0, 0, getViewportWidth(), getViewportHeight()); // the Fbo's size\n    fbo.end();\n}\n```\n- Fbo の中でも常に window の高さが必要なときは `getWindowHeight()` を使います。Node の外のコードでは、多くの場合こちらが合っています。\n```cpp\n// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n```\n- Node の中（`tcApp` も含む）の `getHeight()` は Node のメンバーで、引き続き Node の高さを返します。こちらは非推奨ではありません。",
+                    "details_ko": "- Node 밖(자유 함수나 Node가 아닌 class 안)에서 호출하면 현재 그리기 대상의 높이를 반환합니다. `getViewportHeight()`와 같습니다. `fbo.begin()`~`end()` 안에서는 Fbo의 높이, viewport를 지정한 뒤에는 그 viewport의 높이입니다.\n```cpp\nFbo fbo; // tcApp member\nvoid tcApp::draw() {\n    fbo.begin();\n    drawRect(0, 0, getViewportWidth(), getViewportHeight()); // the Fbo's size\n    fbo.end();\n}\n```\n- Fbo 안에서도 항상 window의 높이가 필요하면 `getWindowHeight()`를 사용합니다. Node 밖의 코드에서는 대부분 이쪽이 맞습니다.\n```cpp\n// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n```\n- Node 안(`tcApp` 포함)의 `getHeight()`는 Node의 멤버이며 계속 Node의 높이를 반환합니다. 이쪽은 사용 중단되지 않습니다.",
+                    "snippet": "// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n"
                 },
                 {
                     "name": "getProjectionMatrix",
@@ -19669,20 +20016,22 @@ const TrussCAPI = {
                     "params": "",
                     "params_typed": "",
                     "return_type": "Vec2",
-                    "desc": "Returns the width and height of the active drawing target as a Vec2.",
+                    "desc": "Deprecated: use getWindowSize() for the window, or getViewportSize() for the current drawing target. Removed in v1.0.0.",
                     "keywords": [],
-                    "desc_ja": "現在の描画先の幅と高さを Vec2 で返す。",
-                    "desc_ko": "현재 그리기 대상의 너비와 높이를 Vec2로 반환한다.",
-                    "details": "- Returns `Vec2(float(getWidth()), float(getHeight()))`, with width in `x` and height in `y`; the dimensions are truncated to integers before conversion to floating point.\n- The size follows the active drawing target, including an active Fbo; see `getWidth` for coordinate units, DPI scaling, and `pixelPerfect` behavior.",
-                    "details_ja": "- `Vec2(float(getWidth()), float(getHeight()))` を返し、`x` が幅、`y` が高さです。寸法は小数部分を切り捨てた整数になってから浮動小数点数に変換されます。\n- サイズは使用中の Fbo を含む現在の描画先に応じて変わります。座標の単位、DPI スケール、`pixelPerfect` の動作については `getWidth` を参照してください。",
-                    "details_ko": "- `Vec2(float(getWidth()), float(getHeight()))`를 반환하며, `x`는 너비이고 `y`는 높이입니다. 크기는 소수 부분을 버린 정수로 만든 뒤 부동소수점 수로 변환합니다.\n- 크기는 사용 중인 Fbo를 포함한 현재 그리기 대상에 따라 달라집니다. 좌표 단위, DPI 배율, `pixelPerfect` 동작은 `getWidth`를 참조합니다.",
-                    "snippet": "void tcApp::draw() {\n    Vec2 size = tc::getSize();\n    drawCircle(size.x * 0.5f, size.y * 0.5f, 30.0f);\n}\n",
-                    "examples": [
-                        {
-                            "name": "AllFeaturesExample",
-                            "group": "tests"
-                        }
-                    ]
+                    "desc_ja": "非推奨。window には getWindowSize()、現在の描画先には getViewportSize() を使う。v1.0.0 で削除される。",
+                    "desc_ko": "사용 중단됨. window에는 getWindowSize(), 현재 그리기 대상에는 getViewportSize()를 사용한다. v1.0.0에서 제거된다.",
+                    "related": [
+                        "getWindowSize",
+                        "getViewportSize"
+                    ],
+                    "deprecated": {
+                        "reason": "Use getWindowSize() for the window, or getViewportSize() for the current drawing target (Fbo or viewport). Will be removed in v1.0.0",
+                        "replacement": "getWindowSize"
+                    },
+                    "details": "- Called outside a Node (a free function, or a class that is not a Node), this returns the current drawing target's size, the same as `getViewportSize()`. That is the Fbo's size inside `fbo.begin()`/`end()`, and the viewport's size after a viewport is set.\n```cpp\nFbo fbo; // tcApp member\nvoid tcApp::draw() {\n    fbo.begin();\n    drawRect(0, 0, getViewportWidth(), getViewportHeight()); // the Fbo's size\n    fbo.end();\n}\n```\n- For the window's size everywhere, including inside an Fbo, use `getWindowSize()`. In most code outside a Node, this is the one you want.\n```cpp\n// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n```\n- Inside a Node (including `tcApp`), `getSize()` is the Node member and keeps returning the Node's size; it is not deprecated.",
+                    "details_ja": "- Node の外（自由関数や、Node ではない class の中）で呼ぶと、現在の描画先のサイズを返します。`getViewportSize()` と同じです。`fbo.begin()`〜`end()` の中では Fbo のサイズ、viewport を指定した後はその viewport のサイズになります。\n```cpp\nFbo fbo; // tcApp member\nvoid tcApp::draw() {\n    fbo.begin();\n    drawRect(0, 0, getViewportWidth(), getViewportHeight()); // the Fbo's size\n    fbo.end();\n}\n```\n- Fbo の中でも常に window のサイズが必要なときは `getWindowSize()` を使います。Node の外のコードでは、多くの場合こちらが合っています。\n```cpp\n// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n```\n- Node の中（`tcApp` も含む）の `getSize()` は Node のメンバーで、引き続き Node のサイズを返します。こちらは非推奨ではありません。",
+                    "details_ko": "- Node 밖(자유 함수나 Node가 아닌 class 안)에서 호출하면 현재 그리기 대상의 크기를 반환합니다. `getViewportSize()`와 같습니다. `fbo.begin()`~`end()` 안에서는 Fbo의 크기, viewport를 지정한 뒤에는 그 viewport의 크기입니다.\n```cpp\nFbo fbo; // tcApp member\nvoid tcApp::draw() {\n    fbo.begin();\n    drawRect(0, 0, getViewportWidth(), getViewportHeight()); // the Fbo's size\n    fbo.end();\n}\n```\n- Fbo 안에서도 항상 window의 크기가 필요하면 `getWindowSize()`를 사용합니다. Node 밖의 코드에서는 대부분 이쪽이 맞습니다.\n```cpp\n// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n```\n- Node 안(`tcApp` 포함)의 `getSize()`는 Node의 멤버이며 계속 Node의 크기를 반환합니다. 이쪽은 사용 중단되지 않습니다.",
+                    "snippet": "// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n"
                 },
                 {
                     "name": "getStencilDesc",
@@ -19705,6 +20054,31 @@ const TrussCAPI = {
                     "details": "- Returns the current stencil Style descriptor. Returns the requested descriptor, including on a target without stencil, where drawing uses the default instead.\n\nUse in the draw callback:\n```cpp\nvoid tcApp::draw() {\n    auto saved = getStencilDesc();\n    setStencilDesc(saved);\n}\n```",
                     "details_ja": "- 現在の Style の stencil 設定を返します。 stencil のない描画先でも、要求した設定を返します。その場合の描画には既定値を使います。\n\ndraw 内で使います。\n```cpp\nvoid tcApp::draw() {\n    auto saved = getStencilDesc();\n    setStencilDesc(saved);\n}\n```",
                     "details_ko": "- 현재 Style의 스텐실 설정을 반환합니다. 스텐실이 없는 타깃에서도 요청된 설정을 반환합니다. 이때 실제 그리기는 기본값을 사용합니다.\n\ndraw에서 사용합니다.\n```cpp\nvoid tcApp::draw() {\n    auto saved = getStencilDesc();\n    setStencilDesc(saved);\n}\n```",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "getSystemAppearance",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "Appearance",
+                    "desc": "Returns the cached system appearance as Light or Dark, never Auto.",
+                    "keywords": [],
+                    "desc_ja": "キャッシュされたシステムの外観を Light または Dark で返します。Auto は返しません。",
+                    "desc_ko": "캐시된 시스템 외관을 Light 또는 Dark로 반환하며 Auto는 반환하지 않습니다.",
+                    "related": [
+                        "Appearance",
+                        "RuntimeEvents::appearanceChanged",
+                        "setWindowAppearance"
+                    ],
+                    "details": "- On Linux the first answer may arrive just after startup. An early getSystemAppearance() waits up to 0.3 s and returns the answer if available; otherwise it returns provisional Light, and the real value arrives through appearanceChanged if it differs from the cache. An answer already returned by the query does not notify again.\n\nRead once in setup(), then update the colors through appearanceChanged instead of polling every frame. Keep the listener as a tcApp.h member; use these colors in draw().\n\n```cpp\n// tcApp.h (inside class tcApp : public App)\nEventListener appearanceListener;\nColor backgroundColor;\nColor foregroundColor;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    bool dark = getSystemAppearance() == Appearance::Dark;\n    backgroundColor = dark ? Color(0.1f) : Color(0.95f);\n    foregroundColor = dark ? Color(0.95f) : Color(0.1f);\n    appearanceListener = runtime().events().appearanceChanged.listen([this](AppearanceEventArgs& e) {\n        bool dark = e.appearance == Appearance::Dark;\n        backgroundColor = dark ? Color(0.1f) : Color(0.95f);\n        foregroundColor = dark ? Color(0.95f) : Color(0.1f);\n    });\n}\n```\n\n- The first call initializes the process watcher. Later calls read the cache. An unavailable setting resolves to Light, including Linux portal color-scheme 0 and macOS without NSApp.\n- Desktop and Web changes reach runtime().events().appearanceChanged on the main thread, including runs with zero windows. Core never overrides the app-level system appearance.\n- iOS and Android sample their cheap native configuration on each query; change events are not implemented there. Headless runs safely return Light when native configuration is unavailable.",
+                    "details_ja": "- Linux では初回の値が起動直後に届く場合があります。早期の getSystemAppearance() は最大 0.3 秒待ち、取得できればその値を返します。間に合わなければ暫定の Light を返し、実際の値がキャッシュと異なる場合は appearanceChanged で届きます。問い合わせで返した値と同じ値を再通知しません。\n\n毎フレーム問い合わせず、setup() で一度読み、その後は appearanceChanged で配色を更新します。リスナーは tcApp.h のメンバーとして保持し、この配色を draw() で使います。\n\n```cpp\n// tcApp.h (inside class tcApp : public App)\nEventListener appearanceListener;\nColor backgroundColor;\nColor foregroundColor;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    bool dark = getSystemAppearance() == Appearance::Dark;\n    backgroundColor = dark ? Color(0.1f) : Color(0.95f);\n    foregroundColor = dark ? Color(0.95f) : Color(0.1f);\n    appearanceListener = runtime().events().appearanceChanged.listen([this](AppearanceEventArgs& e) {\n        bool dark = e.appearance == Appearance::Dark;\n        backgroundColor = dark ? Color(0.1f) : Color(0.95f);\n        foregroundColor = dark ? Color(0.95f) : Color(0.1f);\n    });\n}\n```\n\n- 初回呼び出しでプロセスの監視を初期化し、以降はキャッシュを読みます。設定を取得できない場合、Linux portal の値 0、macOS で NSApp がない場合は Light です。\n- デスクトップと Web の変更はウィンドウが 0 個でも、メインスレッドで runtime().events().appearanceChanged に届きます。コアはアプリ全体の外観を上書きしません。\n- iOS と Android は問い合わせごとに軽量なネイティブ設定を読み、変更イベントは未実装です。ヘッドレス実行で設定を取得できなければ安全に Light を返します。",
+                    "details_ko": "- Linux에서는 첫 응답이 시작 직후에 도착할 수 있습니다. 이른 getSystemAppearance() 호출은 최대 0.3초 기다리고 응답이 있으면 그 값을 반환합니다. 시간이 초과되면 임시 Light를 반환하며 실제 값이 캐시와 다르면 appearanceChanged로 전달됩니다. 조회에서 이미 반환한 값과 같은 값은 다시 알리지 않습니다.\n\n매 프레임 조회하지 않고 setup()에서 한 번 읽은 다음 appearanceChanged로 색상을 갱신합니다. 리스너는 tcApp.h의 멤버로 보관하며 이 색상을 draw()에서 사용합니다.\n\n```cpp\n// tcApp.h (inside class tcApp : public App)\nEventListener appearanceListener;\nColor backgroundColor;\nColor foregroundColor;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    bool dark = getSystemAppearance() == Appearance::Dark;\n    backgroundColor = dark ? Color(0.1f) : Color(0.95f);\n    foregroundColor = dark ? Color(0.95f) : Color(0.1f);\n    appearanceListener = runtime().events().appearanceChanged.listen([this](AppearanceEventArgs& e) {\n        bool dark = e.appearance == Appearance::Dark;\n        backgroundColor = dark ? Color(0.1f) : Color(0.95f);\n        foregroundColor = dark ? Color(0.95f) : Color(0.1f);\n    });\n}\n```\n\n- 첫 호출은 프로세스 감시를 초기화하고 이후에는 캐시를 읽습니다. 설정을 얻을 수 없거나 Linux portal 값이 0이거나 macOS에 NSApp이 없으면 Light입니다.\n- 데스크톱과 Web의 변경은 윈도우가 없어도 메인 스레드에서 runtime().events().appearanceChanged로 전달됩니다. 코어는 앱 전체 외관을 덮어쓰지 않습니다.\n- iOS와 Android는 조회할 때마다 가벼운 네이티브 설정을 읽으며 변경 이벤트는 구현하지 않습니다. 헤드리스 실행에서 설정을 얻을 수 없으면 안전하게 Light를 반환합니다.",
+                    "snippet": "// tcApp.h (inside class tcApp : public App)\nColor backgroundColor;\nColor foregroundColor;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    bool dark = getSystemAppearance() == Appearance::Dark;\n    backgroundColor = dark ? Color(0.1f) : Color(0.95f);\n    foregroundColor = dark ? Color(0.95f) : Color(0.1f);\n}\n",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -19738,23 +20112,101 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getViewportHeight",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "int",
+                    "desc": "Returns the current viewport height.",
+                    "keywords": [],
+                    "desc_ja": "現在の viewport の高さを返します。",
+                    "desc_ko": "현재 viewport의 높이를 반환합니다.",
+                    "related": [
+                        "scopedViewport",
+                        "getViewportWidth",
+                        "getWidth"
+                    ],
+                    "details": "- A viewport is a small screen: `(0, 0)` is its top-left. Nested viewport rectangles and scissor rectangles use its coordinates. EasyCam uses its aspect ratio; mouse picking and camera control account for its origin and reject points outside it. An Fbo starts its own full-size viewport and restores the parent on exit.\n- Window coordinates are logical points, converted to framebuffer pixels once. In pixelPerfect mode and inside an Fbo they are pixels. Integer getters truncate fractional extents; camera calculations retain them.\n- In App code, `getWidth()` is the App Node width; `getViewportWidth()` is the width of the place being drawn to.",
+                    "details_ja": "- viewport は小さな画面です。`(0, 0)` はその左上です。入れ子の viewport と scissor の矩形は、その座標で指定します。EasyCam はその縦横比を使います。マウスのピッキングとカメラ操作は原点を考慮し、範囲外を受け付けません。Fbo は自身の全サイズの viewport で始まり、終了時に親を復元します。\n- ウィンドウでは論理座標を使い、フレームバッファのピクセルに一度だけ変換します。pixelPerfect モードと Fbo 内ではピクセルを使います。整数の取得関数は小数部を切り捨てますが、カメラ計算では保持します。\n- App のコードの `getWidth()` は App の Node の幅です。`getViewportWidth()` は描画する場所の幅です。",
+                    "details_ko": "- viewport는 작은 화면입니다. `(0, 0)`은 왼쪽 위입니다. 중첩 viewport와 scissor 사각형은 해당 좌표로 지정합니다. EasyCam은 해당 종횡비를 사용합니다. 마우스 피킹과 카메라 조작은 원점을 반영하고 범위 밖을 거부합니다. Fbo는 자체 전체 크기의 viewport로 시작하고 종료 시 부모를 복원합니다.\n- 창에서는 논리 좌표를 사용하고 프레임버퍼 픽셀로 한 번 변환합니다. pixelPerfect 모드와 Fbo 안에서는 픽셀을 사용합니다. 정수 조회 함수는 소수 부분을 버리지만 카메라 계산은 유지합니다.\n- App 코드의 `getWidth()`는 App Node의 너비입니다. `getViewportWidth()`는 그리는 공간의 너비입니다.",
+                    "snippet": "void tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, getWidth() / 2, getHeight()));\n    drawCircle(20, getViewportHeight() / 2, 10);\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "getViewportSize",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "Vec2",
+                    "desc": "Returns the current viewport size as Vec2.",
+                    "keywords": [],
+                    "desc_ja": "現在の viewport のサイズを Vec2 で返します。",
+                    "desc_ko": "현재 viewport의 크기를 Vec2로 반환합니다.",
+                    "related": [
+                        "scopedViewport",
+                        "getViewportWidth",
+                        "getWidth"
+                    ],
+                    "details": "- A viewport is a small screen: `(0, 0)` is its top-left. Nested viewport rectangles and scissor rectangles use its coordinates. EasyCam uses its aspect ratio; mouse picking and camera control account for its origin and reject points outside it. An Fbo starts its own full-size viewport and restores the parent on exit.\n- Window coordinates are logical points, converted to framebuffer pixels once. In pixelPerfect mode and inside an Fbo they are pixels. Integer getters truncate fractional extents; camera calculations retain them.\n- In App code, `getWidth()` is the App Node width; `getViewportWidth()` is the width of the place being drawn to.",
+                    "details_ja": "- viewport は小さな画面です。`(0, 0)` はその左上です。入れ子の viewport と scissor の矩形は、その座標で指定します。EasyCam はその縦横比を使います。マウスのピッキングとカメラ操作は原点を考慮し、範囲外を受け付けません。Fbo は自身の全サイズの viewport で始まり、終了時に親を復元します。\n- ウィンドウでは論理座標を使い、フレームバッファのピクセルに一度だけ変換します。pixelPerfect モードと Fbo 内ではピクセルを使います。整数の取得関数は小数部を切り捨てますが、カメラ計算では保持します。\n- App のコードの `getWidth()` は App の Node の幅です。`getViewportWidth()` は描画する場所の幅です。",
+                    "details_ko": "- viewport는 작은 화면입니다. `(0, 0)`은 왼쪽 위입니다. 중첩 viewport와 scissor 사각형은 해당 좌표로 지정합니다. EasyCam은 해당 종횡비를 사용합니다. 마우스 피킹과 카메라 조작은 원점을 반영하고 범위 밖을 거부합니다. Fbo는 자체 전체 크기의 viewport로 시작하고 종료 시 부모를 복원합니다.\n- 창에서는 논리 좌표를 사용하고 프레임버퍼 픽셀로 한 번 변환합니다. pixelPerfect 모드와 Fbo 안에서는 픽셀을 사용합니다. 정수 조회 함수는 소수 부분을 버리지만 카메라 계산은 유지합니다.\n- App 코드의 `getWidth()`는 App Node의 너비입니다. `getViewportWidth()`는 그리는 공간의 너비입니다.",
+                    "snippet": "void tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, getWidth() / 2, getHeight()));\n    Vec2 size = getViewportSize();\n    drawRect(0, 0, size.x, size.y);\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "getViewportWidth",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "int",
+                    "desc": "Returns the current viewport width.",
+                    "keywords": [],
+                    "desc_ja": "現在の viewport の幅を返します。",
+                    "desc_ko": "현재 viewport의 너비를 반환합니다.",
+                    "related": [
+                        "scopedViewport",
+                        "getViewportWidth",
+                        "getWidth"
+                    ],
+                    "details": "- A viewport is a small screen: `(0, 0)` is its top-left. Nested viewport rectangles and scissor rectangles use its coordinates. EasyCam uses its aspect ratio; mouse picking and camera control account for its origin and reject points outside it. An Fbo starts its own full-size viewport and restores the parent on exit.\n- Window coordinates are logical points, converted to framebuffer pixels once. In pixelPerfect mode and inside an Fbo they are pixels. Integer getters truncate fractional extents; camera calculations retain them.\n- In App code, `getWidth()` is the App Node width; `getViewportWidth()` is the width of the place being drawn to.",
+                    "details_ja": "- viewport は小さな画面です。`(0, 0)` はその左上です。入れ子の viewport と scissor の矩形は、その座標で指定します。EasyCam はその縦横比を使います。マウスのピッキングとカメラ操作は原点を考慮し、範囲外を受け付けません。Fbo は自身の全サイズの viewport で始まり、終了時に親を復元します。\n- ウィンドウでは論理座標を使い、フレームバッファのピクセルに一度だけ変換します。pixelPerfect モードと Fbo 内ではピクセルを使います。整数の取得関数は小数部を切り捨てますが、カメラ計算では保持します。\n- App のコードの `getWidth()` は App の Node の幅です。`getViewportWidth()` は描画する場所の幅です。",
+                    "details_ko": "- viewport는 작은 화면입니다. `(0, 0)`은 왼쪽 위입니다. 중첩 viewport와 scissor 사각형은 해당 좌표로 지정합니다. EasyCam은 해당 종횡비를 사용합니다. 마우스 피킹과 카메라 조작은 원점을 반영하고 범위 밖을 거부합니다. Fbo는 자체 전체 크기의 viewport로 시작하고 종료 시 부모를 복원합니다.\n- 창에서는 논리 좌표를 사용하고 프레임버퍼 픽셀로 한 번 변환합니다. pixelPerfect 모드와 Fbo 안에서는 픽셀을 사용합니다. 정수 조회 함수는 소수 부분을 버리지만 카메라 계산은 유지합니다.\n- App 코드의 `getWidth()`는 App Node의 너비입니다. `getViewportWidth()`는 그리는 공간의 너비입니다.",
+                    "snippet": "void tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, getWidth() / 2, getHeight()));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
                     "name": "getWidth",
                     "params": "",
                     "params_typed": "",
                     "return_type": "int",
-                    "desc": "Returns the current drawing target's width.",
+                    "desc": "Deprecated: use getWindowWidth() for the window, or getViewportWidth() for the current drawing target. Removed in v1.0.0.",
                     "keywords": [],
-                    "desc_ja": "現在の描画先の幅を返す。",
-                    "desc_ko": "현재 그리기 대상의 너비를 반환한다.",
+                    "desc_ja": "非推奨。window には getWindowWidth()、現在の描画先には getViewportWidth() を使う。v1.0.0 で削除される。",
+                    "desc_ko": "사용 중단됨. window에는 getWindowWidth(), 현재 그리기 대상에는 getViewportWidth()를 사용한다. v1.0.0에서 제거된다.",
                     "related": [
-                        "getHeight",
-                        "getSize",
-                        "getWindowWidth"
+                        "getWindowWidth",
+                        "getViewportWidth"
                     ],
-                    "details": "- Returns an integer width in the active target's drawing coordinate units: attachment pixels inside an FBO, or logical pixels for a window unless `pixelPerfect` is enabled.\n- For a window in logical mode, divides the target's framebuffer width by that window's DPI scale and truncates the fractional part.\n- `getHeight()` follows the same rules for height. Window-specific getters continue to report the window inside an FBO, and object member getters continue to report that object's dimensions.",
-                    "details_ja": "- 現在の描画先の描画座標単位で、整数の幅を返します。FBO 内では添付画像のピクセル、ウィンドウでは論理ピクセルですが、`pixelPerfect` が有効な場合は実ピクセルです。\n- ウィンドウの論理座標モードでは、描画先のフレームバッファ幅をそのウィンドウの DPI スケールで割り、小数部を切り捨てます。\n- `getHeight()` も高さについて同じ規則に従います。ウィンドウ専用の取得関数は FBO 内でもウィンドウの寸法を返し、オブジェクトのメンバー取得関数はそのオブジェクトの寸法を返します。",
-                    "details_ko": "- 현재 그리기 대상의 그리기 좌표 단위로 정수 너비를 반환합니다. FBO 안에서는 첨부 이미지 픽셀을, 윈도우에서는 논리 픽셀을 사용하지만 `pixelPerfect`가 활성화되면 실제 픽셀을 사용합니다.\n- 윈도우의 논리 좌표 모드에서는 그리기 대상의 프레임버퍼 너비를 해당 윈도우의 DPI 배율로 나누고 소수 부분을 버립니다.\n- `getHeight()`도 높이에 대해 같은 규칙을 따릅니다. 윈도우 전용 조회 함수는 FBO 안에서도 윈도우 크기를 반환하며, 객체의 멤버 조회 함수는 해당 객체의 크기를 반환합니다.",
-                    "snippet": "void tcApp::draw() {\n    drawCircle(getWidth() * 0.5f, getHeight() * 0.5f, 40);\n}\n"
+                    "deprecated": {
+                        "reason": "Use getWindowWidth() for the window, or getViewportWidth() for the current drawing target (Fbo or viewport). Will be removed in v1.0.0",
+                        "replacement": "getWindowWidth"
+                    },
+                    "details": "- Called outside a Node (a free function, or a class that is not a Node), this returns the current drawing target's width, the same as `getViewportWidth()`. That is the Fbo's width inside `fbo.begin()`/`end()`, and the viewport's width after a viewport is set.\n```cpp\nFbo fbo; // tcApp member\nvoid tcApp::draw() {\n    fbo.begin();\n    drawRect(0, 0, getViewportWidth(), getViewportHeight()); // the Fbo's size\n    fbo.end();\n}\n```\n- For the window's width everywhere, including inside an Fbo, use `getWindowWidth()`. In most code outside a Node, this is the one you want.\n```cpp\n// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n```\n- Inside a Node (including `tcApp`), `getWidth()` is the Node member and keeps returning the Node's width; it is not deprecated.",
+                    "details_ja": "- Node の外（自由関数や、Node ではない class の中）で呼ぶと、現在の描画先の幅を返します。`getViewportWidth()` と同じです。`fbo.begin()`〜`end()` の中では Fbo の幅、viewport を指定した後はその viewport の幅になります。\n```cpp\nFbo fbo; // tcApp member\nvoid tcApp::draw() {\n    fbo.begin();\n    drawRect(0, 0, getViewportWidth(), getViewportHeight()); // the Fbo's size\n    fbo.end();\n}\n```\n- Fbo の中でも常に window の幅が必要なときは `getWindowWidth()` を使います。Node の外のコードでは、多くの場合こちらが合っています。\n```cpp\n// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n```\n- Node の中（`tcApp` も含む）の `getWidth()` は Node のメンバーで、引き続き Node の幅を返します。こちらは非推奨ではありません。",
+                    "details_ko": "- Node 밖(자유 함수나 Node가 아닌 class 안)에서 호출하면 현재 그리기 대상의 너비를 반환합니다. `getViewportWidth()`와 같습니다. `fbo.begin()`~`end()` 안에서는 Fbo의 너비, viewport를 지정한 뒤에는 그 viewport의 너비입니다.\n```cpp\nFbo fbo; // tcApp member\nvoid tcApp::draw() {\n    fbo.begin();\n    drawRect(0, 0, getViewportWidth(), getViewportHeight()); // the Fbo's size\n    fbo.end();\n}\n```\n- Fbo 안에서도 항상 window의 너비가 필요하면 `getWindowWidth()`를 사용합니다. Node 밖의 코드에서는 대부분 이쪽이 맞습니다.\n```cpp\n// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n```\n- Node 안(`tcApp` 포함)의 `getWidth()`는 Node의 멤버이며 계속 Node의 너비를 반환합니다. 이쪽은 사용 중단되지 않습니다.",
+                    "snippet": "// A free function, outside any Node\nvoid drawBackground() {\n    drawRect(0, 0, getWindowWidth(), getWindowHeight());\n}\n"
                 },
                 {
                     "name": "getWindowTitle",
@@ -19871,6 +20323,107 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "popViewport",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "void",
+                    "desc": "Restores the viewport and camera saved by pushViewport.",
+                    "keywords": [],
+                    "desc_ja": "pushViewport で保存した viewport とカメラを復元します。",
+                    "desc_ko": "pushViewport로 저장한 viewport와 카메라를 복원합니다.",
+                    "related": [
+                        "scopedViewport",
+                        "getViewportWidth",
+                        "getWidth"
+                    ],
+                    "details": "- A viewport is a small screen: `(0, 0)` is its top-left. Nested viewport rectangles and scissor rectangles use its coordinates. EasyCam uses its aspect ratio; mouse picking and camera control account for its origin and reject points outside it. An Fbo starts its own full-size viewport and restores the parent on exit.\n- Window coordinates are logical points, converted to framebuffer pixels once. In pixelPerfect mode and inside an Fbo they are pixels. Integer getters truncate fractional extents; camera calculations retain them.\n- In App code, `getWidth()` is the App Node width; `getViewportWidth()` is the width of the place being drawn to.\n- Keep the scope guard alive and balance pushes on the same target. Invalid rectangles (non-finite coordinates or non-positive sizes) warn and leave state unchanged. Empty pops warn without changing state; unclosed pushes warn and are discarded at frame start or Fbo end. Prefer a scoped guard:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ja": "- viewport は小さな画面です。`(0, 0)` はその左上です。入れ子の viewport と scissor の矩形は、その座標で指定します。EasyCam はその縦横比を使います。マウスのピッキングとカメラ操作は原点を考慮し、範囲外を受け付けません。Fbo は自身の全サイズの viewport で始まり、終了時に親を復元します。\n- ウィンドウでは論理座標を使い、フレームバッファのピクセルに一度だけ変換します。pixelPerfect モードと Fbo 内ではピクセルを使います。整数の取得関数は小数部を切り捨てますが、カメラ計算では保持します。\n- App のコードの `getWidth()` は App の Node の幅です。`getViewportWidth()` は描画する場所の幅です。\n- ガードを保持し、同じ描画先で push と pop を対応させてください。非有限の座標や正でないサイズは警告して無視します。空の pop も警告して状態を保持します。閉じていない push はフレーム開始時や Fbo 終了時に警告して破棄します。スコープのガードを使ってください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ko": "- viewport는 작은 화면입니다. `(0, 0)`은 왼쪽 위입니다. 중첩 viewport와 scissor 사각형은 해당 좌표로 지정합니다. EasyCam은 해당 종횡비를 사용합니다. 마우스 피킹과 카메라 조작은 원점을 반영하고 범위 밖을 거부합니다. Fbo는 자체 전체 크기의 viewport로 시작하고 종료 시 부모를 복원합니다.\n- 창에서는 논리 좌표를 사용하고 프레임버퍼 픽셀로 한 번 변환합니다. pixelPerfect 모드와 Fbo 안에서는 픽셀을 사용합니다. 정수 조회 함수는 소수 부분을 버리지만 카메라 계산은 유지합니다.\n- App 코드의 `getWidth()`는 App Node의 너비입니다. `getViewportWidth()`는 그리는 공간의 너비입니다.\n- 가드를 유지하고 같은 대상에서 push와 pop을 대응시킵니다. 유한하지 않은 좌표나 양수가 아닌 크기는 경고하고 무시합니다. 빈 pop도 경고하고 상태를 유지합니다. 닫지 않은 push는 프레임 시작이나 Fbo 종료 시 경고하고 버립니다. 범위 가드를 사용합니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    pushViewport(Rect(0, 0, getWidth() / 2, getHeight()));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n    popViewport();\n}\n\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "pushViewport",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "void",
+                    "desc": "Saves the viewport and camera and enters a viewport.",
+                    "keywords": [],
+                    "desc_ja": "viewport とカメラを保存し、新しい viewport に入ります。",
+                    "desc_ko": "viewport와 카메라를 저장하고 새 viewport에 진입합니다.",
+                    "related": [
+                        "scopedViewport",
+                        "getViewportWidth",
+                        "getWidth"
+                    ],
+                    "details": "Without an argument, pushViewport() only saves the current viewport and camera. pushViewport(rect) is pushViewport() followed by setViewport(rect); the rectangle is relative to the saved current viewport.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- A viewport is a small screen: `(0, 0)` is its top-left. Nested viewport rectangles and scissor rectangles use its coordinates. EasyCam uses its aspect ratio; mouse picking and camera control account for its origin and reject points outside it. An Fbo starts its own full-size viewport and restores the parent on exit.\n- Window coordinates are logical points, converted to framebuffer pixels once. In pixelPerfect mode and inside an Fbo they are pixels. Integer getters truncate fractional extents; camera calculations retain them.\n- In App code, `getWidth()` is the App Node width; `getViewportWidth()` is the width of the place being drawn to.\n- Keep the scope guard alive and balance pushes on the same target. Invalid rectangles (non-finite coordinates or non-positive sizes) warn and leave state unchanged. Empty pops warn without changing state; unclosed pushes warn and are discarded at frame start or Fbo end. Prefer a scoped guard:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ja": "引数なしの pushViewport() は現在の viewport とカメラを保存するだけです。pushViewport(rect) は pushViewport() に続けて setViewport(rect) を呼ぶ操作です。矩形は保存した現在の viewport を基準にします。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- viewport は小さな画面です。`(0, 0)` はその左上です。入れ子の viewport と scissor の矩形は、その座標で指定します。EasyCam はその縦横比を使います。マウスのピッキングとカメラ操作は原点を考慮し、範囲外を受け付けません。Fbo は自身の全サイズの viewport で始まり、終了時に親を復元します。\n- ウィンドウでは論理座標を使い、フレームバッファのピクセルに一度だけ変換します。pixelPerfect モードと Fbo 内ではピクセルを使います。整数の取得関数は小数部を切り捨てますが、カメラ計算では保持します。\n- App のコードの `getWidth()` は App の Node の幅です。`getViewportWidth()` は描画する場所の幅です。\n- ガードを保持し、同じ描画先で push と pop を対応させてください。非有限の座標や正でないサイズは警告して無視します。空の pop も警告して状態を保持します。閉じていない push はフレーム開始時や Fbo 終了時に警告して破棄します。スコープのガードを使ってください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ko": "인자 없는 pushViewport()는 현재 viewport와 카메라를 저장하기만 합니다. pushViewport(rect)는 pushViewport() 후 setViewport(rect)를 호출하는 동작이며 사각형은 저장한 현재 viewport를 기준으로 합니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- viewport는 작은 화면입니다. `(0, 0)`은 왼쪽 위입니다. 중첩 viewport와 scissor 사각형은 해당 좌표로 지정합니다. EasyCam은 해당 종횡비를 사용합니다. 마우스 피킹과 카메라 조작은 원점을 반영하고 범위 밖을 거부합니다. Fbo는 자체 전체 크기의 viewport로 시작하고 종료 시 부모를 복원합니다.\n- 창에서는 논리 좌표를 사용하고 프레임버퍼 픽셀로 한 번 변환합니다. pixelPerfect 모드와 Fbo 안에서는 픽셀을 사용합니다. 정수 조회 함수는 소수 부분을 버리지만 카메라 계산은 유지합니다.\n- App 코드의 `getWidth()`는 App Node의 너비입니다. `getViewportWidth()`는 그리는 공간의 너비입니다.\n- 가드를 유지하고 같은 대상에서 push와 pop을 대응시킵니다. 유한하지 않은 좌표나 양수가 아닌 크기는 경고하고 무시합니다. 빈 pop도 경고하고 상태를 유지합니다. 닫지 않은 push는 프레임 시작이나 Fbo 종료 시 경고하고 버립니다. 범위 가드를 사용합니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    pushViewport(Rect(0, 0, getWidth() / 2, getHeight()));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n    popViewport();\n}\n\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "pushViewport",
+                    "params": "rect",
+                    "params_typed": "const Rect & rect",
+                    "return_type": "void",
+                    "desc": "Saves the viewport and camera and enters a viewport.",
+                    "keywords": [],
+                    "desc_ja": "viewport とカメラを保存し、新しい viewport に入ります。",
+                    "desc_ko": "viewport와 카메라를 저장하고 새 viewport에 진입합니다.",
+                    "related": [
+                        "scopedViewport",
+                        "getViewportWidth",
+                        "getWidth"
+                    ],
+                    "details": "Without an argument, pushViewport() only saves the current viewport and camera. pushViewport(rect) is pushViewport() followed by setViewport(rect); the rectangle is relative to the saved current viewport.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- A viewport is a small screen: `(0, 0)` is its top-left. Nested viewport rectangles and scissor rectangles use its coordinates. EasyCam uses its aspect ratio; mouse picking and camera control account for its origin and reject points outside it. An Fbo starts its own full-size viewport and restores the parent on exit.\n- Window coordinates are logical points, converted to framebuffer pixels once. In pixelPerfect mode and inside an Fbo they are pixels. Integer getters truncate fractional extents; camera calculations retain them.\n- In App code, `getWidth()` is the App Node width; `getViewportWidth()` is the width of the place being drawn to.\n- Keep the scope guard alive and balance pushes on the same target. Invalid rectangles (non-finite coordinates or non-positive sizes) warn and leave state unchanged. Empty pops warn without changing state; unclosed pushes warn and are discarded at frame start or Fbo end. Prefer a scoped guard:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ja": "引数なしの pushViewport() は現在の viewport とカメラを保存するだけです。pushViewport(rect) は pushViewport() に続けて setViewport(rect) を呼ぶ操作です。矩形は保存した現在の viewport を基準にします。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- viewport は小さな画面です。`(0, 0)` はその左上です。入れ子の viewport と scissor の矩形は、その座標で指定します。EasyCam はその縦横比を使います。マウスのピッキングとカメラ操作は原点を考慮し、範囲外を受け付けません。Fbo は自身の全サイズの viewport で始まり、終了時に親を復元します。\n- ウィンドウでは論理座標を使い、フレームバッファのピクセルに一度だけ変換します。pixelPerfect モードと Fbo 内ではピクセルを使います。整数の取得関数は小数部を切り捨てますが、カメラ計算では保持します。\n- App のコードの `getWidth()` は App の Node の幅です。`getViewportWidth()` は描画する場所の幅です。\n- ガードを保持し、同じ描画先で push と pop を対応させてください。非有限の座標や正でないサイズは警告して無視します。空の pop も警告して状態を保持します。閉じていない push はフレーム開始時や Fbo 終了時に警告して破棄します。スコープのガードを使ってください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ko": "인자 없는 pushViewport()는 현재 viewport와 카메라를 저장하기만 합니다. pushViewport(rect)는 pushViewport() 후 setViewport(rect)를 호출하는 동작이며 사각형은 저장한 현재 viewport를 기준으로 합니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- viewport는 작은 화면입니다. `(0, 0)`은 왼쪽 위입니다. 중첩 viewport와 scissor 사각형은 해당 좌표로 지정합니다. EasyCam은 해당 종횡비를 사용합니다. 마우스 피킹과 카메라 조작은 원점을 반영하고 범위 밖을 거부합니다. Fbo는 자체 전체 크기의 viewport로 시작하고 종료 시 부모를 복원합니다.\n- 창에서는 논리 좌표를 사용하고 프레임버퍼 픽셀로 한 번 변환합니다. pixelPerfect 모드와 Fbo 안에서는 픽셀을 사용합니다. 정수 조회 함수는 소수 부분을 버리지만 카메라 계산은 유지합니다.\n- App 코드의 `getWidth()`는 App Node의 너비입니다. `getViewportWidth()`는 그리는 공간의 너비입니다.\n- 가드를 유지하고 같은 대상에서 push와 pop을 대응시킵니다. 유한하지 않은 좌표나 양수가 아닌 크기는 경고하고 무시합니다. 빈 pop도 경고하고 상태를 유지합니다. 닫지 않은 push는 프레임 시작이나 Fbo 종료 시 경고하고 버립니다. 범위 가드를 사용합니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    pushViewport(Rect(0, 0, getWidth() / 2, getHeight()));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n    popViewport();\n}\n\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "pushViewportNormalized",
+                    "params": "rect",
+                    "params_typed": "const Rect & rect",
+                    "return_type": "void",
+                    "desc": "Saves the current viewport and enters a viewport in 0–1 units of it.",
+                    "keywords": [],
+                    "desc_ja": "現在の viewport を保存し、その 0〜1 の単位で新しい viewport に入ります。",
+                    "desc_ko": "현재 viewport를 저장하고 해당 viewport의 0–1 단위로 새 viewport에 진입합니다.",
+                    "related": [
+                        "setViewport",
+                        "resetViewport",
+                        "pushViewport",
+                        "scopedViewport"
+                    ],
+                    "details": "Consecutive set calls use the same base and do not nest. Without a push, the base is the full target; set state expires silently at the next frame start or Fbo::end(). Every set and reset installs the default screen projection and updates EasyCam aspect and picking origin. Invalid rectangles (non-finite or non-positive size) warn and leave all state unchanged. Normalized units use the same base; Rect(0.5f, 0, 0.5f, 1) selects its right half. A pushed rectangle uses the current viewport as its base. Keep scoped guards alive and balance manual pushes:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ja": "連続した set は同じ基準を使い、入れ子になりません。push がなければ描画先全体が基準です。set の状態は次のフレーム開始時または Fbo::end() で警告なく解除されます。set と reset はデフォルトの画面投影を設定し、EasyCam の縦横比とピッキング原点を更新します。非有限の値や正でないサイズは警告して状態を保持します。Normalized も同じ基準を使い、Rect(0.5f, 0, 0.5f, 1) は右半分です。push の矩形は現在の viewport を基準にします。ガードを保持し、手動の push と pop を対応させてください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ko": "연속 set은 같은 기준을 사용하며 중첩되지 않습니다. push가 없으면 전체 대상이 기준입니다. set 상태는 다음 프레임 시작 또는 Fbo::end()에서 경고 없이 해제됩니다. set과 reset은 기본 화면 투영을 설정하고 EasyCam 종횡비와 피킹 원점을 갱신합니다. 유한하지 않은 값이나 양수가 아닌 크기는 경고하고 상태를 유지합니다. Normalized도 같은 기준을 사용하며 Rect(0.5f, 0, 0.5f, 1)은 오른쪽 절반입니다. push 사각형은 현재 viewport를 기준으로 합니다. 가드를 유지하고 수동 push와 pop을 대응시킵니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    pushViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n    popViewport();\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
                     "name": "remainder",
                     "params": "x, y",
                     "params_typed": "float x, float y",
@@ -19945,6 +20498,32 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "resetViewport",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "void",
+                    "desc": "Returns to the viewport saved by the last push, or the full target.",
+                    "keywords": [],
+                    "desc_ja": "最後の push で保存した viewport、または描画先全体に戻します。",
+                    "desc_ko": "마지막 push로 저장한 viewport 또는 전체 그리기 대상으로 돌아갑니다.",
+                    "related": [
+                        "setViewport",
+                        "resetViewport",
+                        "pushViewport",
+                        "scopedViewport"
+                    ],
+                    "details": "Consecutive set calls use the same base and do not nest. Without a push, the base is the full target; set state expires silently at the next frame start or Fbo::end(). Every set and reset installs the default screen projection and updates EasyCam aspect and picking origin. Invalid rectangles (non-finite or non-positive size) warn and leave all state unchanged. Normalized units use the same base; Rect(0.5f, 0, 0.5f, 1) selects its right half. A pushed rectangle uses the current viewport as its base. Keep scoped guards alive and balance manual pushes:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ja": "連続した set は同じ基準を使い、入れ子になりません。push がなければ描画先全体が基準です。set の状態は次のフレーム開始時または Fbo::end() で警告なく解除されます。set と reset はデフォルトの画面投影を設定し、EasyCam の縦横比とピッキング原点を更新します。非有限の値や正でないサイズは警告して状態を保持します。Normalized も同じ基準を使い、Rect(0.5f, 0, 0.5f, 1) は右半分です。push の矩形は現在の viewport を基準にします。ガードを保持し、手動の push と pop を対応させてください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ko": "연속 set은 같은 기준을 사용하며 중첩되지 않습니다. push가 없으면 전체 대상이 기준입니다. set 상태는 다음 프레임 시작 또는 Fbo::end()에서 경고 없이 해제됩니다. set과 reset은 기본 화면 투영을 설정하고 EasyCam 종횡비와 피킹 원점을 갱신합니다. 유한하지 않은 값이나 양수가 아닌 크기는 경고하고 상태를 유지합니다. Normalized도 같은 기준을 사용하며 Rect(0.5f, 0, 0.5f, 1)은 오른쪽 절반입니다. push 사각형은 현재 viewport를 기준으로 합니다. 가드를 유지하고 수동 push와 pop을 대응시킵니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    pushViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    resetViewport();\n    popViewport();\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
                     "name": "runtime",
                     "params": "",
                     "params_typed": "",
@@ -19982,6 +20561,82 @@ const TrussCAPI = {
                     "details_ja": "- 解決した Window に非同期 capture を予約してフレームを要求します。各 Window は自分の capture queue だけを処理します。\n- メインスレッドで `saveScreenshotAsync(path)` を呼ぶと、要求元ウィンドウの次の画面表示時に撮影します。戻り値は `void` で、結果は `onScreenshotSave()` で受け取ります。\n- 保存先は要求時に確定します。パスと拡張子の規則は、`ScreenshotSaveEventArgs::path` を参照してください。\n- ネイティブではエンコードと書き込みをワーカーで行いますが、GPU からの読み戻しはメインスレッドで行うため、撮影するフレームが停止する場合があります。\n- 非表示の副ウィンドウは自身の次の画面表示を待ち、他のウィンドウの撮影を妨げません。メインウィンドウへの要求は再描画も要求します。\n- ネイティブでは全ウィンドウの書き込みを撮影完了順に 1 件ずつ処理します。遅い書き込みは後続の書き込みを遅らせます。同じ保存先への他の保存処理は、呼び出し側で直列化してください。\n- 撮影前にウィンドウを閉じた場合、描画ウィンドウなしで呼んだ場合、ネイティブで空のパスを渡した場合は、後から失敗を通知します。ヘッドレス実行には描画ウィンドウがありません。\n- Web ではキャンバスを撮影し、PNG または JPEG のダウンロードとして送信します。成功の意味は、`ScreenshotSaveEventArgs::result` を参照してください。\n- 完了通知のタイミング、アプリの実行期間、リスナーの保持については、`onScreenshotSave` を参照してください。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して何もしません（`events` を参照）。\n\nウィンドウの読み戻しのアルファ精度と、正確なアルファ値に Fbo を使う方法は `grabScreen` を参照してください。\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
                     "details_ko": "- 해석한 Window에 비동기 capture를 예약하고 프레임을 요청합니다. 각 Window는 자신의 capture queue만 처리합니다.\n- 메인 스레드에서 `saveScreenshotAsync(path)`를 호출하면 요청한 창이 다음에 화면을 표시할 때 캡처합니다. 반환형은 `void`이며 결과는 `onScreenshotSave()`로 받습니다.\n- 저장 대상은 요청 시 확정됩니다. 경로와 확장자 규칙은 `ScreenshotSaveEventArgs::path`를 참조하세요.\n- 네이티브에서는 워커가 인코딩과 쓰기를 수행하지만 GPU 읽기는 메인 스레드에서 수행하므로 캡처하는 프레임이 지연될 수 있습니다.\n- 숨겨진 보조 창은 자신의 다음 화면 표시를 기다리며 다른 창의 캡처를 막지 않습니다. 메인 창에 대한 요청은 다시 그리기도 요청합니다.\n- 네이티브에서는 모든 창의 쓰기를 캡처 완료 순서대로 한 건씩 처리합니다. 느린 쓰기는 이후 쓰기를 지연시킵니다. 같은 대상에 대한 다른 저장 작업은 호출자가 직렬화해야 합니다.\n- 캡처 전에 창을 닫거나, 렌더 창 없이 호출하거나, 네이티브에서 빈 경로를 전달하면 나중에 실패를 통지합니다. 헤드리스 실행에는 렌더 창이 없습니다.\n- Web에서는 캔버스를 캡처하여 PNG 또는 JPEG 다운로드로 제출합니다. 성공의 의미는 `ScreenshotSaveEventArgs::result`를 참조하세요.\n- 완료 통지 시점, 앱 실행 기간과 리스너 유지는 `onScreenshotSave`를 참조하세요.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 아무 동작도 하지 않습니다(`events` 참조).\n\n윈도우 읽기의 알파 정밀도와 정확한 알파 값을 위해 Fbo를 사용하는 방법은 `grabScreen`을 참조합니다.\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
                     "snippet": "void tcApp::setup() {\n    saveScreenshotAsync(\"screenshot.png\");\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "scopedViewport",
+                    "params": "rect",
+                    "params_typed": "const Rect & rect",
+                    "return_type": "ViewportScope",
+                    "desc": "Draws in a small screen and restores the previous viewport and camera on scope exit.",
+                    "keywords": [],
+                    "desc_ja": "小さな画面に描画し、スコープ終了時に元の viewport とカメラを復元します。",
+                    "desc_ko": "작은 화면에 그리며 범위가 끝나면 이전 viewport와 카메라를 복원합니다.",
+                    "related": [
+                        "scopedViewport",
+                        "getViewportWidth",
+                        "getWidth"
+                    ],
+                    "details": "Without an argument, scopedViewport() only saves state and restores it on scope exit. Use setViewport or setViewportNormalized inside the scope to change the viewport.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- A viewport is a small screen: `(0, 0)` is its top-left. Nested viewport rectangles and scissor rectangles use its coordinates. EasyCam uses its aspect ratio; mouse picking and camera control account for its origin and reject points outside it. An Fbo starts its own full-size viewport and restores the parent on exit.\n- Window coordinates are logical points, converted to framebuffer pixels once. In pixelPerfect mode and inside an Fbo they are pixels. Integer getters truncate fractional extents; camera calculations retain them.\n- In App code, `getWidth()` is the App Node width; `getViewportWidth()` is the width of the place being drawn to.\n- Keep the scope guard alive and balance pushes on the same target. Invalid rectangles (non-finite coordinates or non-positive sizes) warn and leave state unchanged. Empty pops warn without changing state; unclosed pushes warn and are discarded at frame start or Fbo end. Prefer a scoped guard:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ja": "引数なしの scopedViewport() は状態を保存し、スコープ終了時に復元します。範囲内で setViewport または setViewportNormalized を使って描画範囲を変更できます。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- viewport は小さな画面です。`(0, 0)` はその左上です。入れ子の viewport と scissor の矩形は、その座標で指定します。EasyCam はその縦横比を使います。マウスのピッキングとカメラ操作は原点を考慮し、範囲外を受け付けません。Fbo は自身の全サイズの viewport で始まり、終了時に親を復元します。\n- ウィンドウでは論理座標を使い、フレームバッファのピクセルに一度だけ変換します。pixelPerfect モードと Fbo 内ではピクセルを使います。整数の取得関数は小数部を切り捨てますが、カメラ計算では保持します。\n- App のコードの `getWidth()` は App の Node の幅です。`getViewportWidth()` は描画する場所の幅です。\n- ガードを保持し、同じ描画先で push と pop を対応させてください。非有限の座標や正でないサイズは警告して無視します。空の pop も警告して状態を保持します。閉じていない push はフレーム開始時や Fbo 終了時に警告して破棄します。スコープのガードを使ってください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ko": "인자 없는 scopedViewport()는 상태를 저장하고 범위 종료 시 복원합니다. 범위 안에서 setViewport 또는 setViewportNormalized로 viewport를 변경할 수 있습니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- viewport는 작은 화면입니다. `(0, 0)`은 왼쪽 위입니다. 중첩 viewport와 scissor 사각형은 해당 좌표로 지정합니다. EasyCam은 해당 종횡비를 사용합니다. 마우스 피킹과 카메라 조작은 원점을 반영하고 범위 밖을 거부합니다. Fbo는 자체 전체 크기의 viewport로 시작하고 종료 시 부모를 복원합니다.\n- 창에서는 논리 좌표를 사용하고 프레임버퍼 픽셀로 한 번 변환합니다. pixelPerfect 모드와 Fbo 안에서는 픽셀을 사용합니다. 정수 조회 함수는 소수 부분을 버리지만 카메라 계산은 유지합니다.\n- App 코드의 `getWidth()`는 App Node의 너비입니다. `getViewportWidth()`는 그리는 공간의 너비입니다.\n- 가드를 유지하고 같은 대상에서 push와 pop을 대응시킵니다. 유한하지 않은 좌표나 양수가 아닌 크기는 경고하고 무시합니다. 빈 pop도 경고하고 상태를 유지합니다. 닫지 않은 push는 프레임 시작이나 Fbo 종료 시 경고하고 버립니다. 범위 가드를 사용합니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, getWidth() / 2, getHeight()));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "scopedViewport",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "ViewportScope",
+                    "desc": "Draws in a small screen and restores the previous viewport and camera on scope exit.",
+                    "keywords": [],
+                    "desc_ja": "小さな画面に描画し、スコープ終了時に元の viewport とカメラを復元します。",
+                    "desc_ko": "작은 화면에 그리며 범위가 끝나면 이전 viewport와 카메라를 복원합니다.",
+                    "related": [
+                        "scopedViewport",
+                        "getViewportWidth",
+                        "getWidth"
+                    ],
+                    "details": "Without an argument, scopedViewport() only saves state and restores it on scope exit. Use setViewport or setViewportNormalized inside the scope to change the viewport.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- A viewport is a small screen: `(0, 0)` is its top-left. Nested viewport rectangles and scissor rectangles use its coordinates. EasyCam uses its aspect ratio; mouse picking and camera control account for its origin and reject points outside it. An Fbo starts its own full-size viewport and restores the parent on exit.\n- Window coordinates are logical points, converted to framebuffer pixels once. In pixelPerfect mode and inside an Fbo they are pixels. Integer getters truncate fractional extents; camera calculations retain them.\n- In App code, `getWidth()` is the App Node width; `getViewportWidth()` is the width of the place being drawn to.\n- Keep the scope guard alive and balance pushes on the same target. Invalid rectangles (non-finite coordinates or non-positive sizes) warn and leave state unchanged. Empty pops warn without changing state; unclosed pushes warn and are discarded at frame start or Fbo end. Prefer a scoped guard:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ja": "引数なしの scopedViewport() は状態を保存し、スコープ終了時に復元します。範囲内で setViewport または setViewportNormalized を使って描画範囲を変更できます。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- viewport は小さな画面です。`(0, 0)` はその左上です。入れ子の viewport と scissor の矩形は、その座標で指定します。EasyCam はその縦横比を使います。マウスのピッキングとカメラ操作は原点を考慮し、範囲外を受け付けません。Fbo は自身の全サイズの viewport で始まり、終了時に親を復元します。\n- ウィンドウでは論理座標を使い、フレームバッファのピクセルに一度だけ変換します。pixelPerfect モードと Fbo 内ではピクセルを使います。整数の取得関数は小数部を切り捨てますが、カメラ計算では保持します。\n- App のコードの `getWidth()` は App の Node の幅です。`getViewportWidth()` は描画する場所の幅です。\n- ガードを保持し、同じ描画先で push と pop を対応させてください。非有限の座標や正でないサイズは警告して無視します。空の pop も警告して状態を保持します。閉じていない push はフレーム開始時や Fbo 終了時に警告して破棄します。スコープのガードを使ってください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "details_ko": "인자 없는 scopedViewport()는 상태를 저장하고 범위 종료 시 복원합니다. 범위 안에서 setViewport 또는 setViewportNormalized로 viewport를 변경할 수 있습니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```\n\n- viewport는 작은 화면입니다. `(0, 0)`은 왼쪽 위입니다. 중첩 viewport와 scissor 사각형은 해당 좌표로 지정합니다. EasyCam은 해당 종횡비를 사용합니다. 마우스 피킹과 카메라 조작은 원점을 반영하고 범위 밖을 거부합니다. Fbo는 자체 전체 크기의 viewport로 시작하고 종료 시 부모를 복원합니다.\n- 창에서는 논리 좌표를 사용하고 프레임버퍼 픽셀로 한 번 변환합니다. pixelPerfect 모드와 Fbo 안에서는 픽셀을 사용합니다. 정수 조회 함수는 소수 부분을 버리지만 카메라 계산은 유지합니다.\n- App 코드의 `getWidth()`는 App Node의 너비입니다. `getViewportWidth()`는 그리는 공간의 너비입니다.\n- 가드를 유지하고 같은 대상에서 push와 pop을 대응시킵니다. 유한하지 않은 좌표나 양수가 아닌 크기는 경고하고 무시합니다. 빈 pop도 경고하고 상태를 유지합니다. 닫지 않은 push는 프레임 시작이나 Fbo 종료 시 경고하고 버립니다. 범위 가드를 사용합니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, getWidth() / 2, getHeight()));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "scopedViewportNormalized",
+                    "params": "rect",
+                    "params_typed": "const Rect & rect",
+                    "return_type": "ViewportScope",
+                    "desc": "Enters a viewport in 0–1 units of the current viewport and restores it on scope exit.",
+                    "keywords": [],
+                    "desc_ja": "現在の viewport の 0〜1 の単位で新しい viewport に入り、スコープ終了時に復元します。",
+                    "desc_ko": "현재 viewport의 0–1 단위로 새 viewport에 진입하고 범위 종료 시 복원합니다.",
+                    "related": [
+                        "setViewport",
+                        "resetViewport",
+                        "pushViewport",
+                        "scopedViewport"
+                    ],
+                    "details": "Consecutive set calls use the same base and do not nest. Without a push, the base is the full target; set state expires silently at the next frame start or Fbo::end(). Every set and reset installs the default screen projection and updates EasyCam aspect and picking origin. Invalid rectangles (non-finite or non-positive size) warn and leave all state unchanged. Normalized units use the same base; Rect(0.5f, 0, 0.5f, 1) selects its right half. A pushed rectangle uses the current viewport as its base. Keep scoped guards alive and balance manual pushes:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ja": "連続した set は同じ基準を使い、入れ子になりません。push がなければ描画先全体が基準です。set の状態は次のフレーム開始時または Fbo::end() で警告なく解除されます。set と reset はデフォルトの画面投影を設定し、EasyCam の縦横比とピッキング原点を更新します。非有限の値や正でないサイズは警告して状態を保持します。Normalized も同じ基準を使い、Rect(0.5f, 0, 0.5f, 1) は右半分です。push の矩形は現在の viewport を基準にします。ガードを保持し、手動の push と pop を対応させてください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ko": "연속 set은 같은 기준을 사용하며 중첩되지 않습니다. push가 없으면 전체 대상이 기준입니다. set 상태는 다음 프레임 시작 또는 Fbo::end()에서 경고 없이 해제됩니다. set과 reset은 기본 화면 투영을 설정하고 EasyCam 종횡비와 피킹 원점을 갱신합니다. 유한하지 않은 값이나 양수가 아닌 크기는 경고하고 상태를 유지합니다. Normalized도 같은 기준을 사용하며 Rect(0.5f, 0, 0.5f, 1)은 오른쪽 절반입니다. push 사각형은 현재 viewport를 기준으로 합니다. 가드를 유지하고 수동 push와 pop을 대응시킵니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    auto viewport = scopedViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -20175,6 +20830,86 @@ const TrussCAPI = {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
+                    ]
+                },
+                {
+                    "name": "setViewport",
+                    "params": "rect",
+                    "params_typed": "const Rect & rect",
+                    "return_type": "void",
+                    "desc": "Changes the viewport relative to the last saved viewport, without pushing.",
+                    "keywords": [],
+                    "desc_ja": "最後の push で保存した viewport を基準に、push せず描画範囲を変更します。",
+                    "desc_ko": "마지막 push로 저장한 viewport를 기준으로 push 없이 그리기 영역을 변경합니다.",
+                    "related": [
+                        "setViewport",
+                        "resetViewport",
+                        "pushViewport",
+                        "scopedViewport"
+                    ],
+                    "details": "Consecutive set calls use the same base and do not nest. Without a push, the base is the full target; set state expires silently at the next frame start or Fbo::end(). Every set and reset installs the default screen projection and updates EasyCam aspect and picking origin. Invalid rectangles (non-finite or non-positive size) warn and leave all state unchanged. Normalized units use the same base; Rect(0.5f, 0, 0.5f, 1) selects its right half. A pushed rectangle uses the current viewport as its base. Keep scoped guards alive and balance manual pushes:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ja": "連続した set は同じ基準を使い、入れ子になりません。push がなければ描画先全体が基準です。set の状態は次のフレーム開始時または Fbo::end() で警告なく解除されます。set と reset はデフォルトの画面投影を設定し、EasyCam の縦横比とピッキング原点を更新します。非有限の値や正でないサイズは警告して状態を保持します。Normalized も同じ基準を使い、Rect(0.5f, 0, 0.5f, 1) は右半分です。push の矩形は現在の viewport を基準にします。ガードを保持し、手動の push と pop を対応させてください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ko": "연속 set은 같은 기준을 사용하며 중첩되지 않습니다. push가 없으면 전체 대상이 기준입니다. set 상태는 다음 프레임 시작 또는 Fbo::end()에서 경고 없이 해제됩니다. set과 reset은 기본 화면 투영을 설정하고 EasyCam 종횡비와 피킹 원점을 갱신합니다. 유한하지 않은 값이나 양수가 아닌 크기는 경고하고 상태를 유지합니다. Normalized도 같은 기준을 사용하며 Rect(0.5f, 0, 0.5f, 1)은 오른쪽 절반입니다. push 사각형은 현재 viewport를 기준으로 합니다. 가드를 유지하고 수동 push와 pop을 대응시킵니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    setViewport(Rect(0, 0, 100, 100));\n    setViewport(Rect(100, 0, 100, 100));\n    resetViewport();\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "setViewportNormalized",
+                    "params": "rect",
+                    "params_typed": "const Rect & rect",
+                    "return_type": "void",
+                    "desc": "Changes the viewport using 0–1 units of the last saved viewport.",
+                    "keywords": [],
+                    "desc_ja": "最後の push で保存した viewport を基準に、0〜1 の単位で描画範囲を変更します。",
+                    "desc_ko": "마지막 push로 저장한 viewport를 기준으로 0–1 단위로 그리기 영역을 변경합니다.",
+                    "related": [
+                        "setViewport",
+                        "resetViewport",
+                        "pushViewport",
+                        "scopedViewport"
+                    ],
+                    "details": "Consecutive set calls use the same base and do not nest. Without a push, the base is the full target; set state expires silently at the next frame start or Fbo::end(). Every set and reset installs the default screen projection and updates EasyCam aspect and picking origin. Invalid rectangles (non-finite or non-positive size) warn and leave all state unchanged. Normalized units use the same base; Rect(0.5f, 0, 0.5f, 1) selects its right half. A pushed rectangle uses the current viewport as its base. Keep scoped guards alive and balance manual pushes:\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ja": "連続した set は同じ基準を使い、入れ子になりません。push がなければ描画先全体が基準です。set の状態は次のフレーム開始時または Fbo::end() で警告なく解除されます。set と reset はデフォルトの画面投影を設定し、EasyCam の縦横比とピッキング原点を更新します。非有限の値や正でないサイズは警告して状態を保持します。Normalized も同じ基準を使い、Rect(0.5f, 0, 0.5f, 1) は右半分です。push の矩形は現在の viewport を基準にします。ガードを保持し、手動の push と pop を対応させてください。\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "details_ko": "연속 set은 같은 기준을 사용하며 중첩되지 않습니다. push가 없으면 전체 대상이 기준입니다. set 상태는 다음 프레임 시작 또는 Fbo::end()에서 경고 없이 해제됩니다. set과 reset은 기본 화면 투영을 설정하고 EasyCam 종횡비와 피킹 원점을 갱신합니다. 유한하지 않은 값이나 양수가 아닌 크기는 경고하고 상태를 유지합니다. Normalized도 같은 기준을 사용하며 Rect(0.5f, 0, 0.5f, 1)은 오른쪽 절반입니다. push 사각형은 현재 viewport를 기준으로 합니다. 가드를 유지하고 수동 push와 pop을 대응시킵니다.\n```cpp\nvoid tcApp::draw() {\n    auto viewport = scopedViewport();\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    pushViewport();\n    setViewportNormalized(Rect(0, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n    setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    drawRect(0, 0, getViewportWidth(), getViewportHeight());\n    popViewport();\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "setWindowAppearance",
+                    "params": "appearance",
+                    "params_typed": "Appearance appearance",
+                    "return_type": "void",
+                    "desc": "Sets native chrome appearance for the App token's window or the sole open window.",
+                    "keywords": [],
+                    "desc_ja": "App トークンのウィンドウ、または唯一開いているウィンドウの外観を設定します。",
+                    "desc_ko": "App 토큰의 윈도우 또는 유일하게 열린 윈도우의 네이티브 외관을 설정합니다.",
+                    "related": [
+                        "Window::setAppearance",
+                        "setWindowTitle"
+                    ],
+                    "details": "- Windows and X11 title bars now follow the OS dark mode by default, even without a call. To keep the old light look, request Light in setup():\n\n```cpp\nvoid tcApp::setup() {\n    setWindowAppearance(Appearance::Light);\n}\n```\n\n- In App code this targets the App token's window. Outside App code it requires exactly one open window; otherwise it logs an error and does nothing. Auto follows the system; Light and Dark request a fixed appearance. On X11, window managers such as GNOME (mutter) may ignore the request. Wayland, Web, iOS, and Android only store it. This does not change the system appearance or send appearanceChanged.",
+                    "details_ja": "- Windows と X11 のタイトルバーは、呼び出しがなくても既定で OS のダークモードに追従するようになりました。以前のライトの外観を保つには、setup() で Light を指定します。\n\n```cpp\nvoid tcApp::setup() {\n    setWindowAppearance(Appearance::Light);\n}\n```\n\n- App 内では App トークンのウィンドウを対象にします。App 外では開いているウィンドウが 1 個の場合だけ動作し、それ以外はエラーを記録して何もしません。Auto はシステムに追従し、Light と Dark は外観を固定する指定です。X11 では GNOME（mutter）などのウィンドウマネージャーが指定を無視する場合があります。Wayland、Web、iOS、Android は指定値だけを保持します。システムの外観は変更せず、appearanceChanged も通知しません。",
+                    "details_ko": "- Windows와 X11의 제목 표시줄은 호출하지 않아도 이제 기본적으로 OS 다크 모드를 따릅니다. 이전의 밝은 외관을 유지하려면 setup()에서 Light를 지정합니다.\n\n```cpp\nvoid tcApp::setup() {\n    setWindowAppearance(Appearance::Light);\n}\n```\n\n- App 코드에서는 App 토큰의 창을 대상으로 합니다. App 밖에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 아무 동작도 하지 않습니다. Auto는 시스템을 따르며 Light와 Dark는 고정된 외관을 요청합니다. X11에서는 GNOME(mutter) 등의 창 관리자가 요청을 무시할 수 있습니다. Wayland, Web, iOS, Android에서는 요청값만 보관합니다. 시스템 외관을 변경하거나 appearanceChanged를 보내지 않습니다.",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
                     ]
                 },
                 {
@@ -24792,6 +25527,29 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "AppearanceEventArgs",
+            "desc": "Carries the resolved process appearance after a system change.",
+            "keywords": [],
+            "desc_ja": "システム変更後のプロセスの外観を伝えます。",
+            "desc_ko": "시스템 변경 후 결정된 프로세스 외관을 전달합니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "snippet": "// tcApp.h (inside class tcApp : public App)\nEventListener appearanceListener;\nColor backgroundColor;\nColor foregroundColor;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    bool dark = getSystemAppearance() == Appearance::Dark;\n    backgroundColor = dark ? Color(0.1f) : Color(0.95f);\n    foregroundColor = dark ? Color(0.95f) : Color(0.1f);\n    appearanceListener = runtime().events().appearanceChanged.listen([this](AppearanceEventArgs& e) {\n        bool dark = e.appearance == Appearance::Dark;\n        backgroundColor = dark ? Color(0.1f) : Color(0.95f);\n        foregroundColor = dark ? Color(0.95f) : Color(0.1f);\n    });\n}\n",
+            "properties": [
+                {
+                    "name": "appearance",
+                    "type": "Appearance",
+                    "desc": "The new system appearance: Light or Dark, never Auto.",
+                    "desc_ja": "新しいシステムの外観です。Light または Dark で、Auto にはなりません。",
+                    "desc_ko": "새 시스템 외관이며 Light 또는 Dark이고 Auto가 되지 않습니다."
+                }
+            ]
+        },
+        {
             "name": "AudioDeviceChangedArgs",
             "desc": "Carries information about the audio device opened by the engine.",
             "keywords": [
@@ -26180,7 +26938,7 @@ const TrussCAPI = {
         },
         {
             "name": "BuildInfo",
-            "desc": "Provides build configuration timestamps.",
+            "desc": "Provides timestamps from the latest build.",
             "keywords": [
                 "build date",
                 "version",
@@ -26188,8 +26946,8 @@ const TrussCAPI = {
                 "compile time",
                 "metadata"
             ],
-            "desc_ja": "ビルド設定時の日時情報を提供する。",
-            "desc_ko": "빌드 구성 시점의 날짜와 시간 정보를 제공한다.",
+            "desc_ja": "最後のビルドの日時情報を提供する。",
+            "desc_ko": "마지막 빌드의 날짜와 시간 정보를 제공한다.",
             "examples": [
                 {
                     "name": "platformInfoExample",
@@ -26203,9 +26961,9 @@ const TrussCAPI = {
             "related": [
                 "Platform"
             ],
-            "details": "- Static constexpr accessors read values injected as compile definitions by `trussc_app()` when CMake configures the project. Reconfiguring CMake refreshes them.\n- `date()`, `time()`, and `dateTime()` return strings in `YYYY-MM-DD`, `HH:MM:SS`, and `YYYY-MM-DD HH:MM:SS` form. These and the numeric calendar accessors use the configuring machine’s local time; `timestamp()` returns UTC Unix seconds as `int64_t`.\n- Without the injected definitions, string accessors return `\"unknown\"` and numeric accessors return 0.",
-            "details_ja": "- 静的な constexpr アクセサーは、CMake の構成時に `trussc_app()` がコンパイル定義として渡した値を返します。CMake を再構成すると更新されます。\n- `date()`、`time()`、`dateTime()` は、それぞれ `YYYY-MM-DD`、`HH:MM:SS`、`YYYY-MM-DD HH:MM:SS` 形式の文字列を返します。これらと年月日時分秒の数値アクセサーは構成を実行したマシンのローカル時刻を使い、`timestamp()` は UTC の Unix 秒を `int64_t` で返します。\n- コンパイル定義が渡されていない場合、文字列アクセサーは `\"unknown\"`、数値アクセサーは 0 を返します。",
-            "details_ko": "- 정적 constexpr 접근자는 CMake 구성 시 `trussc_app()`이 컴파일 정의로 전달한 값을 반환합니다. CMake를 다시 구성하면 갱신됩니다.\n- `date()`, `time()`, `dateTime()`은 각각 `YYYY-MM-DD`, `HH:MM:SS`, `YYYY-MM-DD HH:MM:SS` 형식의 문자열을 반환합니다. 이 값들과 연월일시분초 숫자 접근자는 구성을 실행한 컴퓨터의 현지 시간을 사용하며, `timestamp()`는 UTC Unix 초를 `int64_t`로 반환합니다.\n- 컴파일 정의가 전달되지 않으면 문자열 접근자는 `\"unknown\"`, 숫자 접근자는 0을 반환합니다.",
+            "details": "- `BuildInfo` tells when the app was last built. `trussc_app()` records the time at the start of every build, including builds without source changes.\n- `date()`, `time()` and `dateTime()` return strings in `YYYY-MM-DD`, `HH:MM:SS` and `YYYY-MM-DD HH:MM:SS` form. They and the numeric accessors (`year()` to `second()`) use the build machine's local time. `timestamp()` returns UTC Unix seconds as `int64_t`.\n- Without `trussc_app()`, the string accessors return `\"unknown\"` and the numeric ones return 0. There is no public setter for build information.\n- The accessors are runtime functions, so they cannot be used in constant expressions. Call them at runtime:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::dateTime();\n}\n```",
+            "details_ja": "- `BuildInfo` は、アプリを最後にビルドした日時を返します。`trussc_app()` がビルドを始めるたびに時刻を記録します。ソースを変更していないビルドでも記録します。\n- `date()`、`time()`、`dateTime()` は、それぞれ `YYYY-MM-DD`、`HH:MM:SS`、`YYYY-MM-DD HH:MM:SS` 形式の文字列を返します。これらと数値のアクセサー（`year()`〜`second()`）は、ビルドしたマシンのローカル時刻です。`timestamp()` は UTC の Unix 秒を `int64_t` で返します。\n- `trussc_app()` を使わない場合、文字列のアクセサーは `\"unknown\"`、数値のアクセサーは 0 を返します。ビルド情報を設定する公開 API はありません。\n- アクセサーは実行時の関数なので、定数式には使えません。実行時に呼んでください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::dateTime();\n}\n```",
+            "details_ko": "- `BuildInfo`는 앱을 마지막으로 빌드한 날짜와 시간을 반환합니다. `trussc_app()`이 빌드를 시작할 때마다 시간을 기록합니다. 소스를 변경하지 않은 빌드에서도 기록합니다.\n- `date()`, `time()`, `dateTime()`은 각각 `YYYY-MM-DD`, `HH:MM:SS`, `YYYY-MM-DD HH:MM:SS` 형식의 문자열을 반환합니다. 이 함수들과 숫자 접근자(`year()`~`second()`)는 빌드한 컴퓨터의 로컬 시간을 사용합니다. `timestamp()`는 UTC Unix 초를 `int64_t`로 반환합니다.\n- `trussc_app()`을 사용하지 않으면 문자열 접근자는 `\"unknown\"`, 숫자 접근자는 0을 반환합니다. 빌드 정보를 설정하는 공개 API는 없습니다.\n- 접근자는 런타임 함수이므로 상수 표현식에는 사용할 수 없습니다. 런타임에 호출하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::dateTime();\n}\n```",
             "static_methods": [
                 {
                     "name": "date",
@@ -26216,9 +26974,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the build date.",
-                    "details": "- Returns a `const char*` in `YYYY-MM-DD` format, or `\"unknown\"` if the corresponding build definition is absent.\n- See `BuildInfo::dateTime` for the time zone and when build information is refreshed.",
-                    "details_ja": "- `YYYY-MM-DD` 形式の `const char*` を返します。対応するビルド定義がない場合は `\"unknown\"` を返します。\n- タイムゾーンとビルド情報が更新されるタイミングは `BuildInfo::dateTime` を参照してください。",
-                    "details_ko": "- `YYYY-MM-DD` 형식의 `const char*`를 반환합니다. 해당 빌드 정의가 없으면 `\"unknown\"`을 반환합니다.\n- 시간대와 빌드 정보가 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.",
+                    "details": "- Returns a `const char*` in `YYYY-MM-DD` form, or `\"unknown\"` without `trussc_app()`.\n- See `BuildInfo::dateTime` for the time zone and when the value is refreshed.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::date();\n}\n```",
+                    "details_ja": "- `YYYY-MM-DD` 形式の `const char*` を返します。`trussc_app()` を使わない場合は `\"unknown\"` を返します。\n- タイムゾーンと、値が更新されるタイミングは `BuildInfo::dateTime` を参照してください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::date();\n}\n```",
+                    "details_ko": "- `YYYY-MM-DD` 형식의 `const char*`를 반환합니다. `trussc_app()`을 사용하지 않으면 `\"unknown\"`을 반환합니다.\n- 시간대와 값이 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::date();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26239,9 +26997,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the build date and time.",
-                    "details": "- Returns a `const char*` in `YYYY-MM-DD HH:MM:SS` format, or `\"unknown\"` if the corresponding build definition is absent.\n- All `BuildInfo` functions are `static constexpr` and return build definitions supplied by `trussc_app()` during CMake configuration. Reconfigure and rebuild to refresh them; they do not report the current runtime date or time.\n- Date and time components use the configuring machine's local time; `BuildInfo::timestamp()` instead returns Unix seconds relative to the UTC epoch.",
-                    "details_ja": "- `YYYY-MM-DD HH:MM:SS` 形式の `const char*` を返します。対応するビルド定義がない場合は `\"unknown\"` を返します。\n- `BuildInfo` の各関数は `static constexpr` で、CMake の構成時に `trussc_app()` が設定したビルド定義を返します。更新するには再構成して再ビルドしてください。実行中の現在日時を返すものではありません。\n- 日付と時刻の各成分は、構成を実行したマシンのローカル時刻です。`BuildInfo::timestamp()` は UTC のエポックを基準とする Unix 秒を返します。",
-                    "details_ko": "- `YYYY-MM-DD HH:MM:SS` 형식의 `const char*`를 반환합니다. 해당 빌드 정의가 없으면 `\"unknown\"`을 반환합니다.\n- 모든 `BuildInfo` 함수는 `static constexpr`이며 CMake 구성 시 `trussc_app()`이 설정한 빌드 정의를 반환합니다. 갱신하려면 다시 구성하고 빌드해야 합니다. 실행 중인 현재 날짜나 시간을 반환하지 않습니다.\n- 날짜와 시간의 각 성분은 구성을 실행한 컴퓨터의 로컬 시간입니다. `BuildInfo::timestamp()`는 UTC 에포크를 기준으로 한 Unix 초를 반환합니다.",
+                    "details": "- Returns a `const char*` in `YYYY-MM-DD HH:MM:SS` form, or `\"unknown\"` without `trussc_app()`.\n- The value is refreshed on every build of the app, including builds without source changes.\n- The date and time use the build machine's local time. `BuildInfo::timestamp()` returns UTC Unix seconds instead.\n- All `BuildInfo` functions are runtime functions, so they cannot be used in constant expressions. Call them at runtime:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::dateTime();\n}\n```",
+                    "details_ja": "- `YYYY-MM-DD HH:MM:SS` 形式の `const char*` を返します。`trussc_app()` を使わない場合は `\"unknown\"` を返します。\n- 値はアプリをビルドするたびに更新されます。ソースを変更していないビルドでも更新されます。\n- 日付と時刻は、ビルドしたマシンのローカル時刻です。`BuildInfo::timestamp()` は UTC の Unix 秒を返します。\n- `BuildInfo` の関数はどれも実行時の関数なので、定数式には使えません。実行時に呼んでください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::dateTime();\n}\n```",
+                    "details_ko": "- `YYYY-MM-DD HH:MM:SS` 형식의 `const char*`를 반환합니다. `trussc_app()`을 사용하지 않으면 `\"unknown\"`을 반환합니다.\n- 값은 앱을 빌드할 때마다 갱신됩니다. 소스를 변경하지 않은 빌드에서도 갱신됩니다.\n- 날짜와 시간은 빌드한 컴퓨터의 로컬 시간입니다. `BuildInfo::timestamp()`는 UTC Unix 초를 반환합니다.\n- 모든 `BuildInfo` 함수는 런타임 함수이므로 상수 표현식에는 사용할 수 없습니다. 런타임에 호출하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::dateTime();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26261,10 +27019,10 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the day of the month when the build was configured.",
-                    "details": "- Returns an `int` from 1 to 31, or 0 if the corresponding build definition is absent.\n- See `BuildInfo::dateTime` for the time zone and when build information is refreshed.",
-                    "details_ja": "- 1〜31 の `int` を返します。対応するビルド定義がない場合は 0 を返します。\n- タイムゾーンとビルド情報が更新されるタイミングは `BuildInfo::dateTime` を参照してください。",
-                    "details_ko": "- 1~31의 `int`를 반환합니다. 해당 빌드 정의가 없으면 0을 반환합니다.\n- 시간대와 빌드 정보가 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.",
+                    "desc": "Returns the day of the month when the app was built.",
+                    "details": "- Returns an `int` from 1 to 31, or 0 without `trussc_app()`.\n- See `BuildInfo::dateTime` for the time zone and when the value is refreshed.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::day();\n}\n```",
+                    "details_ja": "- 1〜31 の `int` を返します。`trussc_app()` を使わない場合は 0 を返します。\n- タイムゾーンと、値が更新されるタイミングは `BuildInfo::dateTime` を参照してください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::day();\n}\n```",
+                    "details_ko": "- 1~31의 `int`를 반환합니다. `trussc_app()`을 사용하지 않으면 0을 반환합니다.\n- 시간대와 값이 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::day();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26284,10 +27042,10 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the hour when the build was configured.",
-                    "details": "- Returns an `int` from 0 to 23, or 0 if the corresponding build definition is absent.\n- See `BuildInfo::dateTime` for the time zone and when build information is refreshed.",
-                    "details_ja": "- 0〜23 の `int` を返します。対応するビルド定義がない場合は 0 を返します。\n- タイムゾーンとビルド情報が更新されるタイミングは `BuildInfo::dateTime` を参照してください。",
-                    "details_ko": "- 0~23의 `int`를 반환합니다. 해당 빌드 정의가 없으면 0을 반환합니다.\n- 시간대와 빌드 정보가 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.",
+                    "desc": "Returns the hour when the app was built.",
+                    "details": "- Returns an `int` from 0 to 23, or 0 without `trussc_app()`.\n- See `BuildInfo::dateTime` for the time zone and when the value is refreshed.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::hour();\n}\n```",
+                    "details_ja": "- 0〜23 の `int` を返します。`trussc_app()` を使わない場合は 0 を返します。\n- タイムゾーンと、値が更新されるタイミングは `BuildInfo::dateTime` を参照してください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::hour();\n}\n```",
+                    "details_ko": "- 0~23의 `int`를 반환합니다. `trussc_app()`을 사용하지 않으면 0을 반환합니다.\n- 시간대와 값이 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::hour();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26307,10 +27065,10 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the minute when the build was configured.",
-                    "details": "- Returns an `int` from 0 to 59, or 0 if the corresponding build definition is absent.\n- See `BuildInfo::dateTime` for the time zone and when build information is refreshed.",
-                    "details_ja": "- 0〜59 の `int` を返します。対応するビルド定義がない場合は 0 を返します。\n- タイムゾーンとビルド情報が更新されるタイミングは `BuildInfo::dateTime` を参照してください。",
-                    "details_ko": "- 0~59의 `int`를 반환합니다. 해당 빌드 정의가 없으면 0을 반환합니다.\n- 시간대와 빌드 정보가 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.",
+                    "desc": "Returns the minute when the app was built.",
+                    "details": "- Returns an `int` from 0 to 59, or 0 without `trussc_app()`.\n- See `BuildInfo::dateTime` for the time zone and when the value is refreshed.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::minute();\n}\n```",
+                    "details_ja": "- 0〜59 の `int` を返します。`trussc_app()` を使わない場合は 0 を返します。\n- タイムゾーンと、値が更新されるタイミングは `BuildInfo::dateTime` を参照してください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::minute();\n}\n```",
+                    "details_ko": "- 0~59의 `int`를 반환합니다. `trussc_app()`을 사용하지 않으면 0을 반환합니다.\n- 시간대와 값이 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::minute();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26330,10 +27088,10 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the month when the build was configured.",
-                    "details": "- Returns an `int` from 1 to 12, or 0 if the corresponding build definition is absent.\n- See `BuildInfo::dateTime` for the time zone and when build information is refreshed.",
-                    "details_ja": "- 1〜12 の `int` を返します。対応するビルド定義がない場合は 0 を返します。\n- タイムゾーンとビルド情報が更新されるタイミングは `BuildInfo::dateTime` を参照してください。",
-                    "details_ko": "- 1~12의 `int`를 반환합니다. 해당 빌드 정의가 없으면 0을 반환합니다.\n- 시간대와 빌드 정보가 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.",
+                    "desc": "Returns the month when the app was built.",
+                    "details": "- Returns an `int` from 1 to 12, or 0 without `trussc_app()`.\n- See `BuildInfo::dateTime` for the time zone and when the value is refreshed.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::month();\n}\n```",
+                    "details_ja": "- 1〜12 の `int` を返します。`trussc_app()` を使わない場合は 0 を返します。\n- タイムゾーンと、値が更新されるタイミングは `BuildInfo::dateTime` を参照してください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::month();\n}\n```",
+                    "details_ko": "- 1~12의 `int`를 반환합니다. `trussc_app()`을 사용하지 않으면 0을 반환합니다.\n- 시간대와 값이 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::month();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26352,10 +27110,10 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the second when the build was configured.",
-                    "details": "- Returns an `int` from 0 to 59, or 0 if the corresponding build definition is absent.\n- See `BuildInfo::dateTime` for the time zone and when build information is refreshed.",
-                    "details_ja": "- 0〜59 の `int` を返します。対応するビルド定義がない場合は 0 を返します。\n- タイムゾーンとビルド情報が更新されるタイミングは `BuildInfo::dateTime` を参照してください。",
-                    "details_ko": "- 0~59의 `int`를 반환합니다. 해당 빌드 정의가 없으면 0을 반환합니다.\n- 시간대와 빌드 정보가 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.",
+                    "desc": "Returns the second when the app was built.",
+                    "details": "- Returns an `int` from 0 to 59, or 0 without `trussc_app()`.\n- See `BuildInfo::dateTime` for the time zone and when the value is refreshed.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::second();\n}\n```",
+                    "details_ja": "- 0〜59 の `int` を返します。`trussc_app()` を使わない場合は 0 を返します。\n- タイムゾーンと、値が更新されるタイミングは `BuildInfo::dateTime` を参照してください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::second();\n}\n```",
+                    "details_ko": "- 0~59의 `int`를 반환합니다. `trussc_app()`을 사용하지 않으면 0을 반환합니다.\n- 시간대와 값이 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::second();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26376,9 +27134,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the build time.",
-                    "details": "- Returns a `const char*` in `HH:MM:SS` format using a 24-hour clock, or `\"unknown\"` if the corresponding build definition is absent.\n- See `BuildInfo::dateTime` for the time zone and when build information is refreshed.",
-                    "details_ja": "- 24 時間表記の `HH:MM:SS` 形式の `const char*` を返します。対応するビルド定義がない場合は `\"unknown\"` を返します。\n- タイムゾーンとビルド情報が更新されるタイミングは `BuildInfo::dateTime` を参照してください。",
-                    "details_ko": "- 24시간제의 `HH:MM:SS` 형식으로 된 `const char*`를 반환합니다. 해당 빌드 정의가 없으면 `\"unknown\"`을 반환합니다.\n- 시간대와 빌드 정보가 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.",
+                    "details": "- Returns a `const char*` in 24-hour `HH:MM:SS` form, or `\"unknown\"` without `trussc_app()`.\n- See `BuildInfo::dateTime` for the time zone and when the value is refreshed.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::time();\n}\n```",
+                    "details_ja": "- 24 時間表記で `HH:MM:SS` 形式の `const char*` を返します。`trussc_app()` を使わない場合は `\"unknown\"` を返します。\n- タイムゾーンと、値が更新されるタイミングは `BuildInfo::dateTime` を参照してください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::time();\n}\n```",
+                    "details_ko": "- 24시간제 `HH:MM:SS` 형식의 `const char*`를 반환합니다. `trussc_app()`을 사용하지 않으면 `\"unknown\"`을 반환합니다.\n- 시간대와 값이 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::time();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26400,9 +27158,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the build timestamp.",
-                    "details": "- Returns an `int64_t` containing seconds since 1970-01-01 00:00:00 UTC, or 0 if the corresponding build definition is absent.\n- See `BuildInfo::dateTime` for when build information is refreshed and how it differs from the local date and time fields.",
-                    "details_ja": "- 1970-01-01 00:00:00 UTC からの秒数を `int64_t` で返します。対応するビルド定義がない場合は 0 を返します。\n- ビルド情報が更新されるタイミングとローカル日時の各項目との違いは `BuildInfo::dateTime` を参照してください。",
-                    "details_ko": "- 1970-01-01 00:00:00 UTC부터의 초를 `int64_t`로 반환합니다. 해당 빌드 정의가 없으면 0을 반환합니다.\n- 빌드 정보가 갱신되는 시점과 로컬 날짜 및 시간 항목과의 차이는 `BuildInfo::dateTime`을 참조하세요.",
+                    "details": "- Returns the seconds since 1970-01-01 00:00:00 UTC as `int64_t`, or 0 without `trussc_app()`.\n- See `BuildInfo::dateTime` for when the value is refreshed and how it differs from the local date and time.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::timestamp();\n}\n```",
+                    "details_ja": "- 1970-01-01 00:00:00 UTC からの秒数を `int64_t` で返します。`trussc_app()` を使わない場合は 0 を返します。\n- 値が更新されるタイミングと、ローカルの日付・時刻との違いは `BuildInfo::dateTime` を参照してください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::timestamp();\n}\n```",
+                    "details_ko": "- 1970-01-01 00:00:00 UTC부터의 초를 `int64_t`로 반환합니다. `trussc_app()`을 사용하지 않으면 0을 반환합니다.\n- 값이 갱신되는 시점과 로컬 날짜 및 시간과의 차이는 `BuildInfo::dateTime`을 참조하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::timestamp();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26423,10 +27181,10 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns the year when the build was configured.",
-                    "details": "- Returns the year as an `int`, such as 2026, or 0 if the corresponding build definition is absent.\n- See `BuildInfo::dateTime` for the time zone and when build information is refreshed.",
-                    "details_ja": "- 2026 のような年を `int` で返します。対応するビルド定義がない場合は 0 を返します。\n- タイムゾーンとビルド情報が更新されるタイミングは `BuildInfo::dateTime` を参照してください。",
-                    "details_ko": "- 2026과 같은 연도를 `int`로 반환합니다. 해당 빌드 정의가 없으면 0을 반환합니다.\n- 시간대와 빌드 정보가 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.",
+                    "desc": "Returns the year when the app was built.",
+                    "details": "- Returns the year as an `int`, such as 2026, or 0 without `trussc_app()`.\n- See `BuildInfo::dateTime` for the time zone and when the value is refreshed.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::year();\n}\n```",
+                    "details_ja": "- 2026 のような年を `int` で返します。`trussc_app()` を使わない場合は 0 を返します。\n- タイムゾーンと、値が更新されるタイミングは `BuildInfo::dateTime` を参照してください。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::year();\n}\n```",
+                    "details_ko": "- 2026과 같은 연도를 `int`로 반환합니다. `trussc_app()`을 사용하지 않으면 0을 반환합니다.\n- 시간대와 값이 갱신되는 시점은 `BuildInfo::dateTime`을 참조하세요.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << BuildInfo::year();\n}\n```",
                     "keywords": [
                         "compile",
                         "build",
@@ -26501,9 +27259,48 @@ const TrussCAPI = {
                     "desc": "Stores the viewport width for this camera snapshot.",
                     "desc_ja": "カメラスナップショットのビューポート幅を保持する。",
                     "desc_ko": "카메라 스냅샷의 뷰포트 너비를 보관한다."
+                },
+                {
+                    "name": "viewX",
+                    "type": "float",
+                    "desc": "Stores the viewport origin X in screen coordinates.",
+                    "desc_ja": "画面座標で viewport の原点 X を保持します。",
+                    "desc_ko": "화면 좌표로 viewport의 원점 X를 보관합니다."
+                },
+                {
+                    "name": "viewY",
+                    "type": "float",
+                    "desc": "Stores the viewport origin Y in screen coordinates.",
+                    "desc_ja": "画面座標で viewport の原点 Y を保持します。",
+                    "desc_ko": "화면 좌표로 viewport의 원점 Y를 보관합니다."
+                },
+                {
+                    "name": "viewportBounded",
+                    "type": "bool",
+                    "desc": "Enables viewport bounds checks for screen picking.",
+                    "desc_ja": "画面のピッキングで viewport の境界判定を有効にします。",
+                    "desc_ko": "화면 피킹에서 viewport 경계 검사를 활성화합니다."
                 }
             ],
             "methods": [
+                {
+                    "name": "containsScreenPoint",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "float x, float y"
+                        }
+                    ],
+                    "desc": "Tests whether a screen point is inside the viewport.",
+                    "details": "The origin defaults to zero and uses window logical points, pixelPerfect pixels, or Fbo pixels. Registered viewport contexts preserve their logical extent independently of projection dimensions. With `viewportBounded = true`, `containsScreenPoint(x, y)` accepts the top/left edges and excludes the right/bottom edges of the rectangle `(viewX, viewY, viewW, viewH)`. With the default `false`, it returns true. Node screen picking also requires `pickable`.",
+                    "details_ja": "原点の既定値はゼロです。ウィンドウの論理座標、pixelPerfect のピクセル、Fbo のピクセルを使います。登録された viewport のコンテキストは投影の寸法とは独立に論理サイズを保持します。`viewportBounded = true` の場合、`containsScreenPoint(x, y)` は矩形 `(viewX, viewY, viewW, viewH)` の上辺と左辺を含め、右辺と下辺を除きます。既定の `false` では true を返します。Node の画面ピッキングには `pickable` も必要です。",
+                    "details_ko": "원점의 기본값은 0입니다. 창의 논리 좌표, pixelPerfect의 픽셀 또는 Fbo의 픽셀을 사용합니다. 등록된 viewport 컨텍스트는 투영 크기와 독립적으로 논리 크기를 유지합니다. `viewportBounded = true`이면 `containsScreenPoint(x, y)`는 사각형 `(viewX, viewY, viewW, viewH)`의 위쪽과 왼쪽 경계를 포함하고 오른쪽과 아래쪽 경계는 제외합니다. 기본값인 `false`에서는 true를 반환합니다. Node 화면 피킹에는 `pickable`도 필요합니다.",
+                    "snippet": "void tcApp::draw() {\n    CameraContext context{.viewX = 40, .viewY = 30, .viewportBounded = true, .viewW = 100, .viewH = 80};\n    if (context.containsScreenPoint(getMouseX(), getMouseY())) drawCircle(10, 10, 5);\n}\n",
+                    "related": [
+                        "scopedViewport",
+                        "CameraContext::screenPointToRay"
+                    ]
+                },
                 {
                     "name": "screenPointToRay",
                     "signatures": [
@@ -26513,9 +27310,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Converts a screen point into a world-space ray.",
-                    "details": "- Takes `screenX` and `screenY` in viewport-relative screen pixels, with the origin at the top left and Y increasing downward.\n- Inverts `projection * view` and unprojects near-plane and middle-depth points; returns a `Ray` starting at the near-plane point with a normalized direction toward the middle-depth point.\n- If either viewport dimension is nonpositive, or either unprojected homogeneous W has an absolute value below `1e-7f`, returns a ray from `(screenX, screenY, 1000)` in direction `(0, 0, -1)`.\n- Matrix inversion uses `Mat4::inverted()`, which substitutes the identity matrix when the determinant has an absolute value below `1e-10f`; this condition does not itself trigger the screen-ray fallback.",
-                    "details_ja": "- `screenX` と `screenY` はビューポート内のスクリーン座標です。単位は画面座標のピクセルで、左上が原点、下方向が Y の正方向です。\n- `projection * view` の逆行列で近クリップ面と深度の中間点を逆投影します。近クリップ面上の点を始点とし、中間点へ向かう正規化済みの方向を持つ `Ray` を返します。\n- ビューポートの幅または高さが 0 以下の場合や、逆投影したいずれかの同次座標の W の絶対値が `1e-7f` 未満の場合は、始点 `(screenX, screenY, 1000)`、方向 `(0, 0, -1)` のレイを返します。\n- 逆行列の計算には `Mat4::inverted()` を使用します。行列式の絶対値が `1e-10f` 未満の場合は単位行列で代用され、この条件だけでは上記の代替レイには切り替わりません。",
-                    "details_ko": "- `screenX`와 `screenY`는 뷰포트 기준 화면 좌표입니다. 단위는 화면 좌표의 픽셀이며 왼쪽 위가 원점이고 아래쪽이 Y의 양의 방향입니다.\n- `projection * view`의 역행렬로 근거리 클리핑 평면과 중간 깊이의 점을 역투영합니다. 근거리 클리핑 평면 위의 점에서 시작하여 중간 깊이의 점을 향하는 정규화된 방향의 `Ray`를 반환합니다.\n- 뷰포트의 너비나 높이가 0 이하이거나 역투영한 동차 좌표 중 하나의 W 절댓값이 `1e-7f` 미만이면, 시작점이 `(screenX, screenY, 1000)`이고 방향이 `(0, 0, -1)`인 광선을 반환합니다.\n- 역행렬 계산에는 `Mat4::inverted()`를 사용합니다. 행렬식의 절댓값이 `1e-10f` 미만이면 단위 행렬로 대체하며, 이 조건만으로 위의 대체 광선을 반환하지는 않습니다."
+                    "details": "- Takes `screenX` and `screenY` in window mouse coordinates or Fbo pixels, subtracts `(viewX, viewY)`, and unprojects through this snapshot’s viewport. Node picking checks `containsScreenPoint()` before accepting a hit.\n- Inverts `projection * view` and unprojects near-plane and middle-depth points; returns a `Ray` starting at the near-plane point with a normalized direction toward the middle-depth point.\n- If either viewport dimension is nonpositive, returns a ray from `(screenX, screenY, 1000)` toward negative Z. If an unprojected homogeneous W has absolute value below `1e-7f`, the fallback uses viewport-local X/Y after subtracting `(viewX, viewY)`.\n```cpp\nvoid tcApp::draw() {\n    if (auto context = getCameraContext(); context && context->viewW > 0 && context->viewH > 0) (void)context->screenPointToRay(getMouseX(), getMouseY());\n}\n```\n- Matrix inversion uses `Mat4::inverted()`, which substitutes the identity matrix when the determinant has an absolute value below `1e-10f`; this condition does not itself trigger the screen-ray fallback.\nThere is no failure-status API for this method’s identity-matrix fallback.",
+                    "details_ja": "- `screenX` と `screenY` はウィンドウのマウス座標または Fbo のピクセルです。`(viewX, viewY)` を引き、このスナップショットの viewport を通して逆投影します。Node のピッキングはヒットを受け付ける前に `containsScreenPoint()` で確認します。\n- `projection * view` の逆行列で近クリップ面と深度の中間点を逆投影します。近クリップ面上の点を始点とし、中間点へ向かう正規化済みの方向を持つ `Ray` を返します。\n- ビューポートの幅または高さが 0 以下の場合は、始点 `(screenX, screenY, 1000)` から Z の負方向のレイを返します。逆投影した同次座標の W の絶対値が `1e-7f` 未満の場合は、`(viewX, viewY)` を引いた viewport 座標の X・Y を代替レイに使います。\n```cpp\nvoid tcApp::draw() {\n    if (auto context = getCameraContext(); context && context->viewW > 0 && context->viewH > 0) (void)context->screenPointToRay(getMouseX(), getMouseY());\n}\n```\n- 逆行列の計算には `Mat4::inverted()` を使用します。行列式の絶対値が `1e-10f` 未満の場合は単位行列で代用され、この条件だけでは上記の代替レイには切り替わりません。\nこのメソッドの単位行列への置き換えを失敗として返す API はありません。",
+                    "details_ko": "- `screenX`와 `screenY`는 창의 마우스 좌표 또는 Fbo 픽셀입니다. `(viewX, viewY)`를 빼고 이 스냅샷의 viewport를 통해 역투영합니다. Node 피킹은 히트를 허용하기 전에 `containsScreenPoint()`로 확인합니다.\n- `projection * view`의 역행렬로 근거리 클리핑 평면과 중간 깊이의 점을 역투영합니다. 근거리 클리핑 평면 위의 점에서 시작하여 중간 깊이의 점을 향하는 정규화된 방향의 `Ray`를 반환합니다.\n- 뷰포트의 너비나 높이가 0 이하이거나 역투영한 동차 좌표 중 하나의 W 절댓값이 `1e-7f` 미만이면, 시작점이 `(screenX, screenY, 1000)`이고 방향이 `(0, 0, -1)`인 광선을 반환합니다.\n```cpp\nvoid tcApp::draw() {\n    if (auto context = getCameraContext(); context && context->viewW > 0 && context->viewH > 0) (void)context->screenPointToRay(getMouseX(), getMouseY());\n}\n```\n- 역행렬 계산에는 `Mat4::inverted()`를 사용합니다. 행렬식의 절댓값이 `1e-10f` 미만이면 단위 행렬로 대체하며, 이 조건만으로 위의 대체 광선을 반환하지는 않습니다.\n이 메서드가 단위 행렬로 대체한 사실을 실패로 반환하는 API는 없습니다."
                 },
                 {
                     "name": "worldToScreen",
@@ -26526,9 +27323,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Projects a world position into screen coordinates.",
-                    "details": "- Takes a world-space `Vec3` and returns a `Vec3` whose X and Y are viewport-relative screen pixels, with the origin at the top left and Y increasing downward.\n- The returned Z is depth, with 0 at the near plane and 1 at the far plane; coordinates and depth are not clamped to the viewport or this range.\n- Uses this context's stored view matrix, projection matrix, and viewport size; if the projected homogeneous W is less than `1e-4f`, returns `Vec3(0.0f, 0.0f, -1.0f)`.",
-                    "details_ja": "- ワールド空間の `Vec3` を受け取り、X と Y がビューポート内のスクリーン座標となる `Vec3` を返します。単位は画面座標のピクセルで、左上が原点、下方向が Y の正方向です。\n- 戻り値の Z は深度で、近クリップ面が 0、遠クリップ面が 1 です。座標と深度はビューポートやこの範囲に制限されません。\n- このコンテキストに保存されたビュー行列、投影行列、ビューポートサイズを使用します。投影後の同次座標の W が `1e-4f` 未満の場合は `Vec3(0.0f, 0.0f, -1.0f)` を返します。",
-                    "details_ko": "- 월드 공간의 `Vec3`를 받아 X와 Y가 뷰포트 기준 화면 좌표인 `Vec3`를 반환합니다. 단위는 화면 좌표의 픽셀이며 왼쪽 위가 원점이고 아래쪽이 Y의 양의 방향입니다.\n- 반환값의 Z는 깊이로, 근거리 클리핑 평면이 0이고 원거리 클리핑 평면이 1입니다. 좌표와 깊이는 뷰포트나 이 범위로 제한되지 않습니다.\n- 이 컨텍스트에 저장된 뷰 행렬, 투영 행렬, 뷰포트 크기를 사용합니다. 투영된 동차 좌표의 W가 `1e-4f` 미만이면 `Vec3(0.0f, 0.0f, -1.0f)`를 반환합니다.",
+                    "details": "- Takes a world-space `Vec3` and returns a `Vec3` whose X and Y are screen coordinates including this snapshot’s `(viewX, viewY)` origin, with Y increasing downward. Units match the window’s mouse coordinates or Fbo pixels.\n- The returned Z is depth, with 0 at the near plane and 1 at the far plane; coordinates and depth are not clamped to the viewport or this range.\n```cpp\nvoid tcApp::draw() { if (auto context = getCameraContext()) {\n    Vec3 point = context->worldToScreen(Vec3(0, 0, 0));\n    if (point.z >= 0 && point.z <= 1 && context->containsScreenPoint(point.x, point.y)) drawCircle(point.x - context->viewX, point.y - context->viewY, 4); }}\n```\n- Uses this context's stored view matrix, projection matrix, and viewport size; if the projected homogeneous W is less than `1e-4f`, returns `Vec3(0.0f, 0.0f, -1.0f)`.\n```cpp\nvoid tcApp::draw() { if (auto context = getCameraContext()) {\n    Vec3 point = context->worldToScreen(Vec3(0, 0, 0));\n    if (point.z >= 0 && point.z <= 1 && context->containsScreenPoint(point.x, point.y)) drawCircle(point.x - context->viewX, point.y - context->viewY, 4); }}\n```",
+                    "details_ja": "- ワールド空間の `Vec3` を受け取り、X と Y がスナップショットの原点 `(viewX, viewY)` を含む画面座標となる `Vec3` を返します。単位はウィンドウのマウス座標または Fbo のピクセルと同じで、Y は下方向に増加します。\n- 戻り値の Z は深度で、近クリップ面が 0、遠クリップ面が 1 です。座標と深度はビューポートやこの範囲に制限されません。\n```cpp\nvoid tcApp::draw() { if (auto context = getCameraContext()) {\n    Vec3 point = context->worldToScreen(Vec3(0, 0, 0));\n    if (point.z >= 0 && point.z <= 1 && context->containsScreenPoint(point.x, point.y)) drawCircle(point.x - context->viewX, point.y - context->viewY, 4); }}\n```\n- このコンテキストに保存されたビュー行列、投影行列、ビューポートサイズを使用します。投影後の同次座標の W が `1e-4f` 未満の場合は `Vec3(0.0f, 0.0f, -1.0f)` を返します。\n```cpp\nvoid tcApp::draw() { if (auto context = getCameraContext()) {\n    Vec3 point = context->worldToScreen(Vec3(0, 0, 0));\n    if (point.z >= 0 && point.z <= 1 && context->containsScreenPoint(point.x, point.y)) drawCircle(point.x - context->viewX, point.y - context->viewY, 4); }}\n```",
+                    "details_ko": "- 월드 공간의 `Vec3`를 받아 X와 Y가 스냅샷 원점 `(viewX, viewY)`를 포함한 화면 좌표인 `Vec3`를 반환합니다. 단위는 창의 마우스 좌표 또는 Fbo 픽셀과 같으며 Y는 아래쪽으로 증가합니다.\n- 반환값의 Z는 깊이로, 근거리 클리핑 평면이 0이고 원거리 클리핑 평면이 1입니다. 좌표와 깊이는 뷰포트나 이 범위로 제한되지 않습니다.\n```cpp\nvoid tcApp::draw() { if (auto context = getCameraContext()) {\n    Vec3 point = context->worldToScreen(Vec3(0, 0, 0));\n    if (point.z >= 0 && point.z <= 1 && context->containsScreenPoint(point.x, point.y)) drawCircle(point.x - context->viewX, point.y - context->viewY, 4); }}\n```\n- 이 컨텍스트에 저장된 뷰 행렬, 투영 행렬, 뷰포트 크기를 사용합니다. 투영된 동차 좌표의 W가 `1e-4f` 미만이면 `Vec3(0.0f, 0.0f, -1.0f)`를 반환합니다.\n```cpp\nvoid tcApp::draw() { if (auto context = getCameraContext()) {\n    Vec3 point = context->worldToScreen(Vec3(0, 0, 0));\n    if (point.z >= 0 && point.z <= 1 && context->containsScreenPoint(point.x, point.y)) drawCircle(point.x - context->viewX, point.y - context->viewY, 4); }}\n```",
                     "keywords": [
                         "project",
                         "world to screen",
@@ -27561,8 +28358,8 @@ const TrussCAPI = {
                     "group": "graphics"
                 },
                 {
-                    "name": "mouseExample",
-                    "group": "input_output"
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
                 }
             ],
             "related": [
@@ -29276,7 +30073,7 @@ const TrussCAPI = {
                     ],
                     "related": [
                         "EasyCam::setOrientation",
-                        "EasyCam::getPosition",
+                        "EasyCam::getPos",
                         "EasyCam"
                     ]
                 },
@@ -29349,7 +30146,7 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "getPosition",
+                    "name": "getPos",
                     "signatures": [
                         {
                             "ret": "Vec3",
@@ -29360,6 +30157,7 @@ const TrussCAPI = {
                     "details": "- Returns a world-space `Vec3` computed as `getTarget() + getOrientation().rotate(Vec3(0, 0, 1)) * getDistance()`; see `EasyCam` for the orbit model.",
                     "details_ja": "- `getTarget() + getOrientation().rotate(Vec3(0, 0, 1)) * getDistance()` で求めたワールド空間の `Vec3` を返します。周回の仕組みは `EasyCam` を参照してください。",
                     "details_ko": "- `getTarget() + getOrientation().rotate(Vec3(0, 0, 1)) * getDistance()`로 구한 월드 공간의 `Vec3`를 반환합니다. 궤도 방식은 `EasyCam`을 참조하세요.",
+                    "snippet": "EasyCam cam; // tcApp member\nvoid tcApp::draw() {\n    cam.begin();\n    setCameraPos(cam.getPos()); // lighting follows the camera\n    // draw lit shapes here\n    cam.end();\n}\n",
                     "keywords": [
                         "location",
                         "eye",
@@ -29370,6 +30168,30 @@ const TrussCAPI = {
                         "EasyCam::getOrientation",
                         "EasyCam::getDistance",
                         "EasyCam"
+                    ]
+                },
+                {
+                    "name": "getPosition",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use getPos() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Deprecated: use EasyCam::getPos instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use getPos() instead. Will be removed in v1.0.0",
+                        "replacement": "getPos"
+                    },
+                    "details": "- Renamed to `getPos()`; it behaves the same. Call `getPos()` instead.",
+                    "details_ja": "- `getPos()` に名前が変わりました。動作は同じです。代わりに `getPos()` を呼んでください。",
+                    "details_ko": "- `getPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `getPos()`를 호출하세요.",
+                    "snippet": "EasyCam cam; // tcApp member\nvoid tcApp::draw() {\n    Vec3 eye = cam.getPos();\n}\n",
+                    "related": [
+                        "EasyCam::getPos"
                     ]
                 },
                 {
@@ -29598,9 +30420,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the screen rectangle for camera mouse input.",
-                    "details": "- `setControlArea(const Rect& area)` copies a rectangle in mouse-event coordinates; its edges are included. This controls input and does not change the rendering viewport.\n- A width or height of zero or less removes the restriction, as does `clearControlArea()`.\n- See `EasyCam::enableMouseInput` for how the area applies to presses, ongoing drags, and scrolling.",
-                    "details_ja": "- `setControlArea(const Rect& area)` は、マウスイベントと同じ座標系の矩形をコピーし、境界も領域に含めます。入力を制御する設定で、描画のビューポートは変更しません。\n- 幅または高さがゼロ以下の場合は制限を解除します。`clearControlArea()` でも解除できます。\n- ボタンを押したとき、ドラッグ中、スクロール時の領域の扱いは `EasyCam::enableMouseInput` を参照してください。",
-                    "details_ko": "- `setControlArea(const Rect& area)`는 마우스 이벤트와 같은 좌표계의 사각형을 복사하며 경계도 영역에 포함합니다. 입력을 제어하는 설정이며 렌더링 뷰포트는 변경하지 않습니다.\n- 너비 또는 높이가 0 이하이면 제한을 해제합니다. `clearControlArea()`로도 해제할 수 있습니다.\n- 버튼을 누를 때, 드래그 중일 때, 스크롤할 때 영역을 적용하는 규칙은 `EasyCam::enableMouseInput`을 참조하세요.",
+                    "details": "- `setControlArea(const Rect& area)` copies a rectangle in viewport-local coordinates; its edges are included. EasyCam subtracts the viewport origin from mouse events. This controls input and does not change the rendering viewport.\n- A width or height of zero or less removes the restriction, as does `clearControlArea()`.\n- See `EasyCam::enableMouseInput` for how the area applies to presses, ongoing drags, and scrolling.",
+                    "details_ja": "- `setControlArea(const Rect& area)` は、viewport 座標の矩形をコピーし、境界も領域に含めます。マウスイベントから viewport の原点を引いて判定します。入力を制御する設定で、描画のビューポートは変更しません。\n- 幅または高さがゼロ以下の場合は制限を解除します。`clearControlArea()` でも解除できます。\n- ボタンを押したとき、ドラッグ中、スクロール時の領域の扱いは `EasyCam::enableMouseInput` を参照してください。",
+                    "details_ko": "- `setControlArea(const Rect& area)`는 viewport 좌표의 사각형을 복사하며 경계도 영역에 포함합니다. 마우스 이벤트에서 viewport 원점을 빼서 판정합니다. 입력을 제어하는 설정이며 렌더링 뷰포트는 변경하지 않습니다.\n- 너비 또는 높이가 0 이하이면 제한을 해제합니다. `clearControlArea()`로도 해제할 수 있습니다.\n- 버튼을 누를 때, 드래그 중일 때, 스크롤할 때 영역을 적용하는 규칙은 `EasyCam::enableMouseInput`을 참조하세요.",
                     "keywords": [
                         "control area",
                         "viewport",
@@ -30527,7 +31349,7 @@ const TrussCAPI = {
                     "group": "3d"
                 },
                 {
-                    "name": "fboExample",
+                    "name": "fboBlendModeExample",
                     "group": "graphics"
                 }
             ],
@@ -31726,7 +32548,7 @@ const TrussCAPI = {
                     "group": "font"
                 },
                 {
-                    "name": "fontExample",
+                    "name": "fontPathExample",
                     "group": "font"
                 }
             ],
@@ -32742,17 +33564,28 @@ const TrussCAPI = {
                     "signatures": [
                         {
                             "ret": "float",
-                            "params": "const std::string & text"
+                            "params": "const std::string & text",
+                            "deprecated": {
+                                "reason": "Use getWidth() instead. Will be removed in v1.0.0"
+                            }
                         }
                     ],
-                    "desc": "Returns the text width through the getWidth compatibility alias.",
-                    "details": "- Calls `getWidth(text)` and returns the greatest line advance in logical pixels after automatic wrapping, or 0 if no font is loaded. Tabs count as four space advances.\n- This measures horizontal advances even in vertical writing; see `Font::getWidth` for the measurement contract.",
-                    "details_ja": "- `getWidth(text)` を呼び、自動折り返し後の各行の送り幅の最大値を論理ピクセル単位で返します。フォントが未読み込みの場合は 0 です。タブはスペース 4 個分の送り幅として扱います。\n- 縦書きでも横方向の送り幅を測ります。寸法計算の扱いは `Font::getWidth` を参照してください。",
-                    "details_ko": "- `getWidth(text)`를 호출하여 자동 줄 바꿈 후 각 줄의 전진 폭 중 최댓값을 논리 픽셀 단위로 반환합니다. 폰트가 로드되지 않았으면 0입니다. 탭은 공백 네 개의 전진 폭으로 계산합니다.\n- 세로쓰기에서도 가로 전진 폭을 측정합니다. 치수 계산 규칙은 `Font::getWidth`를 참조하세요.",
+                    "desc": "Deprecated: use Font::getWidth instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use getWidth() instead. Will be removed in v1.0.0",
+                        "replacement": "getWidth"
+                    },
+                    "details": "- Calls `getWidth(text)` and returns its result, so it behaves the same. Call `getWidth()` instead.",
+                    "details_ja": "- `getWidth(text)` を呼んでその結果を返すので、動作は同じです。代わりに `getWidth()` を呼んでください。",
+                    "details_ko": "- `getWidth(text)`를 호출하여 그 결과를 반환하므로 동작은 같습니다. 대신 `getWidth()`를 호출하세요.",
+                    "snippet": "Font font; // tcApp member\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS, 24);\n    float width = font.getWidth(\"Hello\");\n}\n",
                     "keywords": [
                         "measure",
                         "text",
                         "metrics"
+                    ],
+                    "related": [
+                        "Font::getWidth"
                     ]
                 }
             ],
@@ -34494,12 +35327,12 @@ const TrussCAPI = {
             "desc_ko": "IESNA LM-63 형식의 각도별 광도 분포를 보관한다.",
             "examples": [
                 {
-                    "name": "AllFeaturesExample",
-                    "group": "tests"
-                },
-                {
                     "name": "projectorSimulationExample",
                     "group": "3d"
+                },
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
                 }
             ],
             "related": [
@@ -34664,9 +35497,9 @@ const TrussCAPI = {
                 "Texture",
                 "Pixels"
             ],
-            "details": "- Linux decodes JPEG with libjpeg-turbo; CMYK/YCCK JPEGs fall back to stb_image.\n- Moving a loading Image, or copying, assigning or moving a loading SoundBuffer or Font, is not supported; the destination is not loading. If you keep loading objects in a container, make sure it does not move them: call `reserve()` on a `vector` before loading, or hold them through pointers such as `unique_ptr`.\n- Pixel access and `save()` use the CPU `Pixels`; drawing uses the GPU `Texture`. Changes to the texture do not update the CPU pixels.\n- Loading uploads pixels into an Immutable texture. `allocate()` creates a Dynamic texture without uploading the zero-filled CPU pixels.\n- `setColor()` marks the image as dirty. After editing through `getPixels()` or `getPixelsData()`, call `setDirty()` yourself, then call `update()` to upload changes to a Dynamic texture. Drawing and `getTexture()` do not upload changes automatically.\n- `crop()`, `resize()`, `halve()` and the mirror methods rebuild the texture while preserving its usage and mipmap setting. Immutable textures receive the changed pixels immediately; Dynamic textures require `update()`.\n- Direct edits through the returned pixel reference or pointer do not cancel a pending asynchronous load; its result can replace those edits. See `Image::loadAsync` for cancellation and delivery rules.\n- Images cannot be copied. Moving transfers committed pixels and texture resources; see `Image::loadAsync` for the effect on pending requests and listeners.\n- See `Texture` for GPU resource rules and upload costs, and `TextureFormat` for pixel and texture formats.",
-            "details_ja": "- Linux では libjpeg-turbo で JPEG をデコードします。CMYK/YCCK JPEG は stb_image にフォールバックします。\n- 読み込み中の Image の移動や、読み込み中の SoundBuffer・Font のコピー・代入・移動はサポートしません。コピー先・移動先は読み込み中にはなりません。読み込み中のオブジェクトをコンテナに入れる場合は、中身が移動しないようにしてください。`vector` なら読み込む前に `reserve()` するか、`unique_ptr` などのポインタで持ちます。\n- ピクセルの参照と `save()` は CPU の `Pixels` を使い、描画は GPU の `Texture` を使います。テクスチャを変更しても CPU ピクセルは更新されません。\n- 読み込みではピクセルを Immutable テクスチャに転送します。`allocate()` は Dynamic テクスチャを作成しますが、ゼロで初期化した CPU ピクセルは転送しません。\n- `setColor()` は画像を更新が必要な状態にします。`getPixels()` または `getPixelsData()` で編集した場合は、自分で `setDirty()` を呼び、その後 `update()` で Dynamic テクスチャに変更を転送してください。描画と `getTexture()` は変更を自動転送しません。\n- `crop()`、`resize()`、`halve()`、各反転メソッドは、使用方法とミップマップ設定を保持してテクスチャを作り直します。Immutable テクスチャには変更したピクセルを直ちに転送し、Dynamic テクスチャには `update()` が必要です。\n- 取得したピクセル参照やポインタでの直接編集は、進行中の非同期読み込みを取り消しません。その結果が編集内容を置き換えることがあります。取消しと通知の規則は `Image::loadAsync` を参照してください。\n- Image はコピーできません。移動すると確定済みのピクセルとテクスチャリソースを引き継ぎます。進行中の要求とリスナーへの影響は `Image::loadAsync` を参照してください。\n- GPU リソースの扱いと転送コストは `Texture`、ピクセルとテクスチャの形式は `TextureFormat` を参照してください。",
-            "details_ko": "- Linux에서는 libjpeg-turbo로 JPEG를 디코딩합니다. CMYK/YCCK JPEG는 stb_image로 폴백합니다.\n- 로드 중인 Image의 이동, 그리고 로드 중인 SoundBuffer, Font의 복사, 대입 또는 이동은 지원하지 않습니다. 대상은 로드 중인 상태가 되지 않습니다. 로드 중인 객체를 컨테이너에 넣을 때는 내용이 이동하지 않게 하세요. `vector`라면 로드 전에 `reserve()`하거나 `unique_ptr` 같은 포인터로 보관합니다.\n- 픽셀 접근과 `save()`는 CPU의 `Pixels`를 사용하고, 그리기는 GPU의 `Texture`를 사용합니다. 텍스처를 변경해도 CPU 픽셀은 갱신되지 않습니다.\n- 로드하면 픽셀을 Immutable 텍스처에 업로드합니다. `allocate()`는 Dynamic 텍스처를 생성하지만, 0으로 초기화한 CPU 픽셀은 업로드하지 않습니다.\n- `setColor()`는 이미지를 갱신이 필요한 상태로 표시합니다. `getPixels()` 또는 `getPixelsData()`로 편집한 경우 직접 `setDirty()`를 호출한 뒤 `update()`를 호출하여 Dynamic 텍스처에 변경 사항을 업로드합니다. 그리기와 `getTexture()`는 변경 사항을 자동으로 업로드하지 않습니다.\n- `crop()`, `resize()`, `halve()`와 미러 메서드는 사용 방식과 밉맵 설정을 유지하면서 텍스처를 다시 생성합니다. Immutable 텍스처에는 변경된 픽셀을 즉시 업로드하며, Dynamic 텍스처에는 `update()`가 필요합니다.\n- 반환된 픽셀 참조나 포인터를 통한 직접 편집은 진행 중인 비동기 로드를 취소하지 않습니다. 로드 결과가 편집 내용을 대체할 수 있습니다. 취소와 알림 규칙은 `Image::loadAsync`를 참조합니다.\n- Image는 복사할 수 없습니다. 이동하면 확정된 픽셀과 텍스처 리소스를 이전합니다. 진행 중인 요청과 리스너에 미치는 영향은 `Image::loadAsync`를 참조합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`, 픽셀과 텍스처 형식은 `TextureFormat`을 참조합니다.",
+            "details": "- Linux decodes JPEG with libjpeg-turbo; CMYK/YCCK JPEGs fall back to stb_image.\n- Moving a loading Image, or copying, assigning or moving a loading SoundBuffer or Font, is not supported; the destination is not loading. If you keep loading objects in a container, make sure it does not move them: call `reserve()` on a `vector` before loading, or hold them through pointers such as `unique_ptr`.\n- Pixel access and `save()` use the CPU `Pixels`; drawing uses the GPU `Texture`. Changes to the texture do not update the CPU pixels.\n- Loading uploads pixels into an Immutable texture. `allocate()` creates a Dynamic texture without uploading the zero-filled CPU pixels.\n- `setColor()` marks the image as dirty. After editing through `getPixels()` or `getPixelsData()`, call `setDirty()` yourself, then call `update()` to upload changes to a Dynamic texture. Drawing and `getTexture()` do not upload changes automatically.\n- `crop()`, `resize()`, `halve()` and the mirror methods rebuild the texture while preserving its usage and mipmap setting. Both Immutable and Dynamic textures receive the changed pixels immediately. Calling `update()` afterwards has no effect unless the pixels are edited again.\n- Direct edits through the returned pixel reference or pointer do not cancel a pending asynchronous load; its result can replace those edits. See `Image::loadAsync` for cancellation and delivery rules.\n- Images cannot be copied. Moving transfers committed pixels and texture resources; see `Image::loadAsync` for the effect on pending requests and listeners.\n- See `Texture` for GPU resource rules and upload costs, and `TextureFormat` for pixel and texture formats.",
+            "details_ja": "- Linux では libjpeg-turbo で JPEG をデコードします。CMYK/YCCK JPEG は stb_image にフォールバックします。\n- 読み込み中の Image の移動や、読み込み中の SoundBuffer・Font のコピー・代入・移動はサポートしません。コピー先・移動先は読み込み中にはなりません。読み込み中のオブジェクトをコンテナに入れる場合は、中身が移動しないようにしてください。`vector` なら読み込む前に `reserve()` するか、`unique_ptr` などのポインタで持ちます。\n- ピクセルの参照と `save()` は CPU の `Pixels` を使い、描画は GPU の `Texture` を使います。テクスチャを変更しても CPU ピクセルは更新されません。\n- 読み込みではピクセルを Immutable テクスチャに転送します。`allocate()` は Dynamic テクスチャを作成しますが、ゼロで初期化した CPU ピクセルは転送しません。\n- `setColor()` は画像を更新が必要な状態にします。`getPixels()` または `getPixelsData()` で編集した場合は、自分で `setDirty()` を呼び、その後 `update()` で Dynamic テクスチャに変更を転送してください。描画と `getTexture()` は変更を自動転送しません。\n- `crop()`、`resize()`、`halve()`、各反転メソッドは、使用方法とミップマップ設定を保持してテクスチャを作り直します。Immutable と Dynamic のどちらも変更したピクセルを直ちに転送します。その後の `update()` は、ピクセルを再編集しない限り何もしません。\n- 取得したピクセル参照やポインタでの直接編集は、進行中の非同期読み込みを取り消しません。その結果が編集内容を置き換えることがあります。取消しと通知の規則は `Image::loadAsync` を参照してください。\n- Image はコピーできません。移動すると確定済みのピクセルとテクスチャリソースを引き継ぎます。進行中の要求とリスナーへの影響は `Image::loadAsync` を参照してください。\n- GPU リソースの扱いと転送コストは `Texture`、ピクセルとテクスチャの形式は `TextureFormat` を参照してください。",
+            "details_ko": "- Linux에서는 libjpeg-turbo로 JPEG를 디코딩합니다. CMYK/YCCK JPEG는 stb_image로 폴백합니다.\n- 로드 중인 Image의 이동, 그리고 로드 중인 SoundBuffer, Font의 복사, 대입 또는 이동은 지원하지 않습니다. 대상은 로드 중인 상태가 되지 않습니다. 로드 중인 객체를 컨테이너에 넣을 때는 내용이 이동하지 않게 하세요. `vector`라면 로드 전에 `reserve()`하거나 `unique_ptr` 같은 포인터로 보관합니다.\n- 픽셀 접근과 `save()`는 CPU의 `Pixels`를 사용하고, 그리기는 GPU의 `Texture`를 사용합니다. 텍스처를 변경해도 CPU 픽셀은 갱신되지 않습니다.\n- 로드하면 픽셀을 Immutable 텍스처에 업로드합니다. `allocate()`는 Dynamic 텍스처를 생성하지만, 0으로 초기화한 CPU 픽셀은 업로드하지 않습니다.\n- `setColor()`는 이미지를 갱신이 필요한 상태로 표시합니다. `getPixels()` 또는 `getPixelsData()`로 편집한 경우 직접 `setDirty()`를 호출한 뒤 `update()`를 호출하여 Dynamic 텍스처에 변경 사항을 업로드합니다. 그리기와 `getTexture()`는 변경 사항을 자동으로 업로드하지 않습니다.\n- `crop()`, `resize()`, `halve()`와 미러 메서드는 사용 방식과 밉맵 설정을 유지하면서 텍스처를 다시 생성합니다. Immutable과 Dynamic 텍스처 모두 변경된 픽셀을 즉시 업로드합니다. 이후 픽셀을 다시 편집하지 않으면 `update()`는 아무 작업도 하지 않습니다.\n- 반환된 픽셀 참조나 포인터를 통한 직접 편집은 진행 중인 비동기 로드를 취소하지 않습니다. 로드 결과가 편집 내용을 대체할 수 있습니다. 취소와 알림 규칙은 `Image::loadAsync`를 참조합니다.\n- Image는 복사할 수 없습니다. 이동하면 확정된 픽셀과 텍스처 리소스를 이전합니다. 진행 중인 요청과 리스너에 미치는 영향은 `Image::loadAsync`를 참조합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`, 픽셀과 텍스처 형식은 `TextureFormat`을 참조합니다.",
             "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.load(\"photo.png\");\n}\nvoid tcApp::draw() {\n    image.draw(0, 0);\n}\n",
             "constructor": {
                 "signatures": [
@@ -34720,9 +35553,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Replaces the image with a rectangular crop.",
-                    "details": "- `crop(x, y, w, h)` copies a region starting at the top-left-based pixel coordinate `(x, y)` into a new `w × h` buffer. Samples outside the source repeat the nearest edge pixel.\n- An unallocated image or nonpositive `w` or `h` leaves the pixels unchanged. Pending asynchronous loading is canceled even for invalid or unchanged requests.\n- Preserves the pixel format and channel count, then rebuilds the texture. See `Image` for when `update()` is required and `Texture` for GPU resource rules.",
-                    "details_ja": "- `crop(x, y, w, h)` は、左上原点のピクセル座標 `(x, y)` からの領域を、新しい `w × h` バッファにコピーします。元画像の範囲外には、最も近い端のピクセルを繰り返します。\n- 画像が未確保の場合や `w` または `h` が正でない場合、ピクセルは変更しません。無効な要求や変更のない要求でも、進行中の非同期読み込みを取り消します。\n- ピクセル形式とチャンネル数を保持し、テクスチャを作り直します。`update()` が必要な条件は `Image`、GPU リソースの扱いは `Texture` を参照してください。",
-                    "details_ko": "- `crop(x, y, w, h)`는 왼쪽 위가 원점인 픽셀 좌표 `(x, y)`에서 시작하는 영역을 새 `w × h` 버퍼에 복사합니다. 원본 범위 밖에서는 가장 가까운 가장자리 픽셀을 반복합니다.\n- 이미지가 할당되지 않았거나 `w` 또는 `h`가 양수가 아니면 픽셀을 변경하지 않습니다. 유효하지 않거나 변경이 없는 요청도 진행 중인 비동기 로드를 취소합니다.\n- 픽셀 형식과 채널 수를 유지하고 텍스처를 다시 생성합니다. `update()`가 필요한 조건은 `Image`, GPU 리소스 규칙은 `Texture`를 참조합니다."
+                    "details": "- `crop(x, y, w, h)` copies a region starting at the top-left-based pixel coordinate `(x, y)` into a new `w × h` buffer. Samples outside the source repeat the nearest edge pixel.\n- An unallocated image or nonpositive `w` or `h` leaves the pixels unchanged. Pending asynchronous loading is canceled even for invalid or unchanged requests.\n- Preserves the pixel format and channel count, then rebuilds the texture. Both Immutable and Dynamic textures receive the pixels immediately; no `update()` call is needed. See `Texture` for GPU resource rules.",
+                    "details_ja": "- `crop(x, y, w, h)` は、左上原点のピクセル座標 `(x, y)` からの領域を、新しい `w × h` バッファにコピーします。元画像の範囲外には、最も近い端のピクセルを繰り返します。\n- 画像が未確保の場合や `w` または `h` が正でない場合、ピクセルは変更しません。無効な要求や変更のない要求でも、進行中の非同期読み込みを取り消します。\n- ピクセル形式とチャンネル数を保持し、テクスチャを作り直します。Immutable と Dynamic のどちらもピクセルを直ちに転送するため、`update()` は不要です。GPU リソースの扱いは `Texture` を参照してください。",
+                    "details_ko": "- `crop(x, y, w, h)`는 왼쪽 위가 원점인 픽셀 좌표 `(x, y)`에서 시작하는 영역을 새 `w × h` 버퍼에 복사합니다. 원본 범위 밖에서는 가장 가까운 가장자리 픽셀을 반복합니다.\n- 이미지가 할당되지 않았거나 `w` 또는 `h`가 양수가 아니면 픽셀을 변경하지 않습니다. 유효하지 않거나 변경이 없는 요청도 진행 중인 비동기 로드를 취소합니다.\n- 픽셀 형식과 채널 수를 유지하고 텍스처를 다시 생성합니다. Immutable과 Dynamic 모두 픽셀을 즉시 업로드하므로 `update()`가 필요하지 않습니다. GPU 리소스 규칙은 `Texture`를 참조합니다.",
+                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.allocate(16, 16, 4);\n    image.crop(0, 0, 8, 8);\n}\n"
                 },
                 {
                     "name": "draw",
@@ -34952,9 +35786,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reduces the image with 2×2 averaging.",
-                    "details": "- Replaces the pixels with 2×2 box averages at `max(width / 2, 1) × max(height / 2, 1)`, using integer division. An unmatched final row or column of an odd dimension is omitted; a dimension of one repeats its only sample.\n- U8 RGB channels in three- or four-channel buffers use a gamma 2.2 conversion for averaging in linear light. Alpha, one- and two-channel buffers and F32 values are averaged directly.\n- An unallocated image is unchanged. Pending asynchronous loading is canceled before this check, including for unchanged requests.\n- Preserves the pixel format and channel count, then rebuilds the texture. See `Image` for when `update()` is required and `Texture` for GPU resource rules.",
-                    "details_ja": "- ピクセルを 2×2 のボックス平均に置き換え、整数除算による `max(width / 2, 1) × max(height / 2, 1)` に縮小します。奇数寸法の末尾に余る行や列は使わず、寸法が 1 の場合は唯一のサンプルを繰り返します。\n- 3 または 4 チャンネルの U8 バッファの RGB は、ガンマ 2.2 で変換して線形光で平均します。アルファ、1・2 チャンネルのバッファ、F32 値は直接平均します。\n- 未確保の画像は変更しません。この確認より前に、変更のない要求でも進行中の非同期読み込みを取り消します。\n- ピクセル形式とチャンネル数を保持し、テクスチャを作り直します。`update()` が必要な条件は `Image`、GPU リソースの扱いは `Texture` を参照してください。",
-                    "details_ko": "- 픽셀을 2×2 박스 평균으로 대체하고 정수 나눗셈에 따른 `max(width / 2, 1) × max(height / 2, 1)` 크기로 축소합니다. 홀수 크기에서 남는 마지막 행이나 열은 사용하지 않으며, 크기가 1이면 유일한 샘플을 반복합니다.\n- 3채널 또는 4채널 U8 버퍼의 RGB는 감마 2.2로 변환하여 선형 광량에서 평균합니다. 알파, 1채널과 2채널 버퍼, F32 값은 직접 평균합니다.\n- 할당되지 않은 이미지는 변경하지 않습니다. 이 확인 전에 변경이 없는 요청도 진행 중인 비동기 로드를 취소합니다.\n- 픽셀 형식과 채널 수를 유지하고 텍스처를 다시 생성합니다. `update()`가 필요한 조건은 `Image`, GPU 리소스 규칙은 `Texture`를 참조합니다."
+                    "details": "- Replaces the pixels with 2×2 box averages at `max(width / 2, 1) × max(height / 2, 1)`, using integer division. An unmatched final row or column of an odd dimension is omitted; a dimension of one repeats its only sample.\n- Four-channel U8 and F32 buffers average premultiplied linear RGB and alpha, then divide RGB by alpha and encode U8 RGB. Alpha is clamped to [0, 1]; zero alpha gives zero RGB. U8 premultiplied RGB is clamped to [0, alpha]; F32 RGB preserves HDR and negative values without clamping. Opaque buffers keep the previous arithmetic.\n- U8 RGB channels in three- or four-channel buffers use a gamma 2.2 conversion for averaging in linear light. Alpha and one- and two-channel buffers stay linear; F32 RGB needs no gamma conversion.\n- An unallocated image is unchanged. Pending asynchronous loading is canceled before this check, including for unchanged requests.\n- Preserves the pixel format and channel count, then rebuilds the texture. Both Immutable and Dynamic textures receive the pixels immediately; no `update()` call is needed. See `Texture` for GPU resource rules.",
+                    "details_ja": "- ピクセルを 2×2 のボックス平均に置き換え、整数除算による `max(width / 2, 1) × max(height / 2, 1)` に縮小します。奇数寸法の末尾に余る行や列は使わず、寸法が 1 の場合は唯一のサンプルを繰り返します。\n- 4 チャンネルの U8 と F32 は、アルファを掛けた線形 RGB とアルファを平均し、RGB をアルファで割って U8 RGB を符号化します。アルファを [0, 1] に制限し、アルファが 0 なら RGB も 0 にします。U8 の乗算済み RGB は [0, alpha] に制限します。F32 の RGB は制限せず、HDR と負の値を保持します。不透明なバッファは従来の計算を保持します。\n- 3 または 4 チャンネルの U8 バッファの RGB は、ガンマ 2.2 で変換して線形光で平均します。アルファと 1・2 チャンネルは線形のまま扱い、F32 RGB にはガンマ変換を行いません。\n- 未確保の画像は変更しません。この確認より前に、変更のない要求でも進行中の非同期読み込みを取り消します。\n- ピクセル形式とチャンネル数を保持し、テクスチャを作り直します。Immutable と Dynamic のどちらもピクセルを直ちに転送するため、`update()` は不要です。GPU リソースの扱いは `Texture` を参照してください。",
+                    "details_ko": "- 픽셀을 2×2 박스 평균으로 대체하고 정수 나눗셈에 따른 `max(width / 2, 1) × max(height / 2, 1)` 크기로 축소합니다. 홀수 크기에서 남는 마지막 행이나 열은 사용하지 않으며, 크기가 1이면 유일한 샘플을 반복합니다.\n- 4채널 U8과 F32는 알파를 곱한 선형 RGB와 알파를 평균한 뒤 RGB를 알파로 나누고 U8 RGB를 인코딩합니다. 알파는 [0, 1]로 제한하며 알파가 0이면 RGB도 0입니다. U8은 알파를 곱한 RGB를 [0, alpha]로 제한하고, F32 RGB는 제한 없이 HDR과 음수 값을 유지합니다. 불투명 버퍼는 기존 계산을 유지합니다.\n- 3채널 또는 4채널 U8 버퍼의 RGB는 감마 2.2로 변환하여 선형 광량에서 평균합니다. 알파와 1채널 및 2채널 데이터는 선형으로 유지하며 F32 RGB에는 감마 변환을 적용하지 않습니다.\n- 할당되지 않은 이미지는 변경하지 않습니다. 이 확인 전에 변경이 없는 요청도 진행 중인 비동기 로드를 취소합니다.\n- 픽셀 형식과 채널 수를 유지하고 텍스처를 다시 생성합니다. Immutable과 Dynamic 모두 픽셀을 즉시 업로드하므로 `update()`가 필요하지 않습니다. GPU 리소스 규칙은 `Texture`를 참조합니다.",
+                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.allocate(16, 16, 4);\n    image.halve();\n}\n"
                 },
                 {
                     "name": "hasTexture",
@@ -35074,9 +35909,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Flips the image horizontally or vertically.",
-                    "details": "- `mirror(horizontal, vertical)` flips left to right when `horizontal` is true and top to bottom when `vertical` is true. Both true produce a half-turn; dimensions, channels and pixel format are unchanged.\n- An unallocated image or two false arguments leaves the pixels unchanged. Pending asynchronous loading is canceled even for unchanged requests.\n- Rebuilds the texture after a flip. See `Image` for when `update()` is required and `Texture` for GPU resource rules.",
-                    "details_ja": "- `mirror(horizontal, vertical)` は、`horizontal` が true なら左右、`vertical` が true なら上下を反転します。両方が true なら半回転になり、寸法、チャンネル数、ピクセル形式は変わりません。\n- 未確保の画像や両方の引数が false の場合、ピクセルは変更しません。変更のない要求でも、進行中の非同期読み込みを取り消します。\n- 反転後にテクスチャを作り直します。`update()` が必要な条件は `Image`、GPU リソースの扱いは `Texture` を参照してください。",
-                    "details_ko": "- `mirror(horizontal, vertical)`는 `horizontal`이 true이면 좌우를, `vertical`이 true이면 상하를 뒤집습니다. 둘 다 true이면 반 바퀴 회전하며 크기, 채널 수와 픽셀 형식은 유지합니다.\n- 할당되지 않은 이미지이거나 두 인수가 모두 false이면 픽셀을 변경하지 않습니다. 변경이 없는 요청도 진행 중인 비동기 로드를 취소합니다.\n- 뒤집은 후 텍스처를 다시 생성합니다. `update()`가 필요한 조건은 `Image`, GPU 리소스 규칙은 `Texture`를 참조합니다."
+                    "details": "- `mirror(horizontal, vertical)` flips left to right when `horizontal` is true and top to bottom when `vertical` is true. Both true produce a half-turn; dimensions, channels and pixel format are unchanged.\n- An unallocated image or two false arguments leaves the pixels unchanged. Pending asynchronous loading is canceled even for unchanged requests.\n- Rebuilds the texture after a flip. Both Immutable and Dynamic textures receive the pixels immediately; no `update()` call is needed. See `Texture` for GPU resource rules.",
+                    "details_ja": "- `mirror(horizontal, vertical)` は、`horizontal` が true なら左右、`vertical` が true なら上下を反転します。両方が true なら半回転になり、寸法、チャンネル数、ピクセル形式は変わりません。\n- 未確保の画像や両方の引数が false の場合、ピクセルは変更しません。変更のない要求でも、進行中の非同期読み込みを取り消します。\n- 反転後にテクスチャを作り直します。Immutable と Dynamic のどちらもピクセルを直ちに転送するため、`update()` は不要です。GPU リソースの扱いは `Texture` を参照してください。",
+                    "details_ko": "- `mirror(horizontal, vertical)`는 `horizontal`이 true이면 좌우를, `vertical`이 true이면 상하를 뒤집습니다. 둘 다 true이면 반 바퀴 회전하며 크기, 채널 수와 픽셀 형식은 유지합니다.\n- 할당되지 않은 이미지이거나 두 인수가 모두 false이면 픽셀을 변경하지 않습니다. 변경이 없는 요청도 진행 중인 비동기 로드를 취소합니다.\n- 뒤집은 후 텍스처를 다시 생성합니다. Immutable과 Dynamic 모두 픽셀을 즉시 업로드하므로 `update()`가 필요하지 않습니다. GPU 리소스 규칙은 `Texture`를 참조합니다.",
+                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.allocate(16, 16, 4);\n    image.mirror(true, false);\n}\n"
                 },
                 {
                     "name": "mirrorH",
@@ -35113,9 +35949,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Resamples the image to a new size.",
-                    "details": "- `resize(newW, newH)` sets the target dimensions in pixels. Each axis uses BoxArea filtering when shrinking and Catmull-Rom bicubic filtering when enlarging, with a horizontal pass followed by a vertical pass.\n- U8 RGB channels in three- or four-channel buffers use gamma 2.2 conversion to process in linear light. Alpha, one- and two-channel buffers and F32 values are processed directly.\n- An unallocated image or nonpositive target dimension leaves pixels unchanged. The same dimensions also leave pixels unchanged, but still rebuild the texture. Pending asynchronous loading is canceled for all requests, including invalid or unchanged ones.\n- Preserves the channel count and pixel format. See `Image` for texture synchronization and `Texture` for GPU resource rules.\n- This is CPU resampling. For resizing with the GPU sampler, draw the source into an `Fbo` at the target size, using mipmaps when needed.",
-                    "details_ja": "- `resize(newW, newH)` は、目標の寸法をピクセル単位で指定します。各軸で縮小には BoxArea、拡大には Catmull-Rom バイキュービックを使い、横方向、縦方向の順に処理します。\n- 3 または 4 チャンネルの U8 バッファの RGB は、ガンマ 2.2 で変換して線形光で処理します。アルファ、1・2 チャンネルのバッファ、F32 値は直接処理します。\n- 未確保の画像や正でない目標寸法ではピクセルを変更しません。同じ寸法でもピクセルは変更しませんが、テクスチャは作り直します。無効な要求や変更のない要求を含むすべての要求で、進行中の非同期読み込みを取り消します。\n- チャンネル数とピクセル形式を保持します。テクスチャの同期は `Image`、GPU リソースの扱いは `Texture` を参照してください。\n- CPU で再サンプリングします。GPU のサンプラーでリサイズする場合は、必要に応じてミップマップを使い、目標寸法の `Fbo` に元画像を描画してください。",
-                    "details_ko": "- `resize(newW, newH)`는 목표 크기를 픽셀 단위로 지정합니다. 각 축에서 축소에는 BoxArea, 확대에는 Catmull-Rom 바이큐빅 필터를 사용하며 가로 처리 후 세로 처리를 수행합니다.\n- 3채널 또는 4채널 U8 버퍼의 RGB는 감마 2.2로 변환하여 선형 광량에서 처리합니다. 알파, 1채널과 2채널 버퍼, F32 값은 직접 처리합니다.\n- 할당되지 않은 이미지이거나 목표 크기가 양수가 아니면 픽셀을 변경하지 않습니다. 같은 크기에서도 픽셀은 변경하지 않지만 텍스처는 다시 생성합니다. 유효하지 않거나 변경이 없는 요청을 포함한 모든 요청은 진행 중인 비동기 로드를 취소합니다.\n- 채널 수와 픽셀 형식을 유지합니다. 텍스처 동기화는 `Image`, GPU 리소스 규칙은 `Texture`를 참조합니다.\n- CPU에서 재샘플링합니다. GPU 샘플러로 크기를 조절하려면 필요에 따라 밉맵을 사용하여 목표 크기의 `Fbo`에 원본을 그립니다."
+                    "details": "- `resize(newW, newH)` sets the target dimensions in pixels. Each axis uses BoxArea filtering when shrinking and Catmull-Rom bicubic filtering when enlarging, with a horizontal pass followed by a vertical pass.\n- Four-channel U8 and F32 buffers average premultiplied linear RGB and alpha, then divide RGB by alpha and encode U8 RGB. Alpha is clamped to [0, 1]; zero alpha gives zero RGB. U8 premultiplied RGB is clamped to [0, alpha]; F32 RGB preserves HDR and negative values without clamping. Opaque buffers keep the previous arithmetic.\n- U8 RGB channels in three- or four-channel buffers use gamma 2.2 conversion to process in linear light. Alpha and one- and two-channel buffers stay linear; F32 RGB needs no gamma conversion.\n- An unallocated image or nonpositive target dimension leaves pixels unchanged. The same dimensions also leave pixels unchanged, but still rebuild the texture. Pending asynchronous loading is canceled for all requests, including invalid or unchanged ones.\n- Preserves the channel count and pixel format and uploads immediately for both Immutable and Dynamic images. No `update()` call is needed. See `Texture` for GPU resource rules.\n- This is CPU resampling. For resizing with the GPU sampler, draw the source into an `Fbo` at the target size, using mipmaps when needed.",
+                    "details_ja": "- `resize(newW, newH)` は、目標の寸法をピクセル単位で指定します。各軸で縮小には BoxArea、拡大には Catmull-Rom バイキュービックを使い、横方向、縦方向の順に処理します。\n- 4 チャンネルの U8 と F32 は、アルファを掛けた線形 RGB とアルファを平均し、RGB をアルファで割って U8 RGB を符号化します。アルファを [0, 1] に制限し、アルファが 0 なら RGB も 0 にします。U8 の乗算済み RGB は [0, alpha] に制限します。F32 の RGB は制限せず、HDR と負の値を保持します。不透明なバッファは従来の計算を保持します。\n- 3 または 4 チャンネルの U8 バッファの RGB は、ガンマ 2.2 で変換して線形光で処理します。アルファと 1・2 チャンネルは線形のまま扱い、F32 RGB にはガンマ変換を行いません。\n- 未確保の画像や正でない目標寸法ではピクセルを変更しません。同じ寸法でもピクセルは変更しませんが、テクスチャは作り直します。無効な要求や変更のない要求を含むすべての要求で、進行中の非同期読み込みを取り消します。\n- チャンネル数とピクセル形式を保持し、Immutable と Dynamic のどちらも直ちに転送します。`update()` は不要です。GPU リソースの扱いは `Texture` を参照してください。\n- CPU で再サンプリングします。GPU のサンプラーでリサイズする場合は、必要に応じてミップマップを使い、目標寸法の `Fbo` に元画像を描画してください。",
+                    "details_ko": "- `resize(newW, newH)`는 목표 크기를 픽셀 단위로 지정합니다. 각 축에서 축소에는 BoxArea, 확대에는 Catmull-Rom 바이큐빅 필터를 사용하며 가로 처리 후 세로 처리를 수행합니다.\n- 4채널 U8과 F32는 알파를 곱한 선형 RGB와 알파를 평균한 뒤 RGB를 알파로 나누고 U8 RGB를 인코딩합니다. 알파는 [0, 1]로 제한하며 알파가 0이면 RGB도 0입니다. U8은 알파를 곱한 RGB를 [0, alpha]로 제한하고, F32 RGB는 제한 없이 HDR과 음수 값을 유지합니다. 불투명 버퍼는 기존 계산을 유지합니다.\n- 3채널 또는 4채널 U8 버퍼의 RGB는 감마 2.2로 변환하여 선형 광량에서 처리합니다. 알파와 1채널 및 2채널 데이터는 선형으로 유지하며 F32 RGB에는 감마 변환을 적용하지 않습니다.\n- 할당되지 않은 이미지이거나 목표 크기가 양수가 아니면 픽셀을 변경하지 않습니다. 같은 크기에서도 픽셀은 변경하지 않지만 텍스처는 다시 생성합니다. 유효하지 않거나 변경이 없는 요청을 포함한 모든 요청은 진행 중인 비동기 로드를 취소합니다.\n- 채널 수와 픽셀 형식을 유지하고 Immutable과 Dynamic 모두 즉시 업로드합니다. `update()`는 필요하지 않습니다. GPU 리소스 규칙은 `Texture`를 참조합니다.\n- CPU에서 재샘플링합니다. GPU 샘플러로 크기를 조절하려면 필요에 따라 밉맵을 사용하여 목표 크기의 `Fbo`에 원본을 그립니다.",
+                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.allocate(16, 16, 4);\n    image.resize(192, 192);\n}\n"
                 },
                 {
                     "name": "save",
@@ -35302,9 +36139,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Uploads pending CPU pixel changes to the texture.",
-                    "details": "- Attempts an upload only when the image is dirty and its texture is allocated. Use `setColor()`, or call `setDirty()` after direct pixel edits; see `Image` for CPU and GPU synchronization.\n- Images created with `allocate()` use Dynamic textures. Loaded images use Immutable textures, whose uploads are ignored. A width, height or channel mismatch also prevents uploading.\n- Clears the dirty flag after the upload attempt, even if the texture rejects it. With no allocated texture, it leaves the dirty flag unchanged.\n- Copies immediately through staging storage, including repeated uploads in one device frame. During a render pass, flushes pending drawing, suspends the pass, copies, and resumes with its contents preserved; the next draw sees the new pixels.\n- With Dynamic mipmaps, `loadData(pixels)` rebuilds lower mip levels on the CPU and copies them into the existing GPU image. The image and view keep their identity. The pointer overload updates only the base level.\n- See `Texture` for GPU resource rules and upload costs.",
-                    "details_ja": "- 画像が更新を必要とし、テクスチャが確保済みの場合だけ転送を試みます。`setColor()` を使うか、直接編集後に `setDirty()` を呼んでください。CPU と GPU の同期は `Image` を参照してください。\n- `allocate()` した画像は Dynamic テクスチャを使います。読み込んだ画像は Immutable テクスチャを使い、転送は無視されます。幅、高さ、チャンネル数が一致しない場合も転送しません。\n- テクスチャ側が転送を受け付けなかった場合も、転送を試みた後は更新が必要な状態を解除します。テクスチャが未確保の場合は、その状態を保持します。\n- ステージング領域経由で直ちにコピーし、同じデバイスフレーム内でも繰り返し転送できます。描画パス中では記録済みの描画を実行してパスを中断し、コピー後に内容を保持して再開します。直後の描画には新しいピクセルが使われます。\n- Dynamic のミップマップ付きテクスチャでは、`loadData(pixels)` が CPU で下位ミップを生成し、既存の GPU 画像へコピーします。画像とビューのハンドルは維持されます。ポインタ版は基本レベルのみを更新します。\n- GPU リソースの扱いと転送コストは `Texture` を参照してください。",
-                    "details_ko": "- 이미지가 갱신이 필요한 상태이고 텍스처가 할당되어 있을 때만 업로드를 시도합니다. `setColor()`를 사용하거나 직접 편집한 뒤 `setDirty()`를 호출합니다. CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- `allocate()`로 만든 이미지는 Dynamic 텍스처를 사용합니다. 로드한 이미지는 Immutable 텍스처를 사용하며 업로드를 무시합니다. 너비, 높이 또는 채널 수가 일치하지 않아도 업로드하지 않습니다.\n- 텍스처가 업로드를 거부해도 업로드 시도 후에는 갱신 필요 상태를 해제합니다. 텍스처가 할당되지 않았으면 해당 상태를 유지합니다.\n- 스테이징 저장소를 통해 즉시 복사하며 같은 디바이스 프레임에서도 반복 업로드할 수 있습니다. 렌더 패스 중에는 대기 중인 그리기를 실행하고 패스를 중단한 뒤 복사하고 내용을 보존하여 재개합니다. 바로 다음 그리기는 새 픽셀을 사용합니다.\n- Dynamic 밉맵 텍스처에서는 `loadData(pixels)`가 CPU에서 하위 밉을 생성하고 기존 GPU 이미지로 복사합니다. 이미지와 뷰의 핸들은 유지됩니다. 포인터 오버로드는 기본 레벨만 갱신합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`를 참조합니다.",
+                    "details": "- After `resize()`, `halve()`, `crop()` or a mirror operation, the texture is already synchronized and `update()` does nothing until further pixel edits.\n- Attempts an upload only when the image is dirty and its texture is allocated. Use `setColor()`, or call `setDirty()` after direct pixel edits; see `Image` for CPU and GPU synchronization.\n- Images created with `allocate()` use Dynamic textures. Loaded images use Immutable textures, whose uploads are ignored. A width, height or channel mismatch also prevents uploading.\n- Clears the dirty flag after the upload attempt, even if the texture rejects it. With no allocated texture, it leaves the dirty flag unchanged.\n- Copies immediately through staging storage, including repeated uploads in one device frame. During a render pass, flushes pending drawing, suspends the pass, copies, and resumes with its contents preserved; the next draw sees the new pixels.\n- With Dynamic mipmaps, `loadData(pixels)` rebuilds lower mip levels on the CPU and copies them into the existing GPU image. The image and view keep their identity. The pointer overload updates only the base level.\n- See `Texture` for GPU resource rules and upload costs.",
+                    "details_ja": "- `resize()`、`halve()`、`crop()`、反転操作の直後はテクスチャが同期済みで、再びピクセルを編集するまで `update()` は何もしません。\n- 画像が更新を必要とし、テクスチャが確保済みの場合だけ転送を試みます。`setColor()` を使うか、直接編集後に `setDirty()` を呼んでください。CPU と GPU の同期は `Image` を参照してください。\n- `allocate()` した画像は Dynamic テクスチャを使います。読み込んだ画像は Immutable テクスチャを使い、転送は無視されます。幅、高さ、チャンネル数が一致しない場合も転送しません。\n- テクスチャ側が転送を受け付けなかった場合も、転送を試みた後は更新が必要な状態を解除します。テクスチャが未確保の場合は、その状態を保持します。\n- ステージング領域経由で直ちにコピーし、同じデバイスフレーム内でも繰り返し転送できます。描画パス中では記録済みの描画を実行してパスを中断し、コピー後に内容を保持して再開します。直後の描画には新しいピクセルが使われます。\n- Dynamic のミップマップ付きテクスチャでは、`loadData(pixels)` が CPU で下位ミップを生成し、既存の GPU 画像へコピーします。画像とビューのハンドルは維持されます。ポインタ版は基本レベルのみを更新します。\n- GPU リソースの扱いと転送コストは `Texture` を参照してください。",
+                    "details_ko": "- `resize()`, `halve()`, `crop()` 또는 미러 작업 직후에는 텍스처가 동기화되어 있으므로 픽셀을 다시 편집하기 전까지 `update()`는 아무 작업도 하지 않습니다.\n- 이미지가 갱신이 필요한 상태이고 텍스처가 할당되어 있을 때만 업로드를 시도합니다. `setColor()`를 사용하거나 직접 편집한 뒤 `setDirty()`를 호출합니다. CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- `allocate()`로 만든 이미지는 Dynamic 텍스처를 사용합니다. 로드한 이미지는 Immutable 텍스처를 사용하며 업로드를 무시합니다. 너비, 높이 또는 채널 수가 일치하지 않아도 업로드하지 않습니다.\n- 텍스처가 업로드를 거부해도 업로드 시도 후에는 갱신 필요 상태를 해제합니다. 텍스처가 할당되지 않았으면 해당 상태를 유지합니다.\n- 스테이징 저장소를 통해 즉시 복사하며 같은 디바이스 프레임에서도 반복 업로드할 수 있습니다. 렌더 패스 중에는 대기 중인 그리기를 실행하고 패스를 중단한 뒤 복사하고 내용을 보존하여 재개합니다. 바로 다음 그리기는 새 픽셀을 사용합니다.\n- Dynamic 밉맵 텍스처에서는 `loadData(pixels)`가 CPU에서 하위 밉을 생성하고 기존 GPU 이미지로 복사합니다. 이미지와 뷰의 핸들은 유지됩니다. 포인터 오버로드는 기본 레벨만 갱신합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`를 참조합니다.",
                     "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.allocate(64, 64);\n}\nvoid tcApp::draw() {\n    image.setColor(0, 0, Color(1.0f, 0.0f, 0.0f, 1.0f));\n    image.update();\n    image.draw(0, 0);\n}\n"
                 }
             ],
@@ -36347,8 +37184,8 @@ const TrussCAPI = {
                     "group": "node"
                 },
                 {
-                    "name": "uiExample",
-                    "group": "node"
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
                 }
             ],
             "related": [
@@ -37058,7 +37895,7 @@ const TrussCAPI = {
                     "details_ko": "- 저장된 계수를 `float`로 반환하며 기본값은 0입니다. 거리 감쇠 공식과 단위는 `Light::getConstantAttenuation`을 참조하세요."
                 },
                 {
-                    "name": "getPosition",
+                    "name": "getPos",
                     "signatures": [
                         {
                             "ret": "const Vec3 &",
@@ -37068,7 +37905,32 @@ const TrussCAPI = {
                     "desc": "Returns the light's position.",
                     "details": "- Returns the stored world-space position as `const Vec3&`; the default is `(0, 0, 0)`.\n- Point and spot lighting use this position. Directional lighting uses the direction instead.",
                     "details_ja": "- 保存されているワールド座標の位置を `const Vec3&` で返します。既定値は `(0, 0, 0)` です。\n- 点光源とスポットライトの照明計算で使います。平行光の照明計算では位置ではなく方向を使います。",
-                    "details_ko": "- 저장된 월드 위치를 `const Vec3&`로 반환하며 기본값은 `(0, 0, 0)`입니다.\n- 점광원과 스포트라이트의 조명 계산에서 사용합니다. 평행광 조명 계산에서는 위치 대신 방향을 사용합니다."
+                    "details_ko": "- 저장된 월드 위치를 `const Vec3&`로 반환하며 기본값은 `(0, 0, 0)`입니다.\n- 점광원과 스포트라이트의 조명 계산에서 사용합니다. 평행광 조명 계산에서는 위치 대신 방향을 사용합니다.",
+                    "snippet": "Light light; // tcApp member\nvoid tcApp::setup() {\n    light.setPoint(Vec3(0, 200, 300));\n    Vec3 lightPos = light.getPos();\n}\n"
+                },
+                {
+                    "name": "getPosition",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use getPos() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Deprecated: use Light::getPos instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use getPos() instead. Will be removed in v1.0.0",
+                        "replacement": "getPos"
+                    },
+                    "details": "- Renamed to `getPos()`; it behaves the same. Call `getPos()` instead.",
+                    "details_ja": "- `getPos()` に名前が変わりました。動作は同じです。代わりに `getPos()` を呼んでください。",
+                    "details_ko": "- `getPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `getPos()`를 호출하세요.",
+                    "snippet": "Light light; // tcApp member\nvoid tcApp::setup() {\n    light.setPoint(Vec3(0, 200, 300));\n    Vec3 lightPos = light.getPos();\n}\n",
+                    "related": [
+                        "Light::getPos"
+                    ]
                 },
                 {
                     "name": "getProjectionTexture",
@@ -37479,7 +38341,7 @@ const TrussCAPI = {
                     "details_ko": "- 유형을 `LightType::Point`로 설정하고 `Vec3` 또는 `x, y, z` 성분으로 지정한 월드 좌표 위치를 저장합니다.\n- IES 프로파일이 사용하는 방향을 포함하여 다른 설정은 변경하지 않습니다. 거리 감쇠는 `Light::setAttenuation`으로 설정합니다.\n- 점광원의 그림자는 지원하지 않습니다. `beginShadowPass`를 참조하세요.",
                     "snippet": "class tcApp : public App {\n    Light light;\n    void setup() override {\n        light.setPoint(0.0f, 200.0f, 100.0f);\n        addLight(light);\n    }\n};\n",
                     "related": [
-                        "Light::getPosition",
+                        "Light::getPos",
                         "Light::setAttenuation",
                         "Light::setIesProfile",
                         "beginShadowPass"
@@ -38810,8 +39672,8 @@ const TrussCAPI = {
                     "group": "3d"
                 },
                 {
-                    "name": "AllFeaturesExample",
-                    "group": "tests"
+                    "name": "multiShadowExample",
+                    "group": "3d"
                 }
             ],
             "related": [
@@ -44231,6 +45093,50 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "ObservedClass",
+            "desc": "An owned observed class row; see getObservedClasses for scope and thread rules.",
+            "keywords": [],
+            "desc_ja": "観測したクラスの値を所有する行です。範囲とスレッド規則は getObservedClasses を参照してください。",
+            "desc_ko": "관측한 클래스 값을 소유하는 행입니다. 범위와 스레드 규칙은 getObservedClasses를 참조합니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "snippet": "struct tcApp : tc::App {\n    void update() override { for (const auto& c : tc::getObservedClasses(*this)) tc::logNotice(\"Class\") << c.type << \" x\" << c.instances; }\n};",
+            "properties": [
+                {
+                    "name": "bases",
+                    "type": "std::vector<std::string>",
+                    "desc": "Sorted, unique full names of direct bases, including virtual and private bases; no scene-parent relationship is implied. See inheritanceAvailable before interpreting an empty list.",
+                    "desc_ja": "仮想・非公開の基底型を含む直接基底型の完全な名前を、重複を除いて並べます。シーンの親子関係を表す値ではありません。空の一覧を解釈する前に inheritanceAvailable を確認してください。",
+                    "desc_ko": "가상 및 비공개 기반 타입을 포함한 직접 기반 타입의 전체 이름을 중복 없이 정렬합니다. 장면의 부모 자식 관계를 의미하지 않습니다. 빈 목록을 해석하기 전에 inheritanceAvailable을 확인합니다."
+                },
+                {
+                    "name": "inheritanceAvailable",
+                    "type": "bool",
+                    "desc": "Whether direct bases could be read for every observed generation of this name. False on MSVC/clang-cl or an unknown RTTI kind; empty bases then means unavailable.",
+                    "desc_ja": "この名前で観測したすべての世代の直接基底型を取得できたかを示します。MSVC/clang-cl または未知の RTTI 種別では false で、その場合の空の bases は利用不可を意味します。",
+                    "desc_ko": "이 이름으로 관측한 모든 세대에서 직접 기반 타입을 읽었는지 나타냅니다. MSVC/clang-cl 또는 알 수 없는 RTTI 종류에서는 false이며 이 경우 빈 bases는 사용 불가를 의미합니다."
+                },
+                {
+                    "name": "instances",
+                    "type": "uint64_t",
+                    "desc": "Exact dynamic-type instances in this live subtree. Base-only rows are zero; ProfileClass.instances instead counts distinct sampled IDs, including retired ones.",
+                    "desc_ja": "この生存サブツリーにある動的な型そのもののインスタンス数です。基底型のみの行は 0 です。ProfileClass.instances は別の値で、破棄済みを含むサンプルされた一意な ID の数です。",
+                    "desc_ko": "현재 생존 하위 트리에서 정확한 동적 타입의 인스턴스 수입니다. 기반 타입만 있는 행은 0입니다. ProfileClass.instances는 별도로 삭제된 객체를 포함한 샘플링된 고유 ID 수를 나타냅니다."
+                },
+                {
+                    "name": "type",
+                    "type": "std::string",
+                    "desc": "Full typeName spelling, identical to ProfileClass.type and node tree type; the merge key across hot reload generations.",
+                    "desc_ja": "typeName の完全な表記です。ProfileClass.type と Node ツリーの type に一致し、ホットリロードの世代間の統合キーになります。",
+                    "desc_ko": "typeName의 전체 표기이며 ProfileClass.type 및 Node 트리의 type과 같습니다. 핫 리로드 세대 간 병합 키로 사용합니다."
+                }
+            ]
+        },
+        {
             "name": "OccludedEventArgs",
             "desc": "Describes a change in window visibility.",
             "keywords": [],
@@ -45267,9 +46173,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reduces the buffer to half size by averaging pixels.",
-                    "details": "- Replaces the buffer with dimensions `max(getWidth() / 2, 1)` × `max(getHeight() / 2, 1)`, using integer division and preserving format and channel count.\n- Averages each 2 × 2 source block; an odd final row or column is omitted when its dimension exceeds one, and a dimension of one repeats the same sample.\n- U8 RGB channels in three- or four-channel buffers are averaged in linear light using a gamma 2.2 conversion, then converted back and rounded. Alpha, one- and two-channel data, and F32 values are averaged directly.\n- Does nothing if unallocated; use a source with positive dimensions. The operation allocates replacement storage and invalidates previous data pointers.",
-                    "details_ja": "- 整数除算による `max(getWidth() / 2, 1)` × `max(getHeight() / 2, 1)` の寸法でバッファを置き換え、形式とチャンネル数を保持します。\n- コピー元の 2 × 2 ピクセルを平均します。寸法が 1 より大きい奇数の場合、末尾の行または列は使いません。寸法が 1 の方向では同じサンプルを繰り返します。\n- U8 の 3・4 チャンネルバッファの RGB は、ガンマ 2.2 の変換で線形光にして平均し、元に戻して丸めます。アルファ、1・2 チャンネルのデータ、F32 の値は直接平均します。\n- 未確保なら何もしません。コピー元には正の寸法を使ってください。置き換え用の保存領域を確保するため、以前のデータポインタは無効になります。",
-                    "details_ko": "- 정수 나눗셈을 사용한 `max(getWidth() / 2, 1)` × `max(getHeight() / 2, 1)` 크기로 버퍼를 교체하며 형식과 채널 수를 유지합니다.\n- 원본의 2 × 2 픽셀 블록을 평균합니다. 크기가 1보다 큰 홀수이면 마지막 행 또는 열을 사용하지 않으며, 크기가 1인 방향에서는 같은 샘플을 반복합니다.\n- U8의 3채널 및 4채널 버퍼에서 RGB는 감마 2.2 변환으로 선형광으로 바꾸어 평균한 뒤 다시 변환하고 반올림합니다. 알파, 1채널과 2채널 데이터, F32 값은 직접 평균합니다.\n- 할당되지 않았으면 아무 작업도 하지 않습니다. 원본에는 양수 크기를 사용해야 합니다. 교체할 저장 공간을 할당하므로 이전 데이터 포인터는 무효가 됩니다."
+                    "details": "- Replaces the buffer with dimensions `max(getWidth() / 2, 1)` × `max(getHeight() / 2, 1)`, using integer division and preserving format and channel count.\n- Four-channel U8 and F32 buffers average premultiplied linear RGB and alpha, then divide RGB by alpha and encode U8 RGB. Alpha is clamped to [0, 1]; zero alpha gives zero RGB. U8 premultiplied RGB is clamped to [0, alpha]; F32 RGB preserves HDR and negative values without clamping. Opaque buffers keep the previous arithmetic.\n- Averages each 2 × 2 source block; an odd final row or column is omitted when its dimension exceeds one, and a dimension of one repeats the same sample.\n- U8 RGB channels in three- or four-channel buffers are averaged in linear light using a gamma 2.2 conversion, then converted back and rounded. Alpha and one- and two-channel data stay linear; F32 RGB needs no gamma conversion.\n- Does nothing if unallocated; use a source with positive dimensions. The operation allocates replacement storage and invalidates previous data pointers.",
+                    "details_ja": "- 整数除算による `max(getWidth() / 2, 1)` × `max(getHeight() / 2, 1)` の寸法でバッファを置き換え、形式とチャンネル数を保持します。\n- 4 チャンネルの U8 と F32 は、アルファを掛けた線形 RGB とアルファを平均し、RGB をアルファで割って U8 RGB を符号化します。アルファを [0, 1] に制限し、アルファが 0 なら RGB も 0 にします。U8 の乗算済み RGB は [0, alpha] に制限します。F32 の RGB は制限せず、HDR と負の値を保持します。不透明なバッファは従来の計算を保持します。\n- コピー元の 2 × 2 ピクセルを平均します。寸法が 1 より大きい奇数の場合、末尾の行または列は使いません。寸法が 1 の方向では同じサンプルを繰り返します。\n- U8 の 3・4 チャンネルバッファの RGB は、ガンマ 2.2 の変換で線形光にして平均し、元に戻して丸めます。アルファと 1・2 チャンネルは線形のまま扱い、F32 RGB にはガンマ変換を行いません。\n- 未確保なら何もしません。コピー元には正の寸法を使ってください。置き換え用の保存領域を確保するため、以前のデータポインタは無効になります。",
+                    "details_ko": "- 정수 나눗셈을 사용한 `max(getWidth() / 2, 1)` × `max(getHeight() / 2, 1)` 크기로 버퍼를 교체하며 형식과 채널 수를 유지합니다.\n- 4채널 U8과 F32는 알파를 곱한 선형 RGB와 알파를 평균한 뒤 RGB를 알파로 나누고 U8 RGB를 인코딩합니다. 알파는 [0, 1]로 제한하며 알파가 0이면 RGB도 0입니다. U8은 알파를 곱한 RGB를 [0, alpha]로 제한하고, F32 RGB는 제한 없이 HDR과 음수 값을 유지합니다. 불투명 버퍼는 기존 계산을 유지합니다.\n- 원본의 2 × 2 픽셀 블록을 평균합니다. 크기가 1보다 큰 홀수이면 마지막 행 또는 열을 사용하지 않으며, 크기가 1인 방향에서는 같은 샘플을 반복합니다.\n- U8의 3채널 및 4채널 버퍼에서 RGB는 감마 2.2 변환으로 선형광으로 바꾸어 평균한 뒤 다시 변환하고 반올림합니다. 알파와 1채널 및 2채널 데이터는 선형으로 유지하며 F32 RGB에는 감마 변환을 적용하지 않습니다.\n- 할당되지 않았으면 아무 작업도 하지 않습니다. 원본에는 양수 크기를 사용해야 합니다. 교체할 저장 공간을 할당하므로 이전 데이터 포인터는 무효가 됩니다."
                 },
                 {
                     "name": "isAllocated",
@@ -45427,9 +46333,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Resamples the pixel buffer to new dimensions.",
-                    "details": "- `resize(newW, newH)` replaces the buffer at the requested pixel dimensions while preserving format and channel count; each axis independently uses area-weighted box averaging for reduction or Catmull-Rom bicubic interpolation for enlargement.\n- U8 RGB channels in three- or four-channel buffers use gamma 2.2 conversion for filtering in linear light, followed by conversion back and rounding. Alpha, one- and two-channel data, and F32 values are filtered directly.\n- Does nothing if unallocated, either target dimension is nonpositive, or both target dimensions already match; use a source with positive dimensions.\n- The intermediate buffer stores linear floats, without U8 rounding between passes; U8 input retains its range clipping; only the final U8 result is encoded and rounded.\n- Runs two CPU passes with intermediate and replacement buffers; successful resizing invalidates previous data pointers.",
-                    "details_ja": "- `resize(newW, newH)` は形式とチャンネル数を保持し、指定したピクセル寸法でバッファを置き換えます。各軸は独立に、縮小時は面積に応じた重み付きボックス平均、拡大時は Catmull-Rom バイキュービック補間を使います。\n- U8 の 3・4 チャンネルバッファの RGB は、ガンマ 2.2 の変換で線形光にして処理し、元に戻して丸めます。アルファ、1・2 チャンネルのデータ、F32 の値は直接処理します。\n- 未確保、いずれかの指定寸法が正でない場合、または両方の指定寸法が現在と同じ場合は何もしません。コピー元には正の寸法を使ってください。\n- 中間バッファは線形の float 値を保持し、途中で U8 への丸めを行いません。U8 入力の値域クリップは維持します。最後の U8 出力だけを変換して丸めます。\n- 中間バッファと置き換え用バッファを使い、CPU で 2 回処理します。寸法の変更に成功すると、以前のデータポインタは無効になります。",
-                    "details_ko": "- `resize(newW, newH)`는 형식과 채널 수를 유지하며 요청한 픽셀 크기로 버퍼를 교체합니다. 각 축은 독립적으로 축소 시 면적 가중 박스 평균을, 확대 시 Catmull-Rom 바이큐빅 보간을 사용합니다.\n- U8의 3채널 및 4채널 버퍼에서 RGB는 감마 2.2 변환으로 선형광에서 필터링한 뒤 다시 변환하고 반올림합니다. 알파, 1채널과 2채널 데이터, F32 값은 직접 필터링합니다.\n- 할당되지 않았거나 대상 크기 중 하나가 양수가 아니거나 두 대상 크기가 현재와 같으면 아무 작업도 하지 않습니다. 원본에는 양수 크기를 사용해야 합니다.\n- 중간 버퍼는 선형 float 값을 유지하며 두 패스 사이에서 U8 반올림을 하지 않습니다. U8 입력의 값 범위 클리핑은 유지합니다. 최종 U8 결과만 변환하고 반올림합니다.\n- 중간 버퍼와 교체할 버퍼를 사용하여 CPU에서 두 번 처리합니다. 크기 변경에 성공하면 이전 데이터 포인터는 무효가 됩니다."
+                    "details": "- `resize(newW, newH)` replaces the buffer at the requested pixel dimensions while preserving format and channel count; each axis independently uses area-weighted box averaging for reduction or Catmull-Rom bicubic interpolation for enlargement.\n- Four-channel U8 and F32 buffers average premultiplied linear RGB and alpha, then divide RGB by alpha and encode U8 RGB. Alpha is clamped to [0, 1]; zero alpha gives zero RGB. U8 premultiplied RGB is clamped to [0, alpha]; F32 RGB preserves HDR and negative values without clamping. Opaque buffers keep the previous arithmetic.\n- U8 RGB channels in three- or four-channel buffers use gamma 2.2 conversion for filtering in linear light, followed by conversion back and rounding. Alpha and one- and two-channel data stay linear; F32 RGB needs no gamma conversion.\n- Does nothing if unallocated, either target dimension is nonpositive, or both target dimensions already match; use a source with positive dimensions.\n- The intermediate buffer stores linear floats, without U8 rounding between passes; U8 input retains its range clipping; only the final U8 result is encoded and rounded.\n- Runs two CPU passes with intermediate and replacement buffers; successful resizing invalidates previous data pointers.",
+                    "details_ja": "- `resize(newW, newH)` は形式とチャンネル数を保持し、指定したピクセル寸法でバッファを置き換えます。各軸は独立に、縮小時は面積に応じた重み付きボックス平均、拡大時は Catmull-Rom バイキュービック補間を使います。\n- 4 チャンネルの U8 と F32 は、アルファを掛けた線形 RGB とアルファを平均し、RGB をアルファで割って U8 RGB を符号化します。アルファを [0, 1] に制限し、アルファが 0 なら RGB も 0 にします。U8 の乗算済み RGB は [0, alpha] に制限します。F32 の RGB は制限せず、HDR と負の値を保持します。不透明なバッファは従来の計算を保持します。\n- U8 の 3・4 チャンネルバッファの RGB は、ガンマ 2.2 の変換で線形光にして処理し、元に戻して丸めます。アルファと 1・2 チャンネルは線形のまま扱い、F32 RGB にはガンマ変換を行いません。\n- 未確保、いずれかの指定寸法が正でない場合、または両方の指定寸法が現在と同じ場合は何もしません。コピー元には正の寸法を使ってください。\n- 中間バッファは線形の float 値を保持し、途中で U8 への丸めを行いません。U8 入力の値域クリップは維持します。最後の U8 出力だけを変換して丸めます。\n- 中間バッファと置き換え用バッファを使い、CPU で 2 回処理します。寸法の変更に成功すると、以前のデータポインタは無効になります。",
+                    "details_ko": "- `resize(newW, newH)`는 형식과 채널 수를 유지하며 요청한 픽셀 크기로 버퍼를 교체합니다. 각 축은 독립적으로 축소 시 면적 가중 박스 평균을, 확대 시 Catmull-Rom 바이큐빅 보간을 사용합니다.\n- 4채널 U8과 F32는 알파를 곱한 선형 RGB와 알파를 평균한 뒤 RGB를 알파로 나누고 U8 RGB를 인코딩합니다. 알파는 [0, 1]로 제한하며 알파가 0이면 RGB도 0입니다. U8은 알파를 곱한 RGB를 [0, alpha]로 제한하고, F32 RGB는 제한 없이 HDR과 음수 값을 유지합니다. 불투명 버퍼는 기존 계산을 유지합니다.\n- U8의 3채널 및 4채널 버퍼에서 RGB는 감마 2.2 변환으로 선형광에서 필터링한 뒤 다시 변환하고 반올림합니다. 알파와 1채널 및 2채널 데이터는 선형으로 유지하며 F32 RGB에는 감마 변환을 적용하지 않습니다.\n- 할당되지 않았거나 대상 크기 중 하나가 양수가 아니거나 두 대상 크기가 현재와 같으면 아무 작업도 하지 않습니다. 원본에는 양수 크기를 사용해야 합니다.\n- 중간 버퍼는 선형 float 값을 유지하며 두 패스 사이에서 U8 반올림을 하지 않습니다. U8 입력의 값 범위 클리핑은 유지합니다. 최종 U8 결과만 변환하고 반올림합니다.\n- 중간 버퍼와 교체할 버퍼를 사용하여 CPU에서 두 번 처리합니다. 크기 변경에 성공하면 이전 데이터 포인터는 무효가 됩니다."
                 },
                 {
                     "name": "save",
@@ -46342,6 +47248,377 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "Profile",
+            "desc": "An owned snapshot of main-thread wall-time samples.",
+            "keywords": [],
+            "desc_ja": "メインスレッドの経過時間のサンプルを所有するスナップショットです。",
+            "desc_ko": "메인 스레드 경과 시간 샘플을 소유하는 스냅샷입니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "details": "Call on the main thread. GPU execution time is not measured; no GPU execution timing API exists here. Present counts main-thread swapchain acquisition, native presentation and screenshot readback; Idle covers OS-loop waiting. Per-phase arrays use static_cast<size_t>(ProfilePhase::Present). Counts estimate elapsed time, not invocation counts.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { auto profile = tc::getProfile(10); (void)profile; }\n};\n```\n\nFunctions are ordered by self descending, then total descending. Nodes and classes are ordered by samples descending.\n\nEdges link adjacent captured frames, caller -> callee, using the same (address, module, name) keys as functions. Each distinct caller/callee key pair counts once per sample, including recursive self-edges. Edges sort by samples descending, then caller name, then callee name. Counts estimate sampled stack presence, not call counts; edges have no byPhase breakdown.\n```cpp\nfor (const auto& e : tc::getProfile().edges)\n    tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n```",
+            "details_ja": "メインスレッドで呼び出してください。GPU の実行時間は計測しません。GPU の実行時間を取得する API はありません。Present はメインスレッドのスワップチェーン取得、ネイティブの表示とスクリーンショット読み戻しを表し、Idle は OS ループの待機を表します。フェーズ配列には static_cast<size_t>(ProfilePhase::Present) でアクセスします。サンプル数は経過時間の推定で、呼び出し回数ではありません。\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { auto profile = tc::getProfile(10); (void)profile; }\n};\n```\n\n関数は self の降順で、同数なら total の降順で並びます。Node とクラスは samples の降順で並びます。\n\nエッジは取得した隣接フレームを caller -> callee の方向で結び、functions と同じ (address, module, name) のキーを使います。呼び出し元と呼び出し先のキーの組ごとにサンプル内で一度数え、再帰の自己エッジも含みます。samples の降順、caller 名、callee 名の順で並びます。サンプルされたスタックに現れる頻度の推定値で、呼び出し回数ではありません。エッジには byPhase の内訳はありません。\n```cpp\nfor (const auto& e : tc::getProfile().edges)\n    tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n```",
+            "details_ko": "메인 스레드에서 호출합니다. GPU 실행 시간은 측정하지 않습니다. GPU 실행 시간을 가져오는 API는 없습니다. Present는 메인 스레드의 스왑체인 획득, 네이티브 표시 및 스크린샷 읽기를 집계하며 Idle은 OS 루프 대기를 집계합니다. 단계 배열에는 static_cast<size_t>(ProfilePhase::Present)로 접근합니다. 샘플 수는 경과 시간의 추정치이며 호출 횟수가 아닙니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { auto profile = tc::getProfile(10); (void)profile; }\n};\n```\n\n함수는 self 내림차순으로 정렬하며 값이 같으면 total 내림차순으로 정렬합니다. Node와 클래스는 samples 내림차순으로 정렬합니다.\n\n에지는 수집한 인접 프레임을 caller -> callee 방향으로 연결하며 functions와 같은 (address, module, name) 키를 사용합니다. 서로 다른 호출자 및 피호출자 키 쌍마다 샘플 내에서 한 번 집계하며 재귀 자기 에지도 포함합니다. samples 내림차순, caller 이름, callee 이름 순으로 정렬합니다. 샘플링된 스택에 나타나는 빈도를 추정하며 호출 횟수를 나타내지 않습니다. 에지에는 byPhase 내역을 제공하지 않습니다.\n```cpp\nfor (const auto& e : tc::getProfile().edges)\n    tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n```",
+            "snippet": "struct tcApp : tc::App {\n    void update() override {\n        for (const auto& e : tc::getProfile().edges)\n            tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n    }\n};",
+            "properties": [
+                {
+                    "name": "classes",
+                    "type": "std::vector<ProfileClass>",
+                    "desc": "Class rows combining live and retired sampled instances.\n\nFunctions are ordered by self descending, then total descending. Nodes and classes are ordered by samples descending.",
+                    "desc_ja": "生存・破棄済みのサンプル済みインスタンスをまとめたクラスの行です。\n\n関数は self の降順で、同数なら total の降順で並びます。Node とクラスは samples の降順で並びます。",
+                    "desc_ko": "생존 및 삭제된 샘플 인스턴스를 합친 클래스 행입니다.\n\n함수는 self 내림차순으로 정렬하며 값이 같으면 total 내림차순으로 정렬합니다. Node와 클래스는 samples 내림차순으로 정렬합니다."
+                },
+                {
+                    "name": "dropped",
+                    "type": "uint64_t",
+                    "desc": "Number of failed captures in the selected window.",
+                    "desc_ja": "選択したウィンドウ内の取得失敗数です。",
+                    "desc_ko": "선택한 구간에서 수집에 실패한 횟수입니다."
+                },
+                {
+                    "name": "edges",
+                    "type": "std::vector<ProfileEdge>",
+                    "desc": "Call-graph edges, sorted by samples descending, then caller name, then callee name.",
+                    "desc_ja": "コールグラフのエッジです。samples の降順、caller 名、callee 名の順で並びます。",
+                    "desc_ko": "호출 그래프 에지를 samples 내림차순, caller 이름, callee 이름 순으로 정렬합니다."
+                },
+                {
+                    "name": "functions",
+                    "type": "std::vector<ProfileFunction>",
+                    "desc": "Function rows; recursive frames count once toward total per sample.\n\nFunctions are ordered by self descending, then total descending. Nodes and classes are ordered by samples descending.",
+                    "desc_ja": "関数の行です。再帰フレームの total はサンプルごとに一度数えます。\n\n関数は self の降順で、同数なら total の降順で並びます。Node とクラスは samples の降順で並びます。",
+                    "desc_ko": "함수 행입니다. 재귀 프레임의 total은 샘플마다 한 번 계산합니다.\n\n함수는 self 내림차순으로 정렬하며 값이 같으면 total 내림차순으로 정렬합니다. Node와 클래스는 samples 내림차순으로 정렬합니다."
+                },
+                {
+                    "name": "nodes",
+                    "type": "std::vector<ProfileNode>",
+                    "desc": "Live sampled instance rows; retired instances contribute only to classes.\n\nFunctions are ordered by self descending, then total descending. Nodes and classes are ordered by samples descending.",
+                    "desc_ja": "生存するサンプル済みインスタンスの行です。破棄済み分はクラスにのみ集計します。\n\n関数は self の降順で、同数なら total の降順で並びます。Node とクラスは samples の降順で並びます。",
+                    "desc_ko": "샘플링된 생존 인스턴스 행입니다. 삭제된 인스턴스는 클래스에만 집계합니다.\n\n함수는 self 내림차순으로 정렬하며 값이 같으면 total 내림차순으로 정렬합니다. Node와 클래스는 samples 내림차순으로 정렬합니다."
+                },
+                {
+                    "name": "running",
+                    "type": "bool",
+                    "desc": "Whether sampling was running at the snapshot.",
+                    "desc_ja": "取得時にサンプリングが実行中だったかを示します。",
+                    "desc_ko": "스냅샷 시점에 샘플링이 실행 중이었는지 나타냅니다."
+                },
+                {
+                    "name": "sampleHz",
+                    "type": "double",
+                    "desc": "Requested sampling frequency in Hz; defaults to 1000.",
+                    "desc_ja": "要求したサンプリング周波数を Hz で示します。既定値は 1000 です。",
+                    "desc_ko": "요청한 샘플링 주파수를 Hz로 나타냅니다. 기본값은 1000입니다."
+                },
+                {
+                    "name": "samples",
+                    "type": "uint64_t",
+                    "desc": "Number of captured samples in the selected window.",
+                    "desc_ja": "選択したウィンドウ内の取得サンプル数です。",
+                    "desc_ko": "선택한 구간에서 수집한 샘플 수입니다."
+                },
+                {
+                    "name": "seconds",
+                    "type": "double",
+                    "desc": "Actual selected elapsed window in seconds.",
+                    "desc_ja": "選択された実際の経過時間を秒で示します。",
+                    "desc_ko": "선택된 실제 경과 구간을 초 단위로 나타냅니다."
+                },
+                {
+                    "name": "threads",
+                    "type": "std::vector<ProfileThread>",
+                    "desc": "Complete observed-thread list, main first then ID, with accepted counts for the request window. macOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture. Exited rows remain selectable until start replaces the run; reset retains identities and clears counts. Before the first run and in Release/MinSizeRel the list is empty. cpuSeconds is CPU time in the requested window (about 10 ms resolution on macOS, about 100 ms on Linux and Windows), with the stale tail extrapolated for live threads; alive becomes false after observed exit/retirement, while main stays true. Values are linearly interpolated between reads at the discovery interval; CPU before a thread's first read (about one discovery interval after the thread or profiling starts) is not counted.",
+                    "desc_ja": "観測した全スレッドを、メインを先頭に ID 順で返し、対象期間の受理サンプル数を含めます。macOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。終了した行も start で実行を置き換えるまで選択でき、reset は識別子を保持して件数を消去します。初回実行前と Release/MinSizeRel では一覧は空です。 cpuSeconds は対象期間の CPU 秒数です（分解能は macOS では約 10 ms、Linux と Windows では約 100 ms）。生存中のスレッドは古い末尾を外挿します。alive は終了・退役の検出後に false となり、メインでは true を維持します。 検出周期の読み取り値の間を線形補間します。スレッドの最初の読み取り（スレッドまたは計測の開始から約 1 検出周期後）より前の CPU 時間は含めません。",
+                    "desc_ko": "관측한 모든 스레드를 메인 우선, 이후 ID 순으로 반환하고 요청 구간의 수락 샘플 수를 포함합니다. macOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다. 종료한 행도 start로 실행을 교체할 때까지 선택할 수 있으며 reset은 식별자를 유지하고 샘플 수를 지웁니다. 첫 실행 전과 Release/MinSizeRel에서는 빈 목록을 반환합니다. cpuSeconds는 요청 구간의 CPU 시간이며 해상도는 macOS에서는 약 10 ms, Linux와 Windows에서는 약 100 ms입니다. 살아 있는 스레드의 오래된 끝부분은 외삽합니다. alive는 종료 또는 퇴역 감지 후 false가 되며 메인은 true를 유지합니다. 검색 주기의 읽기 값 사이를 선형 보간합니다. 스레드의 첫 읽기(스레드 또는 프로파일링 시작 후 약 한 검색 주기) 이전 CPU 시간은 집계하지 않습니다."
+                },
+                {
+                    "name": "truncated",
+                    "type": "uint64_t",
+                    "desc": "Number of captured stacks cut short by a frame-walk guard.",
+                    "desc_ja": "フレーム走査の安全確認で途中まで取得したスタック数です。",
+                    "desc_ko": "프레임 탐색 안전 검사로 중단된 스택 수입니다."
+                },
+                {
+                    "name": "unattributed",
+                    "type": "uint64_t",
+                    "desc": "Accepted samples with no active scope; usually small because OS waits are Idle.",
+                    "desc_ja": "有効なスコープがないサンプル数です。OS 待機は Idle になるため、通常は小さい値です。",
+                    "desc_ko": "활성 스코프가 없는 샘플 수를 집계합니다. OS 대기는 Idle로 분류하므로 일반적으로 작은 값입니다."
+                }
+            ]
+        },
+        {
+            "name": "ProfileClass",
+            "desc": "Sample counts for a class, including retired instances.",
+            "keywords": [],
+            "desc_ja": "破棄済みインスタンスを含むクラスのサンプル数です。",
+            "desc_ko": "삭제된 인스턴스를 포함한 클래스의 샘플 수입니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "properties": [
+                {
+                    "name": "byPhase",
+                    "type": "std::array<uint64_t, static_cast<std::size_t>(ProfilePhase::Count)>",
+                    "desc": "Sample counts indexed by ProfilePhase; length is ProfilePhase::Count.",
+                    "desc_ja": "ProfilePhase を添字とするサンプル数で、長さは ProfilePhase::Count から決まります。",
+                    "desc_ko": "ProfilePhase를 인덱스로 사용하는 샘플 수이며 길이는 ProfilePhase::Count에서 결정합니다."
+                },
+                {
+                    "name": "instances",
+                    "type": "uint64_t",
+                    "desc": "Distinct sampled instance IDs in this class, including retired instances.",
+                    "desc_ja": "破棄済み分も含む、このクラスのサンプル済みの異なるインスタンス ID の数です。",
+                    "desc_ko": "삭제된 인스턴스를 포함하여 이 클래스에서 샘플링된 서로 다른 인스턴스 ID 수입니다."
+                },
+                {
+                    "name": "samples",
+                    "type": "uint64_t",
+                    "desc": "Samples attributed to this class.",
+                    "desc_ja": "このクラスに帰属するサンプル数です。",
+                    "desc_ko": "이 클래스에 귀속된 샘플 수입니다."
+                },
+                {
+                    "name": "type",
+                    "type": "std::string",
+                    "desc": "Demangled dynamic C++ type name.",
+                    "desc_ja": "デマングルした動的 C++ 型名です。",
+                    "desc_ko": "디맹글된 동적 C++ 타입 이름입니다."
+                }
+            ]
+        },
+        {
+            "name": "ProfileEdge",
+            "desc": "A sampled caller-to-callee edge keyed by each function’s address, module and name.",
+            "keywords": [],
+            "desc_ja": "各関数のアドレス、モジュール、名前の組をキーにする、サンプルされた呼び出し元から呼び出し先へのエッジです。",
+            "desc_ko": "각 함수의 주소, 모듈, 이름 쌍을 키로 사용하는 샘플링된 호출자에서 피호출자로의 에지를 나타냅니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "details": "Edges link adjacent captured frames, caller -> callee, using the same (address, module, name) keys as functions. Each distinct caller/callee key pair counts once per sample, including recursive self-edges. Edges sort by samples descending, then caller name, then callee name. Counts estimate sampled stack presence, not call counts; edges have no byPhase breakdown.\n```cpp\nfor (const auto& e : tc::getProfile().edges)\n    tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n```",
+            "details_ja": "エッジは取得した隣接フレームを caller -> callee の方向で結び、functions と同じ (address, module, name) のキーを使います。呼び出し元と呼び出し先のキーの組ごとにサンプル内で一度数え、再帰の自己エッジも含みます。samples の降順、caller 名、callee 名の順で並びます。サンプルされたスタックに現れる頻度の推定値で、呼び出し回数ではありません。エッジには byPhase の内訳はありません。\n```cpp\nfor (const auto& e : tc::getProfile().edges)\n    tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n```",
+            "details_ko": "에지는 수집한 인접 프레임을 caller -> callee 방향으로 연결하며 functions와 같은 (address, module, name) 키를 사용합니다. 서로 다른 호출자 및 피호출자 키 쌍마다 샘플 내에서 한 번 집계하며 재귀 자기 에지도 포함합니다. samples 내림차순, caller 이름, callee 이름 순으로 정렬합니다. 샘플링된 스택에 나타나는 빈도를 추정하며 호출 횟수를 나타내지 않습니다. 에지에는 byPhase 내역을 제공하지 않습니다.\n```cpp\nfor (const auto& e : tc::getProfile().edges)\n    tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n```",
+            "snippet": "struct tcApp : tc::App {\n    void update() override {\n        for (const auto& e : tc::getProfile().edges)\n            tc::logNotice(\"Profile\") << e.caller << \" -> \" << e.callee << \" \" << e.samples;\n    }\n};",
+            "properties": [
+                {
+                    "name": "callee",
+                    "type": "std::string",
+                    "desc": "Callee name, identical to its ProfileFunction name.",
+                    "desc_ja": "呼び出し先の名前です。対応する ProfileFunction の name と同じです。",
+                    "desc_ko": "피호출자 이름을 대응하는 ProfileFunction의 name과 동일하게 제공합니다."
+                },
+                {
+                    "name": "calleeAddress",
+                    "type": "uintptr_t",
+                    "desc": "Callee function-start key, identical to its ProfileFunction address.",
+                    "desc_ja": "呼び出し先の関数開始キーです。対応する ProfileFunction の address と同じです。",
+                    "desc_ko": "피호출자 함수 시작 키를 대응하는 ProfileFunction의 address와 동일하게 제공합니다."
+                },
+                {
+                    "name": "caller",
+                    "type": "std::string",
+                    "desc": "Caller name, identical to its ProfileFunction name.",
+                    "desc_ja": "呼び出し元の名前です。対応する ProfileFunction の name と同じです。",
+                    "desc_ko": "호출자 이름을 대응하는 ProfileFunction의 name과 동일하게 제공합니다."
+                },
+                {
+                    "name": "callerAddress",
+                    "type": "uintptr_t",
+                    "desc": "Caller function-start key, identical to its ProfileFunction address.",
+                    "desc_ja": "呼び出し元の関数開始キーです。対応する ProfileFunction の address と同じです。",
+                    "desc_ko": "호출자 함수 시작 키를 대응하는 ProfileFunction의 address와 동일하게 제공합니다."
+                },
+                {
+                    "name": "samples",
+                    "type": "uint64_t",
+                    "desc": "Samples containing this adjacent caller/callee pair, counted once per sample even for repeated or recursive pairs.",
+                    "desc_ja": "隣接する呼び出し元と呼び出し先の組を含むサンプル数です。繰り返しや再帰でもサンプルごとに一度数えます。",
+                    "desc_ko": "인접한 호출자와 피호출자 쌍을 포함하는 샘플 수를 반복이나 재귀에서도 샘플마다 한 번 집계합니다."
+                }
+            ]
+        },
+        {
+            "name": "ProfileFunction",
+            "desc": "A symbolized function with self and inclusive sample counts.",
+            "keywords": [],
+            "desc_ja": "シンボル名と自己・累積サンプル数を持つ関数です。",
+            "desc_ko": "심볼 이름과 자체 및 누적 샘플 수를 가진 함수입니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "details": "On macOS, each function has one row keyed by its runtime LC_FUNCTION_STARTS address, module and name. An exact symbol-address match uses the demangled symbol; an unexported start uses module-basename+0xfunction-start-offset. __stubs/__auth_stubs retain separate [stub] module-basename+0xoffset rows; module keeps the full path. Use RelWithDebInfo to retain symbols from your own code. Images with missing or rejected function starts use nearest-symbol grouping; without a symbol address, they share an image-base row. The profiler logs table availability once per encountered image per reload epoch. Return addresses use PC minus one before finding the function.\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& f : profile.functions) tc::logNotice(\"Profile\") << f.name << \" \" << f.module << \" \" << f.address;\n```\n\nPresent can include waiting for vsync. Idle covers OS-loop waits. Exclude both when estimating active CPU work.\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& c : profile.classes)\n    tc::logNotice(\"CPU samples\") << c.type << \" \" << (c.samples - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Present)] - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Idle)]);\n```\n\nLinux PLT hits use the same [stub] prefix as macOS stubs: `[stub] <target>` for a recognized .plt or .plt.sec entry, or `[stub] <module>+0x<offset>` for a section fallback, including .plt.got and PLT headers. The row address is the entry start when named, otherwise the section start.\n\nOn Windows, names come from local PDBs through DbgHelp (no symbol server; _NT_SYMBOL_PATH is ignored). A module without a matching PDB, such as a system DLL, is named from its export table when an export starts the function; other functions show module+0xOFFSET rows keyed by function start. Incremental-link thunks show as [stub] <target>, with a decorated C++ target undecorated and an extern \"C\" target kept as is; only a thunk name that cannot be parsed shows [stub] <module>+0x<offset>. Hot-reload guests link with /PDBALTPATH:none and currently use offsets. DbgHelp options are process-wide, and concurrent use of DbgHelp elsewhere in the process is unsupported.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nProfiling can continue across hot reloads: symbols and executable ranges refresh after each guest unload/load, and stored samples keep their resolved names. Each function has one row keyed by (address, module, name), shared by edges and call trees. Across reload generations, unchanged functions merge; rows at the same address stay separate only when the name or module differs. Caution: a sample captured before unload and resolved afterward can still see missing or replacement code, including RTTI. This rare race is not synchronized with the loader.\n```cpp\nauto profile = tc::getProfile();\n```\n\nCaution: macOS/Linux hot-reload guests intentionally use -O0, so user-code timings are unoptimized. MSVC guests retain configured optimization (/O2 in RelWithDebInfo). To measure real cost, disable hot reload (remove TC_HOT_RELOAD) and profile a normal RelWithDebInfo build.\n```sh\ntrusscli build --relwithdebinfo\n```",
+            "details_ja": "macOS では関数ごとに 1 行へ集約し、LC_FUNCTION_STARTS の実行時の関数開始アドレス、モジュール、名前をキーにします。シンボルのアドレスが開始位置と一致すればデマングルしたシンボル名を使い、非公開の開始位置にはモジュールのベース名+0x関数開始オフセットを使います。__stubs/__auth_stubs は [stub] モジュールのベース名+0xoffset の独立した行を保持し、module にはフルパスを保持します。自分のコードのシンボルを保持するには RelWithDebInfo を使用してください。関数開始テーブルが存在しないか拒否されたイメージは最寄りのシンボルで集約し、シンボルアドレスもなければイメージのベースアドレスの行にまとめます。プロファイラーはリロードの世代ごとに、参照したイメージのテーブルの有効性を 1 回ログへ記録します。戻りアドレスは PC から 1 を引いてから関数を検索します。\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& f : profile.functions) tc::logNotice(\"Profile\") << f.name << \" \" << f.module << \" \" << f.address;\n```\n\nPresent には垂直同期の待機も含まれます。OS ループの待機は Idle に表示します。CPU の実作業を推定する際は両方を除外してください。\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& c : profile.classes)\n    tc::logNotice(\"CPU samples\") << c.type << \" \" << (c.samples - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Present)] - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Idle)]);\n```\n\nLinux の PLT 内のサンプルには、macOS のスタブと同じ [stub] 接頭辞を付けます。認識できる .plt または .plt.sec エントリは `[stub] <target>`、.plt.got や PLT ヘッダーを含むセクション単位のフォールバックは `[stub] <module>+0x<offset>` と表示します。名前を取得できる場合はエントリ先頭、それ以外はセクション先頭を行のアドレスに使います。\n\nWindows では DbgHelp を通じてローカル PDB から名前を取得します。シンボルサーバーは使わず、_NT_SYMBOL_PATH は無視します。システム DLL など、一致する PDB がないモジュールでは、関数の開始位置にエクスポートがあればエクスポートテーブルから名前を取得します。それ以外の関数は、関数開始アドレスをキーにした module+0xOFFSET の行を使います。インクリメンタルリンクのサンクは [stub] <target> と表示します。C++ の装飾名はアンデコレートし、extern \"C\" の名前はそのまま使います。サンク名を解析できない場合だけ [stub] <module>+0x<offset> と表示します。ホットリロードの guest は /PDBALTPATH:none でリンクするため、現在はオフセットを使います。DbgHelp のオプションはプロセス全体で共有し、プロセス内の別の場所で DbgHelp を同時に使うことには対応しません。\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nホットリロード中もプロファイリングを継続できます。guest のアンロード・ロードごとにシンボルと実行範囲を更新し、保存済みサンプルの解決済みの名前を保持します。関数ごとに (address, module, name) をキーにした 1 行へ集約し、エッジとコールツリーにも同じキーを使います。リロードの世代をまたいでも変化のない関数は統合し、同じアドレスの行は名前またはモジュールが異なる場合だけ分離します。注意：アンロード前に取得し、その後に解決するサンプルは、RTTI を含め、消失したコードや置換後のコードを参照する場合があります。このまれな競合はローダーと同期しません。\n```cpp\nauto profile = tc::getProfile();\n```\n\n注意：macOS/Linux のホットリロード guest は反復を速めるため意図的に -O0 を使うので、ユーザーコードの計測値は未最適化です。MSVC の guest は設定済みの最適化（RelWithDebInfo では /O2）を維持します。実際のコストを測るには TC_HOT_RELOAD を削除してホットリロードを無効にし、通常の RelWithDebInfo ビルドでプロファイリングしてください。\n```sh\ntrusscli build --relwithdebinfo\n```",
+            "details_ko": "macOS에서는 함수마다 한 행으로 집계하며 LC_FUNCTION_STARTS의 실행 중 함수 시작 주소, 모듈, 이름을 키로 사용합니다. 심볼 주소가 시작 위치와 일치하면 디맹글된 심볼 이름을 사용하고, 비공개 시작 위치에는 모듈 기본 이름+0x함수시작오프셋을 사용합니다. __stubs/__auth_stubs는 [stub] 모듈 기본 이름+0xoffset의 별도 행을 유지하며 module에는 전체 경로를 유지합니다. 자체 코드의 심볼을 유지하려면 RelWithDebInfo를 사용합니다. 함수 시작 테이블이 없거나 거부된 이미지는 가장 가까운 심볼로 집계하며 심볼 주소도 없으면 이미지 기본 주소의 한 행으로 집계합니다. 프로파일러는 리로드 세대마다 참조한 이미지의 테이블 사용 가능 여부를 한 번 기록합니다. 반환 주소는 PC에서 1을 뺀 다음 함수를 검색합니다.\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& f : profile.functions) tc::logNotice(\"Profile\") << f.name << \" \" << f.module << \" \" << f.address;\n```\n\nPresent에는 수직 동기화 대기도 포함합니다. OS 루프 대기는 Idle에 표시합니다. CPU의 실제 작업을 추정할 때는 두 단계를 제외합니다.\n```cpp\nauto profile = tc::getProfile();\nfor (const auto& c : profile.classes)\n    tc::logNotice(\"CPU samples\") << c.type << \" \" << (c.samples - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Present)] - c.byPhase[static_cast<size_t>(tc::ProfilePhase::Idle)]);\n```\n\nLinux PLT 샘플에는 macOS 스텁과 같은 [stub] 접두사를 표시합니다. 인식 가능한 .plt 또는 .plt.sec 항목은 `[stub] <target>`으로, .plt.got 및 PLT 헤더를 포함한 섹션 단위 폴백은 `[stub] <module>+0x<offset>`으로 표시합니다. 이름을 확인한 경우 항목 시작 주소를, 그 외에는 섹션 시작 주소를 행의 주소로 사용합니다.\n\nWindows에서는 DbgHelp를 통해 로컬 PDB에서 이름을 가져옵니다. 심볼 서버는 사용하지 않으며 _NT_SYMBOL_PATH는 무시합니다. 시스템 DLL처럼 일치하는 PDB가 없는 모듈은 함수 시작 위치에 내보내기가 있으면 내보내기 테이블에서 이름을 가져옵니다. 나머지 함수는 함수 시작 주소를 키로 하는 module+0xOFFSET 행을 사용합니다. 증분 링크 썽크는 [stub] <target>으로 표시합니다. C++ 장식 이름은 역장식하고 extern \"C\" 이름은 그대로 사용합니다. 썽크 이름을 파싱할 수 없는 경우에만 [stub] <module>+0x<offset>으로 표시합니다. 핫 리로드 guest는 /PDBALTPATH:none으로 링크하므로 현재 오프셋을 사용합니다. DbgHelp 옵션은 프로세스 전체에서 공유하며 프로세스 내 다른 위치에서 DbgHelp를 동시에 사용하는 방식은 지원하지 않습니다.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\n핫 리로드 중에도 프로파일링을 계속할 수 있습니다. guest 언로드 및 로드마다 심볼과 실행 범위를 갱신하며 저장된 샘플의 해석된 이름을 유지합니다. 함수마다 (address, module, name)을 키로 한 행으로 집계하며 에지와 호출 트리에도 같은 키를 사용합니다. 리로드 세대에 걸쳐 바뀌지 않은 함수는 병합하며 같은 주소의 행은 이름이나 모듈이 다를 때만 분리합니다. 주의: 언로드 전에 캡처하고 이후에 해석하는 샘플은 RTTI를 포함하여 사라지거나 교체된 코드를 참조할 수 있습니다. 이 드문 경합은 로더와 동기화하지 않습니다.\n```cpp\nauto profile = tc::getProfile();\n```\n\n주의: macOS/Linux 핫 리로드 guest는 반복 작업을 빠르게 하려고 의도적으로 -O0를 사용하므로 사용자 코드의 측정값은 최적화되지 않은 상태입니다. MSVC guest는 설정된 최적화(RelWithDebInfo에서는 /O2)를 유지합니다. 실제 비용을 측정하려면 TC_HOT_RELOAD를 제거하여 핫 리로드를 비활성화하고 일반 RelWithDebInfo 빌드를 프로파일링합니다.\n```sh\ntrusscli build --relwithdebinfo\n```",
+            "properties": [
+                {
+                    "name": "address",
+                    "type": "uintptr_t",
+                    "desc": "Runtime function-start address identifying this row; fallback uses the nearest symbol address or image base. macOS stubs retain their lookup PC; Linux PLT stubs use the entry or section start.",
+                    "desc_ja": "この行を識別する実行時の関数開始アドレスです。フォールバックでは最寄りのシンボルアドレスかイメージのベースアドレスを使い、macOS のスタブは検索 PC を保持し、Linux の PLT スタブはエントリまたはセクションの先頭を使います。",
+                    "desc_ko": "이 행을 식별하는 실행 중 함수 시작 주소를 사용합니다. 대체 경로에서는 가장 가까운 심볼 주소 또는 이미지 기본 주소를 사용하며 macOS 스텁은 조회 PC를 유지하며 Linux PLT 스텁은 항목 또는 섹션 시작 주소를 사용합니다."
+                },
+                {
+                    "name": "module",
+                    "type": "std::string",
+                    "desc": "Loaded image path when available.",
+                    "desc_ja": "取得できた場合の読み込み済みイメージのパスです。",
+                    "desc_ko": "확인 가능한 경우 로드된 이미지 경로입니다."
+                },
+                {
+                    "name": "name",
+                    "type": "std::string",
+                    "desc": "Demangled symbol at the function start, or module basename plus function-start offset; stubs have a [stub] prefix.",
+                    "desc_ja": "関数開始位置のデマングルしたシンボル名、またはモジュールのベース名と関数開始オフセットです。スタブには [stub] 接頭辞を付けます。",
+                    "desc_ko": "함수 시작 위치의 디맹글된 심볼 이름 또는 모듈 기본 이름과 함수 시작 오프셋을 사용합니다. 스텁에는 [stub] 접두사를 표시합니다."
+                },
+                {
+                    "name": "self",
+                    "type": "uint64_t",
+                    "desc": "Samples whose leaf instruction belongs to this function.",
+                    "desc_ja": "末端の命令がこの関数に属するサンプル数です。",
+                    "desc_ko": "최하위 명령어가 이 함수에 속하는 샘플 수를 집계합니다."
+                },
+                {
+                    "name": "total",
+                    "type": "uint64_t",
+                    "desc": "Samples containing this function anywhere in the captured stack, counted once per sample.",
+                    "desc_ja": "取得したスタックのいずれかにこの関数を含むサンプル数です。サンプルごとに 1 回数えます。",
+                    "desc_ko": "수집한 스택에 이 함수가 포함된 샘플 수를 샘플마다 한 번 집계합니다."
+                }
+            ]
+        },
+        {
+            "name": "ProfileNode",
+            "desc": "A live sampled Node instance and its dispatch phases.",
+            "keywords": [],
+            "desc_ja": "サンプルされた生存 Node インスタンスと処理フェーズです。",
+            "desc_ko": "샘플링된 생존 Node 인스턴스와 실행 단계입니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "properties": [
+                {
+                    "name": "alive",
+                    "type": "bool",
+                    "desc": "True for returned instance rows; retired instances fold into their class.",
+                    "desc_ja": "返されたインスタンスの行では true です。破棄済み分はクラスに集計します。",
+                    "desc_ko": "반환된 인스턴스 행에서는 true입니다. 삭제된 인스턴스는 클래스에 집계합니다."
+                },
+                {
+                    "name": "byPhase",
+                    "type": "std::array<uint64_t, static_cast<std::size_t>(ProfilePhase::Count)>",
+                    "desc": "Sample counts indexed by ProfilePhase; length is ProfilePhase::Count.",
+                    "desc_ja": "ProfilePhase を添字とするサンプル数で、長さは ProfilePhase::Count から決まります。",
+                    "desc_ko": "ProfilePhase를 인덱스로 사용하는 샘플 수이며 길이는 ProfilePhase::Count에서 결정합니다."
+                },
+                {
+                    "name": "id",
+                    "type": "uint64_t",
+                    "desc": "The process-unique Node instance ID, including zero.",
+                    "desc_ja": "ゼロも含む、プロセス内で一意な Node インスタンス ID です。",
+                    "desc_ko": "0을 포함한 프로세스 내 고유 Node 인스턴스 ID입니다."
+                },
+                {
+                    "name": "samples",
+                    "type": "uint64_t",
+                    "desc": "Samples attributed to this instance.",
+                    "desc_ja": "このインスタンスに帰属するサンプル数です。",
+                    "desc_ko": "이 인스턴스에 귀속된 샘플 수입니다."
+                },
+                {
+                    "name": "type",
+                    "type": "std::string",
+                    "desc": "Demangled dynamic C++ type name.",
+                    "desc_ja": "デマングルした動的 C++ 型名です。",
+                    "desc_ko": "디맹글된 동적 C++ 타입 이름입니다."
+                }
+            ]
+        },
+        {
+            "name": "ProfileThread",
+            "desc": "One observed profiler thread: stable ID, OS name, entry symbol, window sample count, and main flag. macOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture. cpuSeconds is CPU time in the requested window (about 10 ms resolution on macOS, about 100 ms on Linux and Windows), with the stale tail extrapolated for live threads; alive becomes false after observed exit/retirement, while main stays true.",
+            "keywords": [],
+            "desc_ja": "観測したスレッドの安定 ID、OS 名、entry シンボル、対象期間のサンプル数、main フラグを保持します。macOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。 cpuSeconds は対象期間の CPU 秒数です（分解能は macOS では約 10 ms、Linux と Windows では約 100 ms）。生存中のスレッドは古い末尾を外挿します。alive は終了・退役の検出後に false となり、メインでは true を維持します。",
+            "desc_ko": "관측한 스레드의 안정적인 ID, OS 이름, entry 심볼, 요청 구간의 샘플 수와 main 플래그를 저장합니다. macOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다. cpuSeconds는 요청 구간의 CPU 시간이며 해상도는 macOS에서는 약 10 ms, Linux와 Windows에서는 약 100 ms입니다. 살아 있는 스레드의 오래된 끝부분은 외삽합니다. alive는 종료 또는 퇴역 감지 후 false가 되며 메인은 true를 유지합니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "details": "One observed profiler thread: stable ID, OS name, entry symbol, window sample count, and main flag. macOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture. cpuSeconds is CPU time in the requested window (about 10 ms resolution on macOS, about 100 ms on Linux and Windows), with the stale tail extrapolated for live threads; alive becomes false after observed exit/retirement, while main stays true.\n```cpp\nauto p = tc::getProfile();\nfor (const tc::ProfileThread& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.name;\n```",
+            "details_ja": "観測したスレッドの安定 ID、OS 名、entry シンボル、対象期間のサンプル数、main フラグを保持します。macOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。 cpuSeconds は対象期間の CPU 秒数です（分解能は macOS では約 10 ms、Linux と Windows では約 100 ms）。生存中のスレッドは古い末尾を外挿します。alive は終了・退役の検出後に false となり、メインでは true を維持します。\n```cpp\nauto p = tc::getProfile();\nfor (const tc::ProfileThread& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.name;\n```",
+            "details_ko": "관측한 스레드의 안정적인 ID, OS 이름, entry 심볼, 요청 구간의 샘플 수와 main 플래그를 저장합니다. macOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다. cpuSeconds는 요청 구간의 CPU 시간이며 해상도는 macOS에서는 약 10 ms, Linux와 Windows에서는 약 100 ms입니다. 살아 있는 스레드의 오래된 끝부분은 외삽합니다. alive는 종료 또는 퇴역 감지 후 false가 되며 메인은 true를 유지합니다.\n```cpp\nauto p = tc::getProfile();\nfor (const tc::ProfileThread& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.name;\n```",
+            "snippet": "auto p = tc::getProfile();\nfor (const tc::ProfileThread& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.name;",
+            "properties": [
+                {
+                    "name": "alive",
+                    "type": "bool",
+                    "desc": "True while observed alive; false once exited or retired.",
+                    "desc_ja": "生存を観測している間は true、終了または退役後は false です。",
+                    "desc_ko": "살아 있는 것으로 관측되는 동안 true이며 종료 또는 퇴역 후에는 false입니다."
+                },
+                {
+                    "name": "cpuSeconds",
+                    "type": "double",
+                    "desc": "CPU seconds used by this thread in the requested window.",
+                    "desc_ja": "対象期間にこのスレッドが使用した CPU 秒数です。",
+                    "desc_ko": "요청 구간에서 이 스레드가 사용한 CPU 시간을 초 단위로 반환합니다."
+                },
+                {
+                    "name": "entry",
+                    "type": "std::string",
+                    "desc": "Label from the most-sampled outermost known non-runtime symbol across the thread’s whole retained window, independent of the seconds sub-window; lexical ties are deterministic and no known eligible frame yields an empty string. The OS name remains in name; the Hub can label unnamed rows as (unnamed) <root function>. std::thread trampolines are returned; their template arguments carry the callable.",
+                    "desc_ja": "スレッドの保持期間全体で最も多く観測した、実行時ラッパーに該当しない既知の最外側シンボルによるラベルです。seconds で指定した部分期間には依存しません。同数なら辞書順で決め、該当する既知のフレームがなければ空文字列です。OS 名は name に保持し、Hub は未命名行を (unnamed) <root function> と表示できます。 std::thread のトランポリンも返し、そのテンプレート引数に呼び出し対象が含まれます。",
+                    "desc_ko": "스레드의 전체 보존 구간에서 가장 많이 관측한, 런타임 래퍼가 아닌 알려진 최외곽 심볼로 만든 레이블입니다. seconds로 지정한 부분 구간과 무관합니다. 동률은 사전순으로 결정하며 해당하는 알려진 프레임이 없으면 빈 문자열을 반환합니다. OS 이름은 name에 유지하며 Hub는 이름 없는 행을 (unnamed) <root function>으로 표시할 수 있습니다. std::thread 트램펄린도 반환하며 템플릿 인수에 호출 대상이 포함됩니다."
+                },
+                {
+                    "name": "id",
+                    "type": "uint64_t",
+                    "desc": "Positive, process-monotonic profiler identity, separate from native thread IDs and Node IDs. Reset preserves it; start replaces identities. A reused native ID receives a new identity.",
+                    "desc_ja": "ネイティブスレッド ID や Node ID とは別の、プロセス内で単調増加する正の識別子です。reset では保持し、start で新しい識別子に置き換えます。再利用されたネイティブ ID には新しい識別子を割り当てます。",
+                    "desc_ko": "네이티브 스레드 ID 및 Node ID와 별개인 양수의 프로세스 단조 증가 식별자입니다. reset에서는 유지하고 start에서는 새 식별자로 교체합니다. 재사용한 네이티브 ID에는 새 식별자를 부여합니다."
+                },
+                {
+                    "name": "main",
+                    "type": "bool",
+                    "desc": "Identifies the main thread independently of name or list position. Rows are ordered main first, then by ID.",
+                    "desc_ja": "名前や一覧内の位置に依存せず、メインスレッドを識別します。行はメインスレッドを先頭に、その後は ID 順で並びます。",
+                    "desc_ko": "이름이나 목록 위치와 관계없이 메인 스레드를 식별합니다. 메인 스레드를 먼저 표시하고 나머지는 ID 순으로 정렬합니다."
+                },
+                {
+                    "name": "name",
+                    "type": "std::string",
+                    "desc": "OS thread name for display. Names may repeat or change; select by ID. The main thread keeps its OS name.",
+                    "desc_ja": "表示用の OS スレッド名です。名前は重複や変更があるため、選択には ID を使います。メインスレッドの OS 名は変更しません。",
+                    "desc_ko": "표시용 OS 스레드 이름입니다. 이름은 중복되거나 바뀔 수 있으므로 ID로 선택합니다. 메인 스레드의 OS 이름은 유지합니다."
+                },
+                {
+                    "name": "samples",
+                    "type": "uint64_t",
+                    "desc": "Accepted sample count in this request’s trailing window, excluding dropped captures. Uses the same seconds window as the selected profile.",
+                    "desc_ja": "このリクエストの直近の対象期間で受理したサンプル数です。失敗した取得は含めません。選択したプロファイルと同じ seconds の期間を使います。",
+                    "desc_ko": "이 요청의 최근 구간에서 수락한 샘플 수이며 실패한 캡처는 제외합니다. 선택한 프로파일과 같은 seconds 구간을 사용합니다."
+                }
+            ]
+        },
+        {
             "name": "Quaternion",
             "desc": "A quaternion for representing three-dimensional rotations.",
             "keywords": [
@@ -46981,12 +48258,12 @@ const TrussCAPI = {
             "desc_ko": "위치와 크기로 사각형을 나타낸다.",
             "examples": [
                 {
-                    "name": "AllFeaturesExample",
-                    "group": "tests"
-                },
-                {
                     "name": "fontExample",
                     "group": "font"
+                },
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
                 }
             ],
             "related": [
@@ -47195,12 +48472,12 @@ const TrussCAPI = {
                     "group": "node"
                 },
                 {
-                    "name": "uiExample",
-                    "group": "node"
-                },
-                {
                     "name": "AllFeaturesExample",
                     "group": "tests"
+                },
+                {
+                    "name": "layoutModExample",
+                    "group": "node"
                 }
             ],
             "related": [
@@ -50029,6 +51306,10 @@ const TrussCAPI = {
                 {
                     "name": "AllFeaturesExample",
                     "group": "tests"
+                },
+                {
+                    "name": "uiExample",
+                    "group": "node"
                 }
             ],
             "related": [
@@ -53203,11 +54484,18 @@ const TrussCAPI = {
                 "RuntimeEvents::exitRequested",
                 "RuntimeEvents::console"
             ],
-            "details": "- Use `events()` for App events and `runtime().events()` for process events. For `console` and `filesOpened`, App code also uses `runtime().events()`.\n- `runtime().events()` returns this object. It has five events: `exitRequested` (a request to quit the process), `deviceLost` (the graphics device was lost), `hotReloadUnload` (hot reload is about to replace the App), `console` (a command line from standard input), and `filesOpened` (OS file-open requests).\n- The first three are also delivered to every App, through each App's own `events()`. The listeners here run first, then each App's listeners, starting with the App that was attached last. `console` and `filesOpened` are delivered only here.\n- These events do not depend on any window. Lifecycle events also arrive before the first window opens, after every window has closed, and in a headless App (`runHeadlessApp`). See `filesOpened` for its launch timing and supported platforms.\n- Register and keep listeners on the main thread. Keep the returned `EventListener` as a member; when it is destroyed, the listener is removed. A listener registered from inside App code is removed automatically when that App ends.",
-            "details_ja": "- App のイベントには `events()` を、プロセスのイベントには `runtime().events()` を使います。`console` と `filesOpened` は App のコードでも `runtime().events()` で受け取ります。\n- `runtime().events()` はこのオブジェクトを返します。イベントは 5 つあります。プロセスの終了要求 `exitRequested`、デバイスロスト（GPU デバイスの消失）の `deviceLost`、ホットリロードで App が置き換わる直前の `hotReloadUnload`、標準入力から届くコマンド `console`、OS からファイルを開くように要求されたときの `filesOpened` です。\n- 最初の 3 つは、各 App の `events()` にも届きます。ここに登録したリスナーが先に呼ばれ、そのあと各 App のリスナーが、最後に追加された App から順に呼ばれます。`console` と `filesOpened` はここにだけ届きます。\n- これらのイベントはウィンドウに依存しません。ライフサイクルイベントは最初のウィンドウが開く前や、すべてのウィンドウが閉じたあと、ヘッドレス App（`runHeadlessApp`）でも届きます。`filesOpened` のタイミングと対応環境はその項目を参照してください。\n- リスナーの登録と保持はメインスレッドで行ってください。戻り値の `EventListener` はメンバー変数に保持します。破棄されるとリスナーは外れます。App のコードの中で登録したリスナーは、その App が終わるときに自動で外れます。",
-            "details_ko": "- App 이벤트에는 `events()`를, 프로세스 이벤트에는 `runtime().events()`를 사용합니다. `console`과 `filesOpened`는 App 코드에서도 `runtime().events()`로 받습니다.\n- `runtime().events()`는 이 객체를 반환합니다. 이벤트는 5개입니다. 프로세스 종료 요청 `exitRequested`, 디바이스 로스트(GPU 장치 손실) `deviceLost`, 핫 리로드로 App이 교체되기 직전의 `hotReloadUnload`, 표준 입력으로 들어온 명령 `console`, OS 파일 열기 요청 `filesOpened`입니다.\n- 앞의 3개는 각 App의 `events()`에도 전달됩니다. 여기에 등록한 리스너가 먼저 호출되고, 그다음 각 App의 리스너가 마지막에 추가된 App부터 순서대로 호출됩니다. `console`과 `filesOpened`는 여기에만 전달합니다.\n- 이 이벤트들은 창에 의존하지 않습니다. 수명 주기 이벤트는 첫 창이 열리기 전, 모든 창이 닫힌 뒤, 헤드리스 App(`runHeadlessApp`)에서도 전달합니다. `filesOpened`의 시점과 지원 플랫폼은 해당 항목을 참조합니다.\n- 리스너 등록과 보관은 메인 스레드에서 하세요. 반환된 `EventListener`는 멤버 변수로 보관합니다. 파기되면 리스너가 해제됩니다. App 코드 안에서 등록한 리스너는 그 App이 끝날 때 자동으로 해제됩니다.",
+            "details": "- `appearanceChanged` reports resolved system light/dark changes on the main thread; see its entry for platform support.\n- Use `events()` for App events and `runtime().events()` for process events. For `console`, `filesOpened`, and `appearanceChanged`, App code also uses `runtime().events()`.\n- `runtime().events()` returns this object. It has six events: `exitRequested` (a request to quit the process), `deviceLost` (the graphics device was lost), `hotReloadUnload` (hot reload is about to replace the App), `console` (a command line from standard input), `filesOpened` (OS file-open requests), and `appearanceChanged` (system light/dark changes).\n- The first three are also delivered to every App, through each App's own `events()`. The listeners here run first, then each App's listeners, starting with the App that was attached last. `console`, `filesOpened`, and `appearanceChanged` are delivered only here.\n- These events do not depend on any window. Lifecycle events also arrive before the first window opens, after every window has closed, and in a headless App (`runHeadlessApp`). See `filesOpened` for its launch timing and supported platforms.\n- Register and keep listeners on the main thread. Keep the returned `EventListener` as a member; when it is destroyed, the listener is removed. A listener registered from inside App code is removed automatically when that App ends.",
+            "details_ja": "- `appearanceChanged` はシステムのライト・ダーク変更をメインスレッドで通知します。対応環境はその項目を参照してください。\n- App のイベントには `events()` を、プロセスのイベントには `runtime().events()` を使います。`console`、`filesOpened`、`appearanceChanged` は App のコードでも `runtime().events()` で受け取ります。\n- `runtime().events()` はこのオブジェクトを返します。イベントは 6 つあります。プロセスの終了要求 `exitRequested`、デバイスロスト（GPU デバイスの消失）の `deviceLost`、ホットリロードで App が置き換わる直前の `hotReloadUnload`、標準入力から届くコマンド `console`、OS からファイルを開くように要求されたときの `filesOpened`、システム外観の変更 `appearanceChanged` です。\n- 最初の 3 つは、各 App の `events()` にも届きます。ここに登録したリスナーが先に呼ばれ、そのあと各 App のリスナーが、最後に追加された App から順に呼ばれます。`console`、`filesOpened`、`appearanceChanged` はここにだけ届きます。\n- これらのイベントはウィンドウに依存しません。ライフサイクルイベントは最初のウィンドウが開く前や、すべてのウィンドウが閉じたあと、ヘッドレス App（`runHeadlessApp`）でも届きます。`filesOpened` のタイミングと対応環境はその項目を参照してください。\n- リスナーの登録と保持はメインスレッドで行ってください。戻り値の `EventListener` はメンバー変数に保持します。破棄されるとリスナーは外れます。App のコードの中で登録したリスナーは、その App が終わるときに自動で外れます。",
+            "details_ko": "- `appearanceChanged`는 시스템 밝게/어둡게 변경을 메인 스레드에서 알립니다. 지원 환경은 해당 항목을 참조하세요.\n- App 이벤트에는 `events()`를, 프로세스 이벤트에는 `runtime().events()`를 사용합니다. `console`, `filesOpened`, `appearanceChanged`는 App 코드에서도 `runtime().events()`로 받습니다.\n- `runtime().events()`는 이 객체를 반환합니다. 이벤트는 6개입니다. 프로세스 종료 요청 `exitRequested`, 디바이스 로스트(GPU 장치 손실) `deviceLost`, 핫 리로드로 App이 교체되기 직전의 `hotReloadUnload`, 표준 입력으로 들어온 명령 `console`, OS 파일 열기 요청 `filesOpened`, 시스템 외관 변경 `appearanceChanged`입니다.\n- 앞의 3개는 각 App의 `events()`에도 전달됩니다. 여기에 등록한 리스너가 먼저 호출되고, 그다음 각 App의 리스너가 마지막에 추가된 App부터 순서대로 호출됩니다. `console`, `filesOpened`, `appearanceChanged`는 여기에만 전달합니다.\n- 이 이벤트들은 창에 의존하지 않습니다. 수명 주기 이벤트는 첫 창이 열리기 전, 모든 창이 닫힌 뒤, 헤드리스 App(`runHeadlessApp`)에서도 전달합니다. `filesOpened`의 시점과 지원 플랫폼은 해당 항목을 참조합니다.\n- 리스너 등록과 보관은 메인 스레드에서 하세요. 반환된 `EventListener`는 멤버 변수로 보관합니다. 파기되면 리스너가 해제됩니다. App 코드 안에서 등록한 리스너는 그 App이 끝날 때 자동으로 해제됩니다.",
             "snippet": "// Members: EventListener quitListener; bool unsaved = false;  (QuitLogger: EventListener listener;)\n\n// In App code: events()\nvoid tcApp::setup() {\n    quitListener = events().exitRequested.listen([this](ExitRequestEventArgs& e) {\n        if (unsaved) e.cancel = true;   // keep running; ask the user to save first\n    });\n}\n\n// In non-App code, such as an addon: runtime().events()\nvoid QuitLogger::start() {\n    listener = runtime().events().exitRequested.listen([](ExitRequestEventArgs&) {\n        logNotice() << \"quit requested\";\n    });\n}\n",
             "properties": [
+                {
+                    "name": "appearanceChanged",
+                    "type": "Event<AppearanceEventArgs>",
+                    "desc": "Fires on the main thread once per resolved system appearance change.",
+                    "desc_ja": "システムの外観の実際の変更ごとに、メインスレッドで 1 回通知します。",
+                    "desc_ko": "결정된 시스템 외관이 실제로 바뀔 때마다 메인 스레드에서 한 번 알립니다."
+                },
                 {
                     "name": "console",
                     "type": "Event<ConsoleEventArgs>",
@@ -53680,10 +54968,6 @@ const TrussCAPI = {
                 {
                     "name": "AllFeaturesExample",
                     "group": "tests"
-                },
-                {
-                    "name": "uiExample",
-                    "group": "node"
                 }
             ],
             "related": [
@@ -56676,10 +57960,6 @@ const TrussCAPI = {
                 {
                     "name": "AllFeaturesExample",
                     "group": "tests"
-                },
-                {
-                    "name": "uiExample",
-                    "group": "node"
                 }
             ],
             "related": [
@@ -60745,9 +62025,9 @@ const TrussCAPI = {
                 "pushShader",
                 "Fbo"
             ],
-            "details": "- Holds vertex and fragment shader programs loaded through a sokol-shdc descriptor function; `load()` returns success or failure, and a new object starts unloaded.\n- Use `begin()` and `end()`, or `pushShader()` and `popShader()`, around drawing calls; configure uniform blocks with `setUniform()` and texture bindings with `setTexture()`.\n- The base vertex layout is position with three components, texture coordinates with two, and color with four. Direct submissions of `PrimitiveType::Lines` and `PrimitiveType::LineStrip` are discarded.\n- The base pipeline uses alpha blending, always passes the depth test, disables depth writes, and disables face culling.\n- Each window has its own shader stack, and each scope belongs to the render-target activation where it began. End scopes in reverse order on that same activation; keep each active shader loaded, alive, and at the same address until its scope ends.\n- Ordinary shader draws record vertices, uniform bytes, and texture bindings for later replay. After ending its scope, the Shader object may be destroyed before replay; owned GPU resources are retained while recorded draws still reference them.\n- Loading, drawing, clearing, and destruction must run on the main thread because they access GPU resources and shared drawing state. Copying is disabled; moving is supported when the object is not in an active shader scope.\n- Use `drawVertices()` for procedural triangles or storage vertex pulling without a subclass or dummy vertices. Bind read-only storage with `setStorageBuffer()`. Sources using storage buffers are `*.compute.glsl`, including vertex/fragment-only programs; they select GLES 310ES, while plain `.glsl` selects 300ES. Shader and FullscreenShader refuse missing, retired or writable storage bindings before drawing.",
-            "details_ja": "- sokol-shdc の記述関数を通して読み込む頂点シェーダーとフラグメントシェーダーを保持します。`load()` は成功または失敗を返し、新しいオブジェクトは未読み込みの状態です。\n- 描画呼び出しを `begin()` と `end()`、または `pushShader()` と `popShader()` で囲みます。uniform ブロックは `setUniform()`、テクスチャの割り当ては `setTexture()` で設定します。\n- 基本の頂点レイアウトは、3 成分の位置、2 成分のテクスチャ座標、4 成分の色です。`PrimitiveType::Lines` と `PrimitiveType::LineStrip` を直接送信した場合は描画を省略します。\n- 基本のパイプラインはアルファブレンドを使用し、深度テストを常に通過させ、深度書き込みと裏面カリングを無効にします。\n- シェーダースタックはウィンドウごとに独立し、各スコープは開始時の描画ターゲットの有効化に結び付きます。同じ有効化の範囲内で、開始と逆順に終了してください。スコープを終了するまでは、シェーダーを読み込み済みのまま存続させ、アドレスも変えないでください。\n- 通常のシェーダー描画は、頂点、uniform のバイト列、テクスチャの割り当てを記録して後で実行します。スコープを終了した後は、実行前に Shader オブジェクトを破棄できます。所有する GPU リソースは、記録済みの描画が参照している間は保持されます。\n- 読み込み、描画、消去、破棄は GPU リソースと共有描画状態にアクセスするため、メインスレッドで行ってください。コピーはできません。使用中のシェーダースコープに含まれていない場合はムーブできます。\n- 手続き的な三角形や storage からの頂点取得には `drawVertices()` を使うと、派生クラスやダミー頂点が不要です。読み取り専用の storage は `setStorageBuffer()` で設定します。storage buffer を使うソースは、vertex・fragment だけの場合も `*.compute.glsl` と命名し、GLES 310ES を選びます。通常の `.glsl` は 300ES です。Shader と FullscreenShader は未割り当て・破棄済み・書き込み用の storage バインドでは描画を拒否します。",
-            "details_ko": "- sokol-shdc의 기술 함수로 로드하는 버텍스 및 프래그먼트 셰이더 프로그램을 보관합니다. `load()`는 성공 여부를 반환하며 새 객체는 로드되지 않은 상태로 시작합니다.\n- 그리기 호출을 `begin()`과 `end()` 또는 `pushShader()`와 `popShader()`로 감쌉니다. uniform 블록은 `setUniform()`으로, 텍스처 바인딩은 `setTexture()`로 설정합니다.\n- 기본 버텍스 레이아웃은 3성분 위치, 2성분 텍스처 좌표, 4성분 색상입니다. `PrimitiveType::Lines`와 `PrimitiveType::LineStrip`을 직접 제출하면 그리기를 생략합니다.\n- 기본 파이프라인은 알파 블렌딩을 사용하고 깊이 테스트를 항상 통과하며 깊이 쓰기와 뒷면 컬링을 비활성화합니다.\n- 창마다 별도의 셰이더 스택이 있으며 각 범위는 시작 당시의 렌더 타깃 활성화에 속합니다. 동일한 활성화 안에서 시작한 역순으로 범위를 종료해야 합니다. 범위가 끝날 때까지 셰이더를 로드된 상태로 유지하고 객체의 수명과 주소도 유지해야 합니다.\n- 일반 셰이더 그리기는 버텍스, uniform 바이트, 텍스처 바인딩을 기록하여 나중에 실행합니다. 범위를 종료한 뒤에는 실행 전에 Shader 객체를 소멸시킬 수 있습니다. 소유한 GPU 리소스는 기록된 그리기 명령이 참조하는 동안 유지됩니다.\n- 로드, 그리기, 지우기, 소멸은 GPU 리소스와 공유 그리기 상태에 접근하므로 메인 스레드에서 수행해야 합니다. 복사는 금지되며 활성 셰이더 범위에 포함되지 않은 객체는 이동할 수 있습니다.\n- 절차적 삼각형이나 storage 정점 읽기는 `drawVertices()`를 사용하여 파생 클래스나 더미 정점 없이 수행합니다. 읽기 전용 storage는 `setStorageBuffer()`로 바인딩합니다. storage buffer를 사용하는 소스는 vertex/fragment만 있어도 `*.compute.glsl`로 지정하여 GLES 310ES를 선택합니다. 일반 `.glsl`은 300ES입니다. Shader와 FullscreenShader는 누락, 소멸 또는 쓰기 가능한 storage 바인딩이면 그리기를 거부합니다.",
+            "details": "- Every `Shader` draw captures the current `setBlendMode()` / `setCustomBlendDesc()` state, including `drawVertices()` and submitted quads, on windows and inside Fbos. Later changes do not alter recorded draws. `createPipelineDesc()` still controls layout, depth, culling and topology, but its blend state is ignored; `load()` warns on every load when it differs from the base default. Choose blending in `tcApp::draw()`:\n```cpp\nvoid tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n}\n```\n- `FullscreenShader` keeps its no-blend overwrite. Use a plain `Shader` for a blended full-screen overlay.\n- For `Screen`, `Multiply`, or Custom with `premultiplySource = true`, a custom fragment shader must output premultiplied RGB itself. TrussC keeps your shader and does not replace it with the built-in premultiplication shader. In the fragment shader, write:\n```glsl\nfrag_color = vec4(color.rgb * color.a, color.a);\n```\nThe C++ setting alone cannot transform a custom shader's output.\n\nFull-screen additive glow overlay: save as `src/overlay.glsl` for sokol-shdc. The attribute-less vertex shader generates a covering triangle from `gl_VertexIndex`. Replace the fragment color with your glow or vignette calculation.\n\n```glsl\n@vs overlay_vs\nout vec2 uv;\nvoid main() {\n    vec2 position = vec2(float((gl_VertexIndex << 1) & 2), float(gl_VertexIndex & 2));\n    gl_Position = vec4(position * 2.0 - 1.0, 0.0, 1.0);\n    uv = position;\n}\n@end\n@fs overlay_fs\nin vec2 uv;\nout vec4 frag_color;\nvoid main() {\n    float glow = 1.0 - smoothstep(0.4, 0.9, length(uv * 2.0 - 1.0));\n    frag_color = vec4(0.8, 0.4, 0.2, 0.25 * glow);\n}\n@end\n@program overlay overlay_vs overlay_fs\n```\n```cpp\n// tcApp.h: Shader shader;\n// tcApp.cpp: #include \"overlay.glsl.h\"\nvoid tcApp::setup() {\n    shader.load(overlay_shader_desc);\n}\nvoid tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n    shader.drawVertices(3);\n    resetBlendMode();\n}\n```\n\n- Holds vertex and fragment shader programs loaded through a sokol-shdc descriptor function; `load()` returns success or failure, and a new object starts unloaded.\n- Use `begin()` and `end()`, or `pushShader()` and `popShader()`, around drawing calls; configure uniform blocks with `setUniform()` and texture bindings with `setTexture()`.\n- The base vertex layout is position with three components, texture coordinates with two, and color with four. Direct submissions of `PrimitiveType::Lines` and `PrimitiveType::LineStrip` are discarded.\n- The base pipeline always passes the depth test, disables depth writes, and disables face culling. Blending follows the current target state (Alpha by default).\n- Each window has its own shader stack, and each scope belongs to the render-target activation where it began. End scopes in reverse order on that same activation; keep each active shader loaded, alive, and at the same address until its scope ends.\n- Ordinary shader draws record vertices, uniform bytes, and texture bindings for later replay. After ending its scope, the Shader object may be destroyed before replay; owned GPU resources are retained while recorded draws still reference them.\n- Loading, drawing, clearing, and destruction must run on the main thread because they access GPU resources and shared drawing state. Copying is disabled; moving is supported when the object is not in an active shader scope.\n- Use `drawVertices()` for procedural triangles or storage vertex pulling without a subclass or dummy vertices. Bind read-only storage with `setStorageBuffer()`. Sources using storage buffers are `*.compute.glsl`, including vertex/fragment-only programs; they select GLES 310ES, while plain `.glsl` selects 300ES. Shader and FullscreenShader refuse missing, retired or writable storage bindings before drawing.",
+            "details_ja": "- ウィンドウと Fbo の各 `Shader` 描画は、`drawVertices()` と quad の送信を含め、描画時の `setBlendMode()` / `setCustomBlendDesc()` を記録します。後の変更は記録済みの描画に影響しません。`createPipelineDesc()` は配置・深度・カリング・トポロジーを設定しますが、ブレンド設定は無視します。基本値と異なる場合は `load()` のたびに警告します。`tcApp::draw()` でブレンドを指定します。\n```cpp\nvoid tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n}\n```\n- `FullscreenShader` はブレンドせずに上書きします。ブレンドする全画面オーバーレイには通常の `Shader` を使います。\n- `Screen`、`Multiply`、または `premultiplySource = true` の Custom では、独自のフラグメントシェーダーで RGB にアルファを掛けて出力する必要があります。TrussC は独自のシェーダーを組み込みの乗算用シェーダーに差し替えません。フラグメントシェーダーでは次のように出力します。\n```glsl\nfrag_color = vec4(color.rgb * color.a, color.a);\n```\nC++ の設定だけで独自のシェーダーの出力を変換する API はありません。\n\n全画面の加算グローの例です。sokol-shdc 用に `src/overlay.glsl` として保存します。属性のない頂点シェーダーが `gl_VertexIndex` から画面を覆う三角形を生成します。フラグメントの色をグローやビネットの計算に置き換えます。\n\n```glsl\n@vs overlay_vs\nout vec2 uv;\nvoid main() {\n    vec2 position = vec2(float((gl_VertexIndex << 1) & 2), float(gl_VertexIndex & 2));\n    gl_Position = vec4(position * 2.0 - 1.0, 0.0, 1.0);\n    uv = position;\n}\n@end\n@fs overlay_fs\nin vec2 uv;\nout vec4 frag_color;\nvoid main() {\n    float glow = 1.0 - smoothstep(0.4, 0.9, length(uv * 2.0 - 1.0));\n    frag_color = vec4(0.8, 0.4, 0.2, 0.25 * glow);\n}\n@end\n@program overlay overlay_vs overlay_fs\n```\n```cpp\n// tcApp.h: Shader shader;\n// tcApp.cpp: #include \"overlay.glsl.h\"\nvoid tcApp::setup() {\n    shader.load(overlay_shader_desc);\n}\nvoid tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n    shader.drawVertices(3);\n    resetBlendMode();\n}\n```\n\n- sokol-shdc の記述関数を通して読み込む頂点シェーダーとフラグメントシェーダーを保持します。`load()` は成功または失敗を返し、新しいオブジェクトは未読み込みの状態です。\n- 描画呼び出しを `begin()` と `end()`、または `pushShader()` と `popShader()` で囲みます。uniform ブロックは `setUniform()`、テクスチャの割り当ては `setTexture()` で設定します。\n- 基本の頂点レイアウトは、3 成分の位置、2 成分のテクスチャ座標、4 成分の色です。`PrimitiveType::Lines` と `PrimitiveType::LineStrip` を直接送信した場合は描画を省略します。\n- 基本のパイプラインは深度テストを常に通過させ、深度書き込みと裏面カリングを無効にします。ブレンドは描画先の現在の設定（既定は Alpha）に従います。\n- シェーダースタックはウィンドウごとに独立し、各スコープは開始時の描画ターゲットの有効化に結び付きます。同じ有効化の範囲内で、開始と逆順に終了してください。スコープを終了するまでは、シェーダーを読み込み済みのまま存続させ、アドレスも変えないでください。\n- 通常のシェーダー描画は、頂点、uniform のバイト列、テクスチャの割り当てを記録して後で実行します。スコープを終了した後は、実行前に Shader オブジェクトを破棄できます。所有する GPU リソースは、記録済みの描画が参照している間は保持されます。\n- 読み込み、描画、消去、破棄は GPU リソースと共有描画状態にアクセスするため、メインスレッドで行ってください。コピーはできません。使用中のシェーダースコープに含まれていない場合はムーブできます。\n- 手続き的な三角形や storage からの頂点取得には `drawVertices()` を使うと、派生クラスやダミー頂点が不要です。読み取り専用の storage は `setStorageBuffer()` で設定します。storage buffer を使うソースは、vertex・fragment だけの場合も `*.compute.glsl` と命名し、GLES 310ES を選びます。通常の `.glsl` は 300ES です。Shader と FullscreenShader は未割り当て・破棄済み・書き込み用の storage バインドでは描画を拒否します。",
+            "details_ko": "- 창과 Fbo의 각 `Shader` 그리기는 `drawVertices()`와 quad 제출을 포함하여 그리기 시점의 `setBlendMode()` / `setCustomBlendDesc()` 상태를 기록합니다. 이후 변경은 기록된 그리기에 영향을 주지 않습니다. `createPipelineDesc()`는 배치, 깊이, 컬링, 토폴로지를 설정하지만 블렌드 설정은 무시합니다. 기본값과 다르면 `load()`를 호출할 때마다 경고합니다. `tcApp::draw()`에서 블렌드를 지정합니다.\n```cpp\nvoid tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n}\n```\n- `FullscreenShader`는 블렌딩 없이 덮어씁니다. 블렌드하는 전체 화면 오버레이에는 일반 `Shader`를 사용합니다.\n- `Screen`, `Multiply`, 또는 `premultiplySource = true`인 Custom에서는 사용자 프래그먼트 셰이더가 RGB에 알파를 곱하여 출력해야 합니다. TrussC는 사용자 셰이더를 내장 사전 곱셈 셰이더로 교체하지 않습니다. 프래그먼트 셰이더에서는 다음과 같이 출력합니다.\n```glsl\nfrag_color = vec4(color.rgb * color.a, color.a);\n```\nC++ 설정만으로 사용자 셰이더 출력을 변환하는 API는 없습니다.\n\n전체 화면 가산 글로 예제입니다. sokol-shdc용으로 `src/overlay.glsl`에 저장합니다. 속성이 없는 버텍스 셰이더가 `gl_VertexIndex`로 화면을 덮는 삼각형을 생성합니다. 프래그먼트 색상을 글로나 비네트 계산으로 바꿉니다.\n\n```glsl\n@vs overlay_vs\nout vec2 uv;\nvoid main() {\n    vec2 position = vec2(float((gl_VertexIndex << 1) & 2), float(gl_VertexIndex & 2));\n    gl_Position = vec4(position * 2.0 - 1.0, 0.0, 1.0);\n    uv = position;\n}\n@end\n@fs overlay_fs\nin vec2 uv;\nout vec4 frag_color;\nvoid main() {\n    float glow = 1.0 - smoothstep(0.4, 0.9, length(uv * 2.0 - 1.0));\n    frag_color = vec4(0.8, 0.4, 0.2, 0.25 * glow);\n}\n@end\n@program overlay overlay_vs overlay_fs\n```\n```cpp\n// tcApp.h: Shader shader;\n// tcApp.cpp: #include \"overlay.glsl.h\"\nvoid tcApp::setup() {\n    shader.load(overlay_shader_desc);\n}\nvoid tcApp::draw() {\n    setBlendMode(BlendMode::Add);\n    shader.drawVertices(3);\n    resetBlendMode();\n}\n```\n\n- sokol-shdc의 기술 함수로 로드하는 버텍스 및 프래그먼트 셰이더 프로그램을 보관합니다. `load()`는 성공 여부를 반환하며 새 객체는 로드되지 않은 상태로 시작합니다.\n- 그리기 호출을 `begin()`과 `end()` 또는 `pushShader()`와 `popShader()`로 감쌉니다. uniform 블록은 `setUniform()`으로, 텍스처 바인딩은 `setTexture()`로 설정합니다.\n- 기본 버텍스 레이아웃은 3성분 위치, 2성분 텍스처 좌표, 4성분 색상입니다. `PrimitiveType::Lines`와 `PrimitiveType::LineStrip`을 직접 제출하면 그리기를 생략합니다.\n- 기본 파이프라인은 깊이 테스트를 항상 통과하며 깊이 쓰기와 뒷면 컬링을 비활성화합니다. 블렌딩은 타깃의 현재 설정(기본값 Alpha)을 따릅니다.\n- 창마다 별도의 셰이더 스택이 있으며 각 범위는 시작 당시의 렌더 타깃 활성화에 속합니다. 동일한 활성화 안에서 시작한 역순으로 범위를 종료해야 합니다. 범위가 끝날 때까지 셰이더를 로드된 상태로 유지하고 객체의 수명과 주소도 유지해야 합니다.\n- 일반 셰이더 그리기는 버텍스, uniform 바이트, 텍스처 바인딩을 기록하여 나중에 실행합니다. 범위를 종료한 뒤에는 실행 전에 Shader 객체를 소멸시킬 수 있습니다. 소유한 GPU 리소스는 기록된 그리기 명령이 참조하는 동안 유지됩니다.\n- 로드, 그리기, 지우기, 소멸은 GPU 리소스와 공유 그리기 상태에 접근하므로 메인 스레드에서 수행해야 합니다. 복사는 금지되며 활성 셰이더 범위에 포함되지 않은 객체는 이동할 수 있습니다.\n- 절차적 삼각형이나 storage 정점 읽기는 `drawVertices()`를 사용하여 파생 클래스나 더미 정점 없이 수행합니다. 읽기 전용 storage는 `setStorageBuffer()`로 바인딩합니다. storage buffer를 사용하는 소스는 vertex/fragment만 있어도 `*.compute.glsl`로 지정하여 GLES 310ES를 선택합니다. 일반 `.glsl`은 300ES입니다. Shader와 FullscreenShader는 누락, 소멸 또는 쓰기 가능한 storage 바인딩이면 그리기를 거부합니다.",
             "constructor": {
                 "signatures": [
                     ""
@@ -61239,6 +62519,31 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getCurrentTime",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Return the playback position.",
+                    "details": "- Returns the playback position in seconds, rather than a normalized fraction; returns `0` when this `Sound` has no voice or no loaded source.\n- While a stream seek is pending, returns the requested position before audio reaches it. For seek behavior and measured latency, see `Sound::setCurrentTime`.\n- This call takes an engine lock; for threading rules, see `Sound::play`.",
+                    "details_ja": "- 正規化された割合ではなく、秒単位の再生位置を返します。この `Sound` にボイスまたは読み込まれた音源がない場合は `0` を返します。\n- ストリームのシークが完了するまでは、音がその位置に移る前から要求した位置を返します。シークの動作と遅延の実測値については `Sound::setCurrentTime` を参照してください。\n- この呼び出しはエンジンのロックを取得します。スレッドの扱いについては `Sound::play` を参照してください。",
+                    "details_ko": "- 정규화된 비율이 아닌 초 단위 재생 위치를 반환합니다. 이 `Sound`에 보이스 또는 로드된 음원이 없으면 `0`을 반환합니다.\n- 스트림 시크가 완료되기 전에는 소리가 해당 위치로 이동하기 전부터 요청한 위치를 반환합니다. 시크 동작과 측정된 지연은 `Sound::setCurrentTime`을 참조하세요.\n- 이 호출은 엔진 잠금을 획득합니다. 스레드 처리 규칙은 `Sound::play`를 참조하세요.",
+                    "snippet": "Sound sound; // tcApp member\nvoid tcApp::draw() {\n    drawBitmapString(toString(sound.getCurrentTime()) + \" s\", 20, 20);\n}\n",
+                    "keywords": [
+                        "progress",
+                        "playhead",
+                        "normalized",
+                        "seek"
+                    ],
+                    "related": [
+                        "Sound::setCurrentTime",
+                        "Sound::getDuration",
+                        "Sound::play"
+                    ]
+                },
+                {
                     "name": "getDuration",
                     "signatures": [
                         {
@@ -61257,8 +62562,8 @@ const TrussCAPI = {
                         "runtime"
                     ],
                     "related": [
-                        "Sound::getPosition",
-                        "Sound::setPosition"
+                        "Sound::getCurrentTime",
+                        "Sound::setCurrentTime"
                     ]
                 },
                 {
@@ -61302,27 +62607,46 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "getPosition",
+                    "name": "getPos",
                     "signatures": [
                         {
                             "ret": "float",
                             "params": ""
                         }
                     ],
-                    "desc": "Return the playback position.",
-                    "details": "- Returns the playback position in seconds, rather than a normalized fraction; returns `0` when this `Sound` has no voice or no loaded source.\n- While a stream seek is pending, returns the requested position before audio reaches it. For seek behavior and measured latency, see `Sound::setPosition`.\n- This call takes an engine lock; for threading rules, see `Sound::play`.",
-                    "details_ja": "- 正規化された割合ではなく、秒単位の再生位置を返します。この `Sound` にボイスまたは読み込まれた音源がない場合は `0` を返します。\n- ストリームのシークが完了するまでは、音がその位置に移る前から要求した位置を返します。シークの動作と遅延の実測値については `Sound::setPosition` を参照してください。\n- この呼び出しはエンジンのロックを取得します。スレッドの扱いについては `Sound::play` を参照してください。",
-                    "details_ko": "- 정규화된 비율이 아닌 초 단위 재생 위치를 반환합니다. 이 `Sound`에 보이스 또는 로드된 음원이 없으면 `0`을 반환합니다.\n- 스트림 시크가 완료되기 전에는 소리가 해당 위치로 이동하기 전부터 요청한 위치를 반환합니다. 시크 동작과 측정된 지연은 `Sound::setPosition`을 참조하세요.\n- 이 호출은 엔진 잠금을 획득합니다. 스레드 처리 규칙은 `Sound::play`를 참조하세요.",
-                    "keywords": [
-                        "progress",
-                        "playhead",
-                        "normalized",
-                        "seek"
-                    ],
+                    "desc": "Returns the playback position as a fraction from 0 to 1.",
+                    "details": "- Returns `getCurrentTime() / getDuration()`, clamped to 0–1. Returns 0 when the duration is 0 or unknown, such as for a stream of unknown length.\n- For the position in seconds, use `getCurrentTime()`.",
+                    "details_ja": "- `getCurrentTime() / getDuration()` を 0〜1 に収めて返します。長さが 0 または不明な場合（長さが分からないストリームなど）は 0 を返します。\n- 秒単位の位置が必要なら `getCurrentTime()` を使ってください。",
+                    "details_ko": "- `getCurrentTime() / getDuration()`을 0~1 범위로 제한하여 반환합니다. 길이가 0이거나 알 수 없으면(길이를 알 수 없는 스트림 등) 0을 반환합니다.\n- 초 단위 위치가 필요하면 `getCurrentTime()`을 사용하세요.",
+                    "snippet": "Sound sound; // tcApp member\nvoid tcApp::draw() {\n    drawRect(20, 20, 200 * sound.getPos(), 10); // progress bar\n}\n",
                     "related": [
-                        "Sound::setPosition",
-                        "Sound::getDuration",
-                        "Sound::play"
+                        "Sound::setPos",
+                        "Sound::getCurrentTime",
+                        "Sound::getDuration"
+                    ]
+                },
+                {
+                    "name": "getPosition",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use getCurrentTime() for seconds, or getPos() for 0-1. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Deprecated: use Sound::getCurrentTime (seconds) instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use getCurrentTime() for seconds, or getPos() for 0-1. Will be removed in v1.0.0",
+                        "replacement": "getCurrentTime"
+                    },
+                    "details": "- Renamed to `getCurrentTime()`; it returns seconds, as before. For a fraction from 0 to 1, use the new `getPos()`.",
+                    "details_ja": "- `getCurrentTime()` に名前が変わりました。これまでと同じく秒を返します。0〜1 の割合が必要なら、新しい `getPos()` を使ってください。",
+                    "details_ko": "- `getCurrentTime()`으로 이름이 바뀌었으며 이전과 같이 초를 반환합니다. 0~1 비율이 필요하면 새 `getPos()`를 사용하세요.",
+                    "snippet": "Sound sound; // tcApp member\nvoid tcApp::update() {\n    float seconds = sound.getCurrentTime();\n}\n",
+                    "related": [
+                        "Sound::getCurrentTime"
                     ]
                 },
                 {
@@ -61550,7 +62874,7 @@ const TrussCAPI = {
                         "Sound::isStreaming",
                         "Sound::load",
                         "Sound::play",
-                        "Sound::setPosition",
+                        "Sound::setCurrentTime",
                         "Sound::setSpeed"
                     ],
                     "platforms": [
@@ -61716,6 +63040,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "setCurrentTime",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float seconds"
+                        }
+                    ],
+                    "desc": "Seek to a playback time.",
+                    "details": "- `seconds` is an absolute time in seconds, rather than a normalized fraction. Requires a current voice and a loaded source; otherwise the call does nothing. Changing position does not start or resume playback.\n- Negative times are clamped to the beginning. For an eager buffer, times at or beyond the end are clamped to its last frame, or zero for an empty buffer; known-length streams also clamp to their available frames.\n- Eager playback changes position immediately. A stream changes audio position after the decoder seeks and the buffer refills; `getCurrentTime()` reports the requested position immediately, the latest pending request wins, and a paused stream plays from that position when resumed.\n- A stream with unknown length, reported by `getDuration()` as `0`, ignores the seek and logs a warning once per voice.\n- Measurements from the seek request to the first output callback containing post-seek audio were about 1.5 callbacks on average and about 2 at p95 on WASAPI/CoreAudio, with means of 13–16 ms for 10 ms callbacks; the main-branch PulseAudio measurement averaged 25.4 ms. These are callback timings rather than speaker/DAC latency or silence duration, and slow storage or an MP3 several hours long can take longer; see issue #550 for the measurements.\n- This call takes an engine lock; for threading and shared voice rules, see `Sound::play`.",
+                    "details_ja": "- `seconds` は正規化された割合ではなく、秒単位の絶対時刻です。現在のボイスと読み込まれた音源が必要で、どちらかがなければ何もしません。位置の変更では再生の開始や一時停止の解除は行いません。\n- 負の時刻は先頭に制限します。全体を読み込んだバッファでは、末尾以降の時刻を最後のフレームに制限し、空のバッファではゼロにします。長さが分かるストリームも、利用できるフレームの範囲に制限します。\n- 全体を読み込んだ音声は直ちに位置を変更します。ストリームではデコーダのシークとバッファの補充後に音が移ります。`getCurrentTime()` は要求した位置を直ちに返し、未完了の要求が複数ある場合は最後の要求が有効になり、一時停止中のストリームは再開時にその位置から再生します。\n- `getDuration()` が `0` を返す長さ不明のストリームでは、シークを無視し、ボイスごとに一度警告を記録します。\n- シーク要求からシーク先の音声を含む最初の出力コールバックまでの実測値は、WASAPI/CoreAudio で平均約 1.5 コールバック、p95 で約 2 コールバックで、10 ms 間隔の場合の平均は 13～16 ms でした。main ブランチの PulseAudio での測定は平均 25.4 ms でした。これはコールバック単位の時間で、スピーカーや DAC までの遅延や無音時間ではありません。遅いストレージや数時間の長さの MP3 ではさらに時間がかかる場合があります。測定については issue #550 を参照してください。\n- この呼び出しはエンジンのロックを取得します。スレッドと共有ボイスの扱いについては `Sound::play` を参照してください。",
+                    "details_ko": "- `seconds`는 정규화된 비율이 아닌 초 단위 절대 시각입니다. 현재 보이스와 로드된 음원이 필요하며, 둘 중 하나라도 없으면 아무 작업도 하지 않습니다. 위치를 변경해도 재생을 시작하거나 일시정지를 해제하지 않습니다.\n- 음수 시각은 처음으로 제한합니다. 전체를 로드한 버퍼에서는 끝 이후의 시각을 마지막 프레임으로 제한하며 빈 버퍼에서는 0으로 제한합니다. 길이를 아는 스트림도 사용 가능한 프레임 범위로 제한합니다.\n- 전체를 로드한 오디오는 즉시 위치를 변경합니다. 스트림은 디코더가 시크하고 버퍼를 보충한 뒤 소리가 이동합니다. `getCurrentTime()`은 요청한 위치를 즉시 반환하며, 완료되지 않은 요청이 여러 개이면 마지막 요청이 적용되고, 일시정지 중인 스트림은 재개할 때 해당 위치부터 재생합니다.\n- `getDuration()`이 `0`을 반환하는 길이 미상의 스트림은 시크를 무시하고 보이스마다 한 번 경고를 기록합니다.\n- 시크 요청부터 시크 이후 오디오를 포함하는 첫 출력 콜백까지의 측정값은 WASAPI/CoreAudio에서 평균 약 1.5콜백, p95에서 약 2콜백이었으며, 10 ms 간격 콜백에서 평균 13–16 ms였습니다. main 브랜치의 PulseAudio 측정값은 평균 25.4 ms였습니다. 이는 콜백 단위 시간이며 스피커나 DAC까지의 지연 또는 무음 시간이 아닙니다. 느린 저장소나 몇 시간 길이의 MP3에서는 더 오래 걸릴 수 있습니다. 측정에 대해서는 issue #550을 참조하세요.\n- 이 호출은 엔진 잠금을 획득합니다. 스레드 및 공유 보이스 처리 규칙은 `Sound::play`를 참조하세요.",
+                    "snippet": "// tcApp member: Sound sound;\nvoid tcApp::setup() {\n    if (sound.load(\"music.wav\") && sound.play()) {\n        sound.setCurrentTime(10.0f);\n    }\n}\n",
+                    "keywords": [
+                        "seek",
+                        "jump",
+                        "scrub",
+                        "playhead",
+                        "normalized"
+                    ],
+                    "related": [
+                        "Sound::getCurrentTime",
+                        "Sound::getDuration",
+                        "Sound::loadStream",
+                        "Sound::play"
+                    ]
+                },
+                {
                     "name": "setLoop",
                     "signatures": [
                         {
@@ -61787,30 +63138,46 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "setPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float fraction"
+                        }
+                    ],
+                    "desc": "Seeks to a playback position given as a fraction from 0 to 1.",
+                    "details": "- Clamps `fraction` to 0–1 and calls `setCurrentTime(fraction * getDuration())`. Like `setCurrentTime()`, it needs a current voice; when the duration is 0 or unknown, it does nothing.\n- To seek in seconds, use `setCurrentTime()`. See `Sound::setCurrentTime` for how a stream seeks.",
+                    "details_ja": "- `fraction` を 0〜1 に収め、`setCurrentTime(fraction * getDuration())` を呼びます。`setCurrentTime()` と同じく現在のボイスが必要です。長さが 0 または不明な場合は何もしません。\n- 秒で指定するなら `setCurrentTime()` を使ってください。ストリームでのシークの動作は `Sound::setCurrentTime` を参照してください。",
+                    "details_ko": "- `fraction`을 0~1 범위로 제한하고 `setCurrentTime(fraction * getDuration())`을 호출합니다. `setCurrentTime()`과 마찬가지로 현재 보이스가 필요하며, 길이가 0이거나 알 수 없으면 아무 작업도 하지 않습니다.\n- 초 단위로 지정하려면 `setCurrentTime()`을 사용하세요. 스트림의 시크 동작은 `Sound::setCurrentTime`을 참조하세요.",
+                    "snippet": "Sound sound; // tcApp member\nvoid tcApp::setup() {\n    if (sound.load(\"music.wav\") && sound.play()) {\n        sound.setPos(0.5f);\n    }\n}\n",
+                    "related": [
+                        "Sound::getPos",
+                        "Sound::setCurrentTime",
+                        "Sound::getDuration"
+                    ]
+                },
+                {
                     "name": "setPosition",
                     "signatures": [
                         {
                             "ret": "void",
-                            "params": "float seconds"
+                            "params": "float seconds",
+                            "deprecated": {
+                                "reason": "Use getCurrentTime() for seconds, or getPos() for 0-1. Will be removed in v1.0.0"
+                            }
                         }
                     ],
-                    "desc": "Seek to a playback time.",
-                    "details": "- `seconds` is an absolute time in seconds, rather than a normalized fraction. Requires a current voice and a loaded source; otherwise the call does nothing. Changing position does not start or resume playback.\n- Negative times are clamped to the beginning. For an eager buffer, times at or beyond the end are clamped to its last frame, or zero for an empty buffer; known-length streams also clamp to their available frames.\n- Eager playback changes position immediately. A stream changes audio position after the decoder seeks and the buffer refills; `getPosition()` reports the requested position immediately, the latest pending request wins, and a paused stream plays from that position when resumed.\n- A stream with unknown length, reported by `getDuration()` as `0`, ignores the seek and logs a warning once per voice.\n- Measurements from the seek request to the first output callback containing post-seek audio were about 1.5 callbacks on average and about 2 at p95 on WASAPI/CoreAudio, with means of 13–16 ms for 10 ms callbacks; the main-branch PulseAudio measurement averaged 25.4 ms. These are callback timings rather than speaker/DAC latency or silence duration, and slow storage or an MP3 several hours long can take longer; see issue #550 for the measurements.\n- This call takes an engine lock; for threading and shared voice rules, see `Sound::play`.",
-                    "details_ja": "- `seconds` は正規化された割合ではなく、秒単位の絶対時刻です。現在のボイスと読み込まれた音源が必要で、どちらかがなければ何もしません。位置の変更では再生の開始や一時停止の解除は行いません。\n- 負の時刻は先頭に制限します。全体を読み込んだバッファでは、末尾以降の時刻を最後のフレームに制限し、空のバッファではゼロにします。長さが分かるストリームも、利用できるフレームの範囲に制限します。\n- 全体を読み込んだ音声は直ちに位置を変更します。ストリームではデコーダのシークとバッファの補充後に音が移ります。`getPosition()` は要求した位置を直ちに返し、未完了の要求が複数ある場合は最後の要求が有効になり、一時停止中のストリームは再開時にその位置から再生します。\n- `getDuration()` が `0` を返す長さ不明のストリームでは、シークを無視し、ボイスごとに一度警告を記録します。\n- シーク要求からシーク先の音声を含む最初の出力コールバックまでの実測値は、WASAPI/CoreAudio で平均約 1.5 コールバック、p95 で約 2 コールバックで、10 ms 間隔の場合の平均は 13～16 ms でした。main ブランチの PulseAudio での測定は平均 25.4 ms でした。これはコールバック単位の時間で、スピーカーや DAC までの遅延や無音時間ではありません。遅いストレージや数時間の長さの MP3 ではさらに時間がかかる場合があります。測定については issue #550 を参照してください。\n- この呼び出しはエンジンのロックを取得します。スレッドと共有ボイスの扱いについては `Sound::play` を参照してください。",
-                    "details_ko": "- `seconds`는 정규화된 비율이 아닌 초 단위 절대 시각입니다. 현재 보이스와 로드된 음원이 필요하며, 둘 중 하나라도 없으면 아무 작업도 하지 않습니다. 위치를 변경해도 재생을 시작하거나 일시정지를 해제하지 않습니다.\n- 음수 시각은 처음으로 제한합니다. 전체를 로드한 버퍼에서는 끝 이후의 시각을 마지막 프레임으로 제한하며 빈 버퍼에서는 0으로 제한합니다. 길이를 아는 스트림도 사용 가능한 프레임 범위로 제한합니다.\n- 전체를 로드한 오디오는 즉시 위치를 변경합니다. 스트림은 디코더가 시크하고 버퍼를 보충한 뒤 소리가 이동합니다. `getPosition()`은 요청한 위치를 즉시 반환하며, 완료되지 않은 요청이 여러 개이면 마지막 요청이 적용되고, 일시정지 중인 스트림은 재개할 때 해당 위치부터 재생합니다.\n- `getDuration()`이 `0`을 반환하는 길이 미상의 스트림은 시크를 무시하고 보이스마다 한 번 경고를 기록합니다.\n- 시크 요청부터 시크 이후 오디오를 포함하는 첫 출력 콜백까지의 측정값은 WASAPI/CoreAudio에서 평균 약 1.5콜백, p95에서 약 2콜백이었으며, 10 ms 간격 콜백에서 평균 13–16 ms였습니다. main 브랜치의 PulseAudio 측정값은 평균 25.4 ms였습니다. 이는 콜백 단위 시간이며 스피커나 DAC까지의 지연 또는 무음 시간이 아닙니다. 느린 저장소나 몇 시간 길이의 MP3에서는 더 오래 걸릴 수 있습니다. 측정에 대해서는 issue #550을 참조하세요.\n- 이 호출은 엔진 잠금을 획득합니다. 스레드 및 공유 보이스 처리 규칙은 `Sound::play`를 참조하세요.",
-                    "snippet": "// tcApp member: Sound sound;\nvoid tcApp::setup() {\n    if (sound.load(\"music.wav\") && sound.play()) {\n        sound.setPosition(10.0f);\n    }\n}\n",
-                    "keywords": [
-                        "seek",
-                        "jump",
-                        "scrub",
-                        "playhead",
-                        "normalized"
-                    ],
+                    "desc": "Deprecated: use Sound::setCurrentTime (seconds) instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use getCurrentTime() for seconds, or getPos() for 0-1. Will be removed in v1.0.0",
+                        "replacement": "getCurrentTime"
+                    },
+                    "details": "- Renamed to `setCurrentTime()`; it takes seconds, as before. To seek by a fraction from 0 to 1, use the new `setPos()`.",
+                    "details_ja": "- `setCurrentTime()` に名前が変わりました。これまでと同じく秒で指定します。0〜1 の割合で移動するなら、新しい `setPos()` を使ってください。",
+                    "details_ko": "- `setCurrentTime()`으로 이름이 바뀌었으며 이전과 같이 초 단위로 지정합니다. 0~1 비율로 이동하려면 새 `setPos()`를 사용하세요.",
+                    "snippet": "Sound sound; // tcApp member\nvoid tcApp::setup() {\n    if (sound.load(\"music.wav\") && sound.play()) {\n        sound.setCurrentTime(10.0f);\n    }\n}\n",
                     "related": [
-                        "Sound::getPosition",
-                        "Sound::getDuration",
-                        "Sound::loadStream",
-                        "Sound::play"
+                        "Sound::setCurrentTime"
                     ]
                 },
                 {
@@ -61822,9 +63189,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the playback speed.",
-                    "details": "- `speed` is a playback-rate multiplier: `1.0f` is normal speed and the default, and `2.0f` doubles the speed and raises the pitch. The setting updates the current voice and is retained for subsequent `play()` calls.\n- Values are clamped to `[-10, 10]`. Negative values play fully decoded sounds backward from the current position; use `setPosition()` after `play()` to start near the end. If a streaming source is already loaded, negative input is clamped to `0`.\n- A speed of `0` freezes the position while continuing to output the same interpolated sample; it does not pause or release the voice. Positive values have no minimum above zero.\n- For non-looping reverse playback, call `setSpeed(0)`, `play()`, `setPosition(getDuration())`, then `setSpeed(-1)` on the sound; starting with negative speed can stop the voice before you seek, and seeking does not restart it.",
-                    "details_ja": "- `speed` は再生速度の倍率です。`1.0f` が通常速度で既定値、`2.0f` は速度が 2 倍になり、音程も上がります。現在のボイスに反映され、その後の `play()` にも設定が引き継がれます。\n- 値は `[-10, 10]` に制限されます。全体をデコード済みの音声では、負の値で現在位置から逆再生します。末尾付近から始めるには `play()` の後に `setPosition()` を呼び出してください。ストリーミングの音源がすでに読み込まれている場合、負の入力値は `0` になります。\n- `0` にすると位置を進めず、同じ補間サンプルを出力し続けます。一時停止やボイスの解放は行いません。正の値には、ゼロより大きい最小値の制限はありません。\n- ループなしで逆再生するには、同じ音声に `setSpeed(0)`、`play()`、`setPosition(getDuration())`、`setSpeed(-1)` の順で呼び出します。負の速度で開始するとシーク前にボイスが停止する場合があり、シークしても再生は再開しません。",
-                    "details_ko": "- `speed`는 재생 속도의 배율입니다. `1.0f`는 기본값인 일반 속도이며, `2.0f`는 속도가 두 배가 되고 음높이도 올라갑니다. 현재 보이스에 반영되며 이후 `play()` 호출에도 설정이 유지됩니다.\n- 값은 `[-10, 10]`으로 제한됩니다. 전체가 디코딩된 사운드는 음수 값으로 현재 위치부터 역재생합니다. 끝부분에서 시작하려면 `play()` 다음에 `setPosition()`을 호출합니다. 스트리밍 소스가 이미 로드되어 있으면 음수 입력은 `0`으로 제한됩니다.\n- `0`은 위치를 고정하고 같은 보간 샘플을 계속 출력합니다. 일시 정지하거나 보이스를 해제하지는 않습니다. 양수 값에는 0보다 큰 최솟값 제한이 없습니다.\n- 반복 없이 역재생하려면 같은 사운드에서 `setSpeed(0)`, `play()`, `setPosition(getDuration())`, `setSpeed(-1)` 순서로 호출합니다. 음수 속도로 시작하면 시크 전에 보이스가 정지할 수 있으며, 시크해도 재생을 다시 시작하지 않습니다.",
+                    "details": "- `speed` is a playback-rate multiplier: `1.0f` is normal speed and the default, and `2.0f` doubles the speed and raises the pitch. The setting updates the current voice and is retained for subsequent `play()` calls.\n- Values are clamped to `[-10, 10]`. Negative values play fully decoded sounds backward from the current position; use `setCurrentTime()` after `play()` to start near the end. If a streaming source is already loaded, negative input is clamped to `0`.\n- A speed of `0` freezes the position while continuing to output the same interpolated sample; it does not pause or release the voice. Positive values have no minimum above zero.\n- For non-looping reverse playback, call `setSpeed(0)`, `play()`, `setCurrentTime(getDuration())`, then `setSpeed(-1)` on the sound; starting with negative speed can stop the voice before you seek, and seeking does not restart it.",
+                    "details_ja": "- `speed` は再生速度の倍率です。`1.0f` が通常速度で既定値、`2.0f` は速度が 2 倍になり、音程も上がります。現在のボイスに反映され、その後の `play()` にも設定が引き継がれます。\n- 値は `[-10, 10]` に制限されます。全体をデコード済みの音声では、負の値で現在位置から逆再生します。末尾付近から始めるには `play()` の後に `setCurrentTime()` を呼び出してください。ストリーミングの音源がすでに読み込まれている場合、負の入力値は `0` になります。\n- `0` にすると位置を進めず、同じ補間サンプルを出力し続けます。一時停止やボイスの解放は行いません。正の値には、ゼロより大きい最小値の制限はありません。\n- ループなしで逆再生するには、同じ音声に `setSpeed(0)`、`play()`、`setCurrentTime(getDuration())`、`setSpeed(-1)` の順で呼び出します。負の速度で開始するとシーク前にボイスが停止する場合があり、シークしても再生は再開しません。",
+                    "details_ko": "- `speed`는 재생 속도의 배율입니다. `1.0f`는 기본값인 일반 속도이며, `2.0f`는 속도가 두 배가 되고 음높이도 올라갑니다. 현재 보이스에 반영되며 이후 `play()` 호출에도 설정이 유지됩니다.\n- 값은 `[-10, 10]`으로 제한됩니다. 전체가 디코딩된 사운드는 음수 값으로 현재 위치부터 역재생합니다. 끝부분에서 시작하려면 `play()` 다음에 `setCurrentTime()`을 호출합니다. 스트리밍 소스가 이미 로드되어 있으면 음수 입력은 `0`으로 제한됩니다.\n- `0`은 위치를 고정하고 같은 보간 샘플을 계속 출력합니다. 일시 정지하거나 보이스를 해제하지는 않습니다. 양수 값에는 0보다 큰 최솟값 제한이 없습니다.\n- 반복 없이 역재생하려면 같은 사운드에서 `setSpeed(0)`, `play()`, `setCurrentTime(getDuration())`, `setSpeed(-1)` 순서로 호출합니다. 음수 속도로 시작하면 시크 전에 보이스가 정지할 수 있으며, 시크해도 재생을 다시 시작하지 않습니다.",
                     "snippet": "// tcApp member: Sound sound;\nvoid tcApp::setup() {\n    if (!sound.load(\"music.ogg\")) return;\n    sound.setSpeed(0.5f);\n    sound.play();\n}\n",
                     "keywords": [
                         "rate",
@@ -61837,7 +63204,7 @@ const TrussCAPI = {
                         "Sound",
                         "Sound::getSpeed",
                         "Sound::play",
-                        "Sound::setPosition"
+                        "Sound::setCurrentTime"
                     ]
                 },
                 {
@@ -62613,9 +63980,9 @@ const TrussCAPI = {
                 "SoundBuffer",
                 "SoundSource"
             ],
-            "details": "- This `SoundSource` subclass suits long music or spoken audio. Loading probes and closes the file; each playing voice opens its own file and decoder, and a worker decodes into a ring buffer.\n- `loadStream(path, maxPolyphony)` supports WAV, MP3, and FLAC extensions without case sensitivity. The per-source voice limit defaults to 1 and values below 1 become 1; exceeding it rejects a new play.\n- The source inherits `channels`, `sampleRate`, and `kind()` and reports `SoundSource::Stream`. Its `sampleRate` metadata retains the engine rate used when loading; each voice decodes stereo float audio at the current engine rate, including after reinitialization at a different rate. `getDuration()` returns seconds.\n- Each opened voice uses a file handle, decoder, and a ring buffer of 16384 stereo float frames, or 128 KiB, instead of keeping the full decoded file in RAM.\n- Playback speed supports 0 through 10; negative speeds are treated as 0, and 0 holds the current sample. Seeking requires decoder seeking and a ring-buffer refill; `Sound::getPosition()` reports the requested target while waiting. See `Sound::setPosition()` for seek behavior.\n- A source with unknown duration reports 0 and cannot seek. Reinitializing the engine at a different sample rate restarts such a stream from the beginning.\n- On Web, `Sound::loadStream()` logs a warning and falls back to full decoding into a `SoundBuffer`. Playback ownership and audio-listener restrictions are described in `Sound` and `AudioEngine`.",
-            "details_ja": "- `SoundSource` を継承し、長い音楽や音声に適しています。読み込み時はファイルを調べて閉じます。再生する各ボイスが個別にファイルとデコーダを開き、ワーカーがリングバッファへデコードします。\n- `loadStream(path, maxPolyphony)` は大文字・小文字を区別せず WAV、MP3、FLAC の拡張子に対応します。音源ごとのボイス上限は既定で 1、1 未満の指定は 1 になります。上限を超える新しい再生は拒否されます。\n- `channels`、`sampleRate`、`kind()` を継承し、種別は `SoundSource::Stream` です。音源のメタデータである `sampleRate` は読み込み時のエンジンのサンプルレートを保持します。各ボイスは現在のエンジンのサンプルレートでステレオの float 音声にデコードし、異なるレートで再初期化したあとも新しいレートを使います。`getDuration()` は秒単位で返します。\n- 開いたボイスごとに、ファイルハンドル、デコーダ、16384 ステレオ float フレーム、つまり 128 KiB のリングバッファを使い、デコード済みのファイル全体を RAM に保持せずに再生します。\n- 再生速度は 0〜10 に対応します。負の速度は 0 として扱い、0 では現在のサンプルを保持します。シークにはデコーダのシークとリングバッファの補充が必要です。待機中の `Sound::getPosition()` は要求した位置を返します。シークの動作は `Sound::setPosition()` を参照してください。\n- 長さが不明な音源は長さとして 0 を返し、シークできません。エンジンを異なるサンプルレートで再初期化すると、そのストリームは先頭から再開します。\n- Web の `Sound::loadStream()` は警告を出し、`SoundBuffer` への全体デコードに切り替わります。再生の所有権とオーディオのリスナー内での制約は、`Sound` と `AudioEngine` を参照してください。",
-            "details_ko": "- `SoundSource`를 상속하며 긴 음악이나 음성에 적합합니다. 로딩 시 파일을 조사한 뒤 닫습니다. 재생하는 각 보이스가 파일과 디코더를 별도로 열고 작업 스레드가 링 버퍼로 디코딩합니다.\n- `loadStream(path, maxPolyphony)`는 대소문자를 구분하지 않고 WAV, MP3, FLAC 확장자를 지원합니다. 음원별 보이스 제한은 기본 1이며 1보다 작은 값은 1이 됩니다. 제한을 초과하는 새 재생은 거부합니다.\n- `channels`, `sampleRate`, `kind()`를 상속하며 종류는 `SoundSource::Stream`입니다. 음원의 `sampleRate` 메타데이터는 로딩 시 엔진 샘플레이트를 유지합니다. 각 보이스는 현재 엔진 샘플레이트의 스테레오 float 오디오로 디코딩하며 다른 레이트로 재초기화한 뒤에도 새 레이트를 사용합니다. `getDuration()`은 초 단위로 반환합니다.\n- 연 보이스마다 파일 핸들, 디코더, 16384 스테레오 float 프레임, 즉 128 KiB의 링 버퍼를 사용하며 디코딩한 전체 파일을 RAM에 보관하지 않고 재생합니다.\n- 재생 속도는 0~10을 지원합니다. 음수 속도는 0으로 처리하며 0에서는 현재 샘플을 유지합니다. 탐색에는 디코더 탐색과 링 버퍼 재충전이 필요합니다. 대기 중 `Sound::getPosition()`은 요청한 위치를 반환합니다. 탐색 동작은 `Sound::setPosition()`을 참조하세요.\n- 길이를 알 수 없는 음원은 길이로 0을 반환하며 탐색할 수 없습니다. 엔진을 다른 샘플레이트로 재초기화하면 해당 스트림은 처음부터 다시 시작합니다.\n- Web의 `Sound::loadStream()`은 경고를 기록하고 `SoundBuffer`로 전체 디코딩하는 방식으로 전환합니다. 재생 소유권과 오디오 리스너 내부의 제약은 `Sound`와 `AudioEngine`을 참조하세요.",
+            "details": "- This `SoundSource` subclass suits long music or spoken audio. Loading probes and closes the file; each playing voice opens its own file and decoder, and a worker decodes into a ring buffer.\n- `loadStream(path, maxPolyphony)` supports WAV, MP3, and FLAC extensions without case sensitivity. The per-source voice limit defaults to 1 and values below 1 become 1; exceeding it rejects a new play.\n- The source inherits `channels`, `sampleRate`, and `kind()` and reports `SoundSource::Stream`. Its `sampleRate` metadata retains the engine rate used when loading; each voice decodes stereo float audio at the current engine rate, including after reinitialization at a different rate. `getDuration()` returns seconds.\n- Each opened voice uses a file handle, decoder, and a ring buffer of 16384 stereo float frames, or 128 KiB, instead of keeping the full decoded file in RAM.\n- Playback speed supports 0 through 10; negative speeds are treated as 0, and 0 holds the current sample. Seeking requires decoder seeking and a ring-buffer refill; `Sound::getCurrentTime()` reports the requested target while waiting. See `Sound::setCurrentTime()` for seek behavior.\n- A source with unknown duration reports 0 and cannot seek. Reinitializing the engine at a different sample rate restarts such a stream from the beginning.\n- On Web, `Sound::loadStream()` logs a warning and falls back to full decoding into a `SoundBuffer`. Playback ownership and audio-listener restrictions are described in `Sound` and `AudioEngine`.",
+            "details_ja": "- `SoundSource` を継承し、長い音楽や音声に適しています。読み込み時はファイルを調べて閉じます。再生する各ボイスが個別にファイルとデコーダを開き、ワーカーがリングバッファへデコードします。\n- `loadStream(path, maxPolyphony)` は大文字・小文字を区別せず WAV、MP3、FLAC の拡張子に対応します。音源ごとのボイス上限は既定で 1、1 未満の指定は 1 になります。上限を超える新しい再生は拒否されます。\n- `channels`、`sampleRate`、`kind()` を継承し、種別は `SoundSource::Stream` です。音源のメタデータである `sampleRate` は読み込み時のエンジンのサンプルレートを保持します。各ボイスは現在のエンジンのサンプルレートでステレオの float 音声にデコードし、異なるレートで再初期化したあとも新しいレートを使います。`getDuration()` は秒単位で返します。\n- 開いたボイスごとに、ファイルハンドル、デコーダ、16384 ステレオ float フレーム、つまり 128 KiB のリングバッファを使い、デコード済みのファイル全体を RAM に保持せずに再生します。\n- 再生速度は 0〜10 に対応します。負の速度は 0 として扱い、0 では現在のサンプルを保持します。シークにはデコーダのシークとリングバッファの補充が必要です。待機中の `Sound::getCurrentTime()` は要求した位置を返します。シークの動作は `Sound::setCurrentTime()` を参照してください。\n- 長さが不明な音源は長さとして 0 を返し、シークできません。エンジンを異なるサンプルレートで再初期化すると、そのストリームは先頭から再開します。\n- Web の `Sound::loadStream()` は警告を出し、`SoundBuffer` への全体デコードに切り替わります。再生の所有権とオーディオのリスナー内での制約は、`Sound` と `AudioEngine` を参照してください。",
+            "details_ko": "- `SoundSource`를 상속하며 긴 음악이나 음성에 적합합니다. 로딩 시 파일을 조사한 뒤 닫습니다. 재생하는 각 보이스가 파일과 디코더를 별도로 열고 작업 스레드가 링 버퍼로 디코딩합니다.\n- `loadStream(path, maxPolyphony)`는 대소문자를 구분하지 않고 WAV, MP3, FLAC 확장자를 지원합니다. 음원별 보이스 제한은 기본 1이며 1보다 작은 값은 1이 됩니다. 제한을 초과하는 새 재생은 거부합니다.\n- `channels`, `sampleRate`, `kind()`를 상속하며 종류는 `SoundSource::Stream`입니다. 음원의 `sampleRate` 메타데이터는 로딩 시 엔진 샘플레이트를 유지합니다. 각 보이스는 현재 엔진 샘플레이트의 스테레오 float 오디오로 디코딩하며 다른 레이트로 재초기화한 뒤에도 새 레이트를 사용합니다. `getDuration()`은 초 단위로 반환합니다.\n- 연 보이스마다 파일 핸들, 디코더, 16384 스테레오 float 프레임, 즉 128 KiB의 링 버퍼를 사용하며 디코딩한 전체 파일을 RAM에 보관하지 않고 재생합니다.\n- 재생 속도는 0~10을 지원합니다. 음수 속도는 0으로 처리하며 0에서는 현재 샘플을 유지합니다. 탐색에는 디코더 탐색과 링 버퍼 재충전이 필요합니다. 대기 중 `Sound::getCurrentTime()`은 요청한 위치를 반환합니다. 탐색 동작은 `Sound::setCurrentTime()`을 참조하세요.\n- 길이를 알 수 없는 음원은 길이로 0을 반환하며 탐색할 수 없습니다. 엔진을 다른 샘플레이트로 재초기화하면 해당 스트림은 처음부터 다시 시작합니다.\n- Web의 `Sound::loadStream()`은 경고를 기록하고 `SoundBuffer`로 전체 디코딩하는 방식으로 전환합니다. 재생 소유권과 오디오 리스너 내부의 제약은 `Sound`와 `AudioEngine`을 참조하세요.",
             "constructor": {
                 "signatures": [
                     ""
@@ -62652,7 +64019,7 @@ const TrussCAPI = {
                     "details_ko": "- 로드 성공 시 기록한 길이를 초 단위 `float`로 반환하며 초기값은 `0`입니다.\n- 파이프로 인코딩한 FLAC처럼 길이가 기록되지 않은 파일도 `0`을 반환합니다. 끝까지 재생할 수 있지만 탐색할 수 없으며, 다른 샘플레이트로 오디오 엔진을 다시 초기화하면 처음부터 재생합니다.",
                     "related": [
                         "SoundStream::loadStream",
-                        "Sound::setPosition",
+                        "Sound::setCurrentTime",
                         "AudioEngine::init"
                     ]
                 },
@@ -63720,9 +65087,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Connects to a TCP server.",
-                    "details": "- `host` is an IPv4 address or hostname, and `port` is the server port number; hostname resolution is synchronous, and only the first resolved IPv4 address is tried.\n- With threading enabled, waits for TCP connection success or failure; returns `false` on failure and reports the error through `onError`.\n- With threading disabled, may return `true` while the TCP connection is still pending; use `isConnected()` or `onConnect` to check completion, which `processNetwork()` advances automatically through the update event.\n- An existing connection is disconnected before the new attempt; see `onDisconnect` for the behavior of listeners that reconnect during this call.\n- TCP deadlines are described in `TcpClient::setConnectTimeout`; with `TlsClient`, the TLS handshake continues separately, so wait for `onConnect` before sending.",
-                    "details_ja": "- `host` は IPv4 アドレスまたはホスト名、`port` はサーバーのポート番号です。名前解決は同期的に行い、解決された最初の IPv4 アドレスだけを試します。\n- スレッドを有効にしている場合は TCP 接続の成功または失敗まで待ちます。失敗すると `false` を返し、`onError` でエラーを通知します。\n- スレッドを無効にしている場合は、TCP 接続が完了する前に `true` を返すことがあります。完了は `isConnected()` または `onConnect` で確認してください。接続処理は update イベントから `processNetwork()` が自動的に進めます。\n- 既存の接続を切断してから新しい接続を試します。この呼び出しの途中でリスナーが再接続する場合の動作は `onDisconnect` を参照してください。\n- TCP 接続の期限は `TcpClient::setConnectTimeout` を参照してください。`TlsClient` の TLS ハンドシェイクは別に進むため、送信は `onConnect` を待ってから行ってください。",
-                    "details_ko": "- `host`는 IPv4 주소 또는 호스트 이름이고 `port`는 서버의 포트 번호입니다. 이름 해석은 동기적으로 수행하며 해석된 첫 번째 IPv4 주소만 시도합니다.\n- 스레드를 사용하면 TCP 연결의 성공 또는 실패까지 기다립니다. 실패하면 `false`를 반환하고 `onError`로 오류를 알립니다.\n- 스레드를 사용하지 않으면 TCP 연결이 완료되기 전에 `true`를 반환할 수 있습니다. 완료 여부는 `isConnected()` 또는 `onConnect`로 확인합니다. 연결 처리는 update 이벤트에서 `processNetwork()`이 자동으로 진행합니다.\n- 기존 연결을 해제한 뒤 새 연결을 시도합니다. 이 호출 도중 리스너가 다시 연결하는 경우의 동작은 `onDisconnect`를 참조하세요.\n- TCP 연결 기한은 `TcpClient::setConnectTimeout`을 참조하세요. `TlsClient`의 TLS 핸드셰이크는 별도로 진행하므로 `onConnect`를 기다린 뒤 전송해야 합니다.",
+                    "details": "- `host` is an IPv4 address or hostname, and `port` is the server port number; hostname resolution is synchronous, and only the first resolved IPv4 address is tried.\n- With threading enabled, waits for TCP connection success or failure; returns `false` on failure and reports the error through `onError`.\n- With threading disabled, may return `true` while the TCP connection is still pending; use `isConnected()` or `onConnect` to check completion, which `processNetwork()` advances automatically through the update event.\n- An existing connection is disconnected before the new attempt; see `onDisconnect` for the behavior of listeners that reconnect during this call.\n- TCP deadlines are described in `TcpClient::setConnectTimeout`; with `tcx::tls::Client`, the TLS handshake continues separately, so wait for `onConnect` before sending.\n```cpp\ntcx::tls::Client client;  // tcApp member\nEventListener connection; // tcApp member\nvoid tcApp::setup() {\n    connection = client.onConnect.listen([this](TcpConnectEventArgs& e) {\n        if (e.success) {\n            client.sendAsync(\"hello\\n\");\n        }\n    }, Deliver::Main);\n    client.connect(\"example.com\", 443);\n}\n```",
+                    "details_ja": "- `host` は IPv4 アドレスまたはホスト名、`port` はサーバーのポート番号です。名前解決は同期的に行い、解決された最初の IPv4 アドレスだけを試します。\n- スレッドを有効にしている場合は TCP 接続の成功または失敗まで待ちます。失敗すると `false` を返し、`onError` でエラーを通知します。\n- スレッドを無効にしている場合は、TCP 接続が完了する前に `true` を返すことがあります。完了は `isConnected()` または `onConnect` で確認してください。接続処理は update イベントから `processNetwork()` が自動的に進めます。\n- 既存の接続を切断してから新しい接続を試します。この呼び出しの途中でリスナーが再接続する場合の動作は `onDisconnect` を参照してください。\n- TCP 接続の期限は `TcpClient::setConnectTimeout` を参照してください。`tcx::tls::Client` の TLS ハンドシェイクは別に進むため、送信は `onConnect` を待ってから行ってください。\n```cpp\ntcx::tls::Client client;  // tcApp member\nEventListener connection; // tcApp member\nvoid tcApp::setup() {\n    connection = client.onConnect.listen([this](TcpConnectEventArgs& e) {\n        if (e.success) {\n            client.sendAsync(\"hello\\n\");\n        }\n    }, Deliver::Main);\n    client.connect(\"example.com\", 443);\n}\n```",
+                    "details_ko": "- `host`는 IPv4 주소 또는 호스트 이름이고 `port`는 서버의 포트 번호입니다. 이름 해석은 동기적으로 수행하며 해석된 첫 번째 IPv4 주소만 시도합니다.\n- 스레드를 사용하면 TCP 연결의 성공 또는 실패까지 기다립니다. 실패하면 `false`를 반환하고 `onError`로 오류를 알립니다.\n- 스레드를 사용하지 않으면 TCP 연결이 완료되기 전에 `true`를 반환할 수 있습니다. 완료 여부는 `isConnected()` 또는 `onConnect`로 확인합니다. 연결 처리는 update 이벤트에서 `processNetwork()`이 자동으로 진행합니다.\n- 기존 연결을 해제한 뒤 새 연결을 시도합니다. 이 호출 도중 리스너가 다시 연결하는 경우의 동작은 `onDisconnect`를 참조하세요.\n- TCP 연결 기한은 `TcpClient::setConnectTimeout`을 참조하세요. `tcx::tls::Client`의 TLS 핸드셰이크는 별도로 진행하므로 `onConnect`를 기다린 뒤 전송해야 합니다.\n```cpp\ntcx::tls::Client client;  // tcApp member\nEventListener connection; // tcApp member\nvoid tcApp::setup() {\n    connection = client.onConnect.listen([this](TcpConnectEventArgs& e) {\n        if (e.success) {\n            client.sendAsync(\"hello\\n\");\n        }\n    }, Deliver::Main);\n    client.connect(\"example.com\", 443);\n}\n```",
                     "snippet": "void tcApp::setup() {\n    TcpClient client;\n    client.setConnectTimeout(5);\n    if (client.connect(\"127.0.0.1\", 9000)) {\n        client.send(\"hello\\n\");\n    }\n}\n",
                     "related": [
                         "TcpClient::connectAsync",
@@ -63895,9 +65262,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns whether the client is connected.",
-                    "details": "- Returns the recorded connection flag without probing the peer; pending TCP connections return `false`, and `TlsClient` becomes connected only after its TLS handshake succeeds.\n- A peer closure is reflected after network processing detects it.",
-                    "details_ja": "- 相手への確認通信は行わず、記録している接続状態を返します。TCP 接続の保留中は `false` です。`TlsClient` は TLS ハンドシェイクの成功後に接続済みになります。\n- 相手による切断は、通信処理が検出した後に反映されます。",
-                    "details_ko": "- 상대에게 확인 통신을 보내지 않고 기록된 연결 상태를 반환합니다. TCP 연결이 대기 중이면 `false`이며, `TlsClient`는 TLS 핸드셰이크가 성공한 뒤 연결 상태가 됩니다.\n- 상대의 연결 종료는 통신 처리가 이를 감지한 뒤 반영됩니다.",
+                    "details": "- Returns the recorded connection flag without probing the peer; pending TCP connections return `false`, and `tcx::tls::Client` becomes connected only after its TLS handshake succeeds.\n- A peer closure is reflected after network processing detects it.",
+                    "details_ja": "- 相手への確認通信は行わず、記録している接続状態を返します。TCP 接続の保留中は `false` です。`tcx::tls::Client` は TLS ハンドシェイクの成功後に接続済みになります。\n- 相手による切断は、通信処理が検出した後に反映されます。",
+                    "details_ko": "- 상대에게 확인 통신을 보내지 않고 기록된 연결 상태를 반환합니다. TCP 연결이 대기 중이면 `false`이며, `tcx::tls::Client`는 TLS 핸드셰이크가 성공한 뒤 연결 상태가 됩니다.\n- 상대의 연결 종료는 통신 처리가 이를 감지한 뒤 반영됩니다.",
                     "related": [
                         "TcpClient::isConnecting",
                         "TcpClient::onConnect",
@@ -63920,9 +65287,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns whether a connection attempt is in progress.",
-                    "details": "- Returns `true` during asynchronous connection setup or a pending TCP connect; for `TlsClient`, also includes the TLS handshake.\n- During a successful asynchronous `onConnect` listener, it can remain `true` until the connection worker finishes its setup call, even though `isConnected()` is already `true`.",
-                    "details_ja": "- 非同期の接続準備中または TCP 接続の保留中に `true` を返します。`TlsClient` では TLS ハンドシェイク中も含みます。\n- 非同期接続の成功を知らせる `onConnect` リスナーの実行中は、`isConnected()` がすでに `true` でも、接続ワーカーの準備呼び出しが終了するまで `true` のままになる場合があります。",
-                    "details_ko": "- 비동기 연결 준비 중이거나 TCP 연결이 대기 중이면 `true`를 반환합니다. `TlsClient`에서는 TLS 핸드셰이크도 포함합니다.\n- 비동기 연결 성공을 알리는 `onConnect` 리스너가 실행되는 동안에는 `isConnected()`가 이미 `true`여도 연결 작업자의 준비 호출이 끝날 때까지 `true`로 남을 수 있습니다.",
+                    "details": "- Returns `true` during asynchronous connection setup or a pending TCP connect; for `tcx::tls::Client`, also includes the TLS handshake.\n- During a successful asynchronous `onConnect` listener, it can remain `true` until the connection worker finishes its setup call, even though `isConnected()` is already `true`.",
+                    "details_ja": "- 非同期の接続準備中または TCP 接続の保留中に `true` を返します。`tcx::tls::Client` では TLS ハンドシェイク中も含みます。\n- 非同期接続の成功を知らせる `onConnect` リスナーの実行中は、`isConnected()` がすでに `true` でも、接続ワーカーの準備呼び出しが終了するまで `true` のままになる場合があります。",
+                    "details_ko": "- 비동기 연결 준비 중이거나 TCP 연결이 대기 중이면 `true`를 반환합니다. `tcx::tls::Client`에서는 TLS 핸드셰이크도 포함합니다.\n- 비동기 연결 성공을 알리는 `onConnect` 리스너가 실행되는 동안에는 `isConnected()`가 이미 `true`여도 연결 작업자의 준비 호출이 끝날 때까지 `true`로 남을 수 있습니다.",
                     "related": [
                         "TcpClient::isConnected",
                         "TcpClient::connectAsync"
@@ -64000,9 +65367,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sends bytes and waits for the write to finish.",
-                    "details": "- Accepts a pointer and byte count, a `vector<char>`, or a `string`; sends the exact byte count without adding a terminator or newline.\n- Uses the same FIFO queue as `sendAsync()` and borrows the caller's bytes until this call returns; keep them valid and unchanged during the call.\n- Returns `true` when the entire payload has been written to the transport, without confirming receipt by the remote application; returns `false` if disconnected, canceled, or a write fails.\n- Waits for queue space when the configured high-water mark is reached; send timeout behavior is described in `TcpClient::setSendTimeout`, and a write failure or timeout closes the connection and reports `onError`.\n- With `TlsClient`, uses the same queue and timeout through TLS writes.\n- Use `sendAsync()` from frame callbacks and main-thread listeners to avoid waiting; `send()` returns `false` when called inline on its own writer thread or while a non-threaded send queue is already being drained.",
-                    "details_ja": "- ポインターとバイト数、`vector<char>`、`string` を受け取ります。終端文字や改行を加えず、指定されたバイト数を送信します。\n- `sendAsync()` と同じ先入れ先出しのキューを使い、この呼び出しが戻るまで呼び出し元のデータを借用します。その間はデータを有効に保ち、変更しないでください。\n- データ全体をトランスポートへ書き込むと `true` を返します。相手のアプリケーションによる受信は確認しません。未接続、キャンセル、書き込みの失敗では `false` を返します。\n- 設定したキューの上限判定値に達している場合は、空きができるまで待ちます。送信タイムアウトは `TcpClient::setSendTimeout` を参照してください。書き込みの失敗やタイムアウトでは接続を閉じ、`onError` で通知します。\n- `TlsClient` でも、TLS の書き込みを通じて同じキューとタイムアウトを使います。\n- フレームのコールバックやメインスレッドのリスナーでは、待機を避けるため `sendAsync()` を使ってください。自身の送信スレッド上のインライン呼び出しや、スレッドなしの送信キューをすでに処理している途中の呼び出しでは、`send()` は `false` を返します。",
-                    "details_ko": "- 포인터와 바이트 수, `vector<char>` 또는 `string`을 받습니다. 종료 문자나 줄바꿈을 추가하지 않고 지정된 바이트 수를 전송합니다.\n- `sendAsync()`와 같은 선입선출 큐를 사용하며 이 호출이 반환될 때까지 호출자의 데이터를 빌립니다. 그동안 데이터가 유효하고 변경되지 않도록 유지해야 합니다.\n- 전체 데이터를 트랜스포트에 쓰면 `true`를 반환합니다. 상대 애플리케이션의 수신 여부는 확인하지 않습니다. 연결되지 않았거나 취소되었거나 쓰기에 실패하면 `false`를 반환합니다.\n- 설정된 큐의 상한 판단 기준에 도달하면 공간이 생길 때까지 기다립니다. 전송 시간 제한은 `TcpClient::setSendTimeout`을 참조하세요. 쓰기 실패나 시간 초과 시 연결을 닫고 `onError`로 알립니다.\n- `TlsClient`에서도 TLS 쓰기를 통해 같은 큐와 시간 제한을 사용합니다.\n- 프레임 콜백과 메인 스레드 리스너에서는 대기를 피하도록 `sendAsync()`를 사용해야 합니다. 자신의 전송 스레드에서 인라인으로 호출하거나 스레드 없는 전송 큐를 이미 처리 중일 때 호출하면 `send()`는 `false`를 반환합니다.",
+                    "details": "- Accepts a pointer and byte count, a `vector<char>`, or a `string`; sends the exact byte count without adding a terminator or newline.\n- Uses the same FIFO queue as `sendAsync()` and borrows the caller's bytes until this call returns; keep them valid and unchanged during the call.\n- Returns `true` when the entire payload has been written to the transport, without confirming receipt by the remote application; returns `false` if disconnected, canceled, or a write fails.\n- Waits for queue space when the configured high-water mark is reached; send timeout behavior is described in `TcpClient::setSendTimeout`, and a write failure or timeout closes the connection and reports `onError`.\n- With `tcx::tls::Client`, uses the same queue and timeout through TLS writes.\n- Use `sendAsync()` from frame callbacks and main-thread listeners to avoid waiting; `send()` returns `false` when called inline on its own writer thread or while a non-threaded send queue is already being drained.",
+                    "details_ja": "- ポインターとバイト数、`vector<char>`、`string` を受け取ります。終端文字や改行を加えず、指定されたバイト数を送信します。\n- `sendAsync()` と同じ先入れ先出しのキューを使い、この呼び出しが戻るまで呼び出し元のデータを借用します。その間はデータを有効に保ち、変更しないでください。\n- データ全体をトランスポートへ書き込むと `true` を返します。相手のアプリケーションによる受信は確認しません。未接続、キャンセル、書き込みの失敗では `false` を返します。\n- 設定したキューの上限判定値に達している場合は、空きができるまで待ちます。送信タイムアウトは `TcpClient::setSendTimeout` を参照してください。書き込みの失敗やタイムアウトでは接続を閉じ、`onError` で通知します。\n- `tcx::tls::Client` でも、TLS の書き込みを通じて同じキューとタイムアウトを使います。\n- フレームのコールバックやメインスレッドのリスナーでは、待機を避けるため `sendAsync()` を使ってください。自身の送信スレッド上のインライン呼び出しや、スレッドなしの送信キューをすでに処理している途中の呼び出しでは、`send()` は `false` を返します。",
+                    "details_ko": "- 포인터와 바이트 수, `vector<char>` 또는 `string`을 받습니다. 종료 문자나 줄바꿈을 추가하지 않고 지정된 바이트 수를 전송합니다.\n- `sendAsync()`와 같은 선입선출 큐를 사용하며 이 호출이 반환될 때까지 호출자의 데이터를 빌립니다. 그동안 데이터가 유효하고 변경되지 않도록 유지해야 합니다.\n- 전체 데이터를 트랜스포트에 쓰면 `true`를 반환합니다. 상대 애플리케이션의 수신 여부는 확인하지 않습니다. 연결되지 않았거나 취소되었거나 쓰기에 실패하면 `false`를 반환합니다.\n- 설정된 큐의 상한 판단 기준에 도달하면 공간이 생길 때까지 기다립니다. 전송 시간 제한은 `TcpClient::setSendTimeout`을 참조하세요. 쓰기 실패나 시간 초과 시 연결을 닫고 `onError`로 알립니다.\n- `tcx::tls::Client`에서도 TLS 쓰기를 통해 같은 큐와 시간 제한을 사용합니다.\n- 프레임 콜백과 메인 스레드 리스너에서는 대기를 피하도록 `sendAsync()`를 사용해야 합니다. 자신의 전송 스레드에서 인라인으로 호출하거나 스레드 없는 전송 큐를 이미 처리 중일 때 호출하면 `send()`는 `false`를 반환합니다.",
                     "snippet": "void tcApp::setup() {\n    TcpClient client;\n    if (client.connect(\"127.0.0.1\", 9000)) {\n        client.send(\"hello\\n\");\n    }\n}\n",
                     "related": [
                         "TcpClient::sendAsync",
@@ -66029,9 +67396,9 @@ const TrussCAPI = {
                 "ThreadChannel<T>",
                 "isMainThread"
             ],
-            "details": "- Subclass this ofThread-compatible class, override the protected pure virtual `threadedFunction()`, and launch it with `startThread()`. A repeating worker should check `isThreadRunning()` in its loop.\n- Create, upload, draw and capture GPU objects (textures, `Fbo`, meshes) only on the main thread, never in `threadedFunction()`. Pass the worker's results to the main thread with `runOnMainThread`.\n- `stopThread()` only clears the running flag; it does not wait for the worker to finish. `waitForThread()` requests stop and joins by default; `waitForThread(false)` waits without requesting stop.\n- With hot reload, stop the thread in `hotReloadUnload`, for example with `waitForThread()`. Hot reload does not stop threads for you, and it supports a single window only (see `RuntimeEvents::hotReloadUnload`).\n- A subclass must call `waitForThread()` in its own destructor before its members are destroyed. The base destructor also stops and joins, but runs too late to protect subclass members and warns if the worker has not finished.\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- Without that wait, even destruction immediately after `startThread()` is unsafe: the worker can enter the subclass function while members are being destroyed, producing undefined behavior that usually does not abort; near the start of the base destructor it can reach a pure virtual call; later it skips the function and the base destructor warns and joins.\n- The protected `dataMutex_` is available for shared data; use a `mutex` and `lock_guard` to protect access from both threads.\n- Copying is disabled and moving is deprecated because it does not transfer the running thread. Hold subclasses through `unique_ptr` or `shared_ptr`.\n- On its own worker, `waitForThread()` returns without joining, requesting stop by default; another thread can join later. Destruction on the worker detaches it, and worker code must not access members after destroying itself.\n- `sleep(milliseconds)` pauses the calling thread, and `yield()` yields the calling thread to other runnable threads.",
-            "details_ja": "- ofThread 互換のこのクラスを継承し、protected の純粋仮想関数 `threadedFunction()` をオーバーライドして、`startThread()` で開始します。繰り返し処理では、ループ内で `isThreadRunning()` を確認してください。\n- GPU オブジェクト（テクスチャ、`Fbo`、メッシュ）の作成、アップロード、描画、キャプチャはメインスレッドだけで行い、`threadedFunction()` の中では行わないでください。ワーカーの結果は `runOnMainThread` でメインスレッドに渡します。\n- `stopThread()` は動作中のフラグを解除するだけで、ワーカーの終了を待ちません。`waitForThread()` は既定で停止を要求して join します。`waitForThread(false)` は停止を要求せずに待ちます。\n- ホットリロードを使う場合は、`hotReloadUnload` でスレッドを止めてください（`waitForThread()` など）。ホットリロードはスレッドを自動では止めません。また、ホットリロードが対応するのは 1 ウィンドウだけです（`RuntimeEvents::hotReloadUnload` を参照）。\n- 派生クラスは、メンバを破棄する前に自分のデストラクタで `waitForThread()` を呼ぶ必要があります。基底クラスのデストラクタも停止して join しますが、派生クラスのメンバを保護するには遅すぎます。ワーカーが終了していなければ警告します。\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- この待機がなければ、`startThread()` の直後の破棄も安全ではありません。メンバの破棄中に派生クラスの関数が始まると、通常は異常終了しない未定義動作になります。基底クラスのデストラクタの開始付近では純粋仮想関数の呼び出しに到達する場合があります。それより後では関数を呼ばず、基底クラスのデストラクタが警告して join します。\n- データ共有用に protected の `dataMutex_` を利用できます。`mutex` と `lock_guard` を使い、両方のスレッドからのアクセスを保護してください。\n- コピーはできず、ムーブは実行中のスレッドを移さないため非推奨です。派生クラスは `unique_ptr` または `shared_ptr` で保持してください。\n- 自分自身のワーカーからの `waitForThread()` は join せずに戻り、既定では停止を要求します。後で別スレッドから join できます。ワーカー上で破棄すると detach するため、自己破棄後のワーカーコードはメンバにアクセスしないでください。\n- `sleep(milliseconds)` は呼び出したスレッドを指定ミリ秒間休止し、`yield()` は他の実行可能なスレッドに実行機会を譲ります。",
-            "details_ko": "- ofThread 호환 클래스인 이 클래스를 상속하고 protected 순수 가상 함수 `threadedFunction()`을 재정의한 뒤 `startThread()`로 시작합니다. 반복 작업에서는 루프 안에서 `isThreadRunning()`을 확인하세요.\n- GPU 객체(텍스처, `Fbo`, 메시)의 생성, 업로드, 그리기, 캡처는 메인 스레드에서만 하고, `threadedFunction()` 안에서는 하지 마세요. 워커의 결과는 `runOnMainThread`로 메인 스레드에 넘깁니다.\n- `stopThread()`는 실행 플래그만 해제하며 워커 종료를 기다리지 않습니다. `waitForThread()`는 기본적으로 중지를 요청하고 join합니다. `waitForThread(false)`는 중지를 요청하지 않고 기다립니다.\n- 핫 리로드를 사용한다면 `hotReloadUnload`에서 스레드를 멈추세요(`waitForThread()` 등). 핫 리로드는 스레드를 자동으로 멈추지 않으며, 창 하나만 지원합니다(`RuntimeEvents::hotReloadUnload` 참조).\n- 파생 클래스는 멤버가 파괴되기 전에 자신의 소멸자에서 `waitForThread()`를 호출해야 합니다. 기반 소멸자도 중지하고 join하지만 파생 클래스 멤버를 보호하기에는 늦습니다. 워커가 끝나지 않았으면 경고합니다.\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- 이 대기가 없으면 `startThread()` 직후 파괴하는 것도 안전하지 않습니다. 멤버가 파괴되는 동안 파생 클래스 함수가 시작되면 대개 비정상 종료하지 않는 정의되지 않은 동작이 발생합니다. 기반 소멸자가 시작되는 시점 부근에서는 순수 가상 함수 호출에 도달할 수 있습니다. 그 이후에는 함수를 건너뛰고 기반 소멸자가 경고한 뒤 join합니다.\n- 데이터 공유를 위해 protected `dataMutex_`를 사용할 수 있습니다. `mutex`와 `lock_guard`를 사용하여 두 스레드의 접근을 모두 보호하세요.\n- 복사할 수 없으며 이동은 실행 중인 스레드를 넘기지 않으므로 사용 중단 예정입니다. 파생 클래스는 `unique_ptr` 또는 `shared_ptr`로 보관하세요.\n- 자신의 워커에서 `waitForThread()`를 호출하면 join하지 않고 반환하며 기본적으로 중지를 요청합니다. 나중에 다른 스레드에서 join할 수 있습니다. 워커에서 파괴하면 detach하므로 자기 파괴 이후의 워커 코드는 멤버에 접근하지 않아야 합니다.\n- `sleep(milliseconds)`는 호출한 스레드를 지정한 밀리초 동안 멈추며, `yield()`는 다른 실행 가능한 스레드에 실행 기회를 양보합니다.",
+            "details": "- Subclass this ofThread-compatible class, override the protected pure virtual `threadedFunction()`, and launch it with `startThread()`. A repeating worker should check `isThreadRunning()` in its loop.\n- Create, upload, draw and capture GPU objects (textures, `Fbo`, meshes) only on the main thread, never in `threadedFunction()`. Pass the worker's results to the main thread with `runOnMainThread`.\n- `stopThread()` only clears the running flag; it does not wait for the worker to finish. `waitForThread()` requests stop and joins by default; `waitForThread(false)` waits without requesting stop.\n- With hot reload, stop the thread in `hotReloadUnload`, for example with `waitForThread()`. Hot reload does not stop threads for you, and it supports a single window only (see `RuntimeEvents::hotReloadUnload`).\n- A subclass must call `waitForThread()` in its own destructor before its members are destroyed. The base destructor also stops and joins, but runs too late to protect subclass members and warns if the worker has not finished.\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- Without that wait, even destruction immediately after `startThread()` is unsafe: the worker can enter the subclass function while members are being destroyed, producing undefined behavior that usually does not abort; near the start of the base destructor it can reach a pure virtual call; later it skips the function and the base destructor warns and joins.\n- The protected `dataMutex_` is available for shared data; use a `mutex` and `lock_guard` to protect access from both threads.\n- Copying is disabled and moving is deprecated because it does not transfer the running thread. Hold subclasses through `unique_ptr` or `shared_ptr`.\n- On its own worker, `waitForThread()` returns without joining, requesting stop by default; another thread can join later. Destruction on the worker detaches it, and worker code must not access members after destroying itself.\n- `sleep(milliseconds)` pauses the calling thread, and `yield()` yields the calling thread to other runnable threads.\n- `Thread(name)` names the worker; the default constructor stays. Without a name, the worker is named after its class (namespaces removed), or `tc-thread`. The worker sets its own OS name at start; this works in Release too. See `Thread::setThreadName`.\n```cpp\nclass Loader : public Thread { public: Loader() : Thread(\"img-loader\") {} /* ... */ };\n```",
+            "details_ja": "- ofThread 互換のこのクラスを継承し、protected の純粋仮想関数 `threadedFunction()` をオーバーライドして、`startThread()` で開始します。繰り返し処理では、ループ内で `isThreadRunning()` を確認してください。\n- GPU オブジェクト（テクスチャ、`Fbo`、メッシュ）の作成、アップロード、描画、キャプチャはメインスレッドだけで行い、`threadedFunction()` の中では行わないでください。ワーカーの結果は `runOnMainThread` でメインスレッドに渡します。\n- `stopThread()` は動作中のフラグを解除するだけで、ワーカーの終了を待ちません。`waitForThread()` は既定で停止を要求して join します。`waitForThread(false)` は停止を要求せずに待ちます。\n- ホットリロードを使う場合は、`hotReloadUnload` でスレッドを止めてください（`waitForThread()` など）。ホットリロードはスレッドを自動では止めません。また、ホットリロードが対応するのは 1 ウィンドウだけです（`RuntimeEvents::hotReloadUnload` を参照）。\n- 派生クラスは、メンバを破棄する前に自分のデストラクタで `waitForThread()` を呼ぶ必要があります。基底クラスのデストラクタも停止して join しますが、派生クラスのメンバを保護するには遅すぎます。ワーカーが終了していなければ警告します。\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- この待機がなければ、`startThread()` の直後の破棄も安全ではありません。メンバの破棄中に派生クラスの関数が始まると、通常は異常終了しない未定義動作になります。基底クラスのデストラクタの開始付近では純粋仮想関数の呼び出しに到達する場合があります。それより後では関数を呼ばず、基底クラスのデストラクタが警告して join します。\n- データ共有用に protected の `dataMutex_` を利用できます。`mutex` と `lock_guard` を使い、両方のスレッドからのアクセスを保護してください。\n- コピーはできず、ムーブは実行中のスレッドを移さないため非推奨です。派生クラスは `unique_ptr` または `shared_ptr` で保持してください。\n- 自分自身のワーカーからの `waitForThread()` は join せずに戻り、既定では停止を要求します。後で別スレッドから join できます。ワーカー上で破棄すると detach するため、自己破棄後のワーカーコードはメンバにアクセスしないでください。\n- `sleep(milliseconds)` は呼び出したスレッドを指定ミリ秒間休止し、`yield()` は他の実行可能なスレッドに実行機会を譲ります。\n- `Thread(name)` でワーカーに名前を付けます。既定のコンストラクターもそのまま使えます。名前がない場合は名前空間を除いたクラス名、取れなければ `tc-thread` を使います。開始時にワーカー自身が OS のスレッド名を設定し、Release でも有効です。`Thread::setThreadName` も参照してください。\n```cpp\nclass Loader : public Thread { public: Loader() : Thread(\"img-loader\") {} /* ... */ };\n```",
+            "details_ko": "- ofThread 호환 클래스인 이 클래스를 상속하고 protected 순수 가상 함수 `threadedFunction()`을 재정의한 뒤 `startThread()`로 시작합니다. 반복 작업에서는 루프 안에서 `isThreadRunning()`을 확인하세요.\n- GPU 객체(텍스처, `Fbo`, 메시)의 생성, 업로드, 그리기, 캡처는 메인 스레드에서만 하고, `threadedFunction()` 안에서는 하지 마세요. 워커의 결과는 `runOnMainThread`로 메인 스레드에 넘깁니다.\n- `stopThread()`는 실행 플래그만 해제하며 워커 종료를 기다리지 않습니다. `waitForThread()`는 기본적으로 중지를 요청하고 join합니다. `waitForThread(false)`는 중지를 요청하지 않고 기다립니다.\n- 핫 리로드를 사용한다면 `hotReloadUnload`에서 스레드를 멈추세요(`waitForThread()` 등). 핫 리로드는 스레드를 자동으로 멈추지 않으며, 창 하나만 지원합니다(`RuntimeEvents::hotReloadUnload` 참조).\n- 파생 클래스는 멤버가 파괴되기 전에 자신의 소멸자에서 `waitForThread()`를 호출해야 합니다. 기반 소멸자도 중지하고 join하지만 파생 클래스 멤버를 보호하기에는 늦습니다. 워커가 끝나지 않았으면 경고합니다.\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- 이 대기가 없으면 `startThread()` 직후 파괴하는 것도 안전하지 않습니다. 멤버가 파괴되는 동안 파생 클래스 함수가 시작되면 대개 비정상 종료하지 않는 정의되지 않은 동작이 발생합니다. 기반 소멸자가 시작되는 시점 부근에서는 순수 가상 함수 호출에 도달할 수 있습니다. 그 이후에는 함수를 건너뛰고 기반 소멸자가 경고한 뒤 join합니다.\n- 데이터 공유를 위해 protected `dataMutex_`를 사용할 수 있습니다. `mutex`와 `lock_guard`를 사용하여 두 스레드의 접근을 모두 보호하세요.\n- 복사할 수 없으며 이동은 실행 중인 스레드를 넘기지 않으므로 사용 중단 예정입니다. 파생 클래스는 `unique_ptr` 또는 `shared_ptr`로 보관하세요.\n- 자신의 워커에서 `waitForThread()`를 호출하면 join하지 않고 반환하며 기본적으로 중지를 요청합니다. 나중에 다른 스레드에서 join할 수 있습니다. 워커에서 파괴하면 detach하므로 자기 파괴 이후의 워커 코드는 멤버에 접근하지 않아야 합니다.\n- `sleep(milliseconds)`는 호출한 스레드를 지정한 밀리초 동안 멈추며, `yield()`는 다른 실행 가능한 스레드에 실행 기회를 양보합니다.\n- `Thread(name)`으로 작업자 이름을 지정합니다. 기본 생성자도 그대로 사용할 수 있습니다. 이름이 없으면 네임스페이스를 제거한 클래스 이름을, 그것도 없으면 `tc-thread`를 사용합니다. 시작 시 작업자가 자신의 OS 스레드 이름을 설정하며 Release에서도 동작합니다. `Thread::setThreadName`도 참고하세요.\n```cpp\nclass Loader : public Thread { public: Loader() : Thread(\"img-loader\") {} /* ... */ };\n```",
             "platforms": [
                 "macos",
                 "windows",
@@ -66041,7 +67408,8 @@ const TrussCAPI = {
             ],
             "constructor": {
                 "signatures": [
-                    ""
+                    "",
+                    "const std::string & name"
                 ]
             },
             "methods": [
@@ -66066,6 +67434,27 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getThreadName",
+                    "signatures": [
+                        {
+                            "ret": "std::string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured name before start and the name set or derived at start afterward; this is not a live OS query. Read while stopped or after synchronizing startup; do not race configuration or start.",
+                    "details": "Returns the configured name before start and the name set or derived at start afterward; this is not a live OS query. Read while stopped or after synchronizing startup; do not race configuration or start.\n```cpp\nloader.waitForThread();\nauto name = loader.getThreadName();\n```",
+                    "details_ja": "開始前は設定名、開始後は設定または導出した名前を返します。OS への問い合わせではありません。停止中か開始との同期後に読み取り、設定や開始と競合させないでください。\n```cpp\nloader.waitForThread();\nauto name = loader.getThreadName();\n```",
+                    "details_ko": "시작 전에는 설정된 이름을, 시작 후에는 설정하거나 도출한 이름을 반환합니다. OS를 실시간으로 조회하지 않습니다. 중지 중이거나 시작과 동기화한 후 읽고 설정이나 시작과 경쟁하지 않도록 합니다.\n```cpp\nloader.waitForThread();\nauto name = loader.getThreadName();\n```",
+                    "snippet": "loader.waitForThread();\nauto name = loader.getThreadName();",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
                     "name": "isThreadRunning",
                     "signatures": [
                         {
@@ -66077,6 +67466,27 @@ const TrussCAPI = {
                     "details": "- Returns an atomic flag that is initially `false`, becomes `true` when `startThread()` starts a worker, and becomes `false` when `threadedFunction()` returns.\n- `stopThread()` also clears this flag immediately, so `false` does not guarantee that the worker has finished. Use `waitForThread()` to wait for completion.",
                     "details_ja": "- 初期値が `false` のアトミックなフラグを返します。`startThread()` でワーカーを開始すると `true` になり、`threadedFunction()` が戻ると `false` になります。\n- `stopThread()` もこのフラグを直ちに `false` にするため、`false` でもワーカーが終了しているとは限りません。終了を待つには `waitForThread()` を使ってください。",
                     "details_ko": "- 초기값이 `false`인 원자적 플래그를 반환합니다. `startThread()`로 작업 스레드를 시작하면 `true`가 되고, `threadedFunction()`이 반환하면 `false`가 됩니다.\n- `stopThread()`도 이 플래그를 즉시 `false`로 설정하므로, `false`여도 작업 스레드가 종료되었다고 보장하지 않습니다. 종료를 기다리려면 `waitForThread()`를 사용하세요.",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "setThreadName",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Sets the name before starting; join a previous run before changing it. An empty name selects the automatic class name. No warning is issued for unnamed workers.",
+                    "details": "Sets the name before starting; join a previous run before changing it. An empty name selects the automatic class name. No warning is issued for unnamed workers.\n```cpp\nloader.setThreadName(\"loader\");\nloader.startThread();\n```\nLinux and macOS truncate at a complete UTF-8 code point within 15 and 63 bytes and log one warning per truncated naming call. The stored Thread name after start is the truncated name. Naming works in Release.\n```cpp\nloader.setThreadName(\"12345678901234567890\");\nloader.startThread();\n```",
+                    "details_ja": "開始前に名前を設定します。前回の実行は join してから変更します。空文字列はクラス名による自動命名を選びます。未指定でも警告は出しません。\n```cpp\nloader.setThreadName(\"loader\");\nloader.startThread();\n```\nLinux は 15 バイト、macOS は 63 バイト以内の UTF-8 文字境界で切り詰め、切り詰めた命名呼び出しごとに警告を 1 回記録します。開始後の Thread の保存名は切り詰めた名前です。Release でも命名できます。\n```cpp\nloader.setThreadName(\"12345678901234567890\");\nloader.startThread();\n```",
+                    "details_ko": "시작 전에 이름을 설정합니다. 이전 실행을 join한 후 변경합니다. 빈 문자열은 클래스 이름 자동 지정을 선택합니다. 이름이 없어도 경고하지 않습니다.\n```cpp\nloader.setThreadName(\"loader\");\nloader.startThread();\n```\nLinux는 15바이트, macOS는 63바이트 이내의 UTF-8 문자 경계에서 자르고 잘린 이름 지정 호출마다 경고를 한 번 기록합니다. 시작 후 Thread에 저장된 이름은 잘린 이름입니다. Release에서도 이름을 지정합니다.\n```cpp\nloader.setThreadName(\"12345678901234567890\");\nloader.startThread();\n```",
+                    "snippet": "loader.setThreadName(\"loader\");\nloader.startThread();",
                     "platforms": [
                         "macos",
                         "windows",
@@ -71261,9 +72671,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the current playback time.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Returns `getPosition() * getDuration()` as a `float` in seconds; `VideoPlayer` returns `0` when unloaded.\n- Seeking can be asynchronous, so the returned time may still reflect the previous position immediately after a seek.",
-                    "details_ja": "- `getPosition() * getDuration()` を秒単位の `float` で返します。`VideoPlayer` は未読み込みの場合に `0` を返します。\n- シークは非同期の場合があるため、シーク直後は移動前の時間を返すことがあります。",
-                    "details_ko": "- `getPosition() * getDuration()`을 초 단위의 `float`로 반환합니다. `VideoPlayer`는 로드되지 않았으면 `0`을 반환합니다.\n- 탐색은 비동기로 처리될 수 있으므로 탐색 직후에는 이전 위치의 시간을 반환할 수 있습니다.",
+                    "details": "- Returns `getPos() * getDuration()` as a `float` in seconds; `VideoPlayer` returns `0` when unloaded.\n- Seeking can be asynchronous, so the returned time may still reflect the previous position immediately after a seek.",
+                    "details_ja": "- `getPos() * getDuration()` を秒単位の `float` で返します。`VideoPlayer` は未読み込みの場合に `0` を返します。\n- シークは非同期の場合があるため、シーク直後は移動前の時間を返すことがあります。",
+                    "details_ko": "- `getPos() * getDuration()`을 초 단위의 `float`로 반환합니다. `VideoPlayer`는 로드되지 않았으면 `0`을 반환합니다.\n- 탐색은 비동기로 처리될 수 있으므로 탐색 직후에는 이전 위치의 시간을 반환할 수 있습니다.",
                     "keywords": [
                         "playhead",
                         "elapsed",
@@ -71366,9 +72776,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the video's frame rate.",
-                    "details": "- Returns a positive finite frame rate in fps, or `0` when unknown or unloaded; Web always returns `0`. This getter does not log a warning.\n- On Windows, local MKV/WebM files use the declared `DefaultDuration` (or `0` if absent or invalid); URLs and other containers use `MF_MT_FRAME_RATE`. Linux uses average frame-rate metadata, falling back to nominal metadata; macOS and iOS use the nominal rate. Frame counts and seeks derived from these rates are approximate for variable-frame-rate files.\n- Unknown rates are not replaced with 30 fps: frame queries return `0` and frame operations do nothing, with one shared warning per player instance. Use `getPosition()`, `setPosition()`, and `getDuration()` for portable time-based control.",
-                    "details_ja": "- 正の有限値のフレームレートを fps 単位で返します。不明な場合や未ロード時は `0`、Web では常に `0` を返します。この関数自体は警告を出力しません。\n- Windows のローカル MKV/WebM ファイルは宣言された `DefaultDuration` を使用し、不明・不正な場合は `0` を返します。URL と他のコンテナは `MF_MT_FRAME_RATE` を使用します。Linux は平均フレームレートのメタデータを使用し、取得できなければ公称値を使用します。macOS と iOS は公称値を使用します。可変フレームレートのファイルでは、これらの値から求めるフレーム数やシーク位置は近似になります。\n- 不明なレートを 30 fps で代用しません。フレーム単位の取得は `0` を返し、操作は何も行わず、プレイヤーのインスタンスごとに共通の警告を一度だけ出力します。移植可能な時間ベースの制御には `getPosition()`、`setPosition()`、`getDuration()` を使用してください。",
-                    "details_ko": "- 양의 유한한 프레임 레이트를 fps 단위로 반환합니다. 알 수 없거나 로드되지 않았으면 `0`을 반환하며 Web에서는 항상 `0`을 반환합니다. 이 함수 자체는 경고를 출력하지 않습니다.\n- Windows의 로컬 MKV/WebM 파일은 선언된 `DefaultDuration`을 사용하며 없거나 잘못된 경우 `0`을 반환합니다. URL과 다른 컨테이너는 `MF_MT_FRAME_RATE`를 사용합니다. Linux는 평균 프레임 레이트 메타데이터를 사용하며 없으면 명목값을 사용합니다. macOS와 iOS는 명목값을 사용합니다. 가변 프레임 레이트 파일에서는 이 값으로 계산한 프레임 수와 탐색 위치가 근사값입니다.\n- 알 수 없는 레이트를 30 fps로 대체하지 않습니다. 프레임 조회는 `0`을 반환하고 프레임 조작은 아무 작업도 하지 않으며, 플레이어 인스턴스마다 공통 경고를 한 번 출력합니다. 이식 가능한 시간 기반 제어에는 `getPosition()`, `setPosition()`, `getDuration()`을 사용하세요.",
+                    "details": "- Returns a positive finite frame rate in fps, or `0` when unknown or unloaded; Web always returns `0`. This getter does not log a warning.\n- On Windows, local MKV/WebM files use the declared `DefaultDuration` (or `0` if absent or invalid); URLs and other containers use `MF_MT_FRAME_RATE`. Linux uses average frame-rate metadata, falling back to nominal metadata; macOS and iOS use the nominal rate. Frame counts and seeks derived from these rates are approximate for variable-frame-rate files.\n- Unknown rates are not replaced with 30 fps: frame queries return `0` and frame operations do nothing, with one shared warning per player instance. Use `getPos()`, `setPos()`, and `getDuration()` for portable time-based control.",
+                    "details_ja": "- 正の有限値のフレームレートを fps 単位で返します。不明な場合や未ロード時は `0`、Web では常に `0` を返します。この関数自体は警告を出力しません。\n- Windows のローカル MKV/WebM ファイルは宣言された `DefaultDuration` を使用し、不明・不正な場合は `0` を返します。URL と他のコンテナは `MF_MT_FRAME_RATE` を使用します。Linux は平均フレームレートのメタデータを使用し、取得できなければ公称値を使用します。macOS と iOS は公称値を使用します。可変フレームレートのファイルでは、これらの値から求めるフレーム数やシーク位置は近似になります。\n- 不明なレートを 30 fps で代用しません。フレーム単位の取得は `0` を返し、操作は何も行わず、プレイヤーのインスタンスごとに共通の警告を一度だけ出力します。移植可能な時間ベースの制御には `getPos()`、`setPos()`、`getDuration()` を使用してください。",
+                    "details_ko": "- 양의 유한한 프레임 레이트를 fps 단위로 반환합니다. 알 수 없거나 로드되지 않았으면 `0`을 반환하며 Web에서는 항상 `0`을 반환합니다. 이 함수 자체는 경고를 출력하지 않습니다.\n- Windows의 로컬 MKV/WebM 파일은 선언된 `DefaultDuration`을 사용하며 없거나 잘못된 경우 `0`을 반환합니다. URL과 다른 컨테이너는 `MF_MT_FRAME_RATE`를 사용합니다. Linux는 평균 프레임 레이트 메타데이터를 사용하며 없으면 명목값을 사용합니다. macOS와 iOS는 명목값을 사용합니다. 가변 프레임 레이트 파일에서는 이 값으로 계산한 프레임 수와 탐색 위치가 근사값입니다.\n- 알 수 없는 레이트를 30 fps로 대체하지 않습니다. 프레임 조회는 `0`을 반환하고 프레임 조작은 아무 작업도 하지 않으며, 플레이어 인스턴스마다 공통 경고를 한 번 출력합니다. 이식 가능한 시간 기반 제어에는 `getPos()`, `setPos()`, `getDuration()`을 사용하세요.",
                     "keywords": [
                         "fps",
                         "frame rate",
@@ -71379,7 +72789,7 @@ const TrussCAPI = {
                         "VideoPlayerBase::getCurrentFrame",
                         "VideoPlayerBase::getTotalFrames",
                         "VideoPlayerBase::setFrame",
-                        "VideoPlayer::getPosition"
+                        "VideoPlayer::getPos"
                     ],
                     "platforms": [
                         "macos",
@@ -71589,9 +72999,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Return read-only RGBA Pixels owned by the player; may be empty on any platform during hardware decode.",
-                    "details": "- Returns only `const Pixels&`: resizing the frame storage would make the backend write out of bounds. The backend writes directly into this RGBA U8 storage without an additional per-frame copy.\n- The result is empty before load/setup and after `close()`. After allocation it initially contains zeros; an automatic video poster can fill it before playback. Check allocation before reading:\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- `getPixels()` / `getTexture()` may be empty on any platform while hardware decode runs; today this happens in Linux hardware NV12 mode. Access does not convert or read back a frame. Linux NV12 access warns once per player instance.\nFor frame access, allocate an Fbo at the video size, draw into it, then use `fbo.getTexture()` or read back pixels:\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()` returns false on WebGPU, where synchronous readback is unsupported, and when called inside another active Fbo; check its return value. On WebGPU, use the frame on the GPU instead of reading it back: draw the Fbo's texture or bind it in a shader.\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- The owner retains the storage. References and byte pointers can be invalidated by resize, reload/setup, close, move, or destruction; frames can overwrite data on updates. Clone within the current frame when an owned copy is needed:\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- There is no API to lock a borrowed VideoPlayer pixel buffer; access adds no synchronization. `VideoPlayer` returns its CPU mirror without conversion or GPU readback. `HapPlayer::getPixels()` is always empty; use the Fbo draw/readback route shown in this card.\n- Video getPixels is not available from Lua; use an Fbo readback.\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- use pixels\nend\n```",
-                    "details_ja": "- `const Pixels&` のみを返します。フレームの格納領域をリサイズするとバックエンドが範囲外へ書き込むためです。バックエンドは RGBA U8 の格納領域へ直接書き込み、フレームごとの追加コピーは行いません。\n- 読み込み・セットアップ前と `close()` 後は空です。確保直後はゼロで埋まり、動画の自動ポスターが再生前に格納される場合もあります。読み取り前に確保を確認します。\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- ハードウェアデコード中は、どのプラットフォームでも `getPixels()` / `getTexture()` が空になる場合があります。現在は Linux のハードウェア NV12 モードで発生します。取得時に変換やフレームの読み戻しは行いません。Linux NV12 ではプレイヤーごとに一度だけ警告します。\nフレームを取得するには、動画サイズの Fbo を確保して描画し、`fbo.getTexture()` またはピクセルの読み戻しを使用します。\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()` は、同期読み戻しに対応していない WebGPU 上と、別の Fbo がアクティブな状態で呼び出した場合に false を返すため、戻り値を確認してください。WebGPU ではフレームを読み戻す代わりに GPU 上で使用します。Fbo のテクスチャを描画するか、シェーダーにバインドします。\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- 格納領域は所有元が保持します。サイズ変更、再読み込み・セットアップ、クローズ、移動、破棄で参照とバイトポインタが無効になり、更新で内容も上書きされます。独立したコピーが必要な場合は現在のフレーム内で複製します。\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- 借用した VideoPlayer のピクセルバッファをロックする API はなく、取得時に同期は追加しません。`VideoPlayer` は変換や GPU 読み戻しをせず CPU ミラーを返します。`HapPlayer::getPixels()` は常に空です。このカードの Fbo 描画・読み戻しの手順を使用します。\n- 動画の getPixels は Lua では利用できません。Fbo からピクセルを読み戻します。\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- pixels を使用します\nend\n```",
-                    "details_ko": "- `const Pixels&`만 반환합니다. 프레임 저장 공간의 크기를 바꾸면 백엔드가 범위를 벗어나 쓰기 때문입니다. 백엔드는 RGBA U8 저장 공간에 직접 쓰며 프레임마다 추가 복사하지 않습니다.\n- 로드·설정 전과 `close()` 후에는 비어 있습니다. 할당 직후에는 0이며 자동 비디오 포스터가 재생 전에 채울 수도 있습니다. 읽기 전에 할당 여부를 확인합니다.\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- 하드웨어 디코딩 중에는 모든 플랫폼에서 `getPixels()` / `getTexture()`가 비어 있을 수 있습니다. 현재는 Linux 하드웨어 NV12 모드에서 발생합니다. 접근 시 변환이나 프레임 읽기를 수행하지 않습니다. Linux NV12에서는 플레이어마다 한 번 경고합니다.\n프레임을 얻으려면 비디오 크기로 Fbo를 할당하여 그린 뒤 `fbo.getTexture()` 또는 픽셀 읽기를 사용합니다.\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()`는 동기 읽기를 지원하지 않는 WebGPU에서 또는 다른 Fbo가 활성화된 상태에서 호출하면 false를 반환하므로 반환값을 확인해야 합니다. WebGPU에서는 프레임을 다시 읽는 대신 GPU에서 사용합니다. Fbo의 텍스처를 그리거나 셰이더에 바인딩합니다.\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- 저장 공간은 소유 객체가 유지합니다. 크기 변경, 다시 로드·설정, 닫기, 이동, 소멸로 참조와 바이트 포인터가 무효화될 수 있고 갱신 시 내용이 덮어써집니다. 독립적인 복사본이 필요하면 현재 프레임 안에서 복제합니다.\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- 빌린 VideoPlayer 픽셀 버퍼를 잠그는 API는 없으며 접근 시 동기화를 추가하지 않습니다. `VideoPlayer`는 변환이나 GPU 읽기 없이 CPU 미러를 반환합니다. `HapPlayer::getPixels()`는 항상 비어 있습니다. 이 카드의 Fbo 그리기/읽기 방식을 사용합니다.\n- 비디오 getPixels는 Lua에서 사용할 수 없습니다. Fbo에서 픽셀을 읽습니다.\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- pixels를 사용합니다\nend\n```",
+                    "details": "- Returns only `const Pixels&`: resizing the frame storage would make the backend write out of bounds. The backend writes directly into this RGBA U8 storage without an additional per-frame copy.\n- The result is empty before load/setup and after `close()`. After allocation it initially contains zeros; an automatic video poster can fill it before playback. Check allocation before reading:\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- `getPixels()` / `getTexture()` may be empty on any platform while hardware decode runs; today this happens in Linux hardware NV12 mode. Access does not convert or read back a frame. Linux NV12 access warns once per player instance.\nFor frame access, allocate an Fbo at the video size, draw into it, then use `fbo.getTexture()` or read back pixels:\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()` returns false on WebGPU, where synchronous readback is unsupported, and when called inside another active Fbo; check its return value. On WebGPU, use the frame on the GPU instead of reading it back: draw the Fbo's texture or bind it in a shader.\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- The owner retains the storage. References and byte pointers can be invalidated by resize, reload/setup, close, move, or destruction; frames can overwrite data on updates. Clone within the current frame when an owned copy is needed:\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- There is no API to lock a borrowed VideoPlayer pixel buffer; access adds no synchronization. `VideoPlayer` returns its CPU mirror without conversion or GPU readback. `tcx::hap::Player::getPixels()` is always empty; use the Fbo draw/readback route shown in this card.\n- Video getPixels is not available from Lua; use an Fbo readback.\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- use pixels\nend\n```",
+                    "details_ja": "- `const Pixels&` のみを返します。フレームの格納領域をリサイズするとバックエンドが範囲外へ書き込むためです。バックエンドは RGBA U8 の格納領域へ直接書き込み、フレームごとの追加コピーは行いません。\n- 読み込み・セットアップ前と `close()` 後は空です。確保直後はゼロで埋まり、動画の自動ポスターが再生前に格納される場合もあります。読み取り前に確保を確認します。\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- ハードウェアデコード中は、どのプラットフォームでも `getPixels()` / `getTexture()` が空になる場合があります。現在は Linux のハードウェア NV12 モードで発生します。取得時に変換やフレームの読み戻しは行いません。Linux NV12 ではプレイヤーごとに一度だけ警告します。\nフレームを取得するには、動画サイズの Fbo を確保して描画し、`fbo.getTexture()` またはピクセルの読み戻しを使用します。\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()` は、同期読み戻しに対応していない WebGPU 上と、別の Fbo がアクティブな状態で呼び出した場合に false を返すため、戻り値を確認してください。WebGPU ではフレームを読み戻す代わりに GPU 上で使用します。Fbo のテクスチャを描画するか、シェーダーにバインドします。\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- 格納領域は所有元が保持します。サイズ変更、再読み込み・セットアップ、クローズ、移動、破棄で参照とバイトポインタが無効になり、更新で内容も上書きされます。独立したコピーが必要な場合は現在のフレーム内で複製します。\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- 借用した VideoPlayer のピクセルバッファをロックする API はなく、取得時に同期は追加しません。`VideoPlayer` は変換や GPU 読み戻しをせず CPU ミラーを返します。`tcx::hap::Player::getPixels()` は常に空です。このカードの Fbo 描画・読み戻しの手順を使用します。\n- 動画の getPixels は Lua では利用できません。Fbo からピクセルを読み戻します。\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- pixels を使用します\nend\n```",
+                    "details_ko": "- `const Pixels&`만 반환합니다. 프레임 저장 공간의 크기를 바꾸면 백엔드가 범위를 벗어나 쓰기 때문입니다. 백엔드는 RGBA U8 저장 공간에 직접 쓰며 프레임마다 추가 복사하지 않습니다.\n- 로드·설정 전과 `close()` 후에는 비어 있습니다. 할당 직후에는 0이며 자동 비디오 포스터가 재생 전에 채울 수도 있습니다. 읽기 전에 할당 여부를 확인합니다.\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- 하드웨어 디코딩 중에는 모든 플랫폼에서 `getPixels()` / `getTexture()`가 비어 있을 수 있습니다. 현재는 Linux 하드웨어 NV12 모드에서 발생합니다. 접근 시 변환이나 프레임 읽기를 수행하지 않습니다. Linux NV12에서는 플레이어마다 한 번 경고합니다.\n프레임을 얻으려면 비디오 크기로 Fbo를 할당하여 그린 뒤 `fbo.getTexture()` 또는 픽셀 읽기를 사용합니다.\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()`는 동기 읽기를 지원하지 않는 WebGPU에서 또는 다른 Fbo가 활성화된 상태에서 호출하면 false를 반환하므로 반환값을 확인해야 합니다. WebGPU에서는 프레임을 다시 읽는 대신 GPU에서 사용합니다. Fbo의 텍스처를 그리거나 셰이더에 바인딩합니다.\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- 저장 공간은 소유 객체가 유지합니다. 크기 변경, 다시 로드·설정, 닫기, 이동, 소멸로 참조와 바이트 포인터가 무효화될 수 있고 갱신 시 내용이 덮어써집니다. 독립적인 복사본이 필요하면 현재 프레임 안에서 복제합니다.\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- 빌린 VideoPlayer 픽셀 버퍼를 잠그는 API는 없으며 접근 시 동기화를 추가하지 않습니다. `VideoPlayer`는 변환이나 GPU 읽기 없이 CPU 미러를 반환합니다. `tcx::hap::Player::getPixels()`는 항상 비어 있습니다. 이 카드의 Fbo 그리기/읽기 방식을 사용합니다.\n- 비디오 getPixels는 Lua에서 사용할 수 없습니다. Fbo에서 픽셀을 읽습니다.\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- pixels를 사용합니다\nend\n```",
                     "related": [
                         "Pixels::clone",
                         "Fbo::readPixels",
@@ -71663,7 +73073,7 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "getPosition",
+                    "name": "getPos",
                     "signatures": [
                         {
                             "ret": "float",
@@ -71674,11 +73084,43 @@ const TrussCAPI = {
                     "details": "- Returns current time divided by duration, where `0.0f` is the beginning and `1.0f` is the end; returns `0.0f` when unloaded or without a positive duration.\n- A seek may complete asynchronously, so an immediate query can still report the previous position. Web truncates the normalized value to steps of `0.001`.",
                     "details_ja": "- 現在時刻を総再生時間で割った値を返し、`0.0f` が先頭、`1.0f` が末尾を表します。未ロード時や正の総再生時間がない場合は `0.0f` を返します。\n- シークは非同期に完了する場合があるため、直後の取得では以前の位置を返す場合があります。Web では正規化された値を `0.001` 刻みで切り捨てます。",
                     "details_ko": "- 현재 시각을 전체 재생 시간으로 나눈 값을 반환하며 `0.0f`는 시작, `1.0f`는 끝을 나타냅니다. 로드되지 않았거나 양의 재생 시간이 없으면 `0.0f`를 반환합니다.\n- 탐색은 비동기적으로 완료될 수 있으므로 직후에 조회하면 이전 위치를 반환할 수 있습니다. Web에서는 정규화된 값을 `0.001` 단위로 버림 처리합니다.",
+                    "snippet": "VideoPlayer video; // tcApp member\nvoid tcApp::draw() {\n    video.draw(0, 0);\n    drawRect(0, 0, getWindowWidth() * video.getPos(), 4); // progress bar\n}\n",
                     "keywords": [
                         "progress",
                         "playhead",
                         "normalized",
                         "seek"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "web"
+                    ]
+                },
+                {
+                    "name": "getPosition",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use getPos() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Deprecated: use VideoPlayer::getPos instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use getPos() instead. Will be removed in v1.0.0",
+                        "replacement": "getPos"
+                    },
+                    "details": "- Renamed to `getPos()`; it behaves the same. Call `getPos()` instead.",
+                    "details_ja": "- `getPos()` に名前が変わりました。動作は同じです。代わりに `getPos()` を呼んでください。",
+                    "details_ko": "- `getPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `getPos()`를 호출하세요.",
+                    "snippet": "VideoPlayer video; // tcApp member\nvoid tcApp::update() {\n    float progress = video.getPos(); // 0 to 1\n}\n",
+                    "related": [
+                        "VideoPlayer::getPos"
                     ],
                     "platforms": [
                         "macos",
@@ -71698,9 +73140,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the playback catch-up threshold in seconds.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Returns the stored threshold in seconds; the default is `0.5`, and values of `0` or less disable automatic Linux keyframe jumps and HapPlayer hard resynchronization.\n- See `VideoPlayerBase::setResyncThreshold` for the affected players and synchronization behavior.",
-                    "details_ja": "- 保存されている閾値を秒単位で返します。既定値は `0.5` で、`0` 以下は Linux の自動キーフレームジャンプと HapPlayer の強制同期補正を無効にします。\n- 対象のプレイヤーと同期の動作は `VideoPlayerBase::setResyncThreshold` を参照してください。",
-                    "details_ko": "- 저장된 임계값을 초 단위로 반환합니다. 기본값은 `0.5`이며 `0` 이하는 Linux의 자동 키프레임 점프와 HapPlayer의 강제 동기화 보정을 비활성화합니다.\n- 적용되는 플레이어와 동기화 동작은 `VideoPlayerBase::setResyncThreshold`를 참조합니다.",
+                    "details": "- Returns the stored threshold in seconds; the default is `0.5`, and values of `0` or less disable automatic Linux keyframe jumps and `tcx::hap::Player` hard resynchronization.\n- See `VideoPlayerBase::setResyncThreshold` for the affected players and synchronization behavior.",
+                    "details_ja": "- 保存されている閾値を秒単位で返します。既定値は `0.5` で、`0` 以下は Linux の自動キーフレームジャンプと `tcx::hap::Player` の強制同期補正を無効にします。\n- 対象のプレイヤーと同期の動作は `VideoPlayerBase::setResyncThreshold` を参照してください。",
+                    "details_ko": "- 저장된 임계값을 초 단위로 반환합니다. 기본값은 `0.5`이며 `0` 이하는 Linux의 자동 키프레임 점프와 `tcx::hap::Player`의 강제 동기화 보정을 비활성화합니다.\n- 적용되는 플레이어와 동기화 동작은 `VideoPlayerBase::setResyncThreshold`를 참조합니다.",
                     "keywords": [
                         "sync",
                         "drift",
@@ -71826,9 +73268,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Return the total frame count.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Native `VideoPlayer` backends estimate the count as duration multiplied by frame rate, truncated to an integer; `HapPlayer` returns the video sample count.\n- Return `0` when frame APIs are unavailable; see `VideoPlayerBase::getFrameRate` for the shared availability and warning rules.",
-                    "details_ja": "- ネイティブの `VideoPlayer` は長さとフレームレートを掛け、小数部分を切り捨ててフレーム数を求めます。`HapPlayer` は動画のサンプル数を返します。\n- フレーム API を利用できない場合は `0` を返します。共通の利用条件と警告ルールは `VideoPlayerBase::getFrameRate` を参照してください。",
-                    "details_ko": "- 네이티브 `VideoPlayer` 백엔드는 길이에 프레임 레이트를 곱하고 소수 부분을 버려 프레임 수를 계산합니다. `HapPlayer`는 비디오 샘플 수를 반환합니다.\n- 프레임 API를 사용할 수 없으면 `0`을 반환합니다. 공통 사용 조건과 경고 규칙은 `VideoPlayerBase::getFrameRate`를 참조합니다.",
+                    "details": "- Native `VideoPlayer` backends estimate the count as duration multiplied by frame rate, truncated to an integer; `tcx::hap::Player` returns the video sample count.\n- Return `0` when frame APIs are unavailable; see `VideoPlayerBase::getFrameRate` for the shared availability and warning rules.",
+                    "details_ja": "- ネイティブの `VideoPlayer` は長さとフレームレートを掛け、小数部分を切り捨ててフレーム数を求めます。`tcx::hap::Player` は動画のサンプル数を返します。\n- フレーム API を利用できない場合は `0` を返します。共通の利用条件と警告ルールは `VideoPlayerBase::getFrameRate` を参照してください。",
+                    "details_ko": "- 네이티브 `VideoPlayer` 백엔드는 길이에 프레임 레이트를 곱하고 소수 부분을 버려 프레임 수를 계산합니다. `tcx::hap::Player`는 비디오 샘플 수를 반환합니다.\n- 프레임 API를 사용할 수 없으면 `0`을 반환합니다. 공통 사용 조건과 경고 규칙은 `VideoPlayerBase::getFrameRate`를 참조합니다.",
                     "keywords": [
                         "frame count",
                         "length"
@@ -72109,9 +73551,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Reports whether a new video frame is marked available.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Returns `true` only when both the new-frame flag and the first-picture flag are set; reading the value does not clear either flag.\n- `VideoPlayer` clears the new-frame flag at each loaded `update()` and sets it when a backend frame is uploaded. On Web, copying an available video image counts as a new frame even if the image has not changed.\n- HapPlayer also sets it after explicit frame seeking and preserves it across stopped or paused updates; use `VideoPlayerBase::isReady` to decide whether a picture is ready for drawing.",
-                    "details_ja": "- 新規フレームと最初の映像の両方のフラグが設定されている場合だけ `true` を返します。値を取得してもフラグは解除しません。\n- `VideoPlayer` は読み込み済みの各 `update()` で新規フレームのフラグを解除し、バックエンドのフレームをアップロードすると設定します。Web では利用可能な映像をコピーすると、映像が変化していなくても新規フレームとして扱います。\n- HapPlayer は明示的なフレーム移動後にも設定し、停止中や一時停止中の更新を通じて維持します。描画する映像の準備状態を確認するには `VideoPlayerBase::isReady` を使ってください。",
-                    "details_ko": "- 새 프레임 플래그와 첫 영상 플래그가 모두 설정된 경우에만 `true`를 반환합니다. 값을 읽어도 플래그를 해제하지 않습니다.\n- `VideoPlayer`는 로드된 상태의 각 `update()`에서 새 프레임 플래그를 해제하고 백엔드 프레임을 업로드하면 설정합니다. Web에서는 사용 가능한 영상을 복사하면 영상이 바뀌지 않았어도 새 프레임으로 처리합니다.\n- HapPlayer는 명시적인 프레임 탐색 후에도 설정하며 정지 또는 일시정지 중의 갱신에서도 유지합니다. 그릴 영상의 준비 상태를 확인하려면 `VideoPlayerBase::isReady`를 사용하세요.",
+                    "details": "- Returns `true` only when both the new-frame flag and the first-picture flag are set; reading the value does not clear either flag.\n- `VideoPlayer` clears the new-frame flag at each loaded `update()` and sets it when a backend frame is uploaded. On Web, copying an available video image counts as a new frame even if the image has not changed.\n- `tcx::hap::Player` also sets it after explicit frame seeking and preserves it across stopped or paused updates; use `VideoPlayerBase::isReady` to decide whether a picture is ready for drawing.",
+                    "details_ja": "- 新規フレームと最初の映像の両方のフラグが設定されている場合だけ `true` を返します。値を取得してもフラグは解除しません。\n- `VideoPlayer` は読み込み済みの各 `update()` で新規フレームのフラグを解除し、バックエンドのフレームをアップロードすると設定します。Web では利用可能な映像をコピーすると、映像が変化していなくても新規フレームとして扱います。\n- `tcx::hap::Player` は明示的なフレーム移動後にも設定し、停止中や一時停止中の更新を通じて維持します。描画する映像の準備状態を確認するには `VideoPlayerBase::isReady` を使ってください。",
+                    "details_ko": "- 새 프레임 플래그와 첫 영상 플래그가 모두 설정된 경우에만 `true`를 반환합니다. 값을 읽어도 플래그를 해제하지 않습니다.\n- `VideoPlayer`는 로드된 상태의 각 `update()`에서 새 프레임 플래그를 해제하고 백엔드 프레임을 업로드하면 설정합니다. Web에서는 사용 가능한 영상을 복사하면 영상이 바뀌지 않았어도 새 프레임으로 처리합니다.\n- `tcx::hap::Player`는 명시적인 프레임 탐색 후에도 설정하며 정지 또는 일시정지 중의 갱신에서도 유지합니다. 그릴 영상의 준비 상태를 확인하려면 `VideoPlayerBase::isReady`를 사용하세요.",
                     "platforms": [
                         "macos",
                         "windows",
@@ -72253,9 +73695,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Reports whether a video picture has been received.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- For `VideoPlayer`, indicates that a poster or playback frame has been received, allowing drawing to show video instead of the cleared texture.\n- With the default automatic poster, successful extraction of frame 0 makes it `true` during `load()`; if the poster is disabled or extraction fails, it remains `false` until a playback frame is uploaded. Web loading uploads its preloaded first frame instead.\n- `VideoPlayer` keeps this flag through `play()`, `stop()`, seeking, and pausing; closing a loaded player clears it. A poster upload can be deferred until the next `update()` if the texture was already uploaded during the same application frame.\n- Use this flag to choose between the video and a fallback still image, such as `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)`; `VideoPlayer::extractKeyFrame` can provide the still image.\n- `isLoaded()` reports initialization, while `isFrameNew()` reports a frame update; neither is a substitute for this readiness check.\n- HapPlayer differs: `stop()` clears its texture without clearing this flag, so it can return `true` while drawing produces no picture.",
-                    "details_ja": "- `VideoPlayer` では、ポスターまたは再生フレームを受け取り、クリアされたテクスチャの代わりに映像を描画できる状態を示します。\n- 既定の自動ポスターでは、フレーム 0 の抽出に成功すると `load()` 中に `true` になります。ポスターを無効にした場合や抽出に失敗した場合は、再生フレームをアップロードするまで `false` のままです。Web の読み込みでは、代わりに先読みした最初のフレームをアップロードします。\n- `VideoPlayer` は `play()`、`stop()`、シーク、一時停止を通じてこのフラグを維持します。読み込み済みのプレイヤーを閉じると解除します。同じアプリケーションフレーム内で既にテクスチャをアップロードしている場合、ポスターのアップロードは次の `update()` まで遅れることがあります。\n- `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)` のように、動画と代わりの静止画を切り替えるために使います。静止画は `VideoPlayer::extractKeyFrame` で取得できます。\n- `isLoaded()` は初期化済みかを、`isFrameNew()` はフレームの更新を示すため、この準備状態の確認には代用できません。\n- HapPlayer は動作が異なります。`stop()` はこのフラグを解除せずにテクスチャをクリアするため、描画しても映像が出ない状態で `true` を返すことがあります。",
-                    "details_ko": "- `VideoPlayer`에서는 포스터 또는 재생 프레임을 받아 지워진 텍스처 대신 영상을 그릴 수 있는 상태를 나타냅니다.\n- 기본 자동 포스터에서는 프레임 0 추출에 성공하면 `load()` 중에 `true`가 됩니다. 포스터를 비활성화하거나 추출에 실패하면 재생 프레임을 업로드할 때까지 `false`를 유지합니다. Web 로드는 대신 미리 로드한 첫 프레임을 업로드합니다.\n- `VideoPlayer`는 `play()`, `stop()`, 탐색 및 일시정지 동안 이 플래그를 유지합니다. 로드된 플레이어를 닫으면 해제합니다. 같은 애플리케이션 프레임에서 이미 텍스처를 업로드했다면 포스터 업로드가 다음 `update()`까지 지연될 수 있습니다.\n- `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)`처럼 비디오와 대체 정지 이미지를 선택할 때 사용합니다. 정지 이미지는 `VideoPlayer::extractKeyFrame`으로 가져올 수 있습니다.\n- `isLoaded()`는 초기화 여부를, `isFrameNew()`는 프레임 갱신을 나타내므로 이 준비 상태 확인을 대신할 수 없습니다.\n- HapPlayer는 동작이 다릅니다. `stop()`이 이 플래그를 해제하지 않고 텍스처를 지우므로 그려도 영상이 나오지 않는 상태에서 `true`를 반환할 수 있습니다.",
+                    "details": "- For `VideoPlayer`, indicates that a poster or playback frame has been received, allowing drawing to show video instead of the cleared texture.\n- With the default automatic poster, successful extraction of frame 0 makes it `true` during `load()`; if the poster is disabled or extraction fails, it remains `false` until a playback frame is uploaded. Web loading uploads its preloaded first frame instead.\n- `VideoPlayer` keeps this flag through `play()`, `stop()`, seeking, and pausing; closing a loaded player clears it. A poster upload can be deferred until the next `update()` if the texture was already uploaded during the same application frame.\n- Use this flag to choose between the video and a fallback still image, such as `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)`; `VideoPlayer::extractKeyFrame` can provide the still image.\n- `isLoaded()` reports initialization, while `isFrameNew()` reports a frame update; neither is a substitute for this readiness check.\n- `tcx::hap::Player` differs: `stop()` clears its texture without clearing this flag, so it can return `true` while drawing produces no picture.\n```cpp\ntcx::hap::Player hap; // tcApp member\nvoid tcApp::draw() {\n    if (hap.isReady() && hap.getTexture().isAllocated()) {\n        hap.draw(0, 0);\n    }\n}\n```",
+                    "details_ja": "- `VideoPlayer` では、ポスターまたは再生フレームを受け取り、クリアされたテクスチャの代わりに映像を描画できる状態を示します。\n- 既定の自動ポスターでは、フレーム 0 の抽出に成功すると `load()` 中に `true` になります。ポスターを無効にした場合や抽出に失敗した場合は、再生フレームをアップロードするまで `false` のままです。Web の読み込みでは、代わりに先読みした最初のフレームをアップロードします。\n- `VideoPlayer` は `play()`、`stop()`、シーク、一時停止を通じてこのフラグを維持します。読み込み済みのプレイヤーを閉じると解除します。同じアプリケーションフレーム内で既にテクスチャをアップロードしている場合、ポスターのアップロードは次の `update()` まで遅れることがあります。\n- `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)` のように、動画と代わりの静止画を切り替えるために使います。静止画は `VideoPlayer::extractKeyFrame` で取得できます。\n- `isLoaded()` は初期化済みかを、`isFrameNew()` はフレームの更新を示すため、この準備状態の確認には代用できません。\n- `tcx::hap::Player` は動作が異なります。`stop()` はこのフラグを解除せずにテクスチャをクリアするため、描画しても映像が出ない状態で `true` を返すことがあります。\n```cpp\ntcx::hap::Player hap; // tcApp member\nvoid tcApp::draw() {\n    if (hap.isReady() && hap.getTexture().isAllocated()) {\n        hap.draw(0, 0);\n    }\n}\n```",
+                    "details_ko": "- `VideoPlayer`에서는 포스터 또는 재생 프레임을 받아 지워진 텍스처 대신 영상을 그릴 수 있는 상태를 나타냅니다.\n- 기본 자동 포스터에서는 프레임 0 추출에 성공하면 `load()` 중에 `true`가 됩니다. 포스터를 비활성화하거나 추출에 실패하면 재생 프레임을 업로드할 때까지 `false`를 유지합니다. Web 로드는 대신 미리 로드한 첫 프레임을 업로드합니다.\n- `VideoPlayer`는 `play()`, `stop()`, 탐색 및 일시정지 동안 이 플래그를 유지합니다. 로드된 플레이어를 닫으면 해제합니다. 같은 애플리케이션 프레임에서 이미 텍스처를 업로드했다면 포스터 업로드가 다음 `update()`까지 지연될 수 있습니다.\n- `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)`처럼 비디오와 대체 정지 이미지를 선택할 때 사용합니다. 정지 이미지는 `VideoPlayer::extractKeyFrame`으로 가져올 수 있습니다.\n- `isLoaded()`는 초기화 여부를, `isFrameNew()`는 프레임 갱신을 나타내므로 이 준비 상태 확인을 대신할 수 없습니다.\n- `tcx::hap::Player`는 동작이 다릅니다. `stop()`이 이 플래그를 해제하지 않고 텍스처를 지우므로 그려도 영상이 나오지 않는 상태에서 `true`를 반환할 수 있습니다.\n```cpp\ntcx::hap::Player hap; // tcApp member\nvoid tcApp::draw() {\n    if (hap.isReady() && hap.getTexture().isAllocated()) {\n        hap.draw(0, 0);\n    }\n}\n```",
                     "keywords": [
                         "ready",
                         "first frame",
@@ -72551,9 +73993,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Seeks to a playback time.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Accepts seconds and calls `setPosition(seconds / getDuration())`; the base position setter clamps the result to `0` through `1`.\n- Does nothing when the duration is not positive or the player is unloaded, and does not change the playback, pause, or completion flags.\n- Seeking can be asynchronous, so `getCurrentTime()` and the displayed picture may not immediately reflect the target.\n- See `VideoPlayerBase::update` for thread and update requirements.",
-                    "details_ja": "- 秒数を受け取り、`setPosition(seconds / getDuration())` を呼び出します。基底クラスの位置設定は結果を `0` から `1` に制限します。\n- 長さが正でない場合や未読み込みの場合は何もしません。再生中、一時停止、完了のフラグは変更しません。\n- シークは非同期の場合があるため、`getCurrentTime()` と表示中の映像に移動先がすぐ反映されるとは限りません。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
-                    "details_ko": "- 초 단위 값을 받아 `setPosition(seconds / getDuration())`을 호출합니다. 기반 클래스의 위치 설정은 결과를 `0`부터 `1`까지로 제한합니다.\n- 길이가 양수가 아니거나 로드되지 않았으면 아무 동작도 하지 않습니다. 재생, 일시정지 및 완료 플래그는 변경하지 않습니다.\n- 탐색은 비동기로 처리될 수 있으므로 `getCurrentTime()`과 표시된 영상에 목표 위치가 즉시 반영되지 않을 수 있습니다.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
+                    "details": "- Accepts seconds and calls `setPos(seconds / getDuration())`; the base position setter clamps the result to `0` through `1`.\n- Does nothing when the duration is not positive or the player is unloaded, and does not change the playback, pause, or completion flags.\n- Seeking can be asynchronous, so `getCurrentTime()` and the displayed picture may not immediately reflect the target.\n- See `VideoPlayerBase::update` for thread and update requirements.",
+                    "details_ja": "- 秒数を受け取り、`setPos(seconds / getDuration())` を呼び出します。基底クラスの位置設定は結果を `0` から `1` に制限します。\n- 長さが正でない場合や未読み込みの場合は何もしません。再生中、一時停止、完了のフラグは変更しません。\n- シークは非同期の場合があるため、`getCurrentTime()` と表示中の映像に移動先がすぐ反映されるとは限りません。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
+                    "details_ko": "- 초 단위 값을 받아 `setPos(seconds / getDuration())`을 호출합니다. 기반 클래스의 위치 설정은 결과를 `0`부터 `1`까지로 제한합니다.\n- 길이가 양수가 아니거나 로드되지 않았으면 아무 동작도 하지 않습니다. 재생, 일시정지 및 완료 플래그는 변경하지 않습니다.\n- 탐색은 비동기로 처리될 수 있으므로 `getCurrentTime()`과 표시된 영상에 목표 위치가 즉시 반영되지 않을 수 있습니다.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
                     "keywords": [
                         "seek",
                         "jump",
@@ -72641,9 +74083,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Seek to a frame index.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Pass a zero-based integer index to the backend; the base class does not clamp it, and native `VideoPlayer` seeking derives the target time from the frame rate.\n- `HapPlayer` clamps the index to the available frames and decodes and uploads the frame synchronously.\n- Do nothing when frame APIs are unavailable; see `VideoPlayerBase::getFrameRate` for the shared availability and warning rules.",
-                    "details_ja": "- 0 始まりの整数のフレーム番号をバックエンドへ渡します。基底クラスでは範囲を制限せず、ネイティブの `VideoPlayer` はフレームレートから移動先の時間を求めます。\n- `HapPlayer` は番号を利用可能なフレームの範囲に制限し、同期的にデコードしてテクスチャへ転送します。\n- フレーム API を利用できない場合は何もしません。共通の利用条件と警告ルールは `VideoPlayerBase::getFrameRate` を参照してください。",
-                    "details_ko": "- 0부터 시작하는 정수 프레임 인덱스를 백엔드에 전달합니다. 기반 클래스는 범위를 제한하지 않으며, 네이티브 `VideoPlayer`는 프레임 레이트로 이동할 시간을 계산합니다.\n- `HapPlayer`는 인덱스를 사용 가능한 프레임 범위로 제한하고 동기적으로 디코드하여 텍스처에 업로드합니다.\n- 프레임 API를 사용할 수 없으면 아무 작업도 하지 않습니다. 공통 사용 조건과 경고 규칙은 `VideoPlayerBase::getFrameRate`를 참조합니다.",
+                    "details": "- Pass a zero-based integer index to the backend; the base class does not clamp it, and native `VideoPlayer` seeking derives the target time from the frame rate.\n- `tcx::hap::Player` clamps the index to the available frames and decodes and uploads the frame synchronously.\n- Do nothing when frame APIs are unavailable; see `VideoPlayerBase::getFrameRate` for the shared availability and warning rules.",
+                    "details_ja": "- 0 始まりの整数のフレーム番号をバックエンドへ渡します。基底クラスでは範囲を制限せず、ネイティブの `VideoPlayer` はフレームレートから移動先の時間を求めます。\n- `tcx::hap::Player` は番号を利用可能なフレームの範囲に制限し、同期的にデコードしてテクスチャへ転送します。\n- フレーム API を利用できない場合は何もしません。共通の利用条件と警告ルールは `VideoPlayerBase::getFrameRate` を参照してください。",
+                    "details_ko": "- 0부터 시작하는 정수 프레임 인덱스를 백엔드에 전달합니다. 기반 클래스는 범위를 제한하지 않으며, 네이티브 `VideoPlayer`는 프레임 레이트로 이동할 시간을 계산합니다.\n- `tcx::hap::Player`는 인덱스를 사용 가능한 프레임 범위로 제한하고 동기적으로 디코드하여 텍스처에 업로드합니다.\n- 프레임 API를 사용할 수 없으면 아무 작업도 하지 않습니다. 공통 사용 조건과 경고 규칙은 `VideoPlayerBase::getFrameRate`를 참조합니다.",
                     "snippet": "// tcApp.h: VideoPlayer video_;\nvoid tcApp::setup() {\n    if (video_.load(\"movie.mp4\")) video_.setFrame(30);\n}\n",
                     "keywords": [
                         "seek",
@@ -72774,9 +74216,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the requested stereo pan.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Clamps the value to `-1` for left through `1` for right, with `0` for center; the default is `0`.\n- Stores the setting before loading and retains it across closing and reloading; when loaded, passes it to the player implementation.\n- `VideoPlayer` does not apply pan on any platform and logs a warning when a nonzero value is applied; `getPan()` still returns the stored value. HapPlayer applies it to its audio player when audio is available.",
-                    "details_ja": "- 値を左の `-1` から右の `1` に制限し、`0` は中央を表します。既定値は `0` です。\n- 読み込み前にも設定を保存でき、クローズと再読み込みを通じて保持します。読み込み済みならプレイヤーの実装に渡します。\n- `VideoPlayer` はどのプラットフォームでもパンを適用せず、ゼロ以外の値を適用すると警告を出します。`getPan()` は保存された値を返します。HapPlayer は音声がある場合に音声プレイヤーへ適用します。",
-                    "details_ko": "- 값을 왼쪽의 `-1`부터 오른쪽의 `1`까지로 제한하며 `0`은 중앙을 나타냅니다. 기본값은 `0`입니다.\n- 로드 전에도 설정을 저장할 수 있고 닫기 및 다시 로드하기에서도 유지합니다. 로드된 상태라면 플레이어 구현에 전달합니다.\n- `VideoPlayer`는 모든 플랫폼에서 팬을 적용하지 않으며 0이 아닌 값을 적용하면 경고를 출력합니다. `getPan()`은 저장된 값을 반환합니다. HapPlayer는 오디오가 있으면 오디오 플레이어에 적용합니다.",
+                    "details": "- Clamps the value to `-1` for left through `1` for right, with `0` for center; the default is `0`.\n- Stores the setting before loading and retains it across closing and reloading; when loaded, passes it to the player implementation.\n- `VideoPlayer` does not apply pan on any platform and logs a warning when a nonzero value is applied; `getPan()` still returns the stored value. `tcx::hap::Player` applies it to its audio player when audio is available.",
+                    "details_ja": "- 値を左の `-1` から右の `1` に制限し、`0` は中央を表します。既定値は `0` です。\n- 読み込み前にも設定を保存でき、クローズと再読み込みを通じて保持します。読み込み済みならプレイヤーの実装に渡します。\n- `VideoPlayer` はどのプラットフォームでもパンを適用せず、ゼロ以外の値を適用すると警告を出します。`getPan()` は保存された値を返します。`tcx::hap::Player` は音声がある場合に音声プレイヤーへ適用します。",
+                    "details_ko": "- 값을 왼쪽의 `-1`부터 오른쪽의 `1`까지로 제한하며 `0`은 중앙을 나타냅니다. 기본값은 `0`입니다.\n- 로드 전에도 설정을 저장할 수 있고 닫기 및 다시 로드하기에서도 유지합니다. 로드된 상태라면 플레이어 구현에 전달합니다.\n- `VideoPlayer`는 모든 플랫폼에서 팬을 적용하지 않으며 0이 아닌 값을 적용하면 경고를 출력합니다. `getPan()`은 저장된 값을 반환합니다. `tcx::hap::Player`는 오디오가 있으면 오디오 플레이어에 적용합니다.",
                     "keywords": [
                         "stereo",
                         "balance",
@@ -72818,7 +74260,7 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "setPosition",
+                    "name": "setPos",
                     "signatures": [
                         {
                             "ret": "void",
@@ -72830,7 +74272,39 @@ const TrussCAPI = {
                     "details": "- Specify `pct` as a fraction of the duration: `0` is the beginning and `1` is the end; finite values outside this range are clamped.\n- Do nothing when unloaded; otherwise, pass the position to the backend without changing the base class playback flags.\n- Seeking can be asynchronous, so the reported position and displayed frame may update later; use `setCurrentTime()` to specify seconds.",
                     "details_ja": "- `pct` は動画の長さに対する割合で指定します。`0` が先頭、`1` が末尾で、範囲外の有限値はこの範囲に制限します。\n- 未ロード時は何もしません。ロード済みの場合は、基底クラスの再生状態フラグを変更せずに位置をバックエンドへ渡します。\n- シークは非同期の場合があるため、取得する位置や表示フレームの更新が遅れることがあります。秒単位で指定する場合は `setCurrentTime()` を使います。",
                     "details_ko": "- `pct`는 비디오 길이에 대한 비율로 지정합니다. `0`은 시작, `1`은 끝이며, 범위를 벗어난 유한값은 이 범위로 제한합니다.\n- 로드되지 않았으면 아무 작업도 하지 않습니다. 로드된 경우 기반 클래스의 재생 상태 플래그를 변경하지 않고 위치를 백엔드에 전달합니다.\n- 탐색은 비동기일 수 있으므로 조회되는 위치와 표시 프레임의 갱신이 늦어질 수 있습니다. 초 단위로 지정하려면 `setCurrentTime()`을 사용합니다.",
-                    "snippet": "// tcApp.h: VideoPlayer video_;\nvoid tcApp::setup() {\n    if (video_.load(\"movie.mp4\")) video_.setPosition(0.5f);\n}\n",
+                    "snippet": "// tcApp.h: VideoPlayer video_;\nvoid tcApp::setup() {\n    if (video_.load(\"movie.mp4\")) video_.setPos(0.5f);\n}\n",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "web"
+                    ]
+                },
+                {
+                    "name": "setPosition",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float fraction",
+                            "deprecated": {
+                                "reason": "Use setPos() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Deprecated: use VideoPlayerBase::setPos instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use setPos() instead. Will be removed in v1.0.0",
+                        "replacement": "setPos"
+                    },
+                    "inherited": "VideoPlayerBase",
+                    "details": "- Renamed to `setPos()`; it behaves the same. Call `setPos()` instead.",
+                    "details_ja": "- `setPos()` に名前が変わりました。動作は同じです。代わりに `setPos()` を呼んでください。",
+                    "details_ko": "- `setPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `setPos()`를 호출하세요.",
+                    "snippet": "VideoPlayer video; // tcApp member\nvoid tcApp::setup() {\n    if (video.load(\"movie.mp4\")) {\n        video.setPos(0.5f);\n    }\n}\n",
+                    "related": [
+                        "VideoPlayerBase::setPos"
+                    ],
                     "platforms": [
                         "macos",
                         "windows",
@@ -72847,11 +74321,11 @@ const TrussCAPI = {
                             "params": "float seconds"
                         }
                     ],
-                    "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. HapPlayer uses it for hard audio resynchronization.",
+                    "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. `tcx::hap::Player` uses it for hard audio resynchronization.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Linux `VideoPlayer` starts trying to catch up after this many seconds of lag (default `0.5`); this is not a maximum lag. Keyframe spacing and decoding speed determine the lag. `0` or less disables automatic catch-up jumps and HapPlayer hard resynchronization.\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\nWhen decoding cannot keep up, lag is bounded by the keyframe interval and by how far decoding falls behind; under heavy load it can reach a few times the interval. Encoding with shorter keyframe intervals keeps lag smaller:\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\nForward catch-up jumps use the container's seek index. A file without one (for example some Matroska files) is only decoded forward, without jumps. Remux it to MP4 without re-encoding:\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\nWhen recording with `VideoWriter`, set `VideoRecordSettings::keyframeInterval` in `tcApp::setup()` before passing the settings to `open()` (in frames; `30` is one second at 30 fps):\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux playback shows the newest available picture for the playback time, skipping older pictures. It follows playing audio, or elapsed time when audio is not playing.\n- HapPlayer uses this value for hard audio resynchronization; gradual correction remains enabled even when hard resynchronization is disabled.\n- Other `VideoPlayer` platforms leave synchronization to their native player. No equivalent threshold API exists on those backends.",
-                    "details_ja": "- Linux の `VideoPlayer` は遅れがこの秒数（既定値 `0.5`）を超えると補正を試みます。遅れの上限ではなく、実際の遅れはキーフレーム間隔とデコード速度で決まります。`0` 以下では自動ジャンプと HapPlayer の強制同期補正を無効にします。\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\nデコードが再生に追いつかない場合、遅れの上限はキーフレーム間隔とデコードがどれだけ遅れるかで決まります。高負荷時には間隔の数倍に達することがあります。キーフレーム間隔を短くしてエンコードすると、遅れを小さくできます。\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\n先へのジャンプはコンテナのシーク用インデックスを使います。インデックスのないファイル（一部の Matroska など）ではジャンプせず、先へデコードするだけになります。再エンコードせずに MP4 へ入れ替えてください。\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\n`VideoWriter` で録画する場合は、`tcApp::setup()` で `open()` に設定を渡す前に `VideoRecordSettings::keyframeInterval` を指定します。単位はフレームで、30 fps の場合、`30` は1秒です。\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux では、再生時刻に合う最新の準備済み映像を表示し、古い映像を飛ばします。音声の再生中は音声時刻に、それ以外は経過時間に従います。\n- HapPlayer では音声への強制同期補正に使います。強制補正を無効にしても、徐々に行う補正は有効です。\n- その他の `VideoPlayer` プラットフォームではネイティブプレイヤーに同期を任せます。対応する閾値 API はありません。",
-                    "details_ko": "- Linux의 `VideoPlayer`는 지연이 이 초 수(기본값 `0.5`)를 초과하면 보정을 시도합니다. 지연의 상한이 아니며 실제 지연은 키프레임 간격과 디코딩 속도에 따라 달라집니다. `0` 이하는 자동 점프와 HapPlayer의 강제 동기화 보정을 비활성화합니다.\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\n디코딩이 재생을 따라가지 못하면 지연의 상한은 키프레임 간격과 디코딩이 뒤처진 정도에 따라 결정됩니다. 부하가 높으면 간격의 몇 배에 이를 수 있습니다. 키프레임 간격을 짧게 인코딩하면 지연을 줄일 수 있습니다.\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\n앞으로의 점프는 컨테이너의 탐색 인덱스를 사용합니다. 인덱스가 없는 파일(일부 Matroska 등)에서는 점프하지 않고 앞으로 디코딩만 합니다. 재인코딩 없이 MP4로 바꿉니다.\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\n`VideoWriter`로 녹화할 때는 `tcApp::setup()`에서 `open()`에 설정을 전달하기 전에 `VideoRecordSettings::keyframeInterval`을 지정합니다. 단위는 프레임이며 30 fps에서 `30`은 1초입니다.\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux에서는 재생 시각에 맞는 최신 준비된 영상을 표시하고 오래된 영상은 건너뜁니다. 오디오가 재생 중이면 오디오 시각을 따르고 그 외에는 경과 시간을 따릅니다.\n- HapPlayer에서는 오디오 강제 동기화 보정에 사용합니다. 강제 보정을 비활성화해도 점진적인 보정은 유지합니다.\n- 다른 `VideoPlayer` 플랫폼은 네이티브 플레이어에 동기화를 맡깁니다. 해당 임계값 API는 없습니다.",
+                    "details": "- Linux `VideoPlayer` starts trying to catch up after this many seconds of lag (default `0.5`); this is not a maximum lag. Keyframe spacing and decoding speed determine the lag. `0` or less disables automatic catch-up jumps and `tcx::hap::Player` hard resynchronization.\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\nWhen decoding cannot keep up, lag is bounded by the keyframe interval and by how far decoding falls behind; under heavy load it can reach a few times the interval. Encoding with shorter keyframe intervals keeps lag smaller:\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\nForward catch-up jumps use the container's seek index. A file without one (for example some Matroska files) is only decoded forward, without jumps. Remux it to MP4 without re-encoding:\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\nWhen recording with `VideoWriter`, set `VideoRecordSettings::keyframeInterval` in `tcApp::setup()` before passing the settings to `open()` (in frames; `30` is one second at 30 fps):\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux playback shows the newest available picture for the playback time, skipping older pictures. It follows playing audio, or elapsed time when audio is not playing.\n- `tcx::hap::Player` uses this value for hard audio resynchronization; gradual correction remains enabled even when hard resynchronization is disabled.\n- Other `VideoPlayer` platforms leave synchronization to their native player. No equivalent threshold API exists on those backends.",
+                    "details_ja": "- Linux の `VideoPlayer` は遅れがこの秒数（既定値 `0.5`）を超えると補正を試みます。遅れの上限ではなく、実際の遅れはキーフレーム間隔とデコード速度で決まります。`0` 以下では自動ジャンプと `tcx::hap::Player` の強制同期補正を無効にします。\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\nデコードが再生に追いつかない場合、遅れの上限はキーフレーム間隔とデコードがどれだけ遅れるかで決まります。高負荷時には間隔の数倍に達することがあります。キーフレーム間隔を短くしてエンコードすると、遅れを小さくできます。\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\n先へのジャンプはコンテナのシーク用インデックスを使います。インデックスのないファイル（一部の Matroska など）ではジャンプせず、先へデコードするだけになります。再エンコードせずに MP4 へ入れ替えてください。\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\n`VideoWriter` で録画する場合は、`tcApp::setup()` で `open()` に設定を渡す前に `VideoRecordSettings::keyframeInterval` を指定します。単位はフレームで、30 fps の場合、`30` は1秒です。\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux では、再生時刻に合う最新の準備済み映像を表示し、古い映像を飛ばします。音声の再生中は音声時刻に、それ以外は経過時間に従います。\n- `tcx::hap::Player` では音声への強制同期補正に使います。強制補正を無効にしても、徐々に行う補正は有効です。\n- その他の `VideoPlayer` プラットフォームではネイティブプレイヤーに同期を任せます。対応する閾値 API はありません。",
+                    "details_ko": "- Linux의 `VideoPlayer`는 지연이 이 초 수(기본값 `0.5`)를 초과하면 보정을 시도합니다. 지연의 상한이 아니며 실제 지연은 키프레임 간격과 디코딩 속도에 따라 달라집니다. `0` 이하는 자동 점프와 `tcx::hap::Player`의 강제 동기화 보정을 비활성화합니다.\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\n디코딩이 재생을 따라가지 못하면 지연의 상한은 키프레임 간격과 디코딩이 뒤처진 정도에 따라 결정됩니다. 부하가 높으면 간격의 몇 배에 이를 수 있습니다. 키프레임 간격을 짧게 인코딩하면 지연을 줄일 수 있습니다.\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\n앞으로의 점프는 컨테이너의 탐색 인덱스를 사용합니다. 인덱스가 없는 파일(일부 Matroska 등)에서는 점프하지 않고 앞으로 디코딩만 합니다. 재인코딩 없이 MP4로 바꿉니다.\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\n`VideoWriter`로 녹화할 때는 `tcApp::setup()`에서 `open()`에 설정을 전달하기 전에 `VideoRecordSettings::keyframeInterval`을 지정합니다. 단위는 프레임이며 30 fps에서 `30`은 1초입니다.\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux에서는 재생 시각에 맞는 최신 준비된 영상을 표시하고 오래된 영상은 건너뜁니다. 오디오가 재생 중이면 오디오 시각을 따르고 그 외에는 경과 시간을 따릅니다.\n- `tcx::hap::Player`에서는 오디오 강제 동기화 보정에 사용합니다. 강제 보정을 비활성화해도 점진적인 보정은 유지합니다.\n- 다른 `VideoPlayer` 플랫폼은 네이티브 플레이어에 동기화를 맡깁니다. 해당 임계값 API는 없습니다.",
                     "keywords": [
                         "sync",
                         "drift",
@@ -72879,9 +74353,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the requested playback speed.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Accepts a playback multiplier, where `1` is normal speed and `2` is double speed; the default is `1`, negative values become `0`, and there is no upper clamp.\n- Stores the value before loading and applies it immediately when loaded; loading defers speed application until `play()`. Use `setPaused(true)` to pause explicitly, because this setter does not change the pause flag.\n- On macOS, applying speed sets the native player rate directly and can start playback even while the stored pause flag remains set. iOS retains the requested rate while paused and applies it immediately only when the native player is already running.\n- Linux changes the fallback video clock rate without changing audio speed; while audio is playing, the video follows the audio clock.\n- HapPlayer has a separate non-virtual `setSpeed()` that accepts negative values for reverse playback and pauses audio at nonpositive speeds; calling through `VideoPlayerBase` still clamps negative values to `0`.",
-                    "details_ja": "- 再生速度の倍率を受け取り、`1` は通常速度、`2` は 2 倍速です。既定値は `1` で、負の値は `0` に制限し、上限は設けません。\n- 読み込み前にも値を保存でき、読み込み済みなら直ちに適用します。読み込み時の速度適用は `play()` まで保留します。この設定は一時停止のフラグを変更しないため、明示的な一時停止には `setPaused(true)` を使ってください。\n- macOS では、速度の適用がネイティブプレイヤーの再生レートを直接設定するため、保存された一時停止フラグが設定されたままでも再生を開始することがあります。iOS は一時停止中に指定されたレートを保持し、ネイティブプレイヤーが既に再生中の場合だけ直ちに適用します。\n- Linux では音声速度を変更せず、音声がない場合に使う映像の時間進行の倍率を変更します。音声が再生されている間は映像が音声の時間に従います。\n- HapPlayer には逆再生用の負の値を受け付ける別の非仮想 `setSpeed()` があり、速度が `0` 以下なら音声を一時停止します。`VideoPlayerBase` 経由の呼び出しでは負の値を `0` に制限します。",
-                    "details_ko": "- 재생 속도 배율을 받으며 `1`은 정상 속도, `2`는 두 배 속도입니다. 기본값은 `1`이며 음수는 `0`으로 제한하고 상한은 두지 않습니다.\n- 로드 전에도 값을 저장할 수 있으며 로드된 상태라면 즉시 적용합니다. 로드 시 속도 적용은 `play()`까지 미룹니다. 이 설정은 일시정지 플래그를 변경하지 않으므로 명시적으로 일시정지하려면 `setPaused(true)`를 사용하세요.\n- macOS에서는 속도를 적용할 때 네이티브 플레이어의 재생 속도를 직접 설정하므로 저장된 일시정지 플래그가 설정된 상태에서도 재생을 시작할 수 있습니다. iOS는 일시정지 중에 요청된 속도를 유지하며 네이티브 플레이어가 이미 재생 중인 경우에만 즉시 적용합니다.\n- Linux에서는 오디오 속도를 변경하지 않고 오디오가 없을 때 사용하는 영상 시간의 진행 배율을 변경합니다. 오디오가 재생되는 동안 영상은 오디오 시간을 따릅니다.\n- HapPlayer에는 역재생을 위한 음수를 허용하는 별도의 비가상 `setSpeed()`가 있으며 속도가 `0` 이하면 오디오를 일시정지합니다. `VideoPlayerBase`를 통해 호출하면 음수를 `0`으로 제한합니다.",
+                    "details": "- Accepts a playback multiplier, where `1` is normal speed and `2` is double speed; the default is `1`, negative values become `0`, and there is no upper clamp.\n- Stores the value before loading and applies it immediately when loaded; loading defers speed application until `play()`. Use `setPaused(true)` to pause explicitly, because this setter does not change the pause flag.\n- On macOS, applying speed sets the native player rate directly and can start playback even while the stored pause flag remains set. iOS retains the requested rate while paused and applies it immediately only when the native player is already running.\n- Linux changes the fallback video clock rate without changing audio speed; while audio is playing, the video follows the audio clock.\n- `tcx::hap::Player` has a separate non-virtual `setSpeed()` that accepts negative values for reverse playback and pauses audio at nonpositive speeds; calling through `VideoPlayerBase` still clamps negative values to `0`.",
+                    "details_ja": "- 再生速度の倍率を受け取り、`1` は通常速度、`2` は 2 倍速です。既定値は `1` で、負の値は `0` に制限し、上限は設けません。\n- 読み込み前にも値を保存でき、読み込み済みなら直ちに適用します。読み込み時の速度適用は `play()` まで保留します。この設定は一時停止のフラグを変更しないため、明示的な一時停止には `setPaused(true)` を使ってください。\n- macOS では、速度の適用がネイティブプレイヤーの再生レートを直接設定するため、保存された一時停止フラグが設定されたままでも再生を開始することがあります。iOS は一時停止中に指定されたレートを保持し、ネイティブプレイヤーが既に再生中の場合だけ直ちに適用します。\n- Linux では音声速度を変更せず、音声がない場合に使う映像の時間進行の倍率を変更します。音声が再生されている間は映像が音声の時間に従います。\n- `tcx::hap::Player` には逆再生用の負の値を受け付ける別の非仮想 `setSpeed()` があり、速度が `0` 以下なら音声を一時停止します。`VideoPlayerBase` 経由の呼び出しでは負の値を `0` に制限します。",
+                    "details_ko": "- 재생 속도 배율을 받으며 `1`은 정상 속도, `2`는 두 배 속도입니다. 기본값은 `1`이며 음수는 `0`으로 제한하고 상한은 두지 않습니다.\n- 로드 전에도 값을 저장할 수 있으며 로드된 상태라면 즉시 적용합니다. 로드 시 속도 적용은 `play()`까지 미룹니다. 이 설정은 일시정지 플래그를 변경하지 않으므로 명시적으로 일시정지하려면 `setPaused(true)`를 사용하세요.\n- macOS에서는 속도를 적용할 때 네이티브 플레이어의 재생 속도를 직접 설정하므로 저장된 일시정지 플래그가 설정된 상태에서도 재생을 시작할 수 있습니다. iOS는 일시정지 중에 요청된 속도를 유지하며 네이티브 플레이어가 이미 재생 중인 경우에만 즉시 적용합니다.\n- Linux에서는 오디오 속도를 변경하지 않고 오디오가 없을 때 사용하는 영상 시간의 진행 배율을 변경합니다. 오디오가 재생되는 동안 영상은 오디오 시간을 따릅니다.\n- `tcx::hap::Player`에는 역재생을 위한 음수를 허용하는 별도의 비가상 `setSpeed()`가 있으며 속도가 `0` 이하면 오디오를 일시정지합니다. `VideoPlayerBase`를 통해 호출하면 음수를 `0`으로 제한합니다.",
                     "keywords": [
                         "rate",
                         "tempo",
@@ -73045,9 +74519,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Stops playback and rewinds to the beginning.",
                     "inherited": "VideoPlayerBase",
-                    "details": "- Does nothing when unloaded; otherwise stops the backend and clears playback, pause, and completion flags.\n- `VideoPlayer` attempts to display frame zero when automatic posters are enabled; if extraction is disabled or fails, the previous picture remains until the backend supplies another frame.\n- HapPlayer clears its texture; see `VideoPlayerBase::isReady` for the retained readiness flag.\n- See `VideoPlayerBase::update` for thread and update requirements.",
-                    "details_ja": "- 未読み込みの場合は何もしません。それ以外の場合はバックエンドを停止し、再生中、一時停止、完了のフラグを解除します。\n- `VideoPlayer` は自動ポスターが有効ならフレーム 0 の表示を試みます。抽出を無効にした場合や抽出に失敗した場合は、バックエンドが別のフレームを渡すまで前の映像を保持します。\n- HapPlayer はテクスチャをクリアします。維持される準備状態のフラグは `VideoPlayerBase::isReady` を参照してください。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
-                    "details_ko": "- 로드되지 않았으면 아무 동작도 하지 않습니다. 그 외에는 백엔드를 중지하고 재생, 일시정지 및 완료 플래그를 해제합니다.\n- `VideoPlayer`는 자동 포스터가 활성화되어 있으면 프레임 0 표시를 시도합니다. 추출을 비활성화하거나 추출에 실패하면 백엔드가 다른 프레임을 제공할 때까지 이전 영상을 유지합니다.\n- HapPlayer는 텍스처를 지웁니다. 유지되는 준비 상태 플래그는 `VideoPlayerBase::isReady`를 참조하세요.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
+                    "details": "- Does nothing when unloaded; otherwise stops the backend and clears playback, pause, and completion flags.\n- `VideoPlayer` attempts to display frame zero when automatic posters are enabled; if extraction is disabled or fails, the previous picture remains until the backend supplies another frame.\n- `tcx::hap::Player` clears its texture; see `VideoPlayerBase::isReady` for the retained readiness flag.\n- See `VideoPlayerBase::update` for thread and update requirements.",
+                    "details_ja": "- 未読み込みの場合は何もしません。それ以外の場合はバックエンドを停止し、再生中、一時停止、完了のフラグを解除します。\n- `VideoPlayer` は自動ポスターが有効ならフレーム 0 の表示を試みます。抽出を無効にした場合や抽出に失敗した場合は、バックエンドが別のフレームを渡すまで前の映像を保持します。\n- `tcx::hap::Player` はテクスチャをクリアします。維持される準備状態のフラグは `VideoPlayerBase::isReady` を参照してください。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
+                    "details_ko": "- 로드되지 않았으면 아무 동작도 하지 않습니다. 그 외에는 백엔드를 중지하고 재생, 일시정지 및 완료 플래그를 해제합니다.\n- `VideoPlayer`는 자동 포스터가 활성화되어 있으면 프레임 0 표시를 시도합니다. 추출을 비활성화하거나 추출에 실패하면 백엔드가 다른 프레임을 제공할 때까지 이전 영상을 유지합니다.\n- `tcx::hap::Player`는 텍스처를 지웁니다. 유지되는 준비 상태 플래그는 `VideoPlayerBase::isReady`를 참조하세요.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
                     "keywords": [
                         "halt",
                         "end",
@@ -73248,9 +74722,9 @@ const TrussCAPI = {
                     "group": "tests"
                 }
             ],
-            "details": "- Use `VideoPlayer` for the concrete standard player. This base class cannot be instantiated and cannot be copied.\n- Inherits `HasTexture` and provides shared playback controls, state queries, and an owned texture. Derived classes implement loading, closing, updating, seeking, and backend playback operations.\n- Playback times are in seconds, positions are normalized from 0 to 1, and dimensions are in pixels. Initial settings are volume 1, speed 1, pan 0, looping disabled, and a resynchronization threshold of 0.5 seconds.\n- Call the concrete player's `update()` on the main thread to update frames and deliver runtime errors. See `VideoPlayerBase::onError` for error delivery and `Texture` for GPU resource rules.",
-            "details_ja": "- 標準の具体的なプレイヤーには `VideoPlayer` を使ってください。この基底クラスは直接生成できず、コピーもできません。\n- `HasTexture` を継承し、共通の再生操作、状態の取得、所有するテクスチャを提供します。派生クラスが読み込み、閉じる処理、更新、シーク、バックエンドの再生操作を実装します。\n- 再生時刻は秒単位、再生位置は 0〜1 の正規化された値、寸法はピクセル単位です。初期設定は音量 1、速度 1、パン 0、ループ無効、再同期のしきい値 0.5 秒です。\n- フレームを更新して再生時エラーを受け取るには、具体的なプレイヤーの `update()` をメインスレッドで呼んでください。エラー通知は `VideoPlayerBase::onError`、GPU リソースの規則は `Texture` を参照してください。",
-            "details_ko": "- 표준 구체 플레이어로는 `VideoPlayer`를 사용합니다. 이 기반 클래스는 직접 생성할 수 없으며 복사할 수도 없습니다.\n- `HasTexture`를 상속하여 공통 재생 제어, 상태 조회, 소유한 텍스처를 제공합니다. 파생 클래스는 로드, 닫기, 업데이트, 탐색, 백엔드 재생 작업을 구현합니다.\n- 재생 시각은 초 단위이고 재생 위치는 0~1로 정규화된 값이며 크기는 픽셀 단위입니다. 초기 설정은 음량 1, 속도 1, 팬 0, 반복 비활성화, 재동기화 임계값 0.5초입니다.\n- 프레임을 업데이트하고 재생 중 오류를 받으려면 구체 플레이어의 `update()`를 메인 스레드에서 호출해야 합니다. 오류 전달은 `VideoPlayerBase::onError`, GPU 리소스 규칙은 `Texture`를 참조하세요.",
+            "details": "- Use `VideoPlayer` for the concrete standard player. This base class cannot be instantiated and cannot be copied.\n- Inherits `HasTexture` and provides shared playback controls, state queries, and an owned texture. Derived classes implement loading, closing, updating, seeking, and backend playback operations.\n- Playback times are in seconds, positions are normalized from 0 to 1, and dimensions are in pixels. Initial settings are volume 1, speed 1, pan 0, looping disabled, and a resynchronization threshold of 0.5 seconds.\n- Call the concrete player's `update()` on the main thread to update frames and deliver runtime errors. See `VideoPlayerBase::onError` for error delivery and `Texture` for GPU resource rules.\n- A custom player overrides `getPos()` and `setPosImpl()`. Until v1.0.0, a player that overrides only the old `getPosition()` and `setPositionImpl()` still works through a bridge. A player that overrides neither `getPos()` nor `getPosition()` recurses forever. In v1.0.0, both new functions become pure virtual.\n```cpp\nclass MyPlayer : public VideoPlayerBase {\npublic:\n    float getPos() const override {\n        return 0.0f; // the backend's position, 0 to 1\n    }\nprotected:\n    void setPosImpl(float pct) override {\n        // seek the backend to pct\n    }\n    // ... and the other pure virtual functions\n};\n```",
+            "details_ja": "- 標準の具体的なプレイヤーには `VideoPlayer` を使ってください。この基底クラスは直接生成できず、コピーもできません。\n- `HasTexture` を継承し、共通の再生操作、状態の取得、所有するテクスチャを提供します。派生クラスが読み込み、閉じる処理、更新、シーク、バックエンドの再生操作を実装します。\n- 再生時刻は秒単位、再生位置は 0〜1 の正規化された値、寸法はピクセル単位です。初期設定は音量 1、速度 1、パン 0、ループ無効、再同期のしきい値 0.5 秒です。\n- フレームを更新して再生時エラーを受け取るには、具体的なプレイヤーの `update()` をメインスレッドで呼んでください。エラー通知は `VideoPlayerBase::onError`、GPU リソースの規則は `Texture` を参照してください。\n- 自作のプレイヤーでは `getPos()` と `setPosImpl()` をオーバーライドしてください。v1.0.0 までは、旧 `getPosition()` と `setPositionImpl()` だけをオーバーライドしたプレイヤーも橋渡しで動きます。`getPos()` も `getPosition()` もオーバーライドしないと、無限に再帰します。v1.0.0 では、新しい 2 つの関数が純粋仮想関数になります。\n```cpp\nclass MyPlayer : public VideoPlayerBase {\npublic:\n    float getPos() const override {\n        return 0.0f; // the backend's position, 0 to 1\n    }\nprotected:\n    void setPosImpl(float pct) override {\n        // seek the backend to pct\n    }\n    // ... and the other pure virtual functions\n};\n```",
+            "details_ko": "- 표준 구체 플레이어로는 `VideoPlayer`를 사용합니다. 이 기반 클래스는 직접 생성할 수 없으며 복사할 수도 없습니다.\n- `HasTexture`를 상속하여 공통 재생 제어, 상태 조회, 소유한 텍스처를 제공합니다. 파생 클래스는 로드, 닫기, 업데이트, 탐색, 백엔드 재생 작업을 구현합니다.\n- 재생 시각은 초 단위이고 재생 위치는 0~1로 정규화된 값이며 크기는 픽셀 단위입니다. 초기 설정은 음량 1, 속도 1, 팬 0, 반복 비활성화, 재동기화 임계값 0.5초입니다.\n- 프레임을 업데이트하고 재생 중 오류를 받으려면 구체 플레이어의 `update()`를 메인 스레드에서 호출해야 합니다. 오류 전달은 `VideoPlayerBase::onError`, GPU 리소스 규칙은 `Texture`를 참조하세요.\n- 직접 만든 플레이어에서는 `getPos()`와 `setPosImpl()` 두 함수를 재정의하세요. v1.0.0 전까지는 이전 `getPosition()`과 `setPositionImpl()`만 재정의한 플레이어도 브리지를 통해 동작합니다. `getPos()`와 `getPosition()`을 모두 재정의하지 않으면 무한히 재귀합니다. v1.0.0에서는 새 두 함수가 순수 가상 함수가 됩니다.\n```cpp\nclass MyPlayer : public VideoPlayerBase {\npublic:\n    float getPos() const override {\n        return 0.0f; // the backend's position, 0 to 1\n    }\nprotected:\n    void setPosImpl(float pct) override {\n        // seek the backend to pct\n    }\n    // ... and the other pure virtual functions\n};\n```",
             "constructor": {
                 "signatures": [
                     ""
@@ -73402,9 +74876,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the current playback time.",
-                    "details": "- Returns `getPosition() * getDuration()` as a `float` in seconds; `VideoPlayer` returns `0` when unloaded.\n- Seeking can be asynchronous, so the returned time may still reflect the previous position immediately after a seek.",
-                    "details_ja": "- `getPosition() * getDuration()` を秒単位の `float` で返します。`VideoPlayer` は未読み込みの場合に `0` を返します。\n- シークは非同期の場合があるため、シーク直後は移動前の時間を返すことがあります。",
-                    "details_ko": "- `getPosition() * getDuration()`을 초 단위의 `float`로 반환합니다. `VideoPlayer`는 로드되지 않았으면 `0`을 반환합니다.\n- 탐색은 비동기로 처리될 수 있으므로 탐색 직후에는 이전 위치의 시간을 반환할 수 있습니다.",
+                    "details": "- Returns `getPos() * getDuration()` as a `float` in seconds; `VideoPlayer` returns `0` when unloaded.\n- Seeking can be asynchronous, so the returned time may still reflect the previous position immediately after a seek.",
+                    "details_ja": "- `getPos() * getDuration()` を秒単位の `float` で返します。`VideoPlayer` は未読み込みの場合に `0` を返します。\n- シークは非同期の場合があるため、シーク直後は移動前の時間を返すことがあります。",
+                    "details_ko": "- `getPos() * getDuration()`을 초 단위의 `float`로 반환합니다. `VideoPlayer`는 로드되지 않았으면 `0`을 반환합니다.\n- 탐색은 비동기로 처리될 수 있으므로 탐색 직후에는 이전 위치의 시간을 반환할 수 있습니다.",
                     "keywords": [
                         "playhead",
                         "elapsed",
@@ -73449,9 +74923,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Return the video frame rate.",
-                    "details": "- Return frames per second through a pure virtual function; `VideoPlayer` returns `0` when unloaded or the rate is unknown, without logging a warning.\n- Public frame APIs require a loaded player and a positive, finite rate; otherwise, queries return `0` and operations do nothing, with one shared warning per instance for an unknown rate while loaded, even across reloads.\n- Web always reports `0`; `HapPlayer` divides the video sample count by the duration to obtain an average rate. Use `getPosition()`, `setPosition()`, and `getDuration()` for portable time-based control.",
-                    "details_ja": "- 各プレイヤーが実装する純粋仮想関数で、毎秒のフレーム数を返します。`VideoPlayer` は未ロード時やレートが不明な場合に `0` を返し、この関数自体は警告しません。\n- 公開フレーム API は、ロード済みでレートが正の有限値であることを必要とします。条件を満たさない場合、取得は `0`、操作は何もしません。ロード済みでレートが不明な場合の警告は全 API で共有し、再ロードをまたいでインスタンスごとに一度だけ出力します。\n- Web では常に `0` です。`HapPlayer` は動画のサンプル数を長さで割って平均レートを求めます。移植可能な時間ベースの制御には `getPosition()`、`setPosition()`、`getDuration()` を使います。",
-                    "details_ko": "- 각 플레이어가 구현하는 순수 가상 함수로 초당 프레임 수를 반환합니다. `VideoPlayer`는 로드되지 않았거나 레이트를 알 수 없으면 `0`을 반환하며, 이 함수 자체는 경고하지 않습니다.\n- 공개 프레임 API는 로드된 플레이어와 양의 유한한 레이트를 요구합니다. 조건을 충족하지 않으면 조회는 `0`을 반환하고 조작은 아무 작업도 하지 않습니다. 로드된 상태에서 레이트를 알 수 없을 때의 경고는 모든 API가 공유하며, 다시 로드해도 인스턴스당 한 번만 출력합니다.\n- Web에서는 항상 `0`입니다. `HapPlayer`는 비디오 샘플 수를 길이로 나누어 평균 레이트를 계산합니다. 이식 가능한 시간 기반 제어에는 `getPosition()`, `setPosition()`, `getDuration()`을 사용합니다.",
+                    "details": "- Return frames per second through a pure virtual function; `VideoPlayer` returns `0` when unloaded or the rate is unknown, without logging a warning.\n- Public frame APIs require a loaded player and a positive, finite rate; otherwise, queries return `0` and operations do nothing, with one shared warning per instance for an unknown rate while loaded, even across reloads.\n- Web always reports `0`; `tcx::hap::Player` divides the video sample count by the duration to obtain an average rate. Use `getPos()`, `setPos()`, and `getDuration()` for portable time-based control, or `setCurrentTime()` with seconds:\n```cpp\nVideoPlayer video; // tcApp member\nvoid tcApp::keyPressed(int key) {\n    if (key == 'j') {\n        video.setCurrentTime(10.0f); // jump to 10 seconds\n    }\n}\n```",
+                    "details_ja": "- 各プレイヤーが実装する純粋仮想関数で、毎秒のフレーム数を返します。`VideoPlayer` は未ロード時やレートが不明な場合に `0` を返し、この関数自体は警告しません。\n- 公開フレーム API は、ロード済みでレートが正の有限値であることを必要とします。条件を満たさない場合、取得は `0`、操作は何もしません。ロード済みでレートが不明な場合の警告は全 API で共有し、再ロードをまたいでインスタンスごとに一度だけ出力します。\n- Web では常に `0` です。`tcx::hap::Player` は動画のサンプル数を長さで割って平均レートを求めます。移植可能な時間ベースの制御には `getPos()`、`setPos()`、`getDuration()` を使います。秒で指定するなら `setCurrentTime()` を使います。\n```cpp\nVideoPlayer video; // tcApp member\nvoid tcApp::keyPressed(int key) {\n    if (key == 'j') {\n        video.setCurrentTime(10.0f); // jump to 10 seconds\n    }\n}\n```",
+                    "details_ko": "- 각 플레이어가 구현하는 순수 가상 함수로 초당 프레임 수를 반환합니다. `VideoPlayer`는 로드되지 않았거나 레이트를 알 수 없으면 `0`을 반환하며, 이 함수 자체는 경고하지 않습니다.\n- 공개 프레임 API는 로드된 플레이어와 양의 유한한 레이트를 요구합니다. 조건을 충족하지 않으면 조회는 `0`을 반환하고 조작은 아무 작업도 하지 않습니다. 로드된 상태에서 레이트를 알 수 없을 때의 경고는 모든 API가 공유하며, 다시 로드해도 인스턴스당 한 번만 출력합니다.\n- Web에서는 항상 `0`입니다. `tcx::hap::Player`는 비디오 샘플 수를 길이로 나누어 평균 레이트를 계산합니다. 이식 가능한 시간 기반 제어에는 `getPos()`, `setPos()`, `getDuration()`을 사용합니다. 초 단위로 지정하려면 `setCurrentTime()`을 사용합니다.\n```cpp\nVideoPlayer video; // tcApp member\nvoid tcApp::keyPressed(int key) {\n    if (key == 'j') {\n        video.setCurrentTime(10.0f); // jump to 10 seconds\n    }\n}\n```",
                     "keywords": [
                         "fps",
                         "frame rate",
@@ -73460,7 +74934,7 @@ const TrussCAPI = {
                     "related": [
                         "VideoPlayer::getFrameRate",
                         "VideoPlayerBase::getCurrentFrame",
-                        "VideoPlayerBase::setPosition"
+                        "VideoPlayerBase::setPos"
                     ]
                 },
                 {
@@ -73559,9 +75033,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Return read-only RGBA Pixels owned by the player; may be empty on any platform during hardware decode.",
-                    "details": "- Returns only `const Pixels&`: resizing the frame storage would make the backend write out of bounds. The backend writes directly into this RGBA U8 storage without an additional per-frame copy.\n- The result is empty before load/setup and after `close()`. After allocation it initially contains zeros; an automatic video poster can fill it before playback. Check allocation before reading:\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- `getPixels()` / `getTexture()` may be empty on any platform while hardware decode runs; today this happens in Linux hardware NV12 mode. Access does not convert or read back a frame. Linux NV12 access warns once per player instance.\nFor frame access, allocate an Fbo at the video size, draw into it, then use `fbo.getTexture()` or read back pixels:\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()` returns false on WebGPU, where synchronous readback is unsupported, and when called inside another active Fbo; check its return value. On WebGPU, use the frame on the GPU instead of reading it back: draw the Fbo's texture or bind it in a shader.\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- The owner retains the storage. References and byte pointers can be invalidated by resize, reload/setup, close, move, or destruction; frames can overwrite data on updates. Clone within the current frame when an owned copy is needed:\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- There is no API to lock a borrowed VideoPlayer pixel buffer; access adds no synchronization. `VideoPlayer` returns its CPU mirror without conversion or GPU readback. `HapPlayer::getPixels()` is always empty; use the Fbo draw/readback route shown in this card.\n- Video getPixels is not available from Lua; use an Fbo readback.\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- use pixels\nend\n```",
-                    "details_ja": "- `const Pixels&` のみを返します。フレームの格納領域をリサイズするとバックエンドが範囲外へ書き込むためです。バックエンドは RGBA U8 の格納領域へ直接書き込み、フレームごとの追加コピーは行いません。\n- 読み込み・セットアップ前と `close()` 後は空です。確保直後はゼロで埋まり、動画の自動ポスターが再生前に格納される場合もあります。読み取り前に確保を確認します。\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- ハードウェアデコード中は、どのプラットフォームでも `getPixels()` / `getTexture()` が空になる場合があります。現在は Linux のハードウェア NV12 モードで発生します。取得時に変換やフレームの読み戻しは行いません。Linux NV12 ではプレイヤーごとに一度だけ警告します。\nフレームを取得するには、動画サイズの Fbo を確保して描画し、`fbo.getTexture()` またはピクセルの読み戻しを使用します。\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()` は、同期読み戻しに対応していない WebGPU 上と、別の Fbo がアクティブな状態で呼び出した場合に false を返すため、戻り値を確認してください。WebGPU ではフレームを読み戻す代わりに GPU 上で使用します。Fbo のテクスチャを描画するか、シェーダーにバインドします。\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- 格納領域は所有元が保持します。サイズ変更、再読み込み・セットアップ、クローズ、移動、破棄で参照とバイトポインタが無効になり、更新で内容も上書きされます。独立したコピーが必要な場合は現在のフレーム内で複製します。\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- 借用した VideoPlayer のピクセルバッファをロックする API はなく、取得時に同期は追加しません。`VideoPlayer` は変換や GPU 読み戻しをせず CPU ミラーを返します。`HapPlayer::getPixels()` は常に空です。このカードの Fbo 描画・読み戻しの手順を使用します。\n- 動画の getPixels は Lua では利用できません。Fbo からピクセルを読み戻します。\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- pixels を使用します\nend\n```",
-                    "details_ko": "- `const Pixels&`만 반환합니다. 프레임 저장 공간의 크기를 바꾸면 백엔드가 범위를 벗어나 쓰기 때문입니다. 백엔드는 RGBA U8 저장 공간에 직접 쓰며 프레임마다 추가 복사하지 않습니다.\n- 로드·설정 전과 `close()` 후에는 비어 있습니다. 할당 직후에는 0이며 자동 비디오 포스터가 재생 전에 채울 수도 있습니다. 읽기 전에 할당 여부를 확인합니다.\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- 하드웨어 디코딩 중에는 모든 플랫폼에서 `getPixels()` / `getTexture()`가 비어 있을 수 있습니다. 현재는 Linux 하드웨어 NV12 모드에서 발생합니다. 접근 시 변환이나 프레임 읽기를 수행하지 않습니다. Linux NV12에서는 플레이어마다 한 번 경고합니다.\n프레임을 얻으려면 비디오 크기로 Fbo를 할당하여 그린 뒤 `fbo.getTexture()` 또는 픽셀 읽기를 사용합니다.\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()`는 동기 읽기를 지원하지 않는 WebGPU에서 또는 다른 Fbo가 활성화된 상태에서 호출하면 false를 반환하므로 반환값을 확인해야 합니다. WebGPU에서는 프레임을 다시 읽는 대신 GPU에서 사용합니다. Fbo의 텍스처를 그리거나 셰이더에 바인딩합니다.\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- 저장 공간은 소유 객체가 유지합니다. 크기 변경, 다시 로드·설정, 닫기, 이동, 소멸로 참조와 바이트 포인터가 무효화될 수 있고 갱신 시 내용이 덮어써집니다. 독립적인 복사본이 필요하면 현재 프레임 안에서 복제합니다.\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- 빌린 VideoPlayer 픽셀 버퍼를 잠그는 API는 없으며 접근 시 동기화를 추가하지 않습니다. `VideoPlayer`는 변환이나 GPU 읽기 없이 CPU 미러를 반환합니다. `HapPlayer::getPixels()`는 항상 비어 있습니다. 이 카드의 Fbo 그리기/읽기 방식을 사용합니다.\n- 비디오 getPixels는 Lua에서 사용할 수 없습니다. Fbo에서 픽셀을 읽습니다.\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- pixels를 사용합니다\nend\n```",
+                    "details": "- Returns only `const Pixels&`: resizing the frame storage would make the backend write out of bounds. The backend writes directly into this RGBA U8 storage without an additional per-frame copy.\n- The result is empty before load/setup and after `close()`. After allocation it initially contains zeros; an automatic video poster can fill it before playback. Check allocation before reading:\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- `getPixels()` / `getTexture()` may be empty on any platform while hardware decode runs; today this happens in Linux hardware NV12 mode. Access does not convert or read back a frame. Linux NV12 access warns once per player instance.\nFor frame access, allocate an Fbo at the video size, draw into it, then use `fbo.getTexture()` or read back pixels:\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()` returns false on WebGPU, where synchronous readback is unsupported, and when called inside another active Fbo; check its return value. On WebGPU, use the frame on the GPU instead of reading it back: draw the Fbo's texture or bind it in a shader.\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- The owner retains the storage. References and byte pointers can be invalidated by resize, reload/setup, close, move, or destruction; frames can overwrite data on updates. Clone within the current frame when an owned copy is needed:\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- There is no API to lock a borrowed VideoPlayer pixel buffer; access adds no synchronization. `VideoPlayer` returns its CPU mirror without conversion or GPU readback. `tcx::hap::Player::getPixels()` is always empty; use the Fbo draw/readback route shown in this card.\n- Video getPixels is not available from Lua; use an Fbo readback.\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- use pixels\nend\n```",
+                    "details_ja": "- `const Pixels&` のみを返します。フレームの格納領域をリサイズするとバックエンドが範囲外へ書き込むためです。バックエンドは RGBA U8 の格納領域へ直接書き込み、フレームごとの追加コピーは行いません。\n- 読み込み・セットアップ前と `close()` 後は空です。確保直後はゼロで埋まり、動画の自動ポスターが再生前に格納される場合もあります。読み取り前に確保を確認します。\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- ハードウェアデコード中は、どのプラットフォームでも `getPixels()` / `getTexture()` が空になる場合があります。現在は Linux のハードウェア NV12 モードで発生します。取得時に変換やフレームの読み戻しは行いません。Linux NV12 ではプレイヤーごとに一度だけ警告します。\nフレームを取得するには、動画サイズの Fbo を確保して描画し、`fbo.getTexture()` またはピクセルの読み戻しを使用します。\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()` は、同期読み戻しに対応していない WebGPU 上と、別の Fbo がアクティブな状態で呼び出した場合に false を返すため、戻り値を確認してください。WebGPU ではフレームを読み戻す代わりに GPU 上で使用します。Fbo のテクスチャを描画するか、シェーダーにバインドします。\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- 格納領域は所有元が保持します。サイズ変更、再読み込み・セットアップ、クローズ、移動、破棄で参照とバイトポインタが無効になり、更新で内容も上書きされます。独立したコピーが必要な場合は現在のフレーム内で複製します。\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- 借用した VideoPlayer のピクセルバッファをロックする API はなく、取得時に同期は追加しません。`VideoPlayer` は変換や GPU 読み戻しをせず CPU ミラーを返します。`tcx::hap::Player::getPixels()` は常に空です。このカードの Fbo 描画・読み戻しの手順を使用します。\n- 動画の getPixels は Lua では利用できません。Fbo からピクセルを読み戻します。\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- pixels を使用します\nend\n```",
+                    "details_ko": "- `const Pixels&`만 반환합니다. 프레임 저장 공간의 크기를 바꾸면 백엔드가 범위를 벗어나 쓰기 때문입니다. 백엔드는 RGBA U8 저장 공간에 직접 쓰며 프레임마다 추가 복사하지 않습니다.\n- 로드·설정 전과 `close()` 후에는 비어 있습니다. 할당 직후에는 0이며 자동 비디오 포스터가 재생 전에 채울 수도 있습니다. 읽기 전에 할당 여부를 확인합니다.\n```cpp\nvoid tcApp::update() {\n    if (video.getPixels().isAllocated()) pixels = video.getPixels().clone();\n}\n```\n- 하드웨어 디코딩 중에는 모든 플랫폼에서 `getPixels()` / `getTexture()`가 비어 있을 수 있습니다. 현재는 Linux 하드웨어 NV12 모드에서 발생합니다. 접근 시 변환이나 프레임 읽기를 수행하지 않습니다. Linux NV12에서는 플레이어마다 한 번 경고합니다.\n프레임을 얻으려면 비디오 크기로 Fbo를 할당하여 그린 뒤 `fbo.getTexture()` 또는 픽셀 읽기를 사용합니다.\n```cpp\nvoid tcApp::update() {\n    video.update();\n    if (video.isFrameNew()) {\n        fbo.begin();\n        video.draw(0, 0);\n        fbo.end();\n        if (fbo.readPixels(pixels)) {\n            // use pixels\n        }\n    }\n}\n```\n`readPixels()`는 동기 읽기를 지원하지 않는 WebGPU에서 또는 다른 Fbo가 활성화된 상태에서 호출하면 false를 반환하므로 반환값을 확인해야 합니다. WebGPU에서는 프레임을 다시 읽는 대신 GPU에서 사용합니다. Fbo의 텍스처를 그리거나 셰이더에 바인딩합니다.\n```cpp\nfbo.getTexture().draw(0, 0);\n```\n- 저장 공간은 소유 객체가 유지합니다. 크기 변경, 다시 로드·설정, 닫기, 이동, 소멸로 참조와 바이트 포인터가 무효화될 수 있고 갱신 시 내용이 덮어써집니다. 독립적인 복사본이 필요하면 현재 프레임 안에서 복제합니다.\n```cpp\nvoid tcApp::update() {\n    pixels = video.getPixels().clone();\n}\n```\n- 빌린 VideoPlayer 픽셀 버퍼를 잠그는 API는 없으며 접근 시 동기화를 추가하지 않습니다. `VideoPlayer`는 변환이나 GPU 읽기 없이 CPU 미러를 반환합니다. `tcx::hap::Player::getPixels()`는 항상 비어 있습니다. 이 카드의 Fbo 그리기/읽기 방식을 사용합니다.\n- 비디오 getPixels는 Lua에서 사용할 수 없습니다. Fbo에서 픽셀을 읽습니다.\n```lua\nlocal fbo, pixels = Fbo(), Pixels()\nfbo:allocate(video:getWidth(), video:getHeight())\nfbo:begin()\nvideo:draw(0, 0)\nfbo:end_fbo()\nif fbo:readPixels(pixels) then\n    -- pixels를 사용합니다\nend\n```",
                     "related": [
                         "Pixels::clone",
                         "Fbo::readPixels",
@@ -73570,7 +75044,7 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "getPosition",
+                    "name": "getPos",
                     "signatures": [
                         {
                             "ret": "float",
@@ -73580,7 +75054,32 @@ const TrussCAPI = {
                     "desc": "Return the normalized playback position.",
                     "details": "- Express the playback position as a fraction of the duration, where `0` is the beginning and `1` is the end; `getCurrentTime()` converts this value to seconds.\n- This is a pure virtual function; `VideoPlayer` returns `0` when unloaded or the duration is unavailable, and a seek may not be reflected immediately.\n- On Web, `VideoPlayer` reports the fraction in increments of `0.001`.",
                     "details_ja": "- 再生位置を動画の長さに対する割合で返します。`0` が先頭、`1` が末尾です。`getCurrentTime()` で秒単位に変換できます。\n- 純粋仮想関数です。`VideoPlayer` は未ロード時や長さを取得できない場合に `0` を返し、シーク直後は変更がまだ反映されていない場合があります。\n- Web の `VideoPlayer` は割合を `0.001` 刻みで返します。",
-                    "details_ko": "- 재생 위치를 비디오 길이에 대한 비율로 반환합니다. `0`은 시작, `1`은 끝이며, `getCurrentTime()`으로 초 단위로 변환합니다.\n- 순수 가상 함수입니다. `VideoPlayer`는 로드되지 않았거나 길이를 알 수 없으면 `0`을 반환하며, 탐색 직후에는 변경이 아직 반영되지 않을 수 있습니다.\n- Web의 `VideoPlayer`는 비율을 `0.001` 단위로 반환합니다."
+                    "details_ko": "- 재생 위치를 비디오 길이에 대한 비율로 반환합니다. `0`은 시작, `1`은 끝이며, `getCurrentTime()`으로 초 단위로 변환합니다.\n- 순수 가상 함수입니다. `VideoPlayer`는 로드되지 않았거나 길이를 알 수 없으면 `0`을 반환하며, 탐색 직후에는 변경이 아직 반영되지 않을 수 있습니다.\n- Web의 `VideoPlayer`는 비율을 `0.001` 단위로 반환합니다.",
+                    "snippet": "VideoPlayer video; // tcApp member\nvoid tcApp::draw() {\n    video.draw(0, 0);\n    drawRect(0, 0, getWindowWidth() * video.getPos(), 4); // progress bar\n}\n"
+                },
+                {
+                    "name": "getPosition",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use getPos() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Deprecated: use VideoPlayerBase::getPos instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use getPos() instead. Will be removed in v1.0.0",
+                        "replacement": "getPos"
+                    },
+                    "details": "- Renamed to `getPos()`; it behaves the same. Call `getPos()` instead. In a custom player, override `getPos()`; see `VideoPlayerBase`.",
+                    "details_ja": "- `getPos()` に名前が変わりました。動作は同じです。代わりに `getPos()` を呼んでください。自作のプレイヤーでは `getPos()` をオーバーライドしてください。`VideoPlayerBase` を参照してください。",
+                    "details_ko": "- `getPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `getPos()`를 호출하세요. 직접 만든 플레이어에서는 `getPos()`를 재정의하세요. `VideoPlayerBase`를 참조하세요.",
+                    "snippet": "VideoPlayer video; // tcApp member\nvoid tcApp::update() {\n    float progress = video.getPos(); // 0 to 1\n}\n",
+                    "related": [
+                        "VideoPlayerBase::getPos"
+                    ]
                 },
                 {
                     "name": "getResyncThreshold",
@@ -73591,9 +75090,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the playback catch-up threshold in seconds.",
-                    "details": "- Returns the stored threshold in seconds; the default is `0.5`, and values of `0` or less disable automatic Linux keyframe jumps and HapPlayer hard resynchronization.\n- See `VideoPlayerBase::setResyncThreshold` for the affected players and synchronization behavior.",
-                    "details_ja": "- 保存されている閾値を秒単位で返します。既定値は `0.5` で、`0` 以下は Linux の自動キーフレームジャンプと HapPlayer の強制同期補正を無効にします。\n- 対象のプレイヤーと同期の動作は `VideoPlayerBase::setResyncThreshold` を参照してください。",
-                    "details_ko": "- 저장된 임계값을 초 단위로 반환합니다. 기본값은 `0.5`이며 `0` 이하는 Linux의 자동 키프레임 점프와 HapPlayer의 강제 동기화 보정을 비활성화합니다.\n- 적용되는 플레이어와 동기화 동작은 `VideoPlayerBase::setResyncThreshold`를 참조합니다.",
+                    "details": "- Returns the stored threshold in seconds; the default is `0.5`, and values of `0` or less disable automatic Linux keyframe jumps and `tcx::hap::Player` hard resynchronization.\n- See `VideoPlayerBase::setResyncThreshold` for the affected players and synchronization behavior.",
+                    "details_ja": "- 保存されている閾値を秒単位で返します。既定値は `0.5` で、`0` 以下は Linux の自動キーフレームジャンプと `tcx::hap::Player` の強制同期補正を無効にします。\n- 対象のプレイヤーと同期の動作は `VideoPlayerBase::setResyncThreshold` を参照してください。",
+                    "details_ko": "- 저장된 임계값을 초 단위로 반환합니다. 기본값은 `0.5`이며 `0` 이하는 Linux의 자동 키프레임 점프와 `tcx::hap::Player`의 강제 동기화 보정을 비활성화합니다.\n- 적용되는 플레이어와 동기화 동작은 `VideoPlayerBase::setResyncThreshold`를 참조합니다.",
                     "keywords": [
                         "sync",
                         "drift",
@@ -73648,9 +75147,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Return the total frame count.",
-                    "details": "- Native `VideoPlayer` backends estimate the count as duration multiplied by frame rate, truncated to an integer; `HapPlayer` returns the video sample count.\n- Return `0` when frame APIs are unavailable; see `VideoPlayerBase::getFrameRate` for the shared availability and warning rules.",
-                    "details_ja": "- ネイティブの `VideoPlayer` は長さとフレームレートを掛け、小数部分を切り捨ててフレーム数を求めます。`HapPlayer` は動画のサンプル数を返します。\n- フレーム API を利用できない場合は `0` を返します。共通の利用条件と警告ルールは `VideoPlayerBase::getFrameRate` を参照してください。",
-                    "details_ko": "- 네이티브 `VideoPlayer` 백엔드는 길이에 프레임 레이트를 곱하고 소수 부분을 버려 프레임 수를 계산합니다. `HapPlayer`는 비디오 샘플 수를 반환합니다.\n- 프레임 API를 사용할 수 없으면 `0`을 반환합니다. 공통 사용 조건과 경고 규칙은 `VideoPlayerBase::getFrameRate`를 참조합니다.",
+                    "details": "- Native `VideoPlayer` backends estimate the count as duration multiplied by frame rate, truncated to an integer; `tcx::hap::Player` returns the video sample count.\n- Return `0` when frame APIs are unavailable; see `VideoPlayerBase::getFrameRate` for the shared availability and warning rules.",
+                    "details_ja": "- ネイティブの `VideoPlayer` は長さとフレームレートを掛け、小数部分を切り捨ててフレーム数を求めます。`tcx::hap::Player` は動画のサンプル数を返します。\n- フレーム API を利用できない場合は `0` を返します。共通の利用条件と警告ルールは `VideoPlayerBase::getFrameRate` を参照してください。",
+                    "details_ko": "- 네이티브 `VideoPlayer` 백엔드는 길이에 프레임 레이트를 곱하고 소수 부분을 버려 프레임 수를 계산합니다. `tcx::hap::Player`는 비디오 샘플 수를 반환합니다.\n- 프레임 API를 사용할 수 없으면 `0`을 반환합니다. 공통 사용 조건과 경고 규칙은 `VideoPlayerBase::getFrameRate`를 참조합니다.",
                     "keywords": [
                         "frame count",
                         "length"
@@ -73739,9 +75238,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Report whether the video has an audio track.",
-                    "details": "- The base implementation returns `false`; native `VideoPlayer` backends and `HapPlayer` inspect the loaded audio track.\n- Audio access is optional: the base codec, sample-rate, and channel getters return `0`, and the base data getter returns an empty vector.\n- Web `VideoPlayer` always returns `false` here; its other four audio accessors log unsupported-operation warnings and return their empty or zero values.",
-                    "details_ja": "- 基底実装は `false` を返します。ネイティブの `VideoPlayer` と `HapPlayer` は読み込んだ音声トラックを確認します。\n- 音声へのアクセスは任意の実装です。基底実装ではコーデック、サンプルレート、チャンネル数は `0`、音声データは空の vector を返します。\n- Web の `VideoPlayer` はこの関数で常に `false` を返します。他の 4 つの音声取得関数は未対応の警告を出し、空の値または `0` を返します。",
-                    "details_ko": "- 기반 구현은 `false`를 반환합니다. 네이티브 `VideoPlayer` 백엔드와 `HapPlayer`는 로드된 오디오 트랙을 확인합니다.\n- 오디오 접근은 선택적으로 구현합니다. 기반 구현에서 코덱, 샘플 레이트, 채널 수는 `0`을 반환하고 오디오 데이터는 빈 vector를 반환합니다.\n- Web의 `VideoPlayer`는 이 함수에서 항상 `false`를 반환합니다. 나머지 4개 오디오 접근 함수는 지원하지 않는 작업이라는 경고를 출력하고 빈 값 또는 `0`을 반환합니다."
+                    "details": "- The base implementation returns `false`; native `VideoPlayer` backends and `tcx::hap::Player` inspect the loaded audio track.\n- Audio access is optional: the base codec, sample-rate, and channel getters return `0`, and the base data getter returns an empty vector.\n- Web `VideoPlayer` always returns `false` here; its other four audio accessors log unsupported-operation warnings and return their empty or zero values.",
+                    "details_ja": "- 基底実装は `false` を返します。ネイティブの `VideoPlayer` と `tcx::hap::Player` は読み込んだ音声トラックを確認します。\n- 音声へのアクセスは任意の実装です。基底実装ではコーデック、サンプルレート、チャンネル数は `0`、音声データは空の vector を返します。\n- Web の `VideoPlayer` はこの関数で常に `false` を返します。他の 4 つの音声取得関数は未対応の警告を出し、空の値または `0` を返します。",
+                    "details_ko": "- 기반 구현은 `false`를 반환합니다. 네이티브 `VideoPlayer` 백엔드와 `tcx::hap::Player`는 로드된 오디오 트랙을 확인합니다.\n- 오디오 접근은 선택적으로 구현합니다. 기반 구현에서 코덱, 샘플 레이트, 채널 수는 `0`을 반환하고 오디오 데이터는 빈 vector를 반환합니다.\n- Web의 `VideoPlayer`는 이 함수에서 항상 `false`를 반환합니다. 나머지 4개 오디오 접근 함수는 지원하지 않는 작업이라는 경고를 출력하고 빈 값 또는 `0`을 반환합니다."
                 },
                 {
                     "name": "hasError",
@@ -73803,9 +75302,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reports whether a new video frame is marked available.",
-                    "details": "- Returns `true` only when both the new-frame flag and the first-picture flag are set; reading the value does not clear either flag.\n- `VideoPlayer` clears the new-frame flag at each loaded `update()` and sets it when a backend frame is uploaded. On Web, copying an available video image counts as a new frame even if the image has not changed.\n- HapPlayer also sets it after explicit frame seeking and preserves it across stopped or paused updates; use `VideoPlayerBase::isReady` to decide whether a picture is ready for drawing.",
-                    "details_ja": "- 新規フレームと最初の映像の両方のフラグが設定されている場合だけ `true` を返します。値を取得してもフラグは解除しません。\n- `VideoPlayer` は読み込み済みの各 `update()` で新規フレームのフラグを解除し、バックエンドのフレームをアップロードすると設定します。Web では利用可能な映像をコピーすると、映像が変化していなくても新規フレームとして扱います。\n- HapPlayer は明示的なフレーム移動後にも設定し、停止中や一時停止中の更新を通じて維持します。描画する映像の準備状態を確認するには `VideoPlayerBase::isReady` を使ってください。",
-                    "details_ko": "- 새 프레임 플래그와 첫 영상 플래그가 모두 설정된 경우에만 `true`를 반환합니다. 값을 읽어도 플래그를 해제하지 않습니다.\n- `VideoPlayer`는 로드된 상태의 각 `update()`에서 새 프레임 플래그를 해제하고 백엔드 프레임을 업로드하면 설정합니다. Web에서는 사용 가능한 영상을 복사하면 영상이 바뀌지 않았어도 새 프레임으로 처리합니다.\n- HapPlayer는 명시적인 프레임 탐색 후에도 설정하며 정지 또는 일시정지 중의 갱신에서도 유지합니다. 그릴 영상의 준비 상태를 확인하려면 `VideoPlayerBase::isReady`를 사용하세요."
+                    "details": "- Returns `true` only when both the new-frame flag and the first-picture flag are set; reading the value does not clear either flag.\n- `VideoPlayer` clears the new-frame flag at each loaded `update()` and sets it when a backend frame is uploaded. On Web, copying an available video image counts as a new frame even if the image has not changed.\n- `tcx::hap::Player` also sets it after explicit frame seeking and preserves it across stopped or paused updates; use `VideoPlayerBase::isReady` to decide whether a picture is ready for drawing.",
+                    "details_ja": "- 新規フレームと最初の映像の両方のフラグが設定されている場合だけ `true` を返します。値を取得してもフラグは解除しません。\n- `VideoPlayer` は読み込み済みの各 `update()` で新規フレームのフラグを解除し、バックエンドのフレームをアップロードすると設定します。Web では利用可能な映像をコピーすると、映像が変化していなくても新規フレームとして扱います。\n- `tcx::hap::Player` は明示的なフレーム移動後にも設定し、停止中や一時停止中の更新を通じて維持します。描画する映像の準備状態を確認するには `VideoPlayerBase::isReady` を使ってください。",
+                    "details_ko": "- 새 프레임 플래그와 첫 영상 플래그가 모두 설정된 경우에만 `true`를 반환합니다. 값을 읽어도 플래그를 해제하지 않습니다.\n- `VideoPlayer`는 로드된 상태의 각 `update()`에서 새 프레임 플래그를 해제하고 백엔드 프레임을 업로드하면 설정합니다. Web에서는 사용 가능한 영상을 복사하면 영상이 바뀌지 않았어도 새 프레임으로 처리합니다.\n- `tcx::hap::Player`는 명시적인 프레임 탐색 후에도 설정하며 정지 또는 일시정지 중의 갱신에서도 유지합니다. 그릴 영상의 준비 상태를 확인하려면 `VideoPlayerBase::isReady`를 사용하세요."
                 },
                 {
                     "name": "isLoaded",
@@ -73887,9 +75386,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reports whether a video picture has been received.",
-                    "details": "- For `VideoPlayer`, indicates that a poster or playback frame has been received, allowing drawing to show video instead of the cleared texture.\n- With the default automatic poster, successful extraction of frame 0 makes it `true` during `load()`; if the poster is disabled or extraction fails, it remains `false` until a playback frame is uploaded. Web loading uploads its preloaded first frame instead.\n- `VideoPlayer` keeps this flag through `play()`, `stop()`, seeking, and pausing; closing a loaded player clears it. A poster upload can be deferred until the next `update()` if the texture was already uploaded during the same application frame.\n- Use this flag to choose between the video and a fallback still image, such as `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)`; `VideoPlayer::extractKeyFrame` can provide the still image.\n- `isLoaded()` reports initialization, while `isFrameNew()` reports a frame update; neither is a substitute for this readiness check.\n- HapPlayer differs: `stop()` clears its texture without clearing this flag, so it can return `true` while drawing produces no picture.",
-                    "details_ja": "- `VideoPlayer` では、ポスターまたは再生フレームを受け取り、クリアされたテクスチャの代わりに映像を描画できる状態を示します。\n- 既定の自動ポスターでは、フレーム 0 の抽出に成功すると `load()` 中に `true` になります。ポスターを無効にした場合や抽出に失敗した場合は、再生フレームをアップロードするまで `false` のままです。Web の読み込みでは、代わりに先読みした最初のフレームをアップロードします。\n- `VideoPlayer` は `play()`、`stop()`、シーク、一時停止を通じてこのフラグを維持します。読み込み済みのプレイヤーを閉じると解除します。同じアプリケーションフレーム内で既にテクスチャをアップロードしている場合、ポスターのアップロードは次の `update()` まで遅れることがあります。\n- `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)` のように、動画と代わりの静止画を切り替えるために使います。静止画は `VideoPlayer::extractKeyFrame` で取得できます。\n- `isLoaded()` は初期化済みかを、`isFrameNew()` はフレームの更新を示すため、この準備状態の確認には代用できません。\n- HapPlayer は動作が異なります。`stop()` はこのフラグを解除せずにテクスチャをクリアするため、描画しても映像が出ない状態で `true` を返すことがあります。",
-                    "details_ko": "- `VideoPlayer`에서는 포스터 또는 재생 프레임을 받아 지워진 텍스처 대신 영상을 그릴 수 있는 상태를 나타냅니다.\n- 기본 자동 포스터에서는 프레임 0 추출에 성공하면 `load()` 중에 `true`가 됩니다. 포스터를 비활성화하거나 추출에 실패하면 재생 프레임을 업로드할 때까지 `false`를 유지합니다. Web 로드는 대신 미리 로드한 첫 프레임을 업로드합니다.\n- `VideoPlayer`는 `play()`, `stop()`, 탐색 및 일시정지 동안 이 플래그를 유지합니다. 로드된 플레이어를 닫으면 해제합니다. 같은 애플리케이션 프레임에서 이미 텍스처를 업로드했다면 포스터 업로드가 다음 `update()`까지 지연될 수 있습니다.\n- `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)`처럼 비디오와 대체 정지 이미지를 선택할 때 사용합니다. 정지 이미지는 `VideoPlayer::extractKeyFrame`으로 가져올 수 있습니다.\n- `isLoaded()`는 초기화 여부를, `isFrameNew()`는 프레임 갱신을 나타내므로 이 준비 상태 확인을 대신할 수 없습니다.\n- HapPlayer는 동작이 다릅니다. `stop()`이 이 플래그를 해제하지 않고 텍스처를 지우므로 그려도 영상이 나오지 않는 상태에서 `true`를 반환할 수 있습니다.",
+                    "details": "- For `VideoPlayer`, indicates that a poster or playback frame has been received, allowing drawing to show video instead of the cleared texture.\n- With the default automatic poster, successful extraction of frame 0 makes it `true` during `load()`; if the poster is disabled or extraction fails, it remains `false` until a playback frame is uploaded. Web loading uploads its preloaded first frame instead.\n- `VideoPlayer` keeps this flag through `play()`, `stop()`, seeking, and pausing; closing a loaded player clears it. A poster upload can be deferred until the next `update()` if the texture was already uploaded during the same application frame.\n- Use this flag to choose between the video and a fallback still image, such as `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)`; `VideoPlayer::extractKeyFrame` can provide the still image.\n- `isLoaded()` reports initialization, while `isFrameNew()` reports a frame update; neither is a substitute for this readiness check.\n- `tcx::hap::Player` differs: `stop()` clears its texture without clearing this flag, so it can return `true` while drawing produces no picture.\n```cpp\ntcx::hap::Player hap; // tcApp member\nvoid tcApp::draw() {\n    if (hap.isReady() && hap.getTexture().isAllocated()) {\n        hap.draw(0, 0);\n    }\n}\n```",
+                    "details_ja": "- `VideoPlayer` では、ポスターまたは再生フレームを受け取り、クリアされたテクスチャの代わりに映像を描画できる状態を示します。\n- 既定の自動ポスターでは、フレーム 0 の抽出に成功すると `load()` 中に `true` になります。ポスターを無効にした場合や抽出に失敗した場合は、再生フレームをアップロードするまで `false` のままです。Web の読み込みでは、代わりに先読みした最初のフレームをアップロードします。\n- `VideoPlayer` は `play()`、`stop()`、シーク、一時停止を通じてこのフラグを維持します。読み込み済みのプレイヤーを閉じると解除します。同じアプリケーションフレーム内で既にテクスチャをアップロードしている場合、ポスターのアップロードは次の `update()` まで遅れることがあります。\n- `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)` のように、動画と代わりの静止画を切り替えるために使います。静止画は `VideoPlayer::extractKeyFrame` で取得できます。\n- `isLoaded()` は初期化済みかを、`isFrameNew()` はフレームの更新を示すため、この準備状態の確認には代用できません。\n- `tcx::hap::Player` は動作が異なります。`stop()` はこのフラグを解除せずにテクスチャをクリアするため、描画しても映像が出ない状態で `true` を返すことがあります。\n```cpp\ntcx::hap::Player hap; // tcApp member\nvoid tcApp::draw() {\n    if (hap.isReady() && hap.getTexture().isAllocated()) {\n        hap.draw(0, 0);\n    }\n}\n```",
+                    "details_ko": "- `VideoPlayer`에서는 포스터 또는 재생 프레임을 받아 지워진 텍스처 대신 영상을 그릴 수 있는 상태를 나타냅니다.\n- 기본 자동 포스터에서는 프레임 0 추출에 성공하면 `load()` 중에 `true`가 됩니다. 포스터를 비활성화하거나 추출에 실패하면 재생 프레임을 업로드할 때까지 `false`를 유지합니다. Web 로드는 대신 미리 로드한 첫 프레임을 업로드합니다.\n- `VideoPlayer`는 `play()`, `stop()`, 탐색 및 일시정지 동안 이 플래그를 유지합니다. 로드된 플레이어를 닫으면 해제합니다. 같은 애플리케이션 프레임에서 이미 텍스처를 업로드했다면 포스터 업로드가 다음 `update()`까지 지연될 수 있습니다.\n- `video.isReady() ? video.draw(0, 0) : still.draw(0, 0)`처럼 비디오와 대체 정지 이미지를 선택할 때 사용합니다. 정지 이미지는 `VideoPlayer::extractKeyFrame`으로 가져올 수 있습니다.\n- `isLoaded()`는 초기화 여부를, `isFrameNew()`는 프레임 갱신을 나타내므로 이 준비 상태 확인을 대신할 수 없습니다.\n- `tcx::hap::Player`는 동작이 다릅니다. `stop()`이 이 플래그를 해제하지 않고 텍스처를 지우므로 그려도 영상이 나오지 않는 상태에서 `true`를 반환할 수 있습니다.\n```cpp\ntcx::hap::Player hap; // tcApp member\nvoid tcApp::draw() {\n    if (hap.isReady() && hap.getTexture().isAllocated()) {\n        hap.draw(0, 0);\n    }\n}\n```",
                     "keywords": [
                         "ready",
                         "first frame",
@@ -73957,9 +75456,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Starts or resumes video playback.",
-                    "details": "- Does nothing when unloaded; otherwise starts the backend, sets playback active, clears pause and completion flags, and reapplies a stored speed other than `1`.\n- `VideoPlayer` uses automatic frame extraction when enabled to supply a picture if none has arrived or the displayed position differs from the requested position by more than `0.05` seconds; this can decode synchronously.\n- HapPlayer always restarts from the beginning; use `setPaused(false)` to resume it from its current position.\n- Allows another playback attempt after a runtime error, but retains the recorded error message until a successful load or `close()`.\n- See `VideoPlayerBase::update` for thread and update requirements.",
-                    "details_ja": "- 未読み込みの場合は何もしません。それ以外の場合はバックエンドの再生を開始し、再生中に設定して一時停止と完了のフラグを解除し、保存された速度が `1` 以外なら再適用します。\n- `VideoPlayer` は自動フレーム抽出が有効な場合、映像が未到着か、表示中の位置と要求された位置が `0.05` 秒を超えて異なるときに映像を補います。この処理は同期的にデコードすることがあります。\n- HapPlayer は必ず先頭から再生し直します。現在位置から再開するには `setPaused(false)` を使ってください。\n- 再生中のエラー後にも再生を試せますが、記録されたエラーメッセージは読み込みの成功または `close()` まで保持します。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
-                    "details_ko": "- 로드되지 않았으면 아무 동작도 하지 않습니다. 그 외에는 백엔드 재생을 시작하고 재생을 활성화하며 일시정지 및 완료 플래그를 해제하고, 저장된 속도가 `1`이 아니면 다시 적용합니다.\n- `VideoPlayer`는 자동 프레임 추출이 활성화된 경우, 영상이 아직 없거나 표시된 위치와 요청한 위치가 `0.05`초를 초과하여 다르면 영상을 보충합니다. 이 처리는 동기적으로 디코딩할 수 있습니다.\n- HapPlayer는 항상 처음부터 다시 재생합니다. 현재 위치에서 재개하려면 `setPaused(false)`를 사용하세요.\n- 재생 오류 이후 다시 재생을 시도할 수 있지만 기록된 오류 메시지는 로드 성공 또는 `close()`까지 유지합니다.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
+                    "details": "- Does nothing when unloaded; otherwise starts the backend, sets playback active, clears pause and completion flags, and reapplies a stored speed other than `1`.\n- `VideoPlayer` uses automatic frame extraction when enabled to supply a picture if none has arrived or the displayed position differs from the requested position by more than `0.05` seconds; this can decode synchronously.\n- `tcx::hap::Player` always restarts from the beginning; use `setPaused(false)` to resume it from its current position.\n```cpp\ntcx::hap::Player hap; // tcApp member\nvoid tcApp::keyPressed(int key) {\n    if (key == ' ') {\n        hap.setPaused(false); // resumes; play() would restart\n    }\n}\n```\n- Allows another playback attempt after a runtime error, but retains the recorded error message until a successful load or `close()`.\n- See `VideoPlayerBase::update` for thread and update requirements.",
+                    "details_ja": "- 未読み込みの場合は何もしません。それ以外の場合はバックエンドの再生を開始し、再生中に設定して一時停止と完了のフラグを解除し、保存された速度が `1` 以外なら再適用します。\n- `VideoPlayer` は自動フレーム抽出が有効な場合、映像が未到着か、表示中の位置と要求された位置が `0.05` 秒を超えて異なるときに映像を補います。この処理は同期的にデコードすることがあります。\n- `tcx::hap::Player` は必ず先頭から再生し直します。現在位置から再開するには `setPaused(false)` を使ってください。\n```cpp\ntcx::hap::Player hap; // tcApp member\nvoid tcApp::keyPressed(int key) {\n    if (key == ' ') {\n        hap.setPaused(false); // resumes; play() would restart\n    }\n}\n```\n- 再生中のエラー後にも再生を試せますが、記録されたエラーメッセージは読み込みの成功または `close()` まで保持します。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
+                    "details_ko": "- 로드되지 않았으면 아무 동작도 하지 않습니다. 그 외에는 백엔드 재생을 시작하고 재생을 활성화하며 일시정지 및 완료 플래그를 해제하고, 저장된 속도가 `1`이 아니면 다시 적용합니다.\n- `VideoPlayer`는 자동 프레임 추출이 활성화된 경우, 영상이 아직 없거나 표시된 위치와 요청한 위치가 `0.05`초를 초과하여 다르면 영상을 보충합니다. 이 처리는 동기적으로 디코딩할 수 있습니다.\n- `tcx::hap::Player`는 항상 처음부터 다시 재생합니다. 현재 위치에서 재개하려면 `setPaused(false)`를 사용하세요.\n```cpp\ntcx::hap::Player hap; // tcApp member\nvoid tcApp::keyPressed(int key) {\n    if (key == ' ') {\n        hap.setPaused(false); // resumes; play() would restart\n    }\n}\n```\n- 재생 오류 이후 다시 재생을 시도할 수 있지만 기록된 오류 메시지는 로드 성공 또는 `close()`까지 유지합니다.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
                     "snippet": "VideoPlayer video;\nvoid tcApp::setup() {\n    if (video.load(\"movie.mp4\")) video.play();\n}\n",
                     "keywords": [
                         "start",
@@ -74016,9 +75515,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Seeks to a playback time.",
-                    "details": "- Accepts seconds and calls `setPosition(seconds / getDuration())`; the base position setter clamps the result to `0` through `1`.\n- Does nothing when the duration is not positive or the player is unloaded, and does not change the playback, pause, or completion flags.\n- Seeking can be asynchronous, so `getCurrentTime()` and the displayed picture may not immediately reflect the target.\n- See `VideoPlayerBase::update` for thread and update requirements.",
-                    "details_ja": "- 秒数を受け取り、`setPosition(seconds / getDuration())` を呼び出します。基底クラスの位置設定は結果を `0` から `1` に制限します。\n- 長さが正でない場合や未読み込みの場合は何もしません。再生中、一時停止、完了のフラグは変更しません。\n- シークは非同期の場合があるため、`getCurrentTime()` と表示中の映像に移動先がすぐ反映されるとは限りません。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
-                    "details_ko": "- 초 단위 값을 받아 `setPosition(seconds / getDuration())`을 호출합니다. 기반 클래스의 위치 설정은 결과를 `0`부터 `1`까지로 제한합니다.\n- 길이가 양수가 아니거나 로드되지 않았으면 아무 동작도 하지 않습니다. 재생, 일시정지 및 완료 플래그는 변경하지 않습니다.\n- 탐색은 비동기로 처리될 수 있으므로 `getCurrentTime()`과 표시된 영상에 목표 위치가 즉시 반영되지 않을 수 있습니다.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
+                    "details": "- Accepts seconds and calls `setPos(seconds / getDuration())`; the base position setter clamps the result to `0` through `1`.\n- Does nothing when the duration is not positive or the player is unloaded, and does not change the playback, pause, or completion flags.\n- Seeking can be asynchronous, so `getCurrentTime()` and the displayed picture may not immediately reflect the target.\n- See `VideoPlayerBase::update` for thread and update requirements.",
+                    "details_ja": "- 秒数を受け取り、`setPos(seconds / getDuration())` を呼び出します。基底クラスの位置設定は結果を `0` から `1` に制限します。\n- 長さが正でない場合や未読み込みの場合は何もしません。再生中、一時停止、完了のフラグは変更しません。\n- シークは非同期の場合があるため、`getCurrentTime()` と表示中の映像に移動先がすぐ反映されるとは限りません。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
+                    "details_ko": "- 초 단위 값을 받아 `setPos(seconds / getDuration())`을 호출합니다. 기반 클래스의 위치 설정은 결과를 `0`부터 `1`까지로 제한합니다.\n- 길이가 양수가 아니거나 로드되지 않았으면 아무 동작도 하지 않습니다. 재생, 일시정지 및 완료 플래그는 변경하지 않습니다.\n- 탐색은 비동기로 처리될 수 있으므로 `getCurrentTime()`과 표시된 영상에 목표 위치가 즉시 반영되지 않을 수 있습니다.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
                     "keywords": [
                         "seek",
                         "jump",
@@ -74059,9 +75558,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Seek to a frame index.",
-                    "details": "- Pass a zero-based integer index to the backend; the base class does not clamp it, and native `VideoPlayer` seeking derives the target time from the frame rate.\n- `HapPlayer` clamps the index to the available frames and decodes and uploads the frame synchronously.\n- Do nothing when frame APIs are unavailable; see `VideoPlayerBase::getFrameRate` for the shared availability and warning rules.",
-                    "details_ja": "- 0 始まりの整数のフレーム番号をバックエンドへ渡します。基底クラスでは範囲を制限せず、ネイティブの `VideoPlayer` はフレームレートから移動先の時間を求めます。\n- `HapPlayer` は番号を利用可能なフレームの範囲に制限し、同期的にデコードしてテクスチャへ転送します。\n- フレーム API を利用できない場合は何もしません。共通の利用条件と警告ルールは `VideoPlayerBase::getFrameRate` を参照してください。",
-                    "details_ko": "- 0부터 시작하는 정수 프레임 인덱스를 백엔드에 전달합니다. 기반 클래스는 범위를 제한하지 않으며, 네이티브 `VideoPlayer`는 프레임 레이트로 이동할 시간을 계산합니다.\n- `HapPlayer`는 인덱스를 사용 가능한 프레임 범위로 제한하고 동기적으로 디코드하여 텍스처에 업로드합니다.\n- 프레임 API를 사용할 수 없으면 아무 작업도 하지 않습니다. 공통 사용 조건과 경고 규칙은 `VideoPlayerBase::getFrameRate`를 참조합니다.",
+                    "details": "- Pass a zero-based integer index to the backend; the base class does not clamp it, and native `VideoPlayer` seeking derives the target time from the frame rate.\n- `tcx::hap::Player` clamps the index to the available frames and decodes and uploads the frame synchronously.\n- Do nothing when frame APIs are unavailable; see `VideoPlayerBase::getFrameRate` for the shared availability and warning rules.",
+                    "details_ja": "- 0 始まりの整数のフレーム番号をバックエンドへ渡します。基底クラスでは範囲を制限せず、ネイティブの `VideoPlayer` はフレームレートから移動先の時間を求めます。\n- `tcx::hap::Player` は番号を利用可能なフレームの範囲に制限し、同期的にデコードしてテクスチャへ転送します。\n- フレーム API を利用できない場合は何もしません。共通の利用条件と警告ルールは `VideoPlayerBase::getFrameRate` を参照してください。",
+                    "details_ko": "- 0부터 시작하는 정수 프레임 인덱스를 백엔드에 전달합니다. 기반 클래스는 범위를 제한하지 않으며, 네이티브 `VideoPlayer`는 프레임 레이트로 이동할 시간을 계산합니다.\n- `tcx::hap::Player`는 인덱스를 사용 가능한 프레임 범위로 제한하고 동기적으로 디코드하여 텍스처에 업로드합니다.\n- 프레임 API를 사용할 수 없으면 아무 작업도 하지 않습니다. 공통 사용 조건과 경고 규칙은 `VideoPlayerBase::getFrameRate`를 참조합니다.",
                     "snippet": "// tcApp.h: VideoPlayer video_;\nvoid tcApp::setup() {\n    if (video_.load(\"movie.mp4\")) video_.setFrame(30);\n}\n",
                     "keywords": [
                         "seek",
@@ -74134,9 +75633,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the requested stereo pan.",
-                    "details": "- Clamps the value to `-1` for left through `1` for right, with `0` for center; the default is `0`.\n- Stores the setting before loading and retains it across closing and reloading; when loaded, passes it to the player implementation.\n- `VideoPlayer` does not apply pan on any platform and logs a warning when a nonzero value is applied; `getPan()` still returns the stored value. HapPlayer applies it to its audio player when audio is available.",
-                    "details_ja": "- 値を左の `-1` から右の `1` に制限し、`0` は中央を表します。既定値は `0` です。\n- 読み込み前にも設定を保存でき、クローズと再読み込みを通じて保持します。読み込み済みならプレイヤーの実装に渡します。\n- `VideoPlayer` はどのプラットフォームでもパンを適用せず、ゼロ以外の値を適用すると警告を出します。`getPan()` は保存された値を返します。HapPlayer は音声がある場合に音声プレイヤーへ適用します。",
-                    "details_ko": "- 값을 왼쪽의 `-1`부터 오른쪽의 `1`까지로 제한하며 `0`은 중앙을 나타냅니다. 기본값은 `0`입니다.\n- 로드 전에도 설정을 저장할 수 있고 닫기 및 다시 로드하기에서도 유지합니다. 로드된 상태라면 플레이어 구현에 전달합니다.\n- `VideoPlayer`는 모든 플랫폼에서 팬을 적용하지 않으며 0이 아닌 값을 적용하면 경고를 출력합니다. `getPan()`은 저장된 값을 반환합니다. HapPlayer는 오디오가 있으면 오디오 플레이어에 적용합니다.",
+                    "details": "- Clamps the value to `-1` for left through `1` for right, with `0` for center; the default is `0`.\n- Stores the setting before loading and retains it across closing and reloading; when loaded, passes it to the player implementation.\n- `VideoPlayer` does not apply pan on any platform and logs a warning when a nonzero value is applied; `getPan()` still returns the stored value. `tcx::hap::Player` applies it to its audio player when audio is available.",
+                    "details_ja": "- 値を左の `-1` から右の `1` に制限し、`0` は中央を表します。既定値は `0` です。\n- 読み込み前にも設定を保存でき、クローズと再読み込みを通じて保持します。読み込み済みならプレイヤーの実装に渡します。\n- `VideoPlayer` はどのプラットフォームでもパンを適用せず、ゼロ以外の値を適用すると警告を出します。`getPan()` は保存された値を返します。`tcx::hap::Player` は音声がある場合に音声プレイヤーへ適用します。",
+                    "details_ko": "- 값을 왼쪽의 `-1`부터 오른쪽의 `1`까지로 제한하며 `0`은 중앙을 나타냅니다. 기본값은 `0`입니다.\n- 로드 전에도 설정을 저장할 수 있고 닫기 및 다시 로드하기에서도 유지합니다. 로드된 상태라면 플레이어 구현에 전달합니다.\n- `VideoPlayer`는 모든 플랫폼에서 팬을 적용하지 않으며 0이 아닌 값을 적용하면 경고를 출력합니다. `getPan()`은 저장된 값을 반환합니다. `tcx::hap::Player`는 오디오가 있으면 오디오 플레이어에 적용합니다.",
                     "keywords": [
                         "stereo",
                         "balance",
@@ -74163,7 +75662,7 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "setPosition",
+                    "name": "setPos",
                     "signatures": [
                         {
                             "ret": "void",
@@ -74174,7 +75673,31 @@ const TrussCAPI = {
                     "details": "- Specify `pct` as a fraction of the duration: `0` is the beginning and `1` is the end; finite values outside this range are clamped.\n- Do nothing when unloaded; otherwise, pass the position to the backend without changing the base class playback flags.\n- Seeking can be asynchronous, so the reported position and displayed frame may update later; use `setCurrentTime()` to specify seconds.",
                     "details_ja": "- `pct` は動画の長さに対する割合で指定します。`0` が先頭、`1` が末尾で、範囲外の有限値はこの範囲に制限します。\n- 未ロード時は何もしません。ロード済みの場合は、基底クラスの再生状態フラグを変更せずに位置をバックエンドへ渡します。\n- シークは非同期の場合があるため、取得する位置や表示フレームの更新が遅れることがあります。秒単位で指定する場合は `setCurrentTime()` を使います。",
                     "details_ko": "- `pct`는 비디오 길이에 대한 비율로 지정합니다. `0`은 시작, `1`은 끝이며, 범위를 벗어난 유한값은 이 범위로 제한합니다.\n- 로드되지 않았으면 아무 작업도 하지 않습니다. 로드된 경우 기반 클래스의 재생 상태 플래그를 변경하지 않고 위치를 백엔드에 전달합니다.\n- 탐색은 비동기일 수 있으므로 조회되는 위치와 표시 프레임의 갱신이 늦어질 수 있습니다. 초 단위로 지정하려면 `setCurrentTime()`을 사용합니다.",
-                    "snippet": "// tcApp.h: VideoPlayer video_;\nvoid tcApp::setup() {\n    if (video_.load(\"movie.mp4\")) video_.setPosition(0.5f);\n}\n"
+                    "snippet": "// tcApp.h: VideoPlayer video_;\nvoid tcApp::setup() {\n    if (video_.load(\"movie.mp4\")) video_.setPos(0.5f);\n}\n"
+                },
+                {
+                    "name": "setPosition",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float fraction",
+                            "deprecated": {
+                                "reason": "Use setPos() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Deprecated: use VideoPlayerBase::setPos instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use setPos() instead. Will be removed in v1.0.0",
+                        "replacement": "setPos"
+                    },
+                    "details": "- Renamed to `setPos()`; it behaves the same. Call `setPos()` instead.",
+                    "details_ja": "- `setPos()` に名前が変わりました。動作は同じです。代わりに `setPos()` を呼んでください。",
+                    "details_ko": "- `setPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `setPos()`를 호출하세요.",
+                    "snippet": "VideoPlayer video; // tcApp member\nvoid tcApp::setup() {\n    if (video.load(\"movie.mp4\")) {\n        video.setPos(0.5f);\n    }\n}\n",
+                    "related": [
+                        "VideoPlayerBase::setPos"
+                    ]
                 },
                 {
                     "name": "setResyncThreshold",
@@ -74184,10 +75707,10 @@ const TrussCAPI = {
                             "params": "float seconds"
                         }
                     ],
-                    "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. HapPlayer uses it for hard audio resynchronization.",
-                    "details": "- Linux `VideoPlayer` starts trying to catch up after this many seconds of lag (default `0.5`); this is not a maximum lag. Keyframe spacing and decoding speed determine the lag. `0` or less disables automatic catch-up jumps and HapPlayer hard resynchronization.\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\nWhen decoding cannot keep up, lag is bounded by the keyframe interval and by how far decoding falls behind; under heavy load it can reach a few times the interval. Encoding with shorter keyframe intervals keeps lag smaller:\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\nForward catch-up jumps use the container's seek index. A file without one (for example some Matroska files) is only decoded forward, without jumps. Remux it to MP4 without re-encoding:\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\nWhen recording with `VideoWriter`, set `VideoRecordSettings::keyframeInterval` in `tcApp::setup()` before passing the settings to `open()` (in frames; `30` is one second at 30 fps):\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux playback shows the newest available picture for the playback time, skipping older pictures. It follows playing audio, or elapsed time when audio is not playing.\n- HapPlayer uses this value for hard audio resynchronization; gradual correction remains enabled even when hard resynchronization is disabled.\n- Other `VideoPlayer` platforms leave synchronization to their native player. No equivalent threshold API exists on those backends.",
-                    "details_ja": "- Linux の `VideoPlayer` は遅れがこの秒数（既定値 `0.5`）を超えると補正を試みます。遅れの上限ではなく、実際の遅れはキーフレーム間隔とデコード速度で決まります。`0` 以下では自動ジャンプと HapPlayer の強制同期補正を無効にします。\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\nデコードが再生に追いつかない場合、遅れの上限はキーフレーム間隔とデコードがどれだけ遅れるかで決まります。高負荷時には間隔の数倍に達することがあります。キーフレーム間隔を短くしてエンコードすると、遅れを小さくできます。\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\n先へのジャンプはコンテナのシーク用インデックスを使います。インデックスのないファイル（一部の Matroska など）ではジャンプせず、先へデコードするだけになります。再エンコードせずに MP4 へ入れ替えてください。\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\n`VideoWriter` で録画する場合は、`tcApp::setup()` で `open()` に設定を渡す前に `VideoRecordSettings::keyframeInterval` を指定します。単位はフレームで、30 fps の場合、`30` は1秒です。\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux では、再生時刻に合う最新の準備済み映像を表示し、古い映像を飛ばします。音声の再生中は音声時刻に、それ以外は経過時間に従います。\n- HapPlayer では音声への強制同期補正に使います。強制補正を無効にしても、徐々に行う補正は有効です。\n- その他の `VideoPlayer` プラットフォームではネイティブプレイヤーに同期を任せます。対応する閾値 API はありません。",
-                    "details_ko": "- Linux의 `VideoPlayer`는 지연이 이 초 수(기본값 `0.5`)를 초과하면 보정을 시도합니다. 지연의 상한이 아니며 실제 지연은 키프레임 간격과 디코딩 속도에 따라 달라집니다. `0` 이하는 자동 점프와 HapPlayer의 강제 동기화 보정을 비활성화합니다.\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\n디코딩이 재생을 따라가지 못하면 지연의 상한은 키프레임 간격과 디코딩이 뒤처진 정도에 따라 결정됩니다. 부하가 높으면 간격의 몇 배에 이를 수 있습니다. 키프레임 간격을 짧게 인코딩하면 지연을 줄일 수 있습니다.\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\n앞으로의 점프는 컨테이너의 탐색 인덱스를 사용합니다. 인덱스가 없는 파일(일부 Matroska 등)에서는 점프하지 않고 앞으로 디코딩만 합니다. 재인코딩 없이 MP4로 바꿉니다.\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\n`VideoWriter`로 녹화할 때는 `tcApp::setup()`에서 `open()`에 설정을 전달하기 전에 `VideoRecordSettings::keyframeInterval`을 지정합니다. 단위는 프레임이며 30 fps에서 `30`은 1초입니다.\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux에서는 재생 시각에 맞는 최신 준비된 영상을 표시하고 오래된 영상은 건너뜁니다. 오디오가 재생 중이면 오디오 시각을 따르고 그 외에는 경과 시간을 따릅니다.\n- HapPlayer에서는 오디오 강제 동기화 보정에 사용합니다. 강제 보정을 비활성화해도 점진적인 보정은 유지합니다.\n- 다른 `VideoPlayer` 플랫폼은 네이티브 플레이어에 동기화를 맡깁니다. 해당 임계값 API는 없습니다.",
+                    "desc": "Sets the Linux playback lag threshold for trying to catch up (default 0.5 seconds), not a maximum lag; keyframe spacing and decoding speed determine the lag. `tcx::hap::Player` uses it for hard audio resynchronization.",
+                    "details": "- Linux `VideoPlayer` starts trying to catch up after this many seconds of lag (default `0.5`); this is not a maximum lag. Keyframe spacing and decoding speed determine the lag. `0` or less disables automatic catch-up jumps and `tcx::hap::Player` hard resynchronization.\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\nWhen decoding cannot keep up, lag is bounded by the keyframe interval and by how far decoding falls behind; under heavy load it can reach a few times the interval. Encoding with shorter keyframe intervals keeps lag smaller:\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\nForward catch-up jumps use the container's seek index. A file without one (for example some Matroska files) is only decoded forward, without jumps. Remux it to MP4 without re-encoding:\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\nWhen recording with `VideoWriter`, set `VideoRecordSettings::keyframeInterval` in `tcApp::setup()` before passing the settings to `open()` (in frames; `30` is one second at 30 fps):\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux playback shows the newest available picture for the playback time, skipping older pictures. It follows playing audio, or elapsed time when audio is not playing.\n- `tcx::hap::Player` uses this value for hard audio resynchronization; gradual correction remains enabled even when hard resynchronization is disabled.\n- Other `VideoPlayer` platforms leave synchronization to their native player. No equivalent threshold API exists on those backends.",
+                    "details_ja": "- Linux の `VideoPlayer` は遅れがこの秒数（既定値 `0.5`）を超えると補正を試みます。遅れの上限ではなく、実際の遅れはキーフレーム間隔とデコード速度で決まります。`0` 以下では自動ジャンプと `tcx::hap::Player` の強制同期補正を無効にします。\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\nデコードが再生に追いつかない場合、遅れの上限はキーフレーム間隔とデコードがどれだけ遅れるかで決まります。高負荷時には間隔の数倍に達することがあります。キーフレーム間隔を短くしてエンコードすると、遅れを小さくできます。\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\n先へのジャンプはコンテナのシーク用インデックスを使います。インデックスのないファイル（一部の Matroska など）ではジャンプせず、先へデコードするだけになります。再エンコードせずに MP4 へ入れ替えてください。\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\n`VideoWriter` で録画する場合は、`tcApp::setup()` で `open()` に設定を渡す前に `VideoRecordSettings::keyframeInterval` を指定します。単位はフレームで、30 fps の場合、`30` は1秒です。\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux では、再生時刻に合う最新の準備済み映像を表示し、古い映像を飛ばします。音声の再生中は音声時刻に、それ以外は経過時間に従います。\n- `tcx::hap::Player` では音声への強制同期補正に使います。強制補正を無効にしても、徐々に行う補正は有効です。\n- その他の `VideoPlayer` プラットフォームではネイティブプレイヤーに同期を任せます。対応する閾値 API はありません。",
+                    "details_ko": "- Linux의 `VideoPlayer`는 지연이 이 초 수(기본값 `0.5`)를 초과하면 보정을 시도합니다. 지연의 상한이 아니며 실제 지연은 키프레임 간격과 디코딩 속도에 따라 달라집니다. `0` 이하는 자동 점프와 `tcx::hap::Player`의 강제 동기화 보정을 비활성화합니다.\n\n```cpp\nvoid tcApp::setup() {\n    player.setResyncThreshold(0.5f);\n}\n```\n\n디코딩이 재생을 따라가지 못하면 지연의 상한은 키프레임 간격과 디코딩이 뒤처진 정도에 따라 결정됩니다. 부하가 높으면 간격의 몇 배에 이를 수 있습니다. 키프레임 간격을 짧게 인코딩하면 지연을 줄일 수 있습니다.\n\n```sh\nffmpeg -i in.mp4 -c:v libx264 -g 30 out.mp4\n```\n\n앞으로의 점프는 컨테이너의 탐색 인덱스를 사용합니다. 인덱스가 없는 파일(일부 Matroska 등)에서는 점프하지 않고 앞으로 디코딩만 합니다. 재인코딩 없이 MP4로 바꿉니다.\n\n```sh\nffmpeg -i in.mkv -c copy out.mp4\n```\n\n`VideoWriter`로 녹화할 때는 `tcApp::setup()`에서 `open()`에 설정을 전달하기 전에 `VideoRecordSettings::keyframeInterval`을 지정합니다. 단위는 프레임이며 30 fps에서 `30`은 1초입니다.\n\n```cpp\nVideoRecordSettings settings;\nsettings.keyframeInterval = 30;\n```\n\n- Linux에서는 재생 시각에 맞는 최신 준비된 영상을 표시하고 오래된 영상은 건너뜁니다. 오디오가 재생 중이면 오디오 시각을 따르고 그 외에는 경과 시간을 따릅니다.\n- `tcx::hap::Player`에서는 오디오 강제 동기화 보정에 사용합니다. 강제 보정을 비활성화해도 점진적인 보정은 유지합니다.\n- 다른 `VideoPlayer` 플랫폼은 네이티브 플레이어에 동기화를 맡깁니다. 해당 임계값 API는 없습니다.",
                     "keywords": [
                         "sync",
                         "drift",
@@ -74207,9 +75730,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the requested playback speed.",
-                    "details": "- Accepts a playback multiplier, where `1` is normal speed and `2` is double speed; the default is `1`, negative values become `0`, and there is no upper clamp.\n- Stores the value before loading and applies it immediately when loaded; loading defers speed application until `play()`. Use `setPaused(true)` to pause explicitly, because this setter does not change the pause flag.\n- On macOS, applying speed sets the native player rate directly and can start playback even while the stored pause flag remains set. iOS retains the requested rate while paused and applies it immediately only when the native player is already running.\n- Linux changes the fallback video clock rate without changing audio speed; while audio is playing, the video follows the audio clock.\n- HapPlayer has a separate non-virtual `setSpeed()` that accepts negative values for reverse playback and pauses audio at nonpositive speeds; calling through `VideoPlayerBase` still clamps negative values to `0`.",
-                    "details_ja": "- 再生速度の倍率を受け取り、`1` は通常速度、`2` は 2 倍速です。既定値は `1` で、負の値は `0` に制限し、上限は設けません。\n- 読み込み前にも値を保存でき、読み込み済みなら直ちに適用します。読み込み時の速度適用は `play()` まで保留します。この設定は一時停止のフラグを変更しないため、明示的な一時停止には `setPaused(true)` を使ってください。\n- macOS では、速度の適用がネイティブプレイヤーの再生レートを直接設定するため、保存された一時停止フラグが設定されたままでも再生を開始することがあります。iOS は一時停止中に指定されたレートを保持し、ネイティブプレイヤーが既に再生中の場合だけ直ちに適用します。\n- Linux では音声速度を変更せず、音声がない場合に使う映像の時間進行の倍率を変更します。音声が再生されている間は映像が音声の時間に従います。\n- HapPlayer には逆再生用の負の値を受け付ける別の非仮想 `setSpeed()` があり、速度が `0` 以下なら音声を一時停止します。`VideoPlayerBase` 経由の呼び出しでは負の値を `0` に制限します。",
-                    "details_ko": "- 재생 속도 배율을 받으며 `1`은 정상 속도, `2`는 두 배 속도입니다. 기본값은 `1`이며 음수는 `0`으로 제한하고 상한은 두지 않습니다.\n- 로드 전에도 값을 저장할 수 있으며 로드된 상태라면 즉시 적용합니다. 로드 시 속도 적용은 `play()`까지 미룹니다. 이 설정은 일시정지 플래그를 변경하지 않으므로 명시적으로 일시정지하려면 `setPaused(true)`를 사용하세요.\n- macOS에서는 속도를 적용할 때 네이티브 플레이어의 재생 속도를 직접 설정하므로 저장된 일시정지 플래그가 설정된 상태에서도 재생을 시작할 수 있습니다. iOS는 일시정지 중에 요청된 속도를 유지하며 네이티브 플레이어가 이미 재생 중인 경우에만 즉시 적용합니다.\n- Linux에서는 오디오 속도를 변경하지 않고 오디오가 없을 때 사용하는 영상 시간의 진행 배율을 변경합니다. 오디오가 재생되는 동안 영상은 오디오 시간을 따릅니다.\n- HapPlayer에는 역재생을 위한 음수를 허용하는 별도의 비가상 `setSpeed()`가 있으며 속도가 `0` 이하면 오디오를 일시정지합니다. `VideoPlayerBase`를 통해 호출하면 음수를 `0`으로 제한합니다.",
+                    "details": "- Accepts a playback multiplier, where `1` is normal speed and `2` is double speed; the default is `1`, negative values become `0`, and there is no upper clamp.\n- Stores the value before loading and applies it immediately when loaded; loading defers speed application until `play()`. Use `setPaused(true)` to pause explicitly, because this setter does not change the pause flag.\n- On macOS, applying speed sets the native player rate directly and can start playback even while the stored pause flag remains set. iOS retains the requested rate while paused and applies it immediately only when the native player is already running.\n- Linux changes the fallback video clock rate without changing audio speed; while audio is playing, the video follows the audio clock.\n- `tcx::hap::Player` has a separate non-virtual `setSpeed()` that accepts negative values for reverse playback and pauses audio at nonpositive speeds; calling through `VideoPlayerBase` still clamps negative values to `0`.",
+                    "details_ja": "- 再生速度の倍率を受け取り、`1` は通常速度、`2` は 2 倍速です。既定値は `1` で、負の値は `0` に制限し、上限は設けません。\n- 読み込み前にも値を保存でき、読み込み済みなら直ちに適用します。読み込み時の速度適用は `play()` まで保留します。この設定は一時停止のフラグを変更しないため、明示的な一時停止には `setPaused(true)` を使ってください。\n- macOS では、速度の適用がネイティブプレイヤーの再生レートを直接設定するため、保存された一時停止フラグが設定されたままでも再生を開始することがあります。iOS は一時停止中に指定されたレートを保持し、ネイティブプレイヤーが既に再生中の場合だけ直ちに適用します。\n- Linux では音声速度を変更せず、音声がない場合に使う映像の時間進行の倍率を変更します。音声が再生されている間は映像が音声の時間に従います。\n- `tcx::hap::Player` には逆再生用の負の値を受け付ける別の非仮想 `setSpeed()` があり、速度が `0` 以下なら音声を一時停止します。`VideoPlayerBase` 経由の呼び出しでは負の値を `0` に制限します。",
+                    "details_ko": "- 재생 속도 배율을 받으며 `1`은 정상 속도, `2`는 두 배 속도입니다. 기본값은 `1`이며 음수는 `0`으로 제한하고 상한은 두지 않습니다.\n- 로드 전에도 값을 저장할 수 있으며 로드된 상태라면 즉시 적용합니다. 로드 시 속도 적용은 `play()`까지 미룹니다. 이 설정은 일시정지 플래그를 변경하지 않으므로 명시적으로 일시정지하려면 `setPaused(true)`를 사용하세요.\n- macOS에서는 속도를 적용할 때 네이티브 플레이어의 재생 속도를 직접 설정하므로 저장된 일시정지 플래그가 설정된 상태에서도 재생을 시작할 수 있습니다. iOS는 일시정지 중에 요청된 속도를 유지하며 네이티브 플레이어가 이미 재생 중인 경우에만 즉시 적용합니다.\n- Linux에서는 오디오 속도를 변경하지 않고 오디오가 없을 때 사용하는 영상 시간의 진행 배율을 변경합니다. 오디오가 재생되는 동안 영상은 오디오 시간을 따릅니다.\n- `tcx::hap::Player`에는 역재생을 위한 음수를 허용하는 별도의 비가상 `setSpeed()`가 있으며 속도가 `0` 이하면 오디오를 일시정지합니다. `VideoPlayerBase`를 통해 호출하면 음수를 `0`으로 제한합니다.",
                     "keywords": [
                         "rate",
                         "tempo",
@@ -74306,9 +75829,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Stops playback and rewinds to the beginning.",
-                    "details": "- Does nothing when unloaded; otherwise stops the backend and clears playback, pause, and completion flags.\n- `VideoPlayer` attempts to display frame zero when automatic posters are enabled; if extraction is disabled or fails, the previous picture remains until the backend supplies another frame.\n- HapPlayer clears its texture; see `VideoPlayerBase::isReady` for the retained readiness flag.\n- See `VideoPlayerBase::update` for thread and update requirements.",
-                    "details_ja": "- 未読み込みの場合は何もしません。それ以外の場合はバックエンドを停止し、再生中、一時停止、完了のフラグを解除します。\n- `VideoPlayer` は自動ポスターが有効ならフレーム 0 の表示を試みます。抽出を無効にした場合や抽出に失敗した場合は、バックエンドが別のフレームを渡すまで前の映像を保持します。\n- HapPlayer はテクスチャをクリアします。維持される準備状態のフラグは `VideoPlayerBase::isReady` を参照してください。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
-                    "details_ko": "- 로드되지 않았으면 아무 동작도 하지 않습니다. 그 외에는 백엔드를 중지하고 재생, 일시정지 및 완료 플래그를 해제합니다.\n- `VideoPlayer`는 자동 포스터가 활성화되어 있으면 프레임 0 표시를 시도합니다. 추출을 비활성화하거나 추출에 실패하면 백엔드가 다른 프레임을 제공할 때까지 이전 영상을 유지합니다.\n- HapPlayer는 텍스처를 지웁니다. 유지되는 준비 상태 플래그는 `VideoPlayerBase::isReady`를 참조하세요.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
+                    "details": "- Does nothing when unloaded; otherwise stops the backend and clears playback, pause, and completion flags.\n- `VideoPlayer` attempts to display frame zero when automatic posters are enabled; if extraction is disabled or fails, the previous picture remains until the backend supplies another frame.\n- `tcx::hap::Player` clears its texture; see `VideoPlayerBase::isReady` for the retained readiness flag.\n- See `VideoPlayerBase::update` for thread and update requirements.",
+                    "details_ja": "- 未読み込みの場合は何もしません。それ以外の場合はバックエンドを停止し、再生中、一時停止、完了のフラグを解除します。\n- `VideoPlayer` は自動ポスターが有効ならフレーム 0 の表示を試みます。抽出を無効にした場合や抽出に失敗した場合は、バックエンドが別のフレームを渡すまで前の映像を保持します。\n- `tcx::hap::Player` はテクスチャをクリアします。維持される準備状態のフラグは `VideoPlayerBase::isReady` を参照してください。\n- スレッドと更新の要件は `VideoPlayerBase::update` を参照してください。",
+                    "details_ko": "- 로드되지 않았으면 아무 동작도 하지 않습니다. 그 외에는 백엔드를 중지하고 재생, 일시정지 및 완료 플래그를 해제합니다.\n- `VideoPlayer`는 자동 포스터가 활성화되어 있으면 프레임 0 표시를 시도합니다. 추출을 비활성화하거나 추출에 실패하면 백엔드가 다른 프레임을 제공할 때까지 이전 영상을 유지합니다.\n- `tcx::hap::Player`는 텍스처를 지웁니다. 유지되는 준비 상태 플래그는 `VideoPlayerBase::isReady`를 참조하세요.\n- 스레드 및 갱신 요구 사항은 `VideoPlayerBase::update`를 참조하세요.",
                     "keywords": [
                         "halt",
                         "end",
@@ -74342,9 +75865,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Updates video frames and playback state.",
-                    "details": "- This is a pure virtual interface; call the concrete player once per application frame, typically from `tcApp::update()`, before drawing. Unloaded players do nothing.\n- `VideoPlayer` clears its new-frame flag, processes available backend frames, uploads them to GPU textures, checks completion, and handles deferred poster uploads; each call does not necessarily produce a new frame.\n- Runtime playback errors are delivered through `onError` during this call; playback stops without rewinding, the last picture remains, and the playback, pause, new-frame, and completion flags are cleared.\n- Keep loading, playback control, updating, drawing, and closing on the main thread; these operations share player state and can create, update, or release GPU resources.\n- HapPlayer clears its new-frame flag only while actively playing, preserving frames produced by explicit frame seeking while stopped or paused.",
-                    "details_ja": "- 純粋仮想インターフェースです。通常は `tcApp::update()` から、描画前に具象プレイヤーをアプリケーションフレームごとに一度呼び出します。未読み込みの場合は何もしません。\n- `VideoPlayer` は新規フレームのフラグを解除し、利用可能なバックエンドのフレームを処理して GPU テクスチャへアップロードし、完了を確認して保留中のポスターをアップロードします。呼び出すたびに新しいフレームが得られるとは限りません。\n- 再生中のエラーはこの呼び出し中に `onError` で通知します。巻き戻さずに停止して最後の映像を保持し、再生中、一時停止、新規フレーム、完了のフラグを解除します。\n- 読み込み、再生制御、更新、描画、クローズはメインスレッドで行ってください。これらの処理はプレイヤーの状態を共有し、GPU リソースの作成、更新、解放を行うことがあります。\n- HapPlayer は実際に再生中の場合だけ新規フレームのフラグを解除し、停止中や一時停止中に明示的なフレーム移動で生成したフレームの通知を保持します。",
-                    "details_ko": "- 순수 가상 인터페이스입니다. 일반적으로 `tcApp::update()`에서 그리기 전에 구체적인 플레이어를 애플리케이션 프레임마다 한 번 호출합니다. 로드되지 않았으면 아무 동작도 하지 않습니다.\n- `VideoPlayer`는 새 프레임 플래그를 해제하고 사용 가능한 백엔드 프레임을 처리하여 GPU 텍스처에 업로드하며 완료를 확인하고 보류된 포스터를 업로드합니다. 호출할 때마다 새 프레임이 생성되는 것은 아닙니다.\n- 재생 오류는 이 호출 중에 `onError`로 전달합니다. 되감지 않고 재생을 중지하여 마지막 영상을 유지하며 재생, 일시정지, 새 프레임 및 완료 플래그를 해제합니다.\n- 로드, 재생 제어, 갱신, 그리기 및 닫기는 메인 스레드에서 수행하세요. 이러한 작업은 플레이어 상태를 공유하며 GPU 리소스를 생성, 갱신 또는 해제할 수 있습니다.\n- HapPlayer는 실제 재생 중일 때만 새 프레임 플래그를 해제하여 정지 또는 일시정지 중 명시적인 프레임 탐색으로 생성한 프레임의 알림을 유지합니다.",
+                    "details": "- This is a pure virtual interface; call the concrete player once per application frame, typically from `tcApp::update()`, before drawing. Unloaded players do nothing.\n- `VideoPlayer` clears its new-frame flag, processes available backend frames, uploads them to GPU textures, checks completion, and handles deferred poster uploads; each call does not necessarily produce a new frame.\n- Runtime playback errors are delivered through `onError` during this call; playback stops without rewinding, the last picture remains, and the playback, pause, new-frame, and completion flags are cleared.\n- Keep loading, playback control, updating, drawing, and closing on the main thread; these operations share player state and can create, update, or release GPU resources.\n- `tcx::hap::Player` clears its new-frame flag only while actively playing, preserving frames produced by explicit frame seeking while stopped or paused.",
+                    "details_ja": "- 純粋仮想インターフェースです。通常は `tcApp::update()` から、描画前に具象プレイヤーをアプリケーションフレームごとに一度呼び出します。未読み込みの場合は何もしません。\n- `VideoPlayer` は新規フレームのフラグを解除し、利用可能なバックエンドのフレームを処理して GPU テクスチャへアップロードし、完了を確認して保留中のポスターをアップロードします。呼び出すたびに新しいフレームが得られるとは限りません。\n- 再生中のエラーはこの呼び出し中に `onError` で通知します。巻き戻さずに停止して最後の映像を保持し、再生中、一時停止、新規フレーム、完了のフラグを解除します。\n- 読み込み、再生制御、更新、描画、クローズはメインスレッドで行ってください。これらの処理はプレイヤーの状態を共有し、GPU リソースの作成、更新、解放を行うことがあります。\n- `tcx::hap::Player` は実際に再生中の場合だけ新規フレームのフラグを解除し、停止中や一時停止中に明示的なフレーム移動で生成したフレームの通知を保持します。",
+                    "details_ko": "- 순수 가상 인터페이스입니다. 일반적으로 `tcApp::update()`에서 그리기 전에 구체적인 플레이어를 애플리케이션 프레임마다 한 번 호출합니다. 로드되지 않았으면 아무 동작도 하지 않습니다.\n- `VideoPlayer`는 새 프레임 플래그를 해제하고 사용 가능한 백엔드 프레임을 처리하여 GPU 텍스처에 업로드하며 완료를 확인하고 보류된 포스터를 업로드합니다. 호출할 때마다 새 프레임이 생성되는 것은 아닙니다.\n- 재생 오류는 이 호출 중에 `onError`로 전달합니다. 되감지 않고 재생을 중지하여 마지막 영상을 유지하며 재생, 일시정지, 새 프레임 및 완료 플래그를 해제합니다.\n- 로드, 재생 제어, 갱신, 그리기 및 닫기는 메인 스레드에서 수행하세요. 이러한 작업은 플레이어 상태를 공유하며 GPU 리소스를 생성, 갱신 또는 해제할 수 있습니다.\n- `tcx::hap::Player`는 실제 재생 중일 때만 새 프레임 플래그를 해제하여 정지 또는 일시정지 중 명시적인 프레임 탐색으로 생성한 프레임의 알림을 유지합니다.",
                     "snippet": "VideoPlayer video;\nvoid tcApp::setup() {\n    if (video.load(\"movie.mp4\")) video.play();\n}\nvoid tcApp::update() { video.update(); }\nvoid tcApp::draw() { video.draw(0, 0); }\n"
                 }
             ]
@@ -74892,6 +76415,17 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "ViewportScope",
+            "desc": "Scope guard returned by scopedViewport().",
+            "keywords": [],
+            "desc_ja": "scopedViewport() が返すスコープのガードです。",
+            "desc_ko": "scopedViewport()가 반환하는 범위 가드입니다.",
+            "details": "Restores the saved viewport and camera on destruction. It cannot be copied or moved.",
+            "details_ja": "破棄時に保存した viewport とカメラを復元します。コピーやムーブはできません。",
+            "details_ko": "소멸 시 저장한 viewport와 카메라를 복원합니다. 복사나 이동은 할 수 없습니다.",
+            "snippet": "void tcApp::draw() {\n    auto viewport = scopedViewport(Rect(0, 0, 100, 100));\n}\n"
+        },
+        {
             "name": "Window",
             "desc": "A window on the screen, with its own App, events and drawing state.",
             "keywords": [],
@@ -75015,6 +76549,24 @@ const TrussCAPI = {
                     "details_ko": "- 이 창의 App을 `shared_ptr<App>`으로 반환합니다. 창이 비어 있거나 닫힌 경우, 그리고 App이 끝나는 중일 때는 `nullptr`를 반환합니다.\n- `setApp` 뒤에도 전환되기 전까지는 이전 App을 반환합니다.\n- 반환된 포인터를 가지고 있어도 App이 계속 실행되는 것은 아닙니다. App이 끝나면 그 콜백, 오디오, 리스너는 멈춥니다. 다른 창에 넣을 수도 없습니다. 메인 스레드에서 호출하세요."
                 },
                 {
+                    "name": "getAppearance",
+                    "signatures": [
+                        {
+                            "ret": "Appearance",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this window's requested appearance, initially Auto.",
+                    "details": "- Returns the stored request, so Auto stays Auto even when the system is dark. Query it on the main thread.",
+                    "details_ja": "- 保存された指定値を返すため、システムがダークでも Auto は Auto のままです。メインスレッドで読みます。",
+                    "details_ko": "- 저장된 요청값을 반환하므로 시스템이 어두운 모드여도 Auto는 Auto로 유지됩니다. 메인 스레드에서 읽습니다.",
+                    "snippet": "void tcApp::setup() {\n    if (auto window = getWindow()) {\n        Appearance requested = window->getAppearance();\n        bool followsSystem = requested == Appearance::Auto;\n        logNotice() << \"Follows system: \" << followsSystem;\n    }\n}\n",
+                    "related": [
+                        "Window::setAppearance",
+                        "getSystemAppearance"
+                    ]
+                },
+                {
                     "name": "getFps",
                     "signatures": [
                         {
@@ -75051,7 +76603,7 @@ const TrussCAPI = {
                     "details_ko": "- 논리 크기는 framebuffer 픽셀 ÷ DPI의 소수 부분을 버립니다. 예: 1286×967, 200%는 643×483입니다.\n- 메인과 보조 윈도우 모두 `pixelPerfect`와 관계없이 논리 포인트 단위의 높이를 정수로 반환합니다. 네이티브 윈도우를 닫은 뒤에는 `0`을 반환합니다.\n- 이 핸들 getter와 달리 `getWindowWidth()`/`getWindowHeight()` 및 App 크기와 resize 인자는 `pixelPerfect`를 따릅니다.\n- 크기 단위는 `Window::setSize`, 메인 스레드 사용 규칙은 `Window::setApp`을 참조하세요."
                 },
                 {
-                    "name": "getPosition",
+                    "name": "getPos",
                     "signatures": [
                         {
                             "ret": "IVec2",
@@ -75059,9 +76611,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reads this window’s position in OS screen coordinates; use it on desktop when you need the decorated frame location. Returns (-1, -1) when unavailable.",
-                    "details": "- Web, iOS and Android always return `(-1, -1)`, and so does a closed or not-yet-open Window. After checking `Platform::isDesktop()` and `isOpen()`, `(-1, -1)` comes back only on Linux without X11 or when the OS call fails, and then a warning is logged:\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = window->getPosition();\n    }\n}\n```\n- No public API tells a failed query apart from a real position at `(-1, -1)`, so don't use that value alone as a success check.",
-                    "details_ja": "- Web・iOS・Android は常に `(-1, -1)` を返し、閉じた、またはまだ開いていない Window も同じです。`Platform::isDesktop()` と `isOpen()` を確かめれば、`(-1, -1)` が返るのは X11 のない Linux と、OS の呼び出しが失敗したときだけです。そのときは警告が出ます：\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = window->getPosition();\n    }\n}\n```\n- 取得の失敗と実際の位置 `(-1, -1)` を区別する公開 API はないため、この値だけで成功を判定しないでください。",
-                    "details_ko": "- Web, iOS, Android는 항상 `(-1, -1)`을 반환하며, 닫혔거나 아직 열리지 않은 Window도 마찬가지입니다. `Platform::isDesktop()`과 `isOpen()`을 확인하면 `(-1, -1)`이 반환되는 경우는 X11이 없는 Linux와 OS 호출이 실패한 경우뿐입니다. 이때는 경고가 출력됩니다:\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = window->getPosition();\n    }\n}\n```\n- 조회 실패와 실제 위치 `(-1, -1)`을 구별하는 공개 API가 없으므로 이 값만으로 성공 여부를 판단하지 마세요.",
+                    "details": "- Web, iOS and Android always return `(-1, -1)`, and so does a closed or not-yet-open Window. After checking `Platform::isDesktop()` and `isOpen()`, `(-1, -1)` comes back only on Linux without X11 or when the OS call fails, and then a warning is logged:\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = window->getPos();\n    }\n}\n```\n- No public API tells a failed query apart from a real position at `(-1, -1)`, so don't use that value alone as a success check.",
+                    "details_ja": "- Web・iOS・Android は常に `(-1, -1)` を返し、閉じた、またはまだ開いていない Window も同じです。`Platform::isDesktop()` と `isOpen()` を確かめれば、`(-1, -1)` が返るのは X11 のない Linux と、OS の呼び出しが失敗したときだけです。そのときは警告が出ます：\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = window->getPos();\n    }\n}\n```\n- 取得の失敗と実際の位置 `(-1, -1)` を区別する公開 API はないため、この値だけで成功を判定しないでください。",
+                    "details_ko": "- Web, iOS, Android는 항상 `(-1, -1)`을 반환하며, 닫혔거나 아직 열리지 않은 Window도 마찬가지입니다. `Platform::isDesktop()`과 `isOpen()`을 확인하면 `(-1, -1)`이 반환되는 경우는 X11이 없는 Linux와 OS 호출이 실패한 경우뿐입니다. 이때는 경고가 출력됩니다:\n```cpp\nvoid tcApp::setup() {\n    Window* window = getWindow();\n    if (Platform::isDesktop() && window && window->isOpen()) {\n        IVec2 position = window->getPos();\n    }\n}\n```\n- 조회 실패와 실제 위치 `(-1, -1)`을 구별하는 공개 API가 없으므로 이 값만으로 성공 여부를 판단하지 마세요.",
                     "keywords": [
                         "position",
                         "screen",
@@ -75070,7 +76622,36 @@ const TrussCAPI = {
                         "location"
                     ],
                     "related": [
-                        "Window::setPosition"
+                        "Window::setPos"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
+                    ]
+                },
+                {
+                    "name": "getPosition",
+                    "signatures": [
+                        {
+                            "ret": "IVec2",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use getPos() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Deprecated: use Window::getPos instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use getPos() instead. Will be removed in v1.0.0",
+                        "replacement": "getPos"
+                    },
+                    "details": "- Renamed to `getPos()`; it behaves the same. Call `getPos()` instead.",
+                    "details_ja": "- `getPos()` に名前が変わりました。動作は同じです。代わりに `getPos()` を呼んでください。",
+                    "details_ko": "- `getPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `getPos()`를 호출하세요.",
+                    "snippet": "void tcApp::setup() {\n    Window* window = getWindow();\n    if (window) {\n        IVec2 position = window->getPos();\n    }\n}\n",
+                    "related": [
+                        "Window::getPos"
                     ],
                     "platforms": [
                         "macos",
@@ -75285,6 +76866,29 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "setAppearance",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Appearance appearance"
+                        }
+                    ],
+                    "desc": "Sets this window's requested native chrome appearance, initially Auto.",
+                    "details": "- Windows and X11 title bars now follow the OS dark mode by default, even without a call. To keep the old light look, request Light in setup():\n\n```cpp\nvoid tcApp::setup() {\n    if (auto window = getWindow()) {\n        window->setAppearance(Appearance::Light);\n    }\n}\n```\n\n- Applies to main and secondary windows, including a request stored before native creation. Auto follows the system. macOS sets NSWindow.appearance; Windows sets immersive dark title bars; X11 sets _GTK_THEME_VARIANT and updates Auto on system changes.\n- On X11 the title bar follows only if the window manager honors _GTK_THEME_VARIANT. GNOME (mutter) ignores it and follows the desktop color scheme, so Auto still matches the system there, but a forced Light or Dark does not change the title bar.\n- Wayland, Web, iOS and Android have no native chrome operation. The requested value is still stored. This never sets app-level appearance or generates a system appearance event.",
+                    "details_ja": "- Windows と X11 のタイトルバーは、呼び出しがなくても既定で OS のダークモードに追従するようになりました。以前のライトの外観を保つには、setup() で Light を指定します。\n\n```cpp\nvoid tcApp::setup() {\n    if (auto window = getWindow()) {\n        window->setAppearance(Appearance::Light);\n    }\n}\n```\n\n- メインと追加ウィンドウに適用し、ネイティブ作成前の指定も保持します。Auto はシステムに従います。macOS は NSWindow.appearance、Windows はタイトルバーのダーク設定、X11 は _GTK_THEME_VARIANT を設定し、Auto はシステム変更に追従します。\n- X11 でタイトルバーが変わるかはウィンドウマネージャー次第です。GNOME（mutter）はこの指定を無視してデスクトップの配色に従うため、Auto はシステムと一致しますが、Light / Dark の強制ではタイトルバーは変わりません。\n- Wayland、Web、iOS、Android のネイティブ外観操作はありませんが、指定値は保持します。アプリ全体の外観は変更せず、システム外観イベントも発生させません。",
+                    "details_ko": "- Windows와 X11의 제목 표시줄은 호출하지 않아도 이제 기본적으로 OS 다크 모드를 따릅니다. 이전의 밝은 외관을 유지하려면 setup()에서 Light를 지정합니다.\n\n```cpp\nvoid tcApp::setup() {\n    if (auto window = getWindow()) {\n        window->setAppearance(Appearance::Light);\n    }\n}\n```\n\n- 기본 및 보조 윈도우에 적용하며 네이티브 생성 전 요청도 보관합니다. Auto는 시스템을 따릅니다. macOS는 NSWindow.appearance, Windows는 제목 표시줄 다크 설정, X11은 _GTK_THEME_VARIANT를 설정하고 Auto는 시스템 변경을 따릅니다.\n- X11에서 제목 표시줄이 바뀌는지는 윈도우 매니저에 따라 다릅니다. GNOME(mutter)은 이 값을 무시하고 데스크톱 색 구성을 따르므로 Auto는 시스템과 일치하지만, Light/Dark 강제는 제목 표시줄을 바꾸지 않습니다.\n- Wayland, Web, iOS, Android에는 네이티브 외관 작업이 없지만 요청값은 보관합니다. 앱 전체 외관을 설정하거나 시스템 외관 이벤트를 발생시키지 않습니다.",
+                    "related": [
+                        "Window::getAppearance",
+                        "setWindowAppearance",
+                        "Appearance"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
+                    ]
+                },
+                {
                     "name": "setClearColor",
                     "signatures": [
                         {
@@ -75456,7 +77060,7 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "setPosition",
+                    "name": "setPos",
                     "signatures": [
                         {
                             "ret": "void",
@@ -75464,9 +77068,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Move this window on the desktop, in screen coordinates with the primary display's top-left at (0, 0); a display left of or above the primary one has negative coordinates. To fill a second display, move the window there first and then call setFullscreen — fullscreen covers the display the window is currently on",
-                    "details": "- On macOS, Windows and Linux X11, size/position requests are ignored while fullscreen, including invalid arguments, with exactly one Notice per call. Nothing is queued; exit restores the entry geometry. Wait for fullscreen exit to finish before changing size or position. macOS also ignores requests while entering or exiting; X11 waits for WM confirmation.\n- Notice: `Window::setPosition() ignored while fullscreen; call it once isFullscreen() returns false`. On macOS the phase text is `ignored: the window is entering fullscreen` or `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false`. Secondary targets include `on \"Preview\"` after the call name.\n- On Linux, the window manager can replace a position requested early, for example in `setup()`, with its own initial placement. If that happens, adjust it on the window-manager side, in its settings or window rules.",
-                    "details_ja": "- macOS・Windows・Linux X11 では fullscreen 中のサイズ・位置要求は無効な引数も含め無視し、呼び出しごとに Notice を 1 回出します。予約・再実行はせず、終了時には開始前の位置とサイズに戻ります。サイズ・位置はフルスクリーンの終了が完了してから指定してください。macOS は開始・終了アニメーション中も無視し、X11 は WM の確認を待ちます。\n- Notice は `Window::setPosition() ignored while fullscreen; call it once isFullscreen() returns false` です。macOS の移行中は `ignored: the window is entering fullscreen` または `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false` になります。副窓では呼び出し名の後に `on \"Preview\"` のようにタイトルを付けます。\n- Linux では、`setup()` の中など早い時点で指定した位置が、ウィンドウマネージャーの初期配置で上書きされることがあります。そうなった場合は、ウィンドウマネージャー側の設定やウィンドウルールで調整してください。",
-                    "details_ko": "- macOS, Windows, Linux X11에서는 fullscreen 중 크기·위치 요청을 잘못된 인수도 포함해 무시하고 호출마다 Notice를 한 번 출력합니다. 예약하거나 재실행하지 않으며 종료 시 진입 전 위치와 크기를 복원합니다. 전체화면 종료가 완료된 뒤 크기·위치를 지정하십시오. macOS는 진입·종료 애니메이션 중에도 무시하고 X11은 WM 확인을 기다립니다.\n- Notice는 `Window::setPosition() ignored while fullscreen; call it once isFullscreen() returns false`입니다. macOS 전환 중에는 `ignored: the window is entering fullscreen` 또는 `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false`를 사용합니다. 보조 윈도우는 호출 이름 뒤에 `on \"Preview\"`처럼 제목을 붙입니다.\n- Linux에서는 `setup()` 안처럼 이른 시점에 지정한 위치가 윈도우 매니저의 초기 배치로 덮어써질 수 있습니다. 그런 경우에는 윈도우 매니저 쪽 설정이나 창 규칙에서 조정하세요.",
+                    "details": "- On macOS, Windows and Linux X11, size/position requests are ignored while fullscreen, including invalid arguments, with exactly one Notice per call. Nothing is queued; exit restores the entry geometry. Wait for fullscreen exit to finish before changing size or position. macOS also ignores requests while entering or exiting; X11 waits for WM confirmation.\n- Notice: `Window::setPos() ignored while fullscreen; call it once isFullscreen() returns false`. On macOS the phase text is `ignored: the window is entering fullscreen` or `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false`. Secondary targets include `on \"Preview\"` after the call name.\n- On Linux, the window manager can replace a position requested early, for example in `setup()`, with its own initial placement. If that happens, adjust it on the window-manager side, in its settings or window rules.",
+                    "details_ja": "- macOS・Windows・Linux X11 では fullscreen 中のサイズ・位置要求は無効な引数も含め無視し、呼び出しごとに Notice を 1 回出します。予約・再実行はせず、終了時には開始前の位置とサイズに戻ります。サイズ・位置はフルスクリーンの終了が完了してから指定してください。macOS は開始・終了アニメーション中も無視し、X11 は WM の確認を待ちます。\n- Notice は `Window::setPos() ignored while fullscreen; call it once isFullscreen() returns false` です。macOS の移行中は `ignored: the window is entering fullscreen` または `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false` になります。副窓では呼び出し名の後に `on \"Preview\"` のようにタイトルを付けます。\n- Linux では、`setup()` の中など早い時点で指定した位置が、ウィンドウマネージャーの初期配置で上書きされることがあります。そうなった場合は、ウィンドウマネージャー側の設定やウィンドウルールで調整してください。",
+                    "details_ko": "- macOS, Windows, Linux X11에서는 fullscreen 중 크기·위치 요청을 잘못된 인수도 포함해 무시하고 호출마다 Notice를 한 번 출력합니다. 예약하거나 재실행하지 않으며 종료 시 진입 전 위치와 크기를 복원합니다. 전체화면 종료가 완료된 뒤 크기·위치를 지정하십시오. macOS는 진입·종료 애니메이션 중에도 무시하고 X11은 WM 확인을 기다립니다.\n- Notice는 `Window::setPos() ignored while fullscreen; call it once isFullscreen() returns false`입니다. macOS 전환 중에는 `ignored: the window is entering fullscreen` 또는 `ignored: the window is still leaving fullscreen; call it once isFullscreen() returns false`를 사용합니다. 보조 윈도우는 호출 이름 뒤에 `on \"Preview\"`처럼 제목을 붙입니다.\n- Linux에서는 `setup()` 안처럼 이른 시점에 지정한 위치가 윈도우 매니저의 초기 배치로 덮어써질 수 있습니다. 그런 경우에는 윈도우 매니저 쪽 설정이나 창 규칙에서 조정하세요.",
+                    "snippet": "void tcApp::setup() {\n    Window* window = getWindow();\n    if (window) {\n        window->setPos(100, 100);\n    }\n}\n",
                     "keywords": [
                         "move",
                         "position",
@@ -75477,9 +77082,38 @@ const TrussCAPI = {
                         "projector"
                     ],
                     "related": [
-                        "Window::getPosition",
+                        "Window::getPos",
                         "Window::setFullscreen",
                         "Window::setSize"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
+                    ]
+                },
+                {
+                    "name": "setPosition",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "int x, int y",
+                            "deprecated": {
+                                "reason": "Use setPos() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Deprecated: use Window::setPos instead. Removed in v1.0.0.",
+                    "deprecated": {
+                        "reason": "Use setPos() instead. Will be removed in v1.0.0",
+                        "replacement": "setPos"
+                    },
+                    "details": "- Renamed to `setPos()`; it behaves the same. Call `setPos()` instead.",
+                    "details_ja": "- `setPos()` に名前が変わりました。動作は同じです。代わりに `setPos()` を呼んでください。",
+                    "details_ko": "- `setPos()`로 이름이 바뀌었으며 동작은 같습니다. 대신 `setPos()`를 호출하세요.",
+                    "snippet": "void tcApp::setup() {\n    Window* window = getWindow();\n    if (window) {\n        window->setPos(100, 100);\n    }\n}\n",
+                    "related": [
+                        "Window::setPos"
                     ],
                     "platforms": [
                         "macos",
@@ -76033,9 +77667,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Requests transparent window compositing at creation.",
-                    "details": "- Stores `enabled` in `transparent` (default `false`) and returns `WindowSettings&`. Each window reads it at creation; it cannot be changed at runtime.\n\n- `clear()` with no arguments and normal drawing already work: the cleared area shows through.\n\n```cpp\n// main.cpp\nint main() {\n    WindowSettings settings;\n    settings.setTransparent(true);\n    return runApp<tcApp>(settings);\n}\n\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setColor(1, 0.5f, 0.2f, 0.8f);\n    drawCircle(120, 120, 80);\n}\n```\n\n| Platform | Transparent surface |\n| --- | --- |\n| Web, WebGL2 | Alpha context, premultiplied alpha |\n| Web, WebGPU | Premultiplied surface compositing |\n| macOS, decorated or undecorated | Non-opaque NSWindow and Metal layer, clear background; a transparent main window uses 8-bit color (BGRA8) |\n| Windows, Linux, Raspberry Pi, iOS, Android | Opaque; `logWarning` on every requested transparent window |\n\n- A colored clear with alpha 0, such as `clear(1, 0, 0, 0)`, is wrong: transparent pixels need zero RGB for premultiplied compositing. Use `clear()`:\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    // Wrong: clear(1, 0, 0, 0);\n    clear();\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```\n\n- ImGui drawn directly to the screen breaks alpha over transparent pixels. Include `<tcxImGui.h>`, set up offscreen rendering, clear the Fbo to transparent black, and draw it with a white tint:\n\n```cpp\n// tcApp.h (inside class tcApp : public App)\nFbo uiLayer;\ntcx::imgui::ImGuiManager ui;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    uiLayer.allocate(960, 600);\n    ui.setupOffscreen();\n}\n\nvoid tcApp::draw() {\n    clear();\n    uiLayer.begin(0, 0, 0, 0);\n    {\n        auto scope = ui.scoped();\n        ImGui::Text(\"UI\");\n    }\n    uiLayer.end();\n    setColor(1);\n    uiLayer.draw(0, 0);\n}\n```\n\n- To embed the build in your own page, use the generated JavaScript and Wasm as below (`mySketch.js` is your build name). The default shell paints `#000`, making transparency look black:\n\n```html\n<style>\n  body { background: #1450a0; }\n  canvas { background: transparent; }\n</style>\n<canvas id=\"canvas\"></canvas>\n<script>\n  var Module = {canvas: document.getElementById('canvas')};\n</script>\n<script src=\"mySketch.js\"></script>\n```\n\n- Clicks do not pass through transparent pixels.\n\n- Special pipelines (custom shaders, Custom blend, translucent PBR and similar) do not guarantee premultiplied output; draw translucent overlays with normal Alpha blending:\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setBlendMode(BlendMode::Alpha);\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```",
-                    "details_ja": "- `enabled` を `transparent`（既定値 `false`）に保存し、`WindowSettings&` を返します。各ウィンドウの作成時に読み取り、実行中には変更できません。\n\n- 引数なしの `clear()` と通常の描画で透過できます。消去した領域から背後が見えます。\n\n```cpp\n// main.cpp\nint main() {\n    WindowSettings settings;\n    settings.setTransparent(true);\n    return runApp<tcApp>(settings);\n}\n\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setColor(1, 0.5f, 0.2f, 0.8f);\n    drawCircle(120, 120, 80);\n}\n```\n\n| プラットフォーム | 透過サーフェス |\n| --- | --- |\n| Web、WebGL2 | アルファ付きコンテキスト、乗算済みアルファ |\n| Web、WebGPU | 乗算済みアルファによる合成 |\n| macOS、装飾あり・なし | 非不透明の NSWindow と Metal レイヤー、透明な背景です。透明なメインウィンドウは 8-bit カラー（BGRA8）を使用します。 |\n| Windows、Linux、Raspberry Pi、iOS、Android | 不透明です。透過を要求したウィンドウの作成ごとに `logWarning` を出します |\n\n- `clear(1, 0, 0, 0)` のような色付きのアルファ 0 の消去は誤りです。乗算済みアルファの合成では、透明なピクセルの RGB も 0 にする必要があります。`clear()` を使います。\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    // Wrong: clear(1, 0, 0, 0);\n    clear();\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```\n\n- ImGui を画面に直接描くと、透明部分のアルファが崩れます。`<tcxImGui.h>` をインクルードし、オフスクリーン描画を設定して Fbo を透明な黒で消去し、白の色指定で描きます。\n\n```cpp\n// tcApp.h (inside class tcApp : public App)\nFbo uiLayer;\ntcx::imgui::ImGuiManager ui;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    uiLayer.allocate(960, 600);\n    ui.setupOffscreen();\n}\n\nvoid tcApp::draw() {\n    clear();\n    uiLayer.begin(0, 0, 0, 0);\n    {\n        auto scope = ui.scoped();\n        ImGui::Text(\"UI\");\n    }\n    uiLayer.end();\n    setColor(1);\n    uiLayer.draw(0, 0);\n}\n```\n\n- 自分のページに埋め込むには、生成された JavaScript と Wasm を次のように使います（`mySketch.js` はビルド名に置き換えます）。既定のシェルは `#000` で塗るため、透過部分が黒く見えます。\n\n```html\n<style>\n  body { background: #1450a0; }\n  canvas { background: transparent; }\n</style>\n<canvas id=\"canvas\"></canvas>\n<script>\n  var Module = {canvas: document.getElementById('canvas')};\n</script>\n<script src=\"mySketch.js\"></script>\n```\n\n- 透明なピクセルでもクリックは背後に通りません。\n\n- 独自シェーダー、Custom ブレンド、半透明の PBR などの特殊なパイプラインは乗算済み出力を保証しません。半透明のオーバーレイには通常の Alpha ブレンドを使います。\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setBlendMode(BlendMode::Alpha);\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```",
-                    "details_ko": "- `enabled`를 `transparent`(기본값 `false`)에 저장하고 `WindowSettings&`를 반환합니다. 각 창을 생성할 때 읽으며 실행 중에는 변경할 수 없습니다.\n\n- 인자 없는 `clear()`와 일반 그리기로 투명하게 표시합니다. 지운 영역을 통해 뒤쪽이 보입니다.\n\n```cpp\n// main.cpp\nint main() {\n    WindowSettings settings;\n    settings.setTransparent(true);\n    return runApp<tcApp>(settings);\n}\n\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setColor(1, 0.5f, 0.2f, 0.8f);\n    drawCircle(120, 120, 80);\n}\n```\n\n| 플랫폼 | 투명 표면 |\n| --- | --- |\n| Web, WebGL2 | 알파 컨텍스트, 사전 곱셈 알파 |\n| Web, WebGPU | 사전 곱셈 알파 합성 |\n| macOS, 장식 유무 모두 | 불투명하지 않은 NSWindow와 Metal 레이어, 투명 배경을 사용합니다. 투명한 메인 창은 8-bit 색상(BGRA8)을 사용합니다. |\n| Windows, Linux, Raspberry Pi, iOS, Android | 불투명합니다. 투명을 요청한 창을 만들 때마다 `logWarning`을 출력합니다 |\n\n- `clear(1, 0, 0, 0)`처럼 색이 있는 알파 0 지우기는 잘못된 사용입니다. 사전 곱셈 알파 합성에서는 투명 픽셀의 RGB도 0이어야 합니다. `clear()`를 사용합니다.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    // Wrong: clear(1, 0, 0, 0);\n    clear();\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```\n\n- ImGui를 화면에 직접 그리면 투명 픽셀의 알파가 깨집니다. `<tcxImGui.h>`를 포함하고 오프스크린 그리기를 설정한 다음 Fbo를 투명 검정으로 지우고 흰색 틴트로 그립니다.\n\n```cpp\n// tcApp.h (inside class tcApp : public App)\nFbo uiLayer;\ntcx::imgui::ImGuiManager ui;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    uiLayer.allocate(960, 600);\n    ui.setupOffscreen();\n}\n\nvoid tcApp::draw() {\n    clear();\n    uiLayer.begin(0, 0, 0, 0);\n    {\n        auto scope = ui.scoped();\n        ImGui::Text(\"UI\");\n    }\n    uiLayer.end();\n    setColor(1);\n    uiLayer.draw(0, 0);\n}\n```\n\n- 직접 만든 페이지에 삽입하려면 생성된 JavaScript와 Wasm을 다음과 같이 사용합니다(`mySketch.js`를 빌드 이름으로 바꿉니다). 기본 셸은 `#000`으로 칠하므로 투명 영역이 검게 보입니다.\n\n```html\n<style>\n  body { background: #1450a0; }\n  canvas { background: transparent; }\n</style>\n<canvas id=\"canvas\"></canvas>\n<script>\n  var Module = {canvas: document.getElementById('canvas')};\n</script>\n<script src=\"mySketch.js\"></script>\n```\n\n- 투명 픽셀에서도 클릭은 뒤쪽으로 통과하지 않습니다.\n\n- 사용자 셰이더, Custom 블렌드, 반투명 PBR 등의 특수 파이프라인은 사전 곱셈 출력을 보장하지 않습니다. 반투명 오버레이는 일반 Alpha 블렌딩으로 그립니다.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setBlendMode(BlendMode::Alpha);\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```",
+                    "details": "- Stores `enabled` in `transparent` (default `false`) and returns `WindowSettings&`. Each window reads it at creation; it cannot be changed at runtime.\n\n- `clear()` with no arguments and normal drawing already work: the cleared area shows through.\n\n```cpp\n// main.cpp\nint main() {\n    WindowSettings settings;\n    settings.setTransparent(true);\n    return runApp<tcApp>(settings);\n}\n\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setColor(1, 0.5f, 0.2f, 0.8f);\n    drawCircle(120, 120, 80);\n}\n```\n\n| Platform | Transparent surface |\n| --- | --- |\n| Web, WebGL2 | Alpha context, premultiplied alpha |\n| Web, WebGPU | Premultiplied surface compositing |\n| macOS, decorated or undecorated | Non-opaque NSWindow and Metal layer, clear background; a transparent main window uses 8-bit color (BGRA8) |\n| Windows, Linux, Raspberry Pi, iOS, Android | Opaque; `logWarning` on every requested transparent window |\n\n- A colored clear with alpha 0, such as `clear(1, 0, 0, 0)`, is wrong: transparent pixels need zero RGB for premultiplied compositing. Use `clear()`:\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    // Wrong: clear(1, 0, 0, 0);\n    clear();\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```\n\n- ImGui drawn directly to the screen breaks alpha over transparent pixels. Include `<tcxImGui.h>`, set up offscreen rendering, clear the Fbo to transparent black, and draw it with a white tint:\n\n```cpp\n// tcApp.h (inside class tcApp : public App)\nFbo uiLayer;\ntcx::imgui::Manager ui;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    uiLayer.allocate(960, 600);\n    ui.setupOffscreen();\n}\n\nvoid tcApp::draw() {\n    clear();\n    uiLayer.begin(0, 0, 0, 0);\n    {\n        auto scope = ui.scoped();\n        ImGui::Text(\"UI\");\n    }\n    uiLayer.end();\n    setColor(1);\n    uiLayer.draw(0, 0);\n}\n```\n\n- To embed the build in your own page, use the generated JavaScript and Wasm as below (`mySketch.js` is your build name). The default shell paints `#000`, making transparency look black:\n\n```html\n<style>\n  body { background: #1450a0; }\n  canvas { background: transparent; }\n</style>\n<canvas id=\"canvas\"></canvas>\n<script>\n  var Module = {canvas: document.getElementById('canvas')};\n</script>\n<script src=\"mySketch.js\"></script>\n```\n\n- Clicks do not pass through transparent pixels.\n\n- Special pipelines (custom shaders, Custom blend, translucent PBR and similar) do not guarantee premultiplied output; draw translucent overlays with normal Alpha blending:\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setBlendMode(BlendMode::Alpha);\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```",
+                    "details_ja": "- `enabled` を `transparent`（既定値 `false`）に保存し、`WindowSettings&` を返します。各ウィンドウの作成時に読み取り、実行中には変更できません。\n\n- 引数なしの `clear()` と通常の描画で透過できます。消去した領域から背後が見えます。\n\n```cpp\n// main.cpp\nint main() {\n    WindowSettings settings;\n    settings.setTransparent(true);\n    return runApp<tcApp>(settings);\n}\n\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setColor(1, 0.5f, 0.2f, 0.8f);\n    drawCircle(120, 120, 80);\n}\n```\n\n| プラットフォーム | 透過サーフェス |\n| --- | --- |\n| Web、WebGL2 | アルファ付きコンテキスト、乗算済みアルファ |\n| Web、WebGPU | 乗算済みアルファによる合成 |\n| macOS、装飾あり・なし | 非不透明の NSWindow と Metal レイヤー、透明な背景です。透明なメインウィンドウは 8-bit カラー（BGRA8）を使用します。 |\n| Windows、Linux、Raspberry Pi、iOS、Android | 不透明です。透過を要求したウィンドウの作成ごとに `logWarning` を出します |\n\n- `clear(1, 0, 0, 0)` のような色付きのアルファ 0 の消去は誤りです。乗算済みアルファの合成では、透明なピクセルの RGB も 0 にする必要があります。`clear()` を使います。\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    // Wrong: clear(1, 0, 0, 0);\n    clear();\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```\n\n- ImGui を画面に直接描くと、透明部分のアルファが崩れます。`<tcxImGui.h>` をインクルードし、オフスクリーン描画を設定して Fbo を透明な黒で消去し、白の色指定で描きます。\n\n```cpp\n// tcApp.h (inside class tcApp : public App)\nFbo uiLayer;\ntcx::imgui::Manager ui;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    uiLayer.allocate(960, 600);\n    ui.setupOffscreen();\n}\n\nvoid tcApp::draw() {\n    clear();\n    uiLayer.begin(0, 0, 0, 0);\n    {\n        auto scope = ui.scoped();\n        ImGui::Text(\"UI\");\n    }\n    uiLayer.end();\n    setColor(1);\n    uiLayer.draw(0, 0);\n}\n```\n\n- 自分のページに埋め込むには、生成された JavaScript と Wasm を次のように使います（`mySketch.js` はビルド名に置き換えます）。既定のシェルは `#000` で塗るため、透過部分が黒く見えます。\n\n```html\n<style>\n  body { background: #1450a0; }\n  canvas { background: transparent; }\n</style>\n<canvas id=\"canvas\"></canvas>\n<script>\n  var Module = {canvas: document.getElementById('canvas')};\n</script>\n<script src=\"mySketch.js\"></script>\n```\n\n- 透明なピクセルでもクリックは背後に通りません。\n\n- 独自シェーダー、Custom ブレンド、半透明の PBR などの特殊なパイプラインは乗算済み出力を保証しません。半透明のオーバーレイには通常の Alpha ブレンドを使います。\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setBlendMode(BlendMode::Alpha);\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```",
+                    "details_ko": "- `enabled`를 `transparent`(기본값 `false`)에 저장하고 `WindowSettings&`를 반환합니다. 각 창을 생성할 때 읽으며 실행 중에는 변경할 수 없습니다.\n\n- 인자 없는 `clear()`와 일반 그리기로 투명하게 표시합니다. 지운 영역을 통해 뒤쪽이 보입니다.\n\n```cpp\n// main.cpp\nint main() {\n    WindowSettings settings;\n    settings.setTransparent(true);\n    return runApp<tcApp>(settings);\n}\n\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setColor(1, 0.5f, 0.2f, 0.8f);\n    drawCircle(120, 120, 80);\n}\n```\n\n| 플랫폼 | 투명 표면 |\n| --- | --- |\n| Web, WebGL2 | 알파 컨텍스트, 사전 곱셈 알파 |\n| Web, WebGPU | 사전 곱셈 알파 합성 |\n| macOS, 장식 유무 모두 | 불투명하지 않은 NSWindow와 Metal 레이어, 투명 배경을 사용합니다. 투명한 메인 창은 8-bit 색상(BGRA8)을 사용합니다. |\n| Windows, Linux, Raspberry Pi, iOS, Android | 불투명합니다. 투명을 요청한 창을 만들 때마다 `logWarning`을 출력합니다 |\n\n- `clear(1, 0, 0, 0)`처럼 색이 있는 알파 0 지우기는 잘못된 사용입니다. 사전 곱셈 알파 합성에서는 투명 픽셀의 RGB도 0이어야 합니다. `clear()`를 사용합니다.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    // Wrong: clear(1, 0, 0, 0);\n    clear();\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```\n\n- ImGui를 화면에 직접 그리면 투명 픽셀의 알파가 깨집니다. `<tcxImGui.h>`를 포함하고 오프스크린 그리기를 설정한 다음 Fbo를 투명 검정으로 지우고 흰색 틴트로 그립니다.\n\n```cpp\n// tcApp.h (inside class tcApp : public App)\nFbo uiLayer;\ntcx::imgui::Manager ui;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    uiLayer.allocate(960, 600);\n    ui.setupOffscreen();\n}\n\nvoid tcApp::draw() {\n    clear();\n    uiLayer.begin(0, 0, 0, 0);\n    {\n        auto scope = ui.scoped();\n        ImGui::Text(\"UI\");\n    }\n    uiLayer.end();\n    setColor(1);\n    uiLayer.draw(0, 0);\n}\n```\n\n- 직접 만든 페이지에 삽입하려면 생성된 JavaScript와 Wasm을 다음과 같이 사용합니다(`mySketch.js`를 빌드 이름으로 바꿉니다). 기본 셸은 `#000`으로 칠하므로 투명 영역이 검게 보입니다.\n\n```html\n<style>\n  body { background: #1450a0; }\n  canvas { background: transparent; }\n</style>\n<canvas id=\"canvas\"></canvas>\n<script>\n  var Module = {canvas: document.getElementById('canvas')};\n</script>\n<script src=\"mySketch.js\"></script>\n```\n\n- 투명 픽셀에서도 클릭은 뒤쪽으로 통과하지 않습니다.\n\n- 사용자 셰이더, Custom 블렌드, 반투명 PBR 등의 특수 파이프라인은 사전 곱셈 출력을 보장하지 않습니다. 반투명 오버레이는 일반 Alpha 블렌딩으로 그립니다.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setBlendMode(BlendMode::Alpha);\n    setColor(1, 0, 0, 0.5f);\n    drawCircle(120, 120, 80);\n}\n```",
                     "snippet": "// main.cpp\nint main() {\n    WindowSettings settings;\n    settings.setTransparent(true);\n    return runApp<tcApp>(settings);\n}\n\n// tcApp.cpp\nvoid tcApp::draw() {\n    clear();\n    setColor(1, 0.5f, 0.2f, 0.8f);\n    drawCircle(120, 120, 80);\n}\n",
                     "related": [
                         "WindowSettings::transparent",
@@ -76709,6 +78343,36 @@ const TrussCAPI = {
         }
     ],
     "enums": [
+        {
+            "name": "Appearance",
+            "desc": "Selects automatic, light, or dark native window appearance.",
+            "keywords": [],
+            "values": [
+                {
+                    "name": "Auto",
+                    "value": 0,
+                    "desc": "Follow the system for window chrome.",
+                    "desc_ja": "ウィンドウの外観をシステムに合わせます。",
+                    "desc_ko": "윈도우 외관을 시스템 설정에 맞춥니다."
+                },
+                {
+                    "name": "Light",
+                    "value": 1,
+                    "desc": "Light appearance.",
+                    "desc_ja": "ライトの外観です。",
+                    "desc_ko": "밝은 외관입니다."
+                },
+                {
+                    "name": "Dark",
+                    "value": 2,
+                    "desc": "Dark appearance.",
+                    "desc_ja": "ダークの外観です。",
+                    "desc_ko": "어두운 외관입니다."
+                }
+            ],
+            "desc_ja": "ウィンドウの外観を自動・ライト・ダークから選びます。",
+            "desc_ko": "윈도우 외관을 자동, 밝게, 어둡게 중에서 선택합니다."
+        },
         {
             "name": "AudioBackend",
             "desc": "Selects the audio engine backend.",
@@ -78363,6 +80027,85 @@ const TrussCAPI = {
                 "Mesh",
                 "Shader"
             ]
+        },
+        {
+            "name": "ProfilePhase",
+            "desc": "The active framework dispatch phase; indexes byPhase arrays.",
+            "keywords": [],
+            "values": [
+                {
+                    "name": "Setup",
+                    "value": 0,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Prelude",
+                    "value": 1,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Event",
+                    "value": 2,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Update",
+                    "value": 3,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Draw",
+                    "value": 4,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Submit",
+                    "value": 5,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Present",
+                    "value": 6,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Idle",
+                    "value": 7,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Cleanup",
+                    "value": 8,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Count",
+                    "value": 9,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                }
+            ],
+            "desc_ja": "有効なフレームワークの処理フェーズで、byPhase 配列の添字です。",
+            "desc_ko": "현재 프레임워크 실행 단계이며 byPhase 배열의 인덱스입니다."
         },
         {
             "name": "SaveError",

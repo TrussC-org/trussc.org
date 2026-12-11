@@ -829,7 +829,7 @@
       "mappings": [
         {
           "of": "ofxOsc",
-          "tc": "OscReceiver / OscSender",
+          "tc": "tcx::osc::Receiver / tcx::osc::Sender",
           "notes": "tcxOsc addon",
           "notes_ja": "tcxOsc アドオン",
           "notes_ko": "tcxOsc 애드온"
