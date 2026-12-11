@@ -89,6 +89,9 @@ td:nth-child(3) { color: var(--color-text-muted); }
     .frame { grid-template-columns: 1fr; }
     .hero-l { border-right: 0; border-bottom: 1px solid var(--color-text); }
     .hero-r { min-height: 300px; }
+    /* stacked: the figure picker sits on the rule above the figure, not on the top of the sheet */
+    .hero-l { order: 0; } .hero-r { order: 2; }
+    .fig-pick { position: relative; order: 1; justify-self: end; height: 18px; margin: -10px 20px -8px 0; top: 0 !important; right: auto !important; }
     .frame > div { padding: 28px; }
     .spec { grid-template-columns: 1fr 1fr; }
     .sec { grid-template-columns: 1fr; gap: 28px; padding: 64px 0; }
