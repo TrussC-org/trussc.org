@@ -13,18 +13,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GH = 'https://github.com/TrussC-org/TrussC'
 SPONSOR = 'https://github.com/sponsors/TrussC-org'
-ASK = 'https://gemini.google.com/gem/16aq3ccVPl33j6xSMyE7MWXDjaZvauL0I'
 DISCORD = 'https://discord.gg/7MRRny56VQ'
 LANG_NAMES = {'en': 'EN', 'ja': '日本語', 'ko': '한국어'}
 
 WORDS = {
-    'en': dict(home='/', reference='Reference', examples='Examples', addons='Addons', of='For oF Users', ask='Ask Gemini ↗', sponsor='Sponsor',
+    'en': dict(home='/', reference='Reference', examples='Examples', addons='Addons', of='For oF Users', sponsor='Sponsor',
                start='Get Started', start_url=GH + '/blob/main/docs/GET_STARTED.md', menu='MENU', close='CLOSE',
                tagline='Post-OpenGL creative coding.', language='Language'),
-    'ja': dict(home='/ja/', reference='リファレンス', examples='サンプル', addons='Addons', of='oFユーザーへ', ask='Geminiに聞く ↗', sponsor='Sponsor',
+    'ja': dict(home='/ja/', reference='リファレンス', examples='サンプル', addons='Addons', of='oFユーザーへ', sponsor='Sponsor',
                start='始める', start_url=GH + '/blob/main/docs/GET_STARTED_jp.md', menu='MENU', close='CLOSE',
                tagline='GPUネイティブなクリエイティブコーディング。', language='言語'),
-    'ko': dict(home='/ko/', reference='레퍼런스', examples='예제', addons='Addons', of='oF사용자에게', ask='Gemini에게 물어보기 ↗', sponsor='Sponsor',
+    'ko': dict(home='/ko/', reference='레퍼런스', examples='예제', addons='Addons', of='oF사용자에게', sponsor='Sponsor',
                start='시작하기', start_url=GH + '/blob/main/docs/GET_STARTED.md', menu='MENU', close='CLOSE',
                tagline='GPU 네이티브 크리에이티브 코딩.', language='언어'),
 }
@@ -54,7 +53,6 @@ def nav(lang, here, same):
         return f'            <li><a href="{link[key]}"{cur}>{w[key]}</a></li>'
 
     rows = [item(k) for k in ('reference', 'examples', 'addons', 'of')]
-    rows.append(f'            <li><a href="{ASK}" target="_blank" rel="noopener">{w["ask"]}</a></li>')
     rows.append(f'            <li><a href="{SPONSOR}" target="_blank" rel="noopener">{w["sponsor"]} ↗</a></li>')
     rows.append(f'            <li><a href="{w["start_url"]}" class="nav-cta" target="_blank" rel="noopener">{w["start"]}</a></li>')
     if same:
