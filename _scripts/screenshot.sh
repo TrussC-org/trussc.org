@@ -7,6 +7,7 @@
 # THUMB_WIDTH      サムネイルの幅（既定 480。一覧では 280px 前後で表示するので Retina でも足りる）
 # THUMB_QUALITY    WebP の品質（既定 82）
 # SHOT_DELAY       アプリが応答してから撮るまでの秒数（既定 1.5）
+# STAGE_DIR=<dir>  R2 には上げず、<dir>/thumbs/{type}/{group}/{name}.webp に置く
 # examples.json の item に "screenshotDelay": 秒 を書くと、その example だけ待ち時間を変えられる
 # "screenshotMouse": [x, y] を書くと、撮る前にマウスをウィンドウ内のその位置（px）へ動かす
 # "screenshotClick": 秒 を書くと、待ったあと screenshotMouse の位置をクリックして、その秒数だけ待ってから撮る
@@ -343,6 +344,15 @@ for sample_input in "${samples[@]}"; do
 
         # R2にアップロード (thumbs/{type}/{group}/{name}.webp)
         r2_path="thumbs/$sample_type/$sample_group/${sample}.webp"
+
+        # STAGE_DIR: R2 には上げず、R2 のキーと同じ並びでそのフォルダーに置く（後でまとめて上げる用）
+        if [[ -n "${STAGE_DIR:-}" ]]; then
+            mkdir -p "$STAGE_DIR/$(dirname "$r2_path")"
+            cp "$thumb_path" "$STAGE_DIR/$r2_path"
+            log_success "$sample: 置きました ($STAGE_DIR/$r2_path)"
+            success_count=$((success_count + 1))
+            continue
+        fi
         log_info "$sample: R2にアップロード ($r2_path)..."
         if wrangler r2 object put "$WASM_BUCKET/$r2_path" --file "$thumb_path" --content-type image/webp --remote >/dev/null 2>&1; then
             log_success "$sample: スクショ完了"

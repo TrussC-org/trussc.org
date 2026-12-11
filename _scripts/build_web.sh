@@ -10,6 +10,8 @@ source "$SCRIPT_DIR/common.sh"
 TRUSSC_REPO_DIR="$TRUSSC_ROOT"
 TRUSSCLI_BIN="$(find_trusscli || true)"
 
+# STAGE_DIR=<dir> builds as usual but does not upload: the files go to
+# <dir>/wasm/{type}/{group}/, laid out like the R2 keys, to be uploaded later.
 # DRY_RUN=1 lists each sample's source directory and upload keys without
 # building or uploading.
 DRY_RUN="${DRY_RUN:-0}"
@@ -166,6 +168,17 @@ for sample_input in "${samples[@]}"; do
         # R2にアップロード (wasm/{type}/{group}/{name}.{ext})
         bin_dir="$sample_dir/bin"
         r2_base="wasm/$sample_type/$sample_group"
+
+        # STAGE_DIR: do not upload; put the files under that folder, laid out like the R2 keys
+        if [[ -n "${STAGE_DIR:-}" ]]; then
+            mkdir -p "$STAGE_DIR/$r2_base"
+            for ext in html js wasm data; do
+                [[ -f "$bin_dir/${sample}.${ext}" ]] && cp "$bin_dir/${sample}.${ext}" "$STAGE_DIR/$r2_base/"
+            done
+            log_success "$sample: staged ($STAGE_DIR/$r2_base)"
+            success_count=$((success_count + 1))
+            continue
+        fi
         log_info "$sample: R2にアップロード中 ($r2_base)..."
 
         upload_success=true
