@@ -124,7 +124,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            TrussC/tools/build-help
+            TrussC/tools/trusscli/build-help
             TrussC/core/build-macos
           key: trusscli-help-${{ runner.os }}-${{ runner.arch }}-${{ needs.check.outputs.trussc_commit }}
           restore-keys: |
@@ -132,13 +132,13 @@ jobs:
 
       - name: Build trusscli (Release only)
         run: |
-          cmake -S TrussC/tools -B TrussC/tools/build-help -DCMAKE_BUILD_TYPE=Release
-          cmake --build TrussC/tools/build-help --target trusscli --config Release --parallel 3
+          cmake -S TrussC/tools/trusscli -B TrussC/tools/trusscli/build-help -DCMAKE_BUILD_TYPE=Release
+          cmake --build TrussC/tools/trusscli/build-help --target trusscli --config Release --parallel 3
 
       - name: Save trusscli help
         run: |
           python3 trussc.org/.github/scripts/trusscli-help.py capture \
-            --binary TrussC/tools/bin/trusscli.app/Contents/MacOS/trusscli \
+            --binary 'TrussC/tools/trusscli/bin/TrussC Hub.app/Contents/MacOS/TrussC Hub' \
             --commit '${{ needs.check.outputs.trussc_commit }}' \
             --output trussc.org/generated/trusscli-help.json
 
