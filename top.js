@@ -73,7 +73,7 @@ showFigure(FIGURES[asked] ? asked : order[Math.floor(Math.random() * order.lengt
     document.getElementById('figs').insertAdjacentHTML('beforeend', six.map((p, i) => {
         const [group, name] = p.split('/');
         return `<a class="fig" href="/examples/player.html?type=examples&group=${group}&name=${name}">
-            <span class="shot"><img src="https://wasm.trussc.org/thumbs/examples/${p}.webp" alt="${title(name)}" loading="lazy"></span>
+            <span class="shot"><img src="https://wasm.trussc.org/thumbs/examples/${p}.webp?v=20261211" alt="${title(name)}" loading="lazy"></span>
             <span class="cap"><b><i>${String.fromCharCode(65 + i)}</i>${title(name)}</b><span>${group.replace('_', ' ')} ↗</span></span></a>`;
     }).join(''));
     // the count on the frame comes from the example list itself

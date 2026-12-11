@@ -354,7 +354,7 @@ for sample_input in "${samples[@]}"; do
             continue
         fi
         log_info "$sample: R2にアップロード ($r2_path)..."
-        if wrangler r2 object put "$WASM_BUCKET/$r2_path" --file "$thumb_path" --content-type image/webp --remote >/dev/null 2>&1; then
+        if wrangler r2 object put "$WASM_BUCKET/$r2_path" --file "$thumb_path" --content-type image/webp --cache-control "public, max-age=604800" --remote >/dev/null 2>&1; then
             log_success "$sample: スクショ完了"
             success_count=$((success_count + 1))
         else

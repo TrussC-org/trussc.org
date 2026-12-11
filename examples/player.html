@@ -146,7 +146,7 @@
                 const img = document.createElement('img');
                 img.alt = '';
                 img.onerror = () => img.remove();
-                img.src = `https://wasm.trussc.org/thumbs/${path}.webp`;
+                img.src = `https://wasm.trussc.org/thumbs/${path}.webp?v=20261211`;   // bump v when thumbnails are re-uploaded
                 const message = node('div', 'stage-message');
                 const link = node('a', '', 'View source on GitHub ↗');
                 link.href = github;

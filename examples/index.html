@@ -94,7 +94,7 @@
             img.width = 480;
             img.height = 300;
             img.onerror = () => img.remove();
-            img.src = 'https://wasm.trussc.org/thumbs/' + [example.type, example.group, example.name].map(encodeURIComponent).join('/') + '.webp';
+            img.src = 'https://wasm.trussc.org/thumbs/' + [example.type, example.group, example.name].map(encodeURIComponent).join('/') + '.webp?v=20261211';   // bump v when thumbnails are re-uploaded (the CDN caches them)
             shot.append(img);
             if (!example.webSupported) shot.append(node('span', 'label', 'NATIVE ONLY'));
             const caption = node('div', 'example-caption');
