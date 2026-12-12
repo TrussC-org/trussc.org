@@ -278,9 +278,9 @@
         {
           "of": "ofSetLineWidth",
           "tc": "setStrokeWeight(weight)",
-          "notes": "",
-          "notes_ja": "",
-          "notes_ko": ""
+          "notes": "Only drawStroke() / beginStroke(); drawLine() and noFill() outlines stay 1px",
+          "notes_ja": "drawStroke() / beginStroke() のみ。drawLine() と noFill() の輪郭は 1px のまま",
+          "notes_ko": "drawStroke() / beginStroke()에만 적용. drawLine()과 noFill() 외곽선은 1px 그대로"
         },
         {
           "of": "ofVertex",

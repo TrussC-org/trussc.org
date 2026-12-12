@@ -15163,6 +15163,18 @@ const TrussCAPI = {
                     "desc_ko": "이 셰이더의 GPU 리소스를 해제하고 로드 상태를 초기화한다."
                 },
                 {
+                    "name": "fullscreenShader:clearBlendMode",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Clears this shader’s own blend setting.",
+                    "desc_ja": "このシェーダーの個別ブレンド設定を解除する。",
+                    "desc_ko": "이 셰이더의 개별 블렌드 설정을 해제한다."
+                },
+                {
                     "name": "fullscreenShader:draw",
                     "signatures": [
                         {
@@ -15221,6 +15233,30 @@ const TrussCAPI = {
                     "desc": "Loads a shader from a sokol-shdc descriptor function.",
                     "desc_ja": "sokol-shdc の記述子関数からシェーダーをロードする。",
                     "desc_ko": "sokol-shdc 디스크립터 함수에서 셰이더를 로드한다."
+                },
+                {
+                    "name": "fullscreenShader:setBlendDesc",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "desc"
+                        }
+                    ],
+                    "desc": "Sets and activates this shader’s own blend equations.",
+                    "desc_ja": "このシェーダーの個別ブレンド式を設定して有効にする。",
+                    "desc_ko": "이 셰이더의 개별 블렌드 수식을 설정하고 활성화한다."
+                },
+                {
+                    "name": "fullscreenShader:setBlendMode",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "mode"
+                        }
+                    ],
+                    "desc": "Sets a fixed blend mode for this shader.",
+                    "desc_ja": "このシェーダーの個別ブレンドモードを設定する。",
+                    "desc_ko": "이 셰이더의 개별 블렌드 모드를 설정한다."
                 },
                 {
                     "name": "fullscreenShader:setTexture",

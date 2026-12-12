@@ -7564,6 +7564,12 @@ const TrussSketchAPI = {
      "desc": "Releases this shader's GPU resources and resets its loaded state."
     },
     {
+     "name": "clearBlendMode",
+     "snippet": "clearBlendMode()",
+     "return": "void",
+     "desc": "Clears this shader’s own blend setting."
+    },
+    {
      "name": "draw",
      "snippet": "draw()",
      "return": "void",
@@ -7592,6 +7598,18 @@ const TrussSketchAPI = {
      "snippet": "load(${1:descFn})",
      "return": "bool",
      "desc": "Loads a shader from a sokol-shdc descriptor function."
+    },
+    {
+     "name": "setBlendDesc",
+     "snippet": "setBlendDesc(${1:desc})",
+     "return": "void",
+     "desc": "Sets and activates this shader’s own blend equations."
+    },
+    {
+     "name": "setBlendMode",
+     "snippet": "setBlendMode(${1:mode})",
+     "return": "void",
+     "desc": "Sets a fixed blend mode for this shader."
     },
     {
      "name": "setTexture",
