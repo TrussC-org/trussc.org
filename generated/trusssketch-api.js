@@ -7154,6 +7154,36 @@ const TrussSketchAPI = {
    ]
   },
   {
+   "name": "FitMode",
+   "desc": "Places a selected texture region inside a TextureNode.",
+   "static_methods": [
+    {
+     "name": "None",
+     "snippet": "None",
+     "return": "FitMode",
+     "desc": "= 0"
+    },
+    {
+     "name": "Fit",
+     "snippet": "Fit",
+     "return": "FitMode",
+     "desc": "= 1"
+    },
+    {
+     "name": "Fill",
+     "snippet": "Fill",
+     "return": "FitMode",
+     "desc": "= 2"
+    },
+    {
+     "name": "Stretch",
+     "snippet": "Stretch",
+     "return": "FitMode",
+     "desc": "= 3"
+    }
+   ]
+  },
+  {
    "name": "FocusEventArgs",
    "desc": "Describes a change in keyboard focus of a window.",
    "properties": [
@@ -8561,6 +8591,645 @@ const TrussSketchAPI = {
      "snippet": "Standard",
      "return": "KinsokuLevel",
      "desc": "= 2"
+    }
+   ]
+  },
+  {
+   "name": "LayerNode",
+   "desc": "Owns an Fbo, draws its children into it, and composites the group in tree order.",
+   "properties": [
+    {
+     "name": "localMatrixChanged",
+     "type": "Event<void>",
+     "desc": "Signals a change to this node's local transform."
+    },
+    {
+     "name": "mouseDragged",
+     "type": "Event<MouseDragEventArgs>",
+     "desc": "An event notified when this node receives a mouse drag."
+    },
+    {
+     "name": "mousePressed",
+     "type": "Event<MouseEventArgs>",
+     "desc": "An event notified when this node receives a mouse press."
+    },
+    {
+     "name": "mouseReleased",
+     "type": "Event<MouseEventArgs>",
+     "desc": "An event notified when this node receives a mouse release."
+    },
+    {
+     "name": "mouseScrolled",
+     "type": "Event<ScrollEventArgs>",
+     "desc": "An event notified when this node receives mouse scrolling."
+    }
+   ],
+   "methods": [
+    {
+     "name": "addChild",
+     "snippet": "addChild(${1:child})",
+     "return": "void",
+     "desc": "Appends a child node."
+    },
+    {
+     "name": "callAfter",
+     "snippet": "callAfter(${1:delay}, ${2:callback})",
+     "return": "uint64_t",
+     "desc": "Schedules a callback to run once after a delay."
+    },
+    {
+     "name": "callEvery",
+     "snippet": "callEvery(${1:interval}, ${2:callback})",
+     "return": "uint64_t",
+     "desc": "Schedules a callback to run repeatedly at an interval."
+    },
+    {
+     "name": "callEveryCatchUp",
+     "snippet": "callEveryCatchUp(${1:interval}, ${2:callback}, ${3:maxCatchUp})",
+     "return": "uint64_t",
+     "desc": "Schedules a repeating callback that catches up on missed intervals."
+    },
+    {
+     "name": "cancelAllTimers",
+     "snippet": "cancelAllTimers()",
+     "return": "void",
+     "desc": "Cancels all frame timers on this node."
+    },
+    {
+     "name": "cancelTimer",
+     "snippet": "cancelTimer(${1:id})",
+     "return": "void",
+     "desc": "Cancels a frame timer by ID."
+    },
+    {
+     "name": "cleanup",
+     "snippet": "cleanup()",
+     "return": "void",
+     "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first)."
+    },
+    {
+     "name": "destroy",
+     "snippet": "destroy()",
+     "return": "void",
+     "desc": "Marks this node for deferred removal."
+    },
+    {
+     "name": "disableClear",
+     "snippet": "disableClear()",
+     "return": "void",
+     "desc": "Keeps the previous frame for trails or feedback."
+    },
+    {
+     "name": "disableEvents",
+     "snippet": "disableEvents()",
+     "return": "void",
+     "desc": "Disables this node's event flag."
+    },
+    {
+     "name": "draw",
+     "snippet": "draw()",
+     "return": "void",
+     "desc": "Draws the rectangle node's custom content."
+    },
+    {
+     "name": "enableClear",
+     "snippet": "enableClear()",
+     "return": "void",
+     "desc": "Clears the layer each frame; enabled by default."
+    },
+    {
+     "name": "enableEvents",
+     "snippet": "enableEvents()",
+     "return": "void",
+     "desc": "Enables this node's event flag."
+    },
+    {
+     "name": "findByInstanceId",
+     "snippet": "findByInstanceId(${1:id})",
+     "return": "Node *",
+     "desc": "Finds a node in this subtree by instance ID."
+    },
+    {
+     "name": "findHitNode",
+     "snippet": "findHitNode(${1:globalRay})",
+     "return": "HitResult",
+     "desc": "Finds a node hit by a global ray."
+    },
+    {
+     "name": "findHitNodeFromScreen",
+     "snippet": "findHitNodeFromScreen(${1:screenX}, ${2:screenY})",
+     "return": "HitResult",
+     "desc": "Finds a node hit at a screen position."
+    },
+    {
+     "name": "getBottom",
+     "snippet": "getBottom()",
+     "return": "float",
+     "desc": "Returns the rectangle's local bottom edge."
+    },
+    {
+     "name": "getCameraContext",
+     "snippet": "getCameraContext()",
+     "return": "std::shared_ptr<const CameraContext>",
+     "desc": "Returns the camera context stored on this node."
+    },
+    {
+     "name": "getChildCount",
+     "snippet": "getChildCount()",
+     "return": "size_t",
+     "desc": "Returns the number of direct children."
+    },
+    {
+     "name": "getChildIndex",
+     "snippet": "getChildIndex()",
+     "return": "int",
+     "desc": "Returns this node's position in its parent's child list."
+    },
+    {
+     "name": "getChildren",
+     "snippet": "getChildren()",
+     "return": "std::vector<Ptr>",
+     "desc": "Returns a copy of the child list."
+    },
+    {
+     "name": "getDisplayName",
+     "snippet": "getDisplayName()",
+     "return": "std::string",
+     "desc": "Returns a short type-based display label."
+    },
+    {
+     "name": "getEuler",
+     "snippet": "getEuler()",
+     "return": "Vec3",
+     "desc": "Returns the local rotation as Euler angles in radians."
+    },
+    {
+     "name": "getEulerDeg",
+     "snippet": "getEulerDeg()",
+     "return": "Vec3",
+     "desc": "Returns the local rotation as Euler angles in degrees."
+    },
+    {
+     "name": "getFbo",
+     "snippet": "getFbo()",
+     "return": "Fbo &",
+     "desc": "Returns the owned Fbo."
+    },
+    {
+     "name": "getGlobalMatrix",
+     "snippet": "getGlobalMatrix()",
+     "return": "const Mat4 &",
+     "desc": "Returns this node's global transform matrix."
+    },
+    {
+     "name": "getGlobalMatrixInverse",
+     "snippet": "getGlobalMatrixInverse()",
+     "return": "Mat4",
+     "desc": "Returns the inverse of this node's global transform matrix."
+    },
+    {
+     "name": "getGlobalPos",
+     "snippet": "getGlobalPos()",
+     "return": "Vec3",
+     "desc": "Returns this node's origin in global space."
+    },
+    {
+     "name": "getHeight",
+     "snippet": "getHeight()",
+     "return": "float",
+     "desc": "Returns the rectangle's height."
+    },
+    {
+     "name": "getInstanceId",
+     "snippet": "getInstanceId()",
+     "return": "uint64_t",
+     "desc": "Returns this node's instance ID."
+    },
+    {
+     "name": "getLeft",
+     "snippet": "getLeft()",
+     "return": "float",
+     "desc": "Returns the rectangle's local left edge."
+    },
+    {
+     "name": "getLocalMatrix",
+     "snippet": "getLocalMatrix()",
+     "return": "const Mat4 &",
+     "desc": "Returns this node's local transform matrix."
+    },
+    {
+     "name": "getModByTypeName",
+     "snippet": "getModByTypeName(${1:name})",
+     "return": "Mod *",
+     "desc": "Finds an attached Mod by its short type name."
+    },
+    {
+     "name": "getModTypeNames",
+     "snippet": "getModTypeNames()",
+     "return": "std::vector<std::string>",
+     "desc": "Returns the short type names of this node's attached Mods."
+    },
+    {
+     "name": "getMods",
+     "snippet": "getMods()",
+     "return": "std::vector<Mod *>",
+     "desc": "Returns pointers to all Mods attached to this node."
+    },
+    {
+     "name": "getMouseX",
+     "snippet": "getMouseX()",
+     "return": "float",
+     "desc": "Returns the mouse X coordinate in this node's local space."
+    },
+    {
+     "name": "getMouseY",
+     "snippet": "getMouseY()",
+     "return": "float",
+     "desc": "Returns the mouse Y coordinate in this node's local space."
+    },
+    {
+     "name": "getName",
+     "snippet": "getName()",
+     "return": "const std::string &",
+     "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMouseX",
+     "snippet": "getPMouseX()",
+     "return": "float",
+     "desc": "Returns the previous-frame mouse X coordinate in this node's local space."
+    },
+    {
+     "name": "getPMouseY",
+     "snippet": "getPMouseY()",
+     "return": "float",
+     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space."
+    },
+    {
+     "name": "getParent",
+     "snippet": "getParent()",
+     "return": "Ptr",
+     "desc": "Returns the parent node."
+    },
+    {
+     "name": "getPos",
+     "snippet": "getPos()",
+     "return": "const Vec3 &",
+     "desc": "Returns the local position."
+    },
+    {
+     "name": "getQuaternion",
+     "snippet": "getQuaternion()",
+     "return": "const Quaternion &",
+     "desc": "Returns the local rotation quaternion."
+    },
+    {
+     "name": "getRight",
+     "snippet": "getRight()",
+     "return": "float",
+     "desc": "Returns the rectangle's local right edge."
+    },
+    {
+     "name": "getRot",
+     "snippet": "getRot()",
+     "return": "float",
+     "desc": "Returns the local Z Euler angle in radians."
+    },
+    {
+     "name": "getRotDeg",
+     "snippet": "getRotDeg()",
+     "return": "float",
+     "desc": "Returns the local Z Euler angle in degrees."
+    },
+    {
+     "name": "getScale",
+     "snippet": "getScale()",
+     "return": "const Vec3 &",
+     "desc": "Returns the local scale."
+    },
+    {
+     "name": "getScaleX",
+     "snippet": "getScaleX()",
+     "return": "float",
+     "desc": "Returns the local X scale."
+    },
+    {
+     "name": "getScaleY",
+     "snippet": "getScaleY()",
+     "return": "float",
+     "desc": "Returns the local Y scale."
+    },
+    {
+     "name": "getScaleZ",
+     "snippet": "getScaleZ()",
+     "return": "float",
+     "desc": "Returns the local Z scale."
+    },
+    {
+     "name": "getSize",
+     "snippet": "getSize()",
+     "return": "Vec2",
+     "desc": "Returns the rectangle's size as a Vec2."
+    },
+    {
+     "name": "getTop",
+     "snippet": "getTop()",
+     "return": "float",
+     "desc": "Returns the rectangle's local top edge."
+    },
+    {
+     "name": "getTypeName",
+     "snippet": "getTypeName()",
+     "return": "const std::string &",
+     "desc": "Returns the node's C++ class name."
+    },
+    {
+     "name": "getWidth",
+     "snippet": "getWidth()",
+     "return": "float",
+     "desc": "Returns the rectangle's width."
+    },
+    {
+     "name": "getX",
+     "snippet": "getX()",
+     "return": "float",
+     "desc": "Returns the local X position."
+    },
+    {
+     "name": "getY",
+     "snippet": "getY()",
+     "return": "float",
+     "desc": "Returns the local Y position."
+    },
+    {
+     "name": "getZ",
+     "snippet": "getZ()",
+     "return": "float",
+     "desc": "Returns the local Z position."
+    },
+    {
+     "name": "globalToLocal",
+     "snippet": "globalToLocal(${1:global})",
+     "return": "Vec3",
+     "desc": "Converts a global position to this node's local space."
+    },
+    {
+     "name": "hasName",
+     "snippet": "hasName()",
+     "return": "bool",
+     "desc": "Returns whether the instance name is nonempty."
+    },
+    {
+     "name": "hitTest",
+     "snippet": "hitTest(${1:local})",
+     "return": "bool",
+     "desc": "Tests whether a local point or ray hits the rectangle."
+    },
+    {
+     "name": "insertChild",
+     "snippet": "insertChild(${1:index}, ${2:child})",
+     "return": "void",
+     "desc": "Inserts a child node at a specified position."
+    },
+    {
+     "name": "isActive",
+     "snippet": "isActive()",
+     "return": "bool",
+     "desc": "Returns the node's active flag."
+    },
+    {
+     "name": "isClipping",
+     "snippet": "isClipping()",
+     "return": "bool",
+     "desc": "Returns whether rectangle clipping is enabled."
+    },
+    {
+     "name": "isDead",
+     "snippet": "isDead()",
+     "return": "bool",
+     "desc": "Returns whether this node is marked dead."
+    },
+    {
+     "name": "isEventsEnabled",
+     "snippet": "isEventsEnabled()",
+     "return": "bool",
+     "desc": "Returns this node's event-enabled flag."
+    },
+    {
+     "name": "isMouseOver",
+     "snippet": "isMouseOver()",
+     "return": "bool",
+     "desc": "Returns whether this node is the current hovered node."
+    },
+    {
+     "name": "isVisible",
+     "snippet": "isVisible()",
+     "return": "bool",
+     "desc": "Returns the node's visible flag."
+    },
+    {
+     "name": "localToGlobal",
+     "snippet": "localToGlobal(${1:local})",
+     "return": "Vec3",
+     "desc": "Converts a local position to global space."
+    },
+    {
+     "name": "moveToBack",
+     "snippet": "moveToBack()",
+     "return": "void",
+     "desc": "Moves this node to the beginning of its sibling list."
+    },
+    {
+     "name": "moveToFront",
+     "snippet": "moveToFront()",
+     "return": "void",
+     "desc": "Moves this node to the end of its sibling list."
+    },
+    {
+     "name": "onChildAdded",
+     "snippet": "onChildAdded(${1:child})",
+     "return": "void",
+     "desc": "Called when a direct child is added."
+    },
+    {
+     "name": "onChildRemoved",
+     "snippet": "onChildRemoved(${1:child})",
+     "return": "void",
+     "desc": "Called when a direct child is removed."
+    },
+    {
+     "name": "removeAllChildren",
+     "snippet": "removeAllChildren()",
+     "return": "void",
+     "desc": "Detaches all direct child nodes."
+    },
+    {
+     "name": "removeChild",
+     "snippet": "removeChild(${1:child})",
+     "return": "void",
+     "desc": "Detaches a child node."
+    },
+    {
+     "name": "setActive",
+     "snippet": "setActive(${1:active})",
+     "return": "void",
+     "desc": "Sets the node's active state."
+    },
+    {
+     "name": "setCameraContext",
+     "snippet": "setCameraContext(${1:ctx})",
+     "return": "void",
+     "desc": "Sets the camera context stored on this node."
+    },
+    {
+     "name": "setClearColor",
+     "snippet": "setClearColor(${1:color})",
+     "return": "void",
+     "desc": "Sets the color used to clear the layer before its children draw."
+    },
+    {
+     "name": "setClipping",
+     "snippet": "setClipping(${1:enabled})",
+     "return": "void",
+     "desc": "Enables or disables rectangle clipping."
+    },
+    {
+     "name": "setEuler",
+     "snippet": "setEuler(${1:euler})",
+     "return": "void",
+     "desc": "Sets the local rotation from Euler angles in radians."
+    },
+    {
+     "name": "setEulerDeg",
+     "snippet": "setEulerDeg(${1:deg})",
+     "return": "void",
+     "desc": "Sets the local rotation from Euler angles in degrees."
+    },
+    {
+     "name": "setGlobalPos",
+     "snippet": "setGlobalPos(${1:global})",
+     "return": "void",
+     "desc": "Sets this node's position in global space."
+    },
+    {
+     "name": "setHeight",
+     "snippet": "setHeight(${1:h})",
+     "return": "void",
+     "desc": "Sets the rectangle's height."
+    },
+    {
+     "name": "setName",
+     "snippet": "setName(${1:name})",
+     "return": "Node &",
+     "desc": "Sets the optional instance name."
+    },
+    {
+     "name": "setOpacity",
+     "snippet": "setOpacity(${1:opacity})",
+     "return": "void",
+     "desc": "Sets group opacity, clamped to 0–1; the default is 1."
+    },
+    {
+     "name": "setPos",
+     "snippet": "setPos(${1:pos})",
+     "return": "void",
+     "desc": "Sets the local position."
+    },
+    {
+     "name": "setQuaternion",
+     "snippet": "setQuaternion(${1:q})",
+     "return": "void",
+     "desc": "Sets the local rotation from a quaternion."
+    },
+    {
+     "name": "setRect",
+     "snippet": "setRect(${1:x}, ${2:y}, ${3:w}, ${4:h})",
+     "return": "void",
+     "desc": "Sets the node's position and rectangle size."
+    },
+    {
+     "name": "setRot",
+     "snippet": "setRot(${1:radians})",
+     "return": "void",
+     "desc": "Sets a local rotation around the Z axis."
+    },
+    {
+     "name": "setRotDeg",
+     "snippet": "setRotDeg(${1:degrees})",
+     "return": "void",
+     "desc": "Sets a local Z-axis rotation in degrees."
+    },
+    {
+     "name": "setScale",
+     "snippet": "setScale(${1:s})",
+     "return": "void",
+     "desc": "Sets the local scale."
+    },
+    {
+     "name": "setScaleX",
+     "snippet": "setScaleX(${1:sx})",
+     "return": "void",
+     "desc": "Sets the local X scale."
+    },
+    {
+     "name": "setScaleY",
+     "snippet": "setScaleY(${1:sy})",
+     "return": "void",
+     "desc": "Sets the local Y scale."
+    },
+    {
+     "name": "setScaleZ",
+     "snippet": "setScaleZ(${1:sz})",
+     "return": "void",
+     "desc": "Sets the local Z scale."
+    },
+    {
+     "name": "setSize",
+     "snippet": "setSize(${1:w}, ${2:h})",
+     "return": "void",
+     "desc": "Sets the rectangle's dimensions."
+    },
+    {
+     "name": "setVisible",
+     "snippet": "setVisible(${1:visible})",
+     "return": "void",
+     "desc": "Sets the node's visible state."
+    },
+    {
+     "name": "setWidth",
+     "snippet": "setWidth(${1:w})",
+     "return": "void",
+     "desc": "Sets the rectangle's width."
+    },
+    {
+     "name": "setX",
+     "snippet": "setX(${1:x})",
+     "return": "void",
+     "desc": "Sets the local X position."
+    },
+    {
+     "name": "setY",
+     "snippet": "setY(${1:y})",
+     "return": "void",
+     "desc": "Sets the local Y position."
+    },
+    {
+     "name": "setZ",
+     "snippet": "setZ(${1:z})",
+     "return": "void",
+     "desc": "Sets the local Z position."
+    },
+    {
+     "name": "setup",
+     "snippet": "setup()",
+     "return": "void",
+     "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here."
+    },
+    {
+     "name": "update",
+     "snippet": "update()",
+     "return": "void",
+     "desc": "Called on every update step while the node is active, before its mods and its children update."
     }
    ]
   },
@@ -17030,6 +17699,654 @@ const TrussSketchAPI = {
    ]
   },
   {
+   "name": "TextureNode",
+   "desc": "Displays a borrowed HasTexture or Texture inside a RectNode.",
+   "constructor": {
+    "snippet": "TextureNode(${1:source})"
+   },
+   "properties": [
+    {
+     "name": "localMatrixChanged",
+     "type": "Event<void>",
+     "desc": "Signals a change to this node's local transform."
+    },
+    {
+     "name": "mouseDragged",
+     "type": "Event<MouseDragEventArgs>",
+     "desc": "An event notified when this node receives a mouse drag."
+    },
+    {
+     "name": "mousePressed",
+     "type": "Event<MouseEventArgs>",
+     "desc": "An event notified when this node receives a mouse press."
+    },
+    {
+     "name": "mouseReleased",
+     "type": "Event<MouseEventArgs>",
+     "desc": "An event notified when this node receives a mouse release."
+    },
+    {
+     "name": "mouseScrolled",
+     "type": "Event<ScrollEventArgs>",
+     "desc": "An event notified when this node receives mouse scrolling."
+    }
+   ],
+   "methods": [
+    {
+     "name": "addChild",
+     "snippet": "addChild(${1:child})",
+     "return": "void",
+     "desc": "Appends a child node."
+    },
+    {
+     "name": "callAfter",
+     "snippet": "callAfter(${1:delay}, ${2:callback})",
+     "return": "uint64_t",
+     "desc": "Schedules a callback to run once after a delay."
+    },
+    {
+     "name": "callEvery",
+     "snippet": "callEvery(${1:interval}, ${2:callback})",
+     "return": "uint64_t",
+     "desc": "Schedules a callback to run repeatedly at an interval."
+    },
+    {
+     "name": "callEveryCatchUp",
+     "snippet": "callEveryCatchUp(${1:interval}, ${2:callback}, ${3:maxCatchUp})",
+     "return": "uint64_t",
+     "desc": "Schedules a repeating callback that catches up on missed intervals."
+    },
+    {
+     "name": "cancelAllTimers",
+     "snippet": "cancelAllTimers()",
+     "return": "void",
+     "desc": "Cancels all frame timers on this node."
+    },
+    {
+     "name": "cancelTimer",
+     "snippet": "cancelTimer(${1:id})",
+     "return": "void",
+     "desc": "Cancels a frame timer by ID."
+    },
+    {
+     "name": "cleanup",
+     "snippet": "cleanup()",
+     "return": "void",
+     "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first)."
+    },
+    {
+     "name": "destroy",
+     "snippet": "destroy()",
+     "return": "void",
+     "desc": "Marks this node for deferred removal."
+    },
+    {
+     "name": "disableEvents",
+     "snippet": "disableEvents()",
+     "return": "void",
+     "desc": "Disables this node's event flag."
+    },
+    {
+     "name": "draw",
+     "snippet": "draw()",
+     "return": "void",
+     "desc": "Draws the selected texture region using the current fit mode."
+    },
+    {
+     "name": "enableEvents",
+     "snippet": "enableEvents()",
+     "return": "void",
+     "desc": "Enables this node's event flag."
+    },
+    {
+     "name": "findByInstanceId",
+     "snippet": "findByInstanceId(${1:id})",
+     "return": "Node *",
+     "desc": "Finds a node in this subtree by instance ID."
+    },
+    {
+     "name": "findHitNode",
+     "snippet": "findHitNode(${1:globalRay})",
+     "return": "HitResult",
+     "desc": "Finds a node hit by a global ray."
+    },
+    {
+     "name": "findHitNodeFromScreen",
+     "snippet": "findHitNodeFromScreen(${1:screenX}, ${2:screenY})",
+     "return": "HitResult",
+     "desc": "Finds a node hit at a screen position."
+    },
+    {
+     "name": "getBottom",
+     "snippet": "getBottom()",
+     "return": "float",
+     "desc": "Returns the rectangle's local bottom edge."
+    },
+    {
+     "name": "getCameraContext",
+     "snippet": "getCameraContext()",
+     "return": "std::shared_ptr<const CameraContext>",
+     "desc": "Returns the camera context stored on this node."
+    },
+    {
+     "name": "getChildCount",
+     "snippet": "getChildCount()",
+     "return": "size_t",
+     "desc": "Returns the number of direct children."
+    },
+    {
+     "name": "getChildIndex",
+     "snippet": "getChildIndex()",
+     "return": "int",
+     "desc": "Returns this node's position in its parent's child list."
+    },
+    {
+     "name": "getChildren",
+     "snippet": "getChildren()",
+     "return": "std::vector<Ptr>",
+     "desc": "Returns a copy of the child list."
+    },
+    {
+     "name": "getDisplayName",
+     "snippet": "getDisplayName()",
+     "return": "std::string",
+     "desc": "Returns a short type-based display label."
+    },
+    {
+     "name": "getEuler",
+     "snippet": "getEuler()",
+     "return": "Vec3",
+     "desc": "Returns the local rotation as Euler angles in radians."
+    },
+    {
+     "name": "getEulerDeg",
+     "snippet": "getEulerDeg()",
+     "return": "Vec3",
+     "desc": "Returns the local rotation as Euler angles in degrees."
+    },
+    {
+     "name": "getFitMode",
+     "snippet": "getFitMode()",
+     "return": "FitMode",
+     "desc": "Returns the current fit mode."
+    },
+    {
+     "name": "getGlobalMatrix",
+     "snippet": "getGlobalMatrix()",
+     "return": "const Mat4 &",
+     "desc": "Returns this node's global transform matrix."
+    },
+    {
+     "name": "getGlobalMatrixInverse",
+     "snippet": "getGlobalMatrixInverse()",
+     "return": "Mat4",
+     "desc": "Returns the inverse of this node's global transform matrix."
+    },
+    {
+     "name": "getGlobalPos",
+     "snippet": "getGlobalPos()",
+     "return": "Vec3",
+     "desc": "Returns this node's origin in global space."
+    },
+    {
+     "name": "getHeight",
+     "snippet": "getHeight()",
+     "return": "float",
+     "desc": "Returns the rectangle's height."
+    },
+    {
+     "name": "getInstanceId",
+     "snippet": "getInstanceId()",
+     "return": "uint64_t",
+     "desc": "Returns this node's instance ID."
+    },
+    {
+     "name": "getLeft",
+     "snippet": "getLeft()",
+     "return": "float",
+     "desc": "Returns the rectangle's local left edge."
+    },
+    {
+     "name": "getLocalMatrix",
+     "snippet": "getLocalMatrix()",
+     "return": "const Mat4 &",
+     "desc": "Returns this node's local transform matrix."
+    },
+    {
+     "name": "getModByTypeName",
+     "snippet": "getModByTypeName(${1:name})",
+     "return": "Mod *",
+     "desc": "Finds an attached Mod by its short type name."
+    },
+    {
+     "name": "getModTypeNames",
+     "snippet": "getModTypeNames()",
+     "return": "std::vector<std::string>",
+     "desc": "Returns the short type names of this node's attached Mods."
+    },
+    {
+     "name": "getMods",
+     "snippet": "getMods()",
+     "return": "std::vector<Mod *>",
+     "desc": "Returns pointers to all Mods attached to this node."
+    },
+    {
+     "name": "getMouseX",
+     "snippet": "getMouseX()",
+     "return": "float",
+     "desc": "Returns the mouse X coordinate in this node's local space."
+    },
+    {
+     "name": "getMouseY",
+     "snippet": "getMouseY()",
+     "return": "float",
+     "desc": "Returns the mouse Y coordinate in this node's local space."
+    },
+    {
+     "name": "getName",
+     "snippet": "getName()",
+     "return": "const std::string &",
+     "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMouseX",
+     "snippet": "getPMouseX()",
+     "return": "float",
+     "desc": "Returns the previous-frame mouse X coordinate in this node's local space."
+    },
+    {
+     "name": "getPMouseY",
+     "snippet": "getPMouseY()",
+     "return": "float",
+     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space."
+    },
+    {
+     "name": "getParent",
+     "snippet": "getParent()",
+     "return": "Ptr",
+     "desc": "Returns the parent node."
+    },
+    {
+     "name": "getPos",
+     "snippet": "getPos()",
+     "return": "const Vec3 &",
+     "desc": "Returns the local position."
+    },
+    {
+     "name": "getQuaternion",
+     "snippet": "getQuaternion()",
+     "return": "const Quaternion &",
+     "desc": "Returns the local rotation quaternion."
+    },
+    {
+     "name": "getRight",
+     "snippet": "getRight()",
+     "return": "float",
+     "desc": "Returns the rectangle's local right edge."
+    },
+    {
+     "name": "getRot",
+     "snippet": "getRot()",
+     "return": "float",
+     "desc": "Returns the local Z Euler angle in radians."
+    },
+    {
+     "name": "getRotDeg",
+     "snippet": "getRotDeg()",
+     "return": "float",
+     "desc": "Returns the local Z Euler angle in degrees."
+    },
+    {
+     "name": "getScale",
+     "snippet": "getScale()",
+     "return": "const Vec3 &",
+     "desc": "Returns the local scale."
+    },
+    {
+     "name": "getScaleX",
+     "snippet": "getScaleX()",
+     "return": "float",
+     "desc": "Returns the local X scale."
+    },
+    {
+     "name": "getScaleY",
+     "snippet": "getScaleY()",
+     "return": "float",
+     "desc": "Returns the local Y scale."
+    },
+    {
+     "name": "getScaleZ",
+     "snippet": "getScaleZ()",
+     "return": "float",
+     "desc": "Returns the local Z scale."
+    },
+    {
+     "name": "getSize",
+     "snippet": "getSize()",
+     "return": "Vec2",
+     "desc": "Returns the rectangle's size as a Vec2."
+    },
+    {
+     "name": "getTop",
+     "snippet": "getTop()",
+     "return": "float",
+     "desc": "Returns the rectangle's local top edge."
+    },
+    {
+     "name": "getTypeName",
+     "snippet": "getTypeName()",
+     "return": "const std::string &",
+     "desc": "Returns the node's C++ class name."
+    },
+    {
+     "name": "getWidth",
+     "snippet": "getWidth()",
+     "return": "float",
+     "desc": "Returns the rectangle's width."
+    },
+    {
+     "name": "getX",
+     "snippet": "getX()",
+     "return": "float",
+     "desc": "Returns the local X position."
+    },
+    {
+     "name": "getY",
+     "snippet": "getY()",
+     "return": "float",
+     "desc": "Returns the local Y position."
+    },
+    {
+     "name": "getZ",
+     "snippet": "getZ()",
+     "return": "float",
+     "desc": "Returns the local Z position."
+    },
+    {
+     "name": "globalToLocal",
+     "snippet": "globalToLocal(${1:global})",
+     "return": "Vec3",
+     "desc": "Converts a global position to this node's local space."
+    },
+    {
+     "name": "hasName",
+     "snippet": "hasName()",
+     "return": "bool",
+     "desc": "Returns whether the instance name is nonempty."
+    },
+    {
+     "name": "hitTest",
+     "snippet": "hitTest(${1:local})",
+     "return": "bool",
+     "desc": "Tests whether a local point or ray hits the rectangle."
+    },
+    {
+     "name": "insertChild",
+     "snippet": "insertChild(${1:index}, ${2:child})",
+     "return": "void",
+     "desc": "Inserts a child node at a specified position."
+    },
+    {
+     "name": "isActive",
+     "snippet": "isActive()",
+     "return": "bool",
+     "desc": "Returns the node's active flag."
+    },
+    {
+     "name": "isClipping",
+     "snippet": "isClipping()",
+     "return": "bool",
+     "desc": "Returns whether rectangle clipping is enabled."
+    },
+    {
+     "name": "isDead",
+     "snippet": "isDead()",
+     "return": "bool",
+     "desc": "Returns whether this node is marked dead."
+    },
+    {
+     "name": "isEventsEnabled",
+     "snippet": "isEventsEnabled()",
+     "return": "bool",
+     "desc": "Returns this node's event-enabled flag."
+    },
+    {
+     "name": "isMouseOver",
+     "snippet": "isMouseOver()",
+     "return": "bool",
+     "desc": "Returns whether this node is the current hovered node."
+    },
+    {
+     "name": "isVisible",
+     "snippet": "isVisible()",
+     "return": "bool",
+     "desc": "Returns the node's visible flag."
+    },
+    {
+     "name": "localToGlobal",
+     "snippet": "localToGlobal(${1:local})",
+     "return": "Vec3",
+     "desc": "Converts a local position to global space."
+    },
+    {
+     "name": "localToTexture",
+     "snippet": "localToTexture(${1:local}, ${2:texturePoint})",
+     "return": "bool",
+     "desc": "Maps a node-local point to top-left-origin texture pixels."
+    },
+    {
+     "name": "moveToBack",
+     "snippet": "moveToBack()",
+     "return": "void",
+     "desc": "Moves this node to the beginning of its sibling list."
+    },
+    {
+     "name": "moveToFront",
+     "snippet": "moveToFront()",
+     "return": "void",
+     "desc": "Moves this node to the end of its sibling list."
+    },
+    {
+     "name": "onChildAdded",
+     "snippet": "onChildAdded(${1:child})",
+     "return": "void",
+     "desc": "Called when a direct child is added."
+    },
+    {
+     "name": "onChildRemoved",
+     "snippet": "onChildRemoved(${1:child})",
+     "return": "void",
+     "desc": "Called when a direct child is removed."
+    },
+    {
+     "name": "removeAllChildren",
+     "snippet": "removeAllChildren()",
+     "return": "void",
+     "desc": "Detaches all direct child nodes."
+    },
+    {
+     "name": "removeChild",
+     "snippet": "removeChild(${1:child})",
+     "return": "void",
+     "desc": "Detaches a child node."
+    },
+    {
+     "name": "resetSubsection",
+     "snippet": "resetSubsection()",
+     "return": "void",
+     "desc": "Uses the whole current texture as the source region again."
+    },
+    {
+     "name": "setActive",
+     "snippet": "setActive(${1:active})",
+     "return": "void",
+     "desc": "Sets the node's active state."
+    },
+    {
+     "name": "setCameraContext",
+     "snippet": "setCameraContext(${1:ctx})",
+     "return": "void",
+     "desc": "Sets the camera context stored on this node."
+    },
+    {
+     "name": "setClipping",
+     "snippet": "setClipping(${1:enabled})",
+     "return": "void",
+     "desc": "Enables or disables rectangle clipping."
+    },
+    {
+     "name": "setEuler",
+     "snippet": "setEuler(${1:euler})",
+     "return": "void",
+     "desc": "Sets the local rotation from Euler angles in radians."
+    },
+    {
+     "name": "setEulerDeg",
+     "snippet": "setEulerDeg(${1:deg})",
+     "return": "void",
+     "desc": "Sets the local rotation from Euler angles in degrees."
+    },
+    {
+     "name": "setFitMode",
+     "snippet": "setFitMode(${1:mode})",
+     "return": "void",
+     "desc": "Sets how the selected source region fits the node rect."
+    },
+    {
+     "name": "setGlobalPos",
+     "snippet": "setGlobalPos(${1:global})",
+     "return": "void",
+     "desc": "Sets this node's position in global space."
+    },
+    {
+     "name": "setHeight",
+     "snippet": "setHeight(${1:h})",
+     "return": "void",
+     "desc": "Sets the rectangle's height."
+    },
+    {
+     "name": "setName",
+     "snippet": "setName(${1:name})",
+     "return": "Node &",
+     "desc": "Sets the optional instance name."
+    },
+    {
+     "name": "setPos",
+     "snippet": "setPos(${1:pos})",
+     "return": "void",
+     "desc": "Sets the local position."
+    },
+    {
+     "name": "setQuaternion",
+     "snippet": "setQuaternion(${1:q})",
+     "return": "void",
+     "desc": "Sets the local rotation from a quaternion."
+    },
+    {
+     "name": "setRect",
+     "snippet": "setRect(${1:x}, ${2:y}, ${3:w}, ${4:h})",
+     "return": "void",
+     "desc": "Sets the node's position and rectangle size."
+    },
+    {
+     "name": "setRot",
+     "snippet": "setRot(${1:radians})",
+     "return": "void",
+     "desc": "Sets a local rotation around the Z axis."
+    },
+    {
+     "name": "setRotDeg",
+     "snippet": "setRotDeg(${1:degrees})",
+     "return": "void",
+     "desc": "Sets a local Z-axis rotation in degrees."
+    },
+    {
+     "name": "setScale",
+     "snippet": "setScale(${1:s})",
+     "return": "void",
+     "desc": "Sets the local scale."
+    },
+    {
+     "name": "setScaleX",
+     "snippet": "setScaleX(${1:sx})",
+     "return": "void",
+     "desc": "Sets the local X scale."
+    },
+    {
+     "name": "setScaleY",
+     "snippet": "setScaleY(${1:sy})",
+     "return": "void",
+     "desc": "Sets the local Y scale."
+    },
+    {
+     "name": "setScaleZ",
+     "snippet": "setScaleZ(${1:sz})",
+     "return": "void",
+     "desc": "Sets the local Z scale."
+    },
+    {
+     "name": "setSize",
+     "snippet": "setSize(${1:w}, ${2:h})",
+     "return": "void",
+     "desc": "Sets the rectangle's dimensions."
+    },
+    {
+     "name": "setSource",
+     "snippet": "setSource(${1:source})",
+     "return": "void",
+     "desc": "Changes the borrowed HasTexture or Texture displayed by the node."
+    },
+    {
+     "name": "setSubsection",
+     "snippet": "setSubsection(${1:source})",
+     "return": "void",
+     "desc": "Selects a source rect in texture pixels before fitting."
+    },
+    {
+     "name": "setVisible",
+     "snippet": "setVisible(${1:visible})",
+     "return": "void",
+     "desc": "Sets the node's visible state."
+    },
+    {
+     "name": "setWidth",
+     "snippet": "setWidth(${1:w})",
+     "return": "void",
+     "desc": "Sets the rectangle's width."
+    },
+    {
+     "name": "setX",
+     "snippet": "setX(${1:x})",
+     "return": "void",
+     "desc": "Sets the local X position."
+    },
+    {
+     "name": "setY",
+     "snippet": "setY(${1:y})",
+     "return": "void",
+     "desc": "Sets the local Y position."
+    },
+    {
+     "name": "setZ",
+     "snippet": "setZ(${1:z})",
+     "return": "void",
+     "desc": "Sets the local Z position."
+    },
+    {
+     "name": "setup",
+     "snippet": "setup()",
+     "return": "void",
+     "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here."
+    },
+    {
+     "name": "update",
+     "snippet": "update()",
+     "return": "void",
+     "desc": "Called on every update step while the node is active, before its mods and its children update."
+    }
+   ]
+  },
+  {
    "name": "TextureUsage",
    "desc": "Selects how a GPU texture receives its contents.",
    "static_methods": [
@@ -18873,6 +20190,12 @@ const TrussSketchAPI = {
      "desc": "Draws the current video image."
     },
     {
+     "name": "extractAudioData",
+     "snippet": "extractAudioData()",
+     "return": "std::vector<uint8_t>",
+     "desc": "Extracts the source audio bytes."
+    },
+    {
      "name": "firstFrame",
      "snippet": "firstFrame()",
      "return": "void",
@@ -18889,12 +20212,6 @@ const TrussSketchAPI = {
      "snippet": "getAudioCodec()",
      "return": "uint32_t",
      "desc": "Returns the source audio codec identifier."
-    },
-    {
-     "name": "getAudioData",
-     "snippet": "getAudioData()",
-     "return": "std::vector<uint8_t>",
-     "desc": "Extracts the source audio bytes."
     },
     {
      "name": "getAudioSampleRate",
@@ -19348,6 +20665,12 @@ const TrussSketchAPI = {
      "desc": "Draws the texture at a specified position and optional size."
     },
     {
+     "name": "extractAudioData",
+     "snippet": "extractAudioData()",
+     "return": "std::vector<uint8_t>",
+     "desc": "Return audio bytes in their original format."
+    },
+    {
      "name": "firstFrame",
      "snippet": "firstFrame()",
      "return": "void",
@@ -19364,12 +20687,6 @@ const TrussSketchAPI = {
      "snippet": "getAudioCodec()",
      "return": "uint32_t",
      "desc": "Return the audio codec identifier."
-    },
-    {
-     "name": "getAudioData",
-     "snippet": "getAudioData()",
-     "return": "std::vector<uint8_t>",
-     "desc": "Return audio bytes in their original format."
     },
     {
      "name": "getAudioSampleRate",
@@ -19832,6 +21149,615 @@ const TrussSketchAPI = {
      "snippet": "submitFrame(${1:timeSec})",
      "return": "SaveResult",
      "desc": "Submits the previously locked encoder frame."
+    }
+   ]
+  },
+  {
+   "name": "ViewportNode",
+   "desc": "Uses its rectangle as a small screen for its children.",
+   "properties": [
+    {
+     "name": "localMatrixChanged",
+     "type": "Event<void>",
+     "desc": "Signals a change to this node's local transform."
+    },
+    {
+     "name": "mouseDragged",
+     "type": "Event<MouseDragEventArgs>",
+     "desc": "An event notified when this node receives a mouse drag."
+    },
+    {
+     "name": "mousePressed",
+     "type": "Event<MouseEventArgs>",
+     "desc": "An event notified when this node receives a mouse press."
+    },
+    {
+     "name": "mouseReleased",
+     "type": "Event<MouseEventArgs>",
+     "desc": "An event notified when this node receives a mouse release."
+    },
+    {
+     "name": "mouseScrolled",
+     "type": "Event<ScrollEventArgs>",
+     "desc": "An event notified when this node receives mouse scrolling."
+    }
+   ],
+   "methods": [
+    {
+     "name": "addChild",
+     "snippet": "addChild(${1:child})",
+     "return": "void",
+     "desc": "Appends a child node."
+    },
+    {
+     "name": "callAfter",
+     "snippet": "callAfter(${1:delay}, ${2:callback})",
+     "return": "uint64_t",
+     "desc": "Schedules a callback to run once after a delay."
+    },
+    {
+     "name": "callEvery",
+     "snippet": "callEvery(${1:interval}, ${2:callback})",
+     "return": "uint64_t",
+     "desc": "Schedules a callback to run repeatedly at an interval."
+    },
+    {
+     "name": "callEveryCatchUp",
+     "snippet": "callEveryCatchUp(${1:interval}, ${2:callback}, ${3:maxCatchUp})",
+     "return": "uint64_t",
+     "desc": "Schedules a repeating callback that catches up on missed intervals."
+    },
+    {
+     "name": "cancelAllTimers",
+     "snippet": "cancelAllTimers()",
+     "return": "void",
+     "desc": "Cancels all frame timers on this node."
+    },
+    {
+     "name": "cancelTimer",
+     "snippet": "cancelTimer(${1:id})",
+     "return": "void",
+     "desc": "Cancels a frame timer by ID."
+    },
+    {
+     "name": "cleanup",
+     "snippet": "cleanup()",
+     "return": "void",
+     "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first)."
+    },
+    {
+     "name": "destroy",
+     "snippet": "destroy()",
+     "return": "void",
+     "desc": "Marks this node for deferred removal."
+    },
+    {
+     "name": "disableEvents",
+     "snippet": "disableEvents()",
+     "return": "void",
+     "desc": "Disables this node's event flag."
+    },
+    {
+     "name": "draw",
+     "snippet": "draw()",
+     "return": "void",
+     "desc": "Draws the rectangle node's custom content."
+    },
+    {
+     "name": "enableEvents",
+     "snippet": "enableEvents()",
+     "return": "void",
+     "desc": "Enables this node's event flag."
+    },
+    {
+     "name": "findByInstanceId",
+     "snippet": "findByInstanceId(${1:id})",
+     "return": "Node *",
+     "desc": "Finds a node in this subtree by instance ID."
+    },
+    {
+     "name": "findHitNode",
+     "snippet": "findHitNode(${1:globalRay})",
+     "return": "HitResult",
+     "desc": "Finds a node hit by a global ray."
+    },
+    {
+     "name": "findHitNodeFromScreen",
+     "snippet": "findHitNodeFromScreen(${1:screenX}, ${2:screenY})",
+     "return": "HitResult",
+     "desc": "Finds a node hit at a screen position."
+    },
+    {
+     "name": "getBottom",
+     "snippet": "getBottom()",
+     "return": "float",
+     "desc": "Returns the rectangle's local bottom edge."
+    },
+    {
+     "name": "getCameraContext",
+     "snippet": "getCameraContext()",
+     "return": "std::shared_ptr<const CameraContext>",
+     "desc": "Returns the camera context stored on this node."
+    },
+    {
+     "name": "getChildCount",
+     "snippet": "getChildCount()",
+     "return": "size_t",
+     "desc": "Returns the number of direct children."
+    },
+    {
+     "name": "getChildIndex",
+     "snippet": "getChildIndex()",
+     "return": "int",
+     "desc": "Returns this node's position in its parent's child list."
+    },
+    {
+     "name": "getChildren",
+     "snippet": "getChildren()",
+     "return": "std::vector<Ptr>",
+     "desc": "Returns a copy of the child list."
+    },
+    {
+     "name": "getDisplayName",
+     "snippet": "getDisplayName()",
+     "return": "std::string",
+     "desc": "Returns a short type-based display label."
+    },
+    {
+     "name": "getEuler",
+     "snippet": "getEuler()",
+     "return": "Vec3",
+     "desc": "Returns the local rotation as Euler angles in radians."
+    },
+    {
+     "name": "getEulerDeg",
+     "snippet": "getEulerDeg()",
+     "return": "Vec3",
+     "desc": "Returns the local rotation as Euler angles in degrees."
+    },
+    {
+     "name": "getGlobalMatrix",
+     "snippet": "getGlobalMatrix()",
+     "return": "const Mat4 &",
+     "desc": "Returns this node's global transform matrix."
+    },
+    {
+     "name": "getGlobalMatrixInverse",
+     "snippet": "getGlobalMatrixInverse()",
+     "return": "Mat4",
+     "desc": "Returns the inverse of this node's global transform matrix."
+    },
+    {
+     "name": "getGlobalPos",
+     "snippet": "getGlobalPos()",
+     "return": "Vec3",
+     "desc": "Returns this node's origin in global space."
+    },
+    {
+     "name": "getHeight",
+     "snippet": "getHeight()",
+     "return": "float",
+     "desc": "Returns the rectangle's height."
+    },
+    {
+     "name": "getInstanceId",
+     "snippet": "getInstanceId()",
+     "return": "uint64_t",
+     "desc": "Returns this node's instance ID."
+    },
+    {
+     "name": "getLeft",
+     "snippet": "getLeft()",
+     "return": "float",
+     "desc": "Returns the rectangle's local left edge."
+    },
+    {
+     "name": "getLocalMatrix",
+     "snippet": "getLocalMatrix()",
+     "return": "const Mat4 &",
+     "desc": "Returns this node's local transform matrix."
+    },
+    {
+     "name": "getModByTypeName",
+     "snippet": "getModByTypeName(${1:name})",
+     "return": "Mod *",
+     "desc": "Finds an attached Mod by its short type name."
+    },
+    {
+     "name": "getModTypeNames",
+     "snippet": "getModTypeNames()",
+     "return": "std::vector<std::string>",
+     "desc": "Returns the short type names of this node's attached Mods."
+    },
+    {
+     "name": "getMods",
+     "snippet": "getMods()",
+     "return": "std::vector<Mod *>",
+     "desc": "Returns pointers to all Mods attached to this node."
+    },
+    {
+     "name": "getMouseX",
+     "snippet": "getMouseX()",
+     "return": "float",
+     "desc": "Returns the mouse X coordinate in this node's local space."
+    },
+    {
+     "name": "getMouseY",
+     "snippet": "getMouseY()",
+     "return": "float",
+     "desc": "Returns the mouse Y coordinate in this node's local space."
+    },
+    {
+     "name": "getName",
+     "snippet": "getName()",
+     "return": "const std::string &",
+     "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMouseX",
+     "snippet": "getPMouseX()",
+     "return": "float",
+     "desc": "Returns the previous-frame mouse X coordinate in this node's local space."
+    },
+    {
+     "name": "getPMouseY",
+     "snippet": "getPMouseY()",
+     "return": "float",
+     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space."
+    },
+    {
+     "name": "getParent",
+     "snippet": "getParent()",
+     "return": "Ptr",
+     "desc": "Returns the parent node."
+    },
+    {
+     "name": "getPos",
+     "snippet": "getPos()",
+     "return": "const Vec3 &",
+     "desc": "Returns the local position."
+    },
+    {
+     "name": "getQuaternion",
+     "snippet": "getQuaternion()",
+     "return": "const Quaternion &",
+     "desc": "Returns the local rotation quaternion."
+    },
+    {
+     "name": "getRight",
+     "snippet": "getRight()",
+     "return": "float",
+     "desc": "Returns the rectangle's local right edge."
+    },
+    {
+     "name": "getRot",
+     "snippet": "getRot()",
+     "return": "float",
+     "desc": "Returns the local Z Euler angle in radians."
+    },
+    {
+     "name": "getRotDeg",
+     "snippet": "getRotDeg()",
+     "return": "float",
+     "desc": "Returns the local Z Euler angle in degrees."
+    },
+    {
+     "name": "getScale",
+     "snippet": "getScale()",
+     "return": "const Vec3 &",
+     "desc": "Returns the local scale."
+    },
+    {
+     "name": "getScaleX",
+     "snippet": "getScaleX()",
+     "return": "float",
+     "desc": "Returns the local X scale."
+    },
+    {
+     "name": "getScaleY",
+     "snippet": "getScaleY()",
+     "return": "float",
+     "desc": "Returns the local Y scale."
+    },
+    {
+     "name": "getScaleZ",
+     "snippet": "getScaleZ()",
+     "return": "float",
+     "desc": "Returns the local Z scale."
+    },
+    {
+     "name": "getSize",
+     "snippet": "getSize()",
+     "return": "Vec2",
+     "desc": "Returns the rectangle's size as a Vec2."
+    },
+    {
+     "name": "getTop",
+     "snippet": "getTop()",
+     "return": "float",
+     "desc": "Returns the rectangle's local top edge."
+    },
+    {
+     "name": "getTypeName",
+     "snippet": "getTypeName()",
+     "return": "const std::string &",
+     "desc": "Returns the node's C++ class name."
+    },
+    {
+     "name": "getWidth",
+     "snippet": "getWidth()",
+     "return": "float",
+     "desc": "Returns the rectangle's width."
+    },
+    {
+     "name": "getX",
+     "snippet": "getX()",
+     "return": "float",
+     "desc": "Returns the local X position."
+    },
+    {
+     "name": "getY",
+     "snippet": "getY()",
+     "return": "float",
+     "desc": "Returns the local Y position."
+    },
+    {
+     "name": "getZ",
+     "snippet": "getZ()",
+     "return": "float",
+     "desc": "Returns the local Z position."
+    },
+    {
+     "name": "globalToLocal",
+     "snippet": "globalToLocal(${1:global})",
+     "return": "Vec3",
+     "desc": "Converts a global position to this node's local space."
+    },
+    {
+     "name": "hasName",
+     "snippet": "hasName()",
+     "return": "bool",
+     "desc": "Returns whether the instance name is nonempty."
+    },
+    {
+     "name": "hitTest",
+     "snippet": "hitTest(${1:local})",
+     "return": "bool",
+     "desc": "Tests whether a local point or ray hits the rectangle."
+    },
+    {
+     "name": "insertChild",
+     "snippet": "insertChild(${1:index}, ${2:child})",
+     "return": "void",
+     "desc": "Inserts a child node at a specified position."
+    },
+    {
+     "name": "isActive",
+     "snippet": "isActive()",
+     "return": "bool",
+     "desc": "Returns the node's active flag."
+    },
+    {
+     "name": "isClipping",
+     "snippet": "isClipping()",
+     "return": "bool",
+     "desc": "Returns whether rectangle clipping is enabled."
+    },
+    {
+     "name": "isDead",
+     "snippet": "isDead()",
+     "return": "bool",
+     "desc": "Returns whether this node is marked dead."
+    },
+    {
+     "name": "isEventsEnabled",
+     "snippet": "isEventsEnabled()",
+     "return": "bool",
+     "desc": "Returns this node's event-enabled flag."
+    },
+    {
+     "name": "isMouseOver",
+     "snippet": "isMouseOver()",
+     "return": "bool",
+     "desc": "Returns whether this node is the current hovered node."
+    },
+    {
+     "name": "isVisible",
+     "snippet": "isVisible()",
+     "return": "bool",
+     "desc": "Returns the node's visible flag."
+    },
+    {
+     "name": "localToGlobal",
+     "snippet": "localToGlobal(${1:local})",
+     "return": "Vec3",
+     "desc": "Converts a local position to global space."
+    },
+    {
+     "name": "moveToBack",
+     "snippet": "moveToBack()",
+     "return": "void",
+     "desc": "Moves this node to the beginning of its sibling list."
+    },
+    {
+     "name": "moveToFront",
+     "snippet": "moveToFront()",
+     "return": "void",
+     "desc": "Moves this node to the end of its sibling list."
+    },
+    {
+     "name": "onChildAdded",
+     "snippet": "onChildAdded(${1:child})",
+     "return": "void",
+     "desc": "Called when a direct child is added."
+    },
+    {
+     "name": "onChildRemoved",
+     "snippet": "onChildRemoved(${1:child})",
+     "return": "void",
+     "desc": "Called when a direct child is removed."
+    },
+    {
+     "name": "removeAllChildren",
+     "snippet": "removeAllChildren()",
+     "return": "void",
+     "desc": "Detaches all direct child nodes."
+    },
+    {
+     "name": "removeChild",
+     "snippet": "removeChild(${1:child})",
+     "return": "void",
+     "desc": "Detaches a child node."
+    },
+    {
+     "name": "setActive",
+     "snippet": "setActive(${1:active})",
+     "return": "void",
+     "desc": "Sets the node's active state."
+    },
+    {
+     "name": "setCameraContext",
+     "snippet": "setCameraContext(${1:ctx})",
+     "return": "void",
+     "desc": "Sets the camera context stored on this node."
+    },
+    {
+     "name": "setClipping",
+     "snippet": "setClipping(${1:enabled})",
+     "return": "void",
+     "desc": "Enables or disables rectangle clipping."
+    },
+    {
+     "name": "setEuler",
+     "snippet": "setEuler(${1:euler})",
+     "return": "void",
+     "desc": "Sets the local rotation from Euler angles in radians."
+    },
+    {
+     "name": "setEulerDeg",
+     "snippet": "setEulerDeg(${1:deg})",
+     "return": "void",
+     "desc": "Sets the local rotation from Euler angles in degrees."
+    },
+    {
+     "name": "setGlobalPos",
+     "snippet": "setGlobalPos(${1:global})",
+     "return": "void",
+     "desc": "Sets this node's position in global space."
+    },
+    {
+     "name": "setHeight",
+     "snippet": "setHeight(${1:h})",
+     "return": "void",
+     "desc": "Sets the rectangle's height."
+    },
+    {
+     "name": "setName",
+     "snippet": "setName(${1:name})",
+     "return": "Node &",
+     "desc": "Sets the optional instance name."
+    },
+    {
+     "name": "setPos",
+     "snippet": "setPos(${1:pos})",
+     "return": "void",
+     "desc": "Sets the local position."
+    },
+    {
+     "name": "setQuaternion",
+     "snippet": "setQuaternion(${1:q})",
+     "return": "void",
+     "desc": "Sets the local rotation from a quaternion."
+    },
+    {
+     "name": "setRect",
+     "snippet": "setRect(${1:x}, ${2:y}, ${3:w}, ${4:h})",
+     "return": "void",
+     "desc": "Sets the node's position and rectangle size."
+    },
+    {
+     "name": "setRot",
+     "snippet": "setRot(${1:radians})",
+     "return": "void",
+     "desc": "Sets a local rotation around the Z axis."
+    },
+    {
+     "name": "setRotDeg",
+     "snippet": "setRotDeg(${1:degrees})",
+     "return": "void",
+     "desc": "Sets a local Z-axis rotation in degrees."
+    },
+    {
+     "name": "setScale",
+     "snippet": "setScale(${1:s})",
+     "return": "void",
+     "desc": "Sets the local scale."
+    },
+    {
+     "name": "setScaleX",
+     "snippet": "setScaleX(${1:sx})",
+     "return": "void",
+     "desc": "Sets the local X scale."
+    },
+    {
+     "name": "setScaleY",
+     "snippet": "setScaleY(${1:sy})",
+     "return": "void",
+     "desc": "Sets the local Y scale."
+    },
+    {
+     "name": "setScaleZ",
+     "snippet": "setScaleZ(${1:sz})",
+     "return": "void",
+     "desc": "Sets the local Z scale."
+    },
+    {
+     "name": "setSize",
+     "snippet": "setSize(${1:w}, ${2:h})",
+     "return": "void",
+     "desc": "Sets the rectangle's dimensions."
+    },
+    {
+     "name": "setVisible",
+     "snippet": "setVisible(${1:visible})",
+     "return": "void",
+     "desc": "Sets the node's visible state."
+    },
+    {
+     "name": "setWidth",
+     "snippet": "setWidth(${1:w})",
+     "return": "void",
+     "desc": "Sets the rectangle's width."
+    },
+    {
+     "name": "setX",
+     "snippet": "setX(${1:x})",
+     "return": "void",
+     "desc": "Sets the local X position."
+    },
+    {
+     "name": "setY",
+     "snippet": "setY(${1:y})",
+     "return": "void",
+     "desc": "Sets the local Y position."
+    },
+    {
+     "name": "setZ",
+     "snippet": "setZ(${1:z})",
+     "return": "void",
+     "desc": "Sets the local Z position."
+    },
+    {
+     "name": "setup",
+     "snippet": "setup()",
+     "return": "void",
+     "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here."
+    },
+    {
+     "name": "update",
+     "snippet": "update()",
+     "return": "void",
+     "desc": "Called on every update step while the node is active, before its mods and its children update."
     }
    ]
   },

@@ -16043,8 +16043,8 @@ const TrussCAPI = {
                 "sprite",
                 "of image"
             ],
-            "desc_ja": "CPU ピクセルと GPU テクスチャを持つ画像を表す。",
-            "desc_ko": "CPU 픽셀과 GPU 텍스처를 가진 이미지를 나타낸다.",
+            "desc_ja": "CPU ピクセルと GPU テクスチャを持つ画像を表します。",
+            "desc_ko": "CPU 픽셀과 GPU 텍스처를 가진 이미지를 나타냅니다.",
             "related": [
                 "bindCursorImage",
                 "Texture",
@@ -16072,8 +16072,8 @@ const TrussCAPI = {
                         "path, mipmaps = false"
                     ],
                     "desc": "Loads an image from a file.",
-                    "desc_ja": "ファイルから画像を読み込む。",
-                    "desc_ko": "파일에서 이미지를 로드한다."
+                    "desc_ja": "ファイルから画像を読み込みます。",
+                    "desc_ko": "파일에서 이미지를 로드합니다."
                 },
                 {
                     "name": "image:save",
@@ -16112,8 +16112,8 @@ const TrussCAPI = {
                         "buffer, len, mipmaps = false"
                     ],
                     "desc": "Loads an encoded image from memory.",
-                    "desc_ja": "メモリ上の符号化された画像を読み込む。",
-                    "desc_ko": "메모리에서 인코딩된 이미지를 로드한다."
+                    "desc_ja": "メモリ上の符号化された画像を読み込みます。",
+                    "desc_ko": "메모리에서 인코딩된 이미지를 로드합니다."
                 },
                 {
                     "name": "image:allocate",
@@ -16122,8 +16122,8 @@ const TrussCAPI = {
                         "width, height, channels = 4, mipmaps = false"
                     ],
                     "desc": "Allocates an image for pixel updates.",
-                    "desc_ja": "ピクセル更新用の画像を確保する。",
-                    "desc_ko": "픽셀 갱신용 이미지를 할당한다."
+                    "desc_ja": "ピクセル更新用の画像を確保します。",
+                    "desc_ko": "픽셀 갱신용 이미지를 할당합니다."
                 },
                 {
                     "name": "image:clear",
@@ -16315,8 +16315,8 @@ const TrussCAPI = {
                         ""
                     ],
                     "desc": "Uploads pending CPU pixel changes to the texture.",
-                    "desc_ja": "保留中の CPU ピクセルの変更をテクスチャに転送する。",
-                    "desc_ko": "대기 중인 CPU 픽셀 변경 사항을 텍스처에 업로드한다."
+                    "desc_ja": "保留中の CPU ピクセルの変更をテクスチャに転送します。",
+                    "desc_ko": "대기 중인 CPU 픽셀 변경 사항을 텍스처에 업로드합니다."
                 },
                 {
                     "name": "image:setDirty",
@@ -17059,6 +17059,1296 @@ const TrussCAPI = {
                     "desc": "Indicates whether Super or Command is held.",
                     "desc_ja": "Super または Command キーが押されているかを表す。",
                     "desc_ko": "Super 또는 Command 키가 눌려 있는지 나타낸다."
+                }
+            ]
+        },
+        {
+            "name": "LayerNode",
+            "desc": "Owns an Fbo, draws its children into it, and composites the group in tree order.",
+            "keywords": [],
+            "desc_ja": "Fbo を所有し、子を描画してからツリー順に画像を重ねます。",
+            "desc_ko": "Fbo를 소유하고 자식을 그린 뒤 트리 순서대로 이미지를 합성합니다.",
+            "properties": [
+                {
+                    "name": "layerNode.localMatrixChanged",
+                    "type": "Event",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                },
+                {
+                    "name": "layerNode.mouseDragged",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives a mouse drag.",
+                    "desc_ja": "このノードがマウスのドラッグを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 드래그를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "layerNode.mousePressed",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives a mouse press.",
+                    "desc_ja": "このノードがマウスのプレスを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 누름을 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "layerNode.mouseReleased",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives a mouse release.",
+                    "desc_ja": "このノードがマウスのリリースを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 버튼 놓기를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "layerNode.mouseScrolled",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives mouse scrolling.",
+                    "desc_ja": "このノードがマウスのスクロールを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 스크롤을 받으면 통지되는 이벤트이다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "layerNode:addChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "desc_ja": "子ノードを末尾に追加する。",
+                    "desc_ko": "자식 노드를 끝에 추가한다."
+                },
+                {
+                    "name": "layerNode:callAfter",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "delay, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "desc_ja": "指定した時間のあとにコールバックを一度実行するよう予約する。",
+                    "desc_ko": "지정한 시간이 지난 뒤 콜백을 한 번 실행하도록 예약한다."
+                },
+                {
+                    "name": "layerNode:callEvery",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "desc_ja": "指定した間隔でコールバックを繰り返し実行するよう予約する。",
+                    "desc_ko": "지정한 간격으로 콜백을 반복 실행하도록 예약한다."
+                },
+                {
+                    "name": "layerNode:callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback, maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "desc_ja": "遅れた間隔分も実行する繰り返しコールバックを予約する。",
+                    "desc_ko": "놓친 간격의 호출도 실행하는 반복 콜백을 예약한다."
+                },
+                {
+                    "name": "layerNode:cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "desc_ja": "このノードのすべてのフレームタイマーをキャンセルする。",
+                    "desc_ko": "이 노드의 모든 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "layerNode:cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "desc_ja": "ID を指定してフレームタイマーをキャンセルする。",
+                    "desc_ko": "ID로 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "layerNode:cleanup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "desc_ja": "destroy() したノードがツリーから外されるときと、App が終わるときにその App のすべてのノードで呼ばれる（子が先）。",
+                    "desc_ko": "destroy()한 노드가 트리에서 제거될 때와, App이 끝날 때 그 App의 모든 노드에서 호출된다(자식이 먼저)."
+                },
+                {
+                    "name": "layerNode:destroy",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "desc_ja": "このノードの削除を予約する。",
+                    "desc_ko": "이 노드를 지연 제거 대상으로 표시한다."
+                },
+                {
+                    "name": "layerNode:disableClear",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Keeps the previous frame for trails or feedback.",
+                    "desc_ja": "前フレームを残して残像やフィードバックに使います。",
+                    "desc_ko": "잔상이나 피드백을 위해 이전 프레임을 유지합니다."
+                },
+                {
+                    "name": "layerNode:disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを無効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 비활성화한다."
+                },
+                {
+                    "name": "layerNode:draw",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Draws the rectangle node's custom content.",
+                    "desc_ja": "矩形ノードの独自の内容を描画する。",
+                    "desc_ko": "사각형 노드의 사용자 정의 내용을 그린다."
+                },
+                {
+                    "name": "layerNode:enableClear",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Clears the layer each frame; enabled by default.",
+                    "desc_ja": "フレームごとの消去を有効にします。初期状態では有効です。",
+                    "desc_ko": "프레임마다 지우기를 켭니다. 기본적으로 켜져 있습니다."
+                },
+                {
+                    "name": "layerNode:enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを有効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 활성화한다."
+                },
+                {
+                    "name": "layerNode:findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "desc_ja": "このサブツリー内のノードをインスタンス ID で検索する。",
+                    "desc_ko": "이 하위 트리에서 인스턴스 ID로 노드를 찾는다."
+                },
+                {
+                    "name": "layerNode:findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "desc_ja": "グローバル座標のレイがヒットするノードを探す。",
+                    "desc_ko": "전역 좌표의 레이가 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "layerNode:findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "screenX, screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "desc_ja": "画面上の位置にヒットするノードを探す。",
+                    "desc_ko": "화면 위치에 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "layerNode:getBottom",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local bottom edge.",
+                    "desc_ja": "矩形のローカル座標の下端を返す。",
+                    "desc_ko": "사각형의 로컬 아래쪽 경계를 반환한다."
+                },
+                {
+                    "name": "layerNode:getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "shared_ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "desc_ja": "このノードに保存されたカメラコンテキストを返す。",
+                    "desc_ko": "이 노드에 저장된 카메라 컨텍스트를 반환한다."
+                },
+                {
+                    "name": "layerNode:getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "desc_ja": "直接の子の数を返す。",
+                    "desc_ko": "직접 자식의 수를 반환한다."
+                },
+                {
+                    "name": "layerNode:getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "desc_ja": "親の子リスト内でのこのノードの位置を返す。",
+                    "desc_ko": "부모의 자식 목록에서 이 노드의 위치를 반환한다."
+                },
+                {
+                    "name": "layerNode:getChildren",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "desc_ja": "子リストのコピーを返す。",
+                    "desc_ko": "자식 목록의 복사본을 반환한다."
+                },
+                {
+                    "name": "layerNode:getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "desc_ja": "短い型名を基にした表示ラベルを返す。",
+                    "desc_ko": "짧은 타입 이름을 바탕으로 표시 라벨을 반환한다."
+                },
+                {
+                    "name": "layerNode:getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "desc_ja": "ローカル回転をラジアンのオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 라디안 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "layerNode:getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "desc_ja": "ローカル回転を度のオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 도 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "layerNode:getFbo",
+                    "signatures": [
+                        {
+                            "ret": "Fbo",
+                            "params": ""
+                        },
+                        {
+                            "ret": "Fbo",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the owned Fbo.",
+                    "desc_ja": "所有する Fbo を返します。",
+                    "desc_ko": "소유한 Fbo를 반환합니다."
+                },
+                {
+                    "name": "layerNode:getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "layerNode:getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列の逆行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬의 역행렬을 반환한다."
+                },
+                {
+                    "name": "layerNode:getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "desc_ja": "このノードの原点をグローバル座標で返す。",
+                    "desc_ko": "이 노드의 원점을 글로벌 좌표로 반환한다."
+                },
+                {
+                    "name": "layerNode:getHeight",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's height.",
+                    "desc_ja": "矩形の高さを返す。",
+                    "desc_ko": "사각형의 높이를 반환한다."
+                },
+                {
+                    "name": "layerNode:getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "desc_ja": "このノードのインスタンス ID を返す。",
+                    "desc_ko": "이 노드의 인스턴스 ID를 반환한다."
+                },
+                {
+                    "name": "layerNode:getLeft",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local left edge.",
+                    "desc_ja": "矩形のローカル座標の左端を返す。",
+                    "desc_ko": "사각형의 로컬 왼쪽 경계를 반환한다."
+                },
+                {
+                    "name": "layerNode:getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "desc_ja": "このノードのローカル変換行列を返す。",
+                    "desc_ko": "이 노드의 로컬 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "layerNode:getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "desc_ja": "短い型名で取り付け済み Mod を検索する。",
+                    "desc_ko": "짧은 타입 이름으로 부착된 Mod를 찾는다."
+                },
+                {
+                    "name": "layerNode:getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "desc_ja": "このノードに取り付けた Mod の短い型名を返す。",
+                    "desc_ko": "이 노드에 부착된 Mod의 짧은 타입 이름을 반환한다."
+                },
+                {
+                    "name": "layerNode:getMods",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "desc_ja": "このノードに取り付けたすべての Mod のポインタを返す。",
+                    "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
+                },
+                {
+                    "name": "layerNode:getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "layerNode:getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "layerNode:getName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "desc_ja": "任意に設定するインスタンス名を返す。",
+                    "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "layerNode:getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "layerNode:getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "layerNode:getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "desc_ja": "親ノードを返す。",
+                    "desc_ko": "부모 노드를 반환한다."
+                },
+                {
+                    "name": "layerNode:getPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "desc_ja": "ローカル位置を返す。",
+                    "desc_ko": "로컬 위치를 반환한다."
+                },
+                {
+                    "name": "layerNode:getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "Quaternion",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "desc_ja": "ローカル回転のクォータニオンを返す。",
+                    "desc_ko": "로컬 회전의 쿼터니언을 반환한다."
+                },
+                {
+                    "name": "layerNode:getRight",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local right edge.",
+                    "desc_ja": "矩形のローカル座標の右端を返す。",
+                    "desc_ko": "사각형의 로컬 오른쪽 경계를 반환한다."
+                },
+                {
+                    "name": "layerNode:getRot",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "desc_ja": "ローカル回転の Z オイラー角をラジアンで返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 라디안으로 반환한다."
+                },
+                {
+                    "name": "layerNode:getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "desc_ja": "ローカル回転の Z オイラー角を度で返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 도 단위로 반환한다."
+                },
+                {
+                    "name": "layerNode:getScale",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "desc_ja": "ローカルスケールを返す。",
+                    "desc_ko": "로컬 배율을 반환한다."
+                },
+                {
+                    "name": "layerNode:getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を返す。",
+                    "desc_ko": "로컬 배율의 X 성분을 반환한다."
+                },
+                {
+                    "name": "layerNode:getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を返す。",
+                    "desc_ko": "로컬 배율의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "layerNode:getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を返す。",
+                    "desc_ko": "로컬 배율의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "layerNode:getSize",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's size as a Vec2.",
+                    "desc_ja": "矩形のサイズを Vec2 で返す。",
+                    "desc_ko": "사각형의 크기를 Vec2로 반환한다."
+                },
+                {
+                    "name": "layerNode:getTop",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local top edge.",
+                    "desc_ja": "矩形のローカル座標の上端を返す。",
+                    "desc_ko": "사각형의 로컬 위쪽 경계를 반환한다."
+                },
+                {
+                    "name": "layerNode:getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "desc_ja": "ノードの C++ クラス名を返す。",
+                    "desc_ko": "노드의 C++ 클래스 이름을 반환한다."
+                },
+                {
+                    "name": "layerNode:getWidth",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's width.",
+                    "desc_ja": "矩形の幅を返す。",
+                    "desc_ko": "사각형의 너비를 반환한다."
+                },
+                {
+                    "name": "layerNode:getX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を返す。",
+                    "desc_ko": "로컬 위치의 X 성분을 반환한다."
+                },
+                {
+                    "name": "layerNode:getY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を返す。",
+                    "desc_ko": "로컬 위치의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "layerNode:getZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を返す。",
+                    "desc_ko": "로컬 위치의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "layerNode:globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "global"
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "desc_ja": "グローバル位置をこのノードのローカル座標に変換する。",
+                    "desc_ko": "글로벌 위치를 이 노드의 로컬 좌표로 변환한다."
+                },
+                {
+                    "name": "layerNode:hasName",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "desc_ja": "インスタンス名が空でないかを返す。",
+                    "desc_ko": "인스턴스 이름이 비어 있지 않은지 반환한다."
+                },
+                {
+                    "name": "layerNode:hitTest",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": "local"
+                        }
+                    ],
+                    "desc": "Tests whether a local point or ray hits the rectangle.",
+                    "desc_ja": "ローカル座標の点またはレイが矩形に当たるかを調べる。",
+                    "desc_ko": "로컬 좌표의 점이나 레이가 사각형에 닿는지 검사한다."
+                },
+                {
+                    "name": "layerNode:insertChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "index, child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "desc_ja": "指定した位置に子ノードを挿入する。",
+                    "desc_ko": "지정한 위치에 자식 노드를 삽입한다."
+                },
+                {
+                    "name": "layerNode:isActive",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "desc_ja": "ノードのアクティブフラグを返す。",
+                    "desc_ko": "노드의 활성 플래그를 반환한다."
+                },
+                {
+                    "name": "layerNode:isClipping",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether rectangle clipping is enabled.",
+                    "desc_ja": "矩形のクリッピングが有効かを返す。",
+                    "desc_ko": "사각형 클리핑의 활성화 여부를 반환한다."
+                },
+                {
+                    "name": "layerNode:isDead",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "desc_ja": "このノードが削除予約済みかを返す。",
+                    "desc_ko": "이 노드가 제거 대상으로 표시되었는지 반환한다."
+                },
+                {
+                    "name": "layerNode:isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "desc_ja": "このノードのイベントフラグを返す。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 반환한다."
+                },
+                {
+                    "name": "layerNode:isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "desc_ja": "このノードが現在のホバーノードかどうかを返す。",
+                    "desc_ko": "이 노드가 현재 호버된 노드인지 반환한다."
+                },
+                {
+                    "name": "layerNode:isVisible",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "desc_ja": "ノードの表示フラグを返す。",
+                    "desc_ko": "노드의 표시 플래그를 반환한다."
+                },
+                {
+                    "name": "layerNode:localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "local"
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "desc_ja": "ローカル位置をグローバル座標に変換する。",
+                    "desc_ko": "로컬 위치를 글로벌 좌표로 변환한다."
+                },
+                {
+                    "name": "layerNode:moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "desc_ja": "兄弟リストの先頭にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 처음으로 이동한다."
+                },
+                {
+                    "name": "layerNode:moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "desc_ja": "兄弟リストの末尾にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 끝으로 이동한다."
+                },
+                {
+                    "name": "layerNode:onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "desc_ja": "直接の子が追加されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 추가되었을 때 호출된다."
+                },
+                {
+                    "name": "layerNode:onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "desc_ja": "直接の子が取り外されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 분리되었을 때 호출된다."
+                },
+                {
+                    "name": "layerNode:removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "desc_ja": "すべての直接の子ノードを親から外す。",
+                    "desc_ko": "모든 직접 자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "layerNode:removeChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "desc_ja": "子ノードを親から外す。",
+                    "desc_ko": "자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "layerNode:setActive",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "desc_ja": "ノードのアクティブ状態を設定する。",
+                    "desc_ko": "노드의 활성 상태를 설정한다."
+                },
+                {
+                    "name": "layerNode:setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "desc_ja": "このノードに保存するカメラコンテキストを設定する。",
+                    "desc_ko": "이 노드에 저장할 카메라 컨텍스트를 설정한다."
+                },
+                {
+                    "name": "layerNode:setClearColor",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "color"
+                        }
+                    ],
+                    "desc": "Sets the color used to clear the layer before its children draw.",
+                    "desc_ja": "子を描画する前にレイヤーを消去する色を設定します。",
+                    "desc_ko": "자식을 그리기 전에 레이어를 지울 색을 설정합니다."
+                },
+                {
+                    "name": "layerNode:setClipping",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "enabled"
+                        }
+                    ],
+                    "desc": "Enables or disables rectangle clipping.",
+                    "desc_ja": "矩形のクリッピングを有効または無効にする。",
+                    "desc_ko": "사각형 클리핑을 활성화하거나 비활성화한다."
+                },
+                {
+                    "name": "layerNode:setEuler",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "euler"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "pitch, yaw, roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "desc_ja": "ラジアンのオイラー角からローカル回転を設定する。",
+                    "desc_ko": "라디안 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "layerNode:setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "desc_ja": "度のオイラー角からローカル回転を設定する。",
+                    "desc_ko": "도 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "layerNode:setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "global"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "desc_ja": "このノードの位置をグローバル座標で設定する。",
+                    "desc_ko": "이 노드의 위치를 글로벌 좌표로 설정한다."
+                },
+                {
+                    "name": "layerNode:setHeight",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "h"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's height.",
+                    "desc_ja": "矩形の高さを設定する。",
+                    "desc_ko": "사각형의 높이를 설정한다."
+                },
+                {
+                    "name": "layerNode:setName",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "desc_ja": "任意のインスタンス名を設定する。",
+                    "desc_ko": "선택적인 인스턴스 이름을 설정한다."
+                },
+                {
+                    "name": "layerNode:setOpacity",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "opacity"
+                        }
+                    ],
+                    "desc": "Sets group opacity, clamped to 0–1; the default is 1.",
+                    "desc_ja": "グループの不透明度を 0〜1 に制限して設定します。初期値は 1 です。",
+                    "desc_ko": "그룹 불투명도를 0–1로 제한하여 설정합니다. 기본값은 1입니다."
+                },
+                {
+                    "name": "layerNode:setPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "pos"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "desc_ja": "ローカル位置を設定する。",
+                    "desc_ko": "로컬 위치를 설정한다."
+                },
+                {
+                    "name": "layerNode:setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "desc_ja": "クォータニオンからローカル回転を設定する。",
+                    "desc_ko": "쿼터니언으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "layerNode:setRect",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, w, h"
+                        }
+                    ],
+                    "desc": "Sets the node's position and rectangle size.",
+                    "desc_ja": "ノードの位置と矩形のサイズを設定する。",
+                    "desc_ko": "노드의 위치와 사각형 크기를 설정한다."
+                },
+                {
+                    "name": "layerNode:setRot",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "desc_ja": "Z 軸まわりのローカル回転を設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "layerNode:setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "desc_ja": "Z 軸まわりのローカル回転を度で設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 도 단위로 설정한다."
+                },
+                {
+                    "name": "layerNode:setScale",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "uniform"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx, sy, sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "desc_ja": "ローカルスケールを設定する。",
+                    "desc_ko": "로컬 배율을 설정한다."
+                },
+                {
+                    "name": "layerNode:setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を設定する。",
+                    "desc_ko": "로컬 배율의 X 성분을 설정한다."
+                },
+                {
+                    "name": "layerNode:setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "layerNode:setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "layerNode:setSize",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "w, h"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "size"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's dimensions.",
+                    "desc_ja": "矩形の寸法を設定する。",
+                    "desc_ko": "사각형의 크기를 설정한다."
+                },
+                {
+                    "name": "layerNode:setVisible",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "desc_ja": "ノードの表示状態を設定する。",
+                    "desc_ko": "노드의 표시 상태를 설정한다."
+                },
+                {
+                    "name": "layerNode:setWidth",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "w"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's width.",
+                    "desc_ja": "矩形の幅を設定する。",
+                    "desc_ko": "사각형의 너비를 설정한다."
+                },
+                {
+                    "name": "layerNode:setX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を設定する。",
+                    "desc_ko": "로컬 위치의 X 성분을 설정한다."
+                },
+                {
+                    "name": "layerNode:setY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "layerNode:setZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "layerNode:setup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "desc_ja": "ノードが実行中の App のツリーに加わったときに、一度だけ呼ばれる。子ノードやタイマーはここで作る。",
+                    "desc_ko": "노드가 실행 중인 App의 트리에 들어갈 때 한 번만 호출된다. 자식 노드와 타이머는 여기서 만든다."
+                },
+                {
+                    "name": "layerNode:update",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "desc_ja": "ノードがアクティブな間、update のたびに呼ばれる。mod や子の update より先に実行される。",
+                    "desc_ko": "노드가 활성인 동안 update 단계마다 호출된다. mod와 자식의 update보다 먼저 실행된다."
                 }
             ]
         },
@@ -32435,6 +33725,1314 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "TextureNode",
+            "desc": "Displays a borrowed HasTexture or Texture inside a RectNode.",
+            "keywords": [],
+            "desc_ja": "借用した HasTexture または Texture を RectNode 内に表示します。",
+            "desc_ko": "빌린 HasTexture 또는 Texture를 RectNode 안에 표시합니다.",
+            "constructor": {
+                "signatures": [
+                    "source",
+                    "source"
+                ]
+            },
+            "properties": [
+                {
+                    "name": "textureNode.localMatrixChanged",
+                    "type": "Event",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                },
+                {
+                    "name": "textureNode.mouseDragged",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives a mouse drag.",
+                    "desc_ja": "このノードがマウスのドラッグを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 드래그를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "textureNode.mousePressed",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives a mouse press.",
+                    "desc_ja": "このノードがマウスのプレスを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 누름을 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "textureNode.mouseReleased",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives a mouse release.",
+                    "desc_ja": "このノードがマウスのリリースを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 버튼 놓기를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "textureNode.mouseScrolled",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives mouse scrolling.",
+                    "desc_ja": "このノードがマウスのスクロールを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 스크롤을 받으면 통지되는 이벤트이다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "textureNode:addChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "desc_ja": "子ノードを末尾に追加する。",
+                    "desc_ko": "자식 노드를 끝에 추가한다."
+                },
+                {
+                    "name": "textureNode:callAfter",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "delay, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "desc_ja": "指定した時間のあとにコールバックを一度実行するよう予約する。",
+                    "desc_ko": "지정한 시간이 지난 뒤 콜백을 한 번 실행하도록 예약한다."
+                },
+                {
+                    "name": "textureNode:callEvery",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "desc_ja": "指定した間隔でコールバックを繰り返し実行するよう予約する。",
+                    "desc_ko": "지정한 간격으로 콜백을 반복 실행하도록 예약한다."
+                },
+                {
+                    "name": "textureNode:callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback, maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "desc_ja": "遅れた間隔分も実行する繰り返しコールバックを予約する。",
+                    "desc_ko": "놓친 간격의 호출도 실행하는 반복 콜백을 예약한다."
+                },
+                {
+                    "name": "textureNode:cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "desc_ja": "このノードのすべてのフレームタイマーをキャンセルする。",
+                    "desc_ko": "이 노드의 모든 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "textureNode:cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "desc_ja": "ID を指定してフレームタイマーをキャンセルする。",
+                    "desc_ko": "ID로 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "textureNode:cleanup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "desc_ja": "destroy() したノードがツリーから外されるときと、App が終わるときにその App のすべてのノードで呼ばれる（子が先）。",
+                    "desc_ko": "destroy()한 노드가 트리에서 제거될 때와, App이 끝날 때 그 App의 모든 노드에서 호출된다(자식이 먼저)."
+                },
+                {
+                    "name": "textureNode:destroy",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "desc_ja": "このノードの削除を予約する。",
+                    "desc_ko": "이 노드를 지연 제거 대상으로 표시한다."
+                },
+                {
+                    "name": "textureNode:disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを無効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 비활성화한다."
+                },
+                {
+                    "name": "textureNode:draw",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Draws the selected texture region using the current fit mode.",
+                    "desc_ja": "現在の配置方法で選択したテクスチャ領域を描画します。",
+                    "desc_ko": "현재 배치 모드로 선택한 텍스처 영역을 그립니다."
+                },
+                {
+                    "name": "textureNode:enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを有効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 활성화한다."
+                },
+                {
+                    "name": "textureNode:findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "desc_ja": "このサブツリー内のノードをインスタンス ID で検索する。",
+                    "desc_ko": "이 하위 트리에서 인스턴스 ID로 노드를 찾는다."
+                },
+                {
+                    "name": "textureNode:findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "desc_ja": "グローバル座標のレイがヒットするノードを探す。",
+                    "desc_ko": "전역 좌표의 레이가 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "textureNode:findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "screenX, screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "desc_ja": "画面上の位置にヒットするノードを探す。",
+                    "desc_ko": "화면 위치에 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "textureNode:getBottom",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local bottom edge.",
+                    "desc_ja": "矩形のローカル座標の下端を返す。",
+                    "desc_ko": "사각형의 로컬 아래쪽 경계를 반환한다."
+                },
+                {
+                    "name": "textureNode:getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "shared_ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "desc_ja": "このノードに保存されたカメラコンテキストを返す。",
+                    "desc_ko": "이 노드에 저장된 카메라 컨텍스트를 반환한다."
+                },
+                {
+                    "name": "textureNode:getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "desc_ja": "直接の子の数を返す。",
+                    "desc_ko": "직접 자식의 수를 반환한다."
+                },
+                {
+                    "name": "textureNode:getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "desc_ja": "親の子リスト内でのこのノードの位置を返す。",
+                    "desc_ko": "부모의 자식 목록에서 이 노드의 위치를 반환한다."
+                },
+                {
+                    "name": "textureNode:getChildren",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "desc_ja": "子リストのコピーを返す。",
+                    "desc_ko": "자식 목록의 복사본을 반환한다."
+                },
+                {
+                    "name": "textureNode:getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "desc_ja": "短い型名を基にした表示ラベルを返す。",
+                    "desc_ko": "짧은 타입 이름을 바탕으로 표시 라벨을 반환한다."
+                },
+                {
+                    "name": "textureNode:getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "desc_ja": "ローカル回転をラジアンのオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 라디안 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "textureNode:getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "desc_ja": "ローカル回転を度のオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 도 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "textureNode:getFitMode",
+                    "signatures": [
+                        {
+                            "ret": "FitMode",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the current fit mode.",
+                    "desc_ja": "現在の配置方法を返します。",
+                    "desc_ko": "현재 배치 모드를 반환합니다."
+                },
+                {
+                    "name": "textureNode:getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "textureNode:getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列の逆行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬의 역행렬을 반환한다."
+                },
+                {
+                    "name": "textureNode:getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "desc_ja": "このノードの原点をグローバル座標で返す。",
+                    "desc_ko": "이 노드의 원점을 글로벌 좌표로 반환한다."
+                },
+                {
+                    "name": "textureNode:getHeight",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's height.",
+                    "desc_ja": "矩形の高さを返す。",
+                    "desc_ko": "사각형의 높이를 반환한다."
+                },
+                {
+                    "name": "textureNode:getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "desc_ja": "このノードのインスタンス ID を返す。",
+                    "desc_ko": "이 노드의 인스턴스 ID를 반환한다."
+                },
+                {
+                    "name": "textureNode:getLeft",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local left edge.",
+                    "desc_ja": "矩形のローカル座標の左端を返す。",
+                    "desc_ko": "사각형의 로컬 왼쪽 경계를 반환한다."
+                },
+                {
+                    "name": "textureNode:getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "desc_ja": "このノードのローカル変換行列を返す。",
+                    "desc_ko": "이 노드의 로컬 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "textureNode:getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "desc_ja": "短い型名で取り付け済み Mod を検索する。",
+                    "desc_ko": "짧은 타입 이름으로 부착된 Mod를 찾는다."
+                },
+                {
+                    "name": "textureNode:getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "desc_ja": "このノードに取り付けた Mod の短い型名を返す。",
+                    "desc_ko": "이 노드에 부착된 Mod의 짧은 타입 이름을 반환한다."
+                },
+                {
+                    "name": "textureNode:getMods",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "desc_ja": "このノードに取り付けたすべての Mod のポインタを返す。",
+                    "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
+                },
+                {
+                    "name": "textureNode:getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "textureNode:getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "textureNode:getName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "desc_ja": "任意に設定するインスタンス名を返す。",
+                    "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "textureNode:getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "textureNode:getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "textureNode:getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "desc_ja": "親ノードを返す。",
+                    "desc_ko": "부모 노드를 반환한다."
+                },
+                {
+                    "name": "textureNode:getPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "desc_ja": "ローカル位置を返す。",
+                    "desc_ko": "로컬 위치를 반환한다."
+                },
+                {
+                    "name": "textureNode:getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "Quaternion",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "desc_ja": "ローカル回転のクォータニオンを返す。",
+                    "desc_ko": "로컬 회전의 쿼터니언을 반환한다."
+                },
+                {
+                    "name": "textureNode:getRight",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local right edge.",
+                    "desc_ja": "矩形のローカル座標の右端を返す。",
+                    "desc_ko": "사각형의 로컬 오른쪽 경계를 반환한다."
+                },
+                {
+                    "name": "textureNode:getRot",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "desc_ja": "ローカル回転の Z オイラー角をラジアンで返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 라디안으로 반환한다."
+                },
+                {
+                    "name": "textureNode:getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "desc_ja": "ローカル回転の Z オイラー角を度で返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 도 단위로 반환한다."
+                },
+                {
+                    "name": "textureNode:getScale",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "desc_ja": "ローカルスケールを返す。",
+                    "desc_ko": "로컬 배율을 반환한다."
+                },
+                {
+                    "name": "textureNode:getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を返す。",
+                    "desc_ko": "로컬 배율의 X 성분을 반환한다."
+                },
+                {
+                    "name": "textureNode:getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を返す。",
+                    "desc_ko": "로컬 배율의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "textureNode:getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を返す。",
+                    "desc_ko": "로컬 배율의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "textureNode:getSize",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's size as a Vec2.",
+                    "desc_ja": "矩形のサイズを Vec2 で返す。",
+                    "desc_ko": "사각형의 크기를 Vec2로 반환한다."
+                },
+                {
+                    "name": "textureNode:getTop",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local top edge.",
+                    "desc_ja": "矩形のローカル座標の上端を返す。",
+                    "desc_ko": "사각형의 로컬 위쪽 경계를 반환한다."
+                },
+                {
+                    "name": "textureNode:getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "desc_ja": "ノードの C++ クラス名を返す。",
+                    "desc_ko": "노드의 C++ 클래스 이름을 반환한다."
+                },
+                {
+                    "name": "textureNode:getWidth",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's width.",
+                    "desc_ja": "矩形の幅を返す。",
+                    "desc_ko": "사각형의 너비를 반환한다."
+                },
+                {
+                    "name": "textureNode:getX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を返す。",
+                    "desc_ko": "로컬 위치의 X 성분을 반환한다."
+                },
+                {
+                    "name": "textureNode:getY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を返す。",
+                    "desc_ko": "로컬 위치의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "textureNode:getZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を返す。",
+                    "desc_ko": "로컬 위치의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "textureNode:globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "global"
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "desc_ja": "グローバル位置をこのノードのローカル座標に変換する。",
+                    "desc_ko": "글로벌 위치를 이 노드의 로컬 좌표로 변환한다."
+                },
+                {
+                    "name": "textureNode:hasName",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "desc_ja": "インスタンス名が空でないかを返す。",
+                    "desc_ko": "인스턴스 이름이 비어 있지 않은지 반환한다."
+                },
+                {
+                    "name": "textureNode:hitTest",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": "local"
+                        }
+                    ],
+                    "desc": "Tests whether a local point or ray hits the rectangle.",
+                    "desc_ja": "ローカル座標の点またはレイが矩形に当たるかを調べる。",
+                    "desc_ko": "로컬 좌표의 점이나 레이가 사각형에 닿는지 검사한다."
+                },
+                {
+                    "name": "textureNode:insertChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "index, child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "desc_ja": "指定した位置に子ノードを挿入する。",
+                    "desc_ko": "지정한 위치에 자식 노드를 삽입한다."
+                },
+                {
+                    "name": "textureNode:isActive",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "desc_ja": "ノードのアクティブフラグを返す。",
+                    "desc_ko": "노드의 활성 플래그를 반환한다."
+                },
+                {
+                    "name": "textureNode:isClipping",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether rectangle clipping is enabled.",
+                    "desc_ja": "矩形のクリッピングが有効かを返す。",
+                    "desc_ko": "사각형 클리핑의 활성화 여부를 반환한다."
+                },
+                {
+                    "name": "textureNode:isDead",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "desc_ja": "このノードが削除予約済みかを返す。",
+                    "desc_ko": "이 노드가 제거 대상으로 표시되었는지 반환한다."
+                },
+                {
+                    "name": "textureNode:isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "desc_ja": "このノードのイベントフラグを返す。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 반환한다."
+                },
+                {
+                    "name": "textureNode:isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "desc_ja": "このノードが現在のホバーノードかどうかを返す。",
+                    "desc_ko": "이 노드가 현재 호버된 노드인지 반환한다."
+                },
+                {
+                    "name": "textureNode:isVisible",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "desc_ja": "ノードの表示フラグを返す。",
+                    "desc_ko": "노드의 표시 플래그를 반환한다."
+                },
+                {
+                    "name": "textureNode:localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "local"
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "desc_ja": "ローカル位置をグローバル座標に変換する。",
+                    "desc_ko": "로컬 위치를 글로벌 좌표로 변환한다."
+                },
+                {
+                    "name": "textureNode:localToTexture",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": "local, texturePoint"
+                        }
+                    ],
+                    "desc": "Maps a node-local point to top-left-origin texture pixels.",
+                    "desc_ja": "ノードのローカル座標を左上原点のテクスチャのピクセル座標に変換します。",
+                    "desc_ko": "노드 로컬 좌표를 왼쪽 위 원점의 텍스처 픽셀 좌표로 변환합니다."
+                },
+                {
+                    "name": "textureNode:moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "desc_ja": "兄弟リストの先頭にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 처음으로 이동한다."
+                },
+                {
+                    "name": "textureNode:moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "desc_ja": "兄弟リストの末尾にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 끝으로 이동한다."
+                },
+                {
+                    "name": "textureNode:onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "desc_ja": "直接の子が追加されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 추가되었을 때 호출된다."
+                },
+                {
+                    "name": "textureNode:onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "desc_ja": "直接の子が取り外されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 분리되었을 때 호출된다."
+                },
+                {
+                    "name": "textureNode:removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "desc_ja": "すべての直接の子ノードを親から外す。",
+                    "desc_ko": "모든 직접 자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "textureNode:removeChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "desc_ja": "子ノードを親から外す。",
+                    "desc_ko": "자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "textureNode:resetSubsection",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Uses the whole current texture as the source region again.",
+                    "desc_ja": "現在のテクスチャ全体を参照元領域に戻します。",
+                    "desc_ko": "현재 텍스처 전체를 다시 소스 영역으로 사용합니다."
+                },
+                {
+                    "name": "textureNode:setActive",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "desc_ja": "ノードのアクティブ状態を設定する。",
+                    "desc_ko": "노드의 활성 상태를 설정한다."
+                },
+                {
+                    "name": "textureNode:setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "desc_ja": "このノードに保存するカメラコンテキストを設定する。",
+                    "desc_ko": "이 노드에 저장할 카메라 컨텍스트를 설정한다."
+                },
+                {
+                    "name": "textureNode:setClipping",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "enabled"
+                        }
+                    ],
+                    "desc": "Enables or disables rectangle clipping.",
+                    "desc_ja": "矩形のクリッピングを有効または無効にする。",
+                    "desc_ko": "사각형 클리핑을 활성화하거나 비활성화한다."
+                },
+                {
+                    "name": "textureNode:setEuler",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "euler"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "pitch, yaw, roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "desc_ja": "ラジアンのオイラー角からローカル回転を設定する。",
+                    "desc_ko": "라디안 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "textureNode:setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "desc_ja": "度のオイラー角からローカル回転を設定する。",
+                    "desc_ko": "도 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "textureNode:setFitMode",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "mode"
+                        }
+                    ],
+                    "desc": "Sets how the selected source region fits the node rect.",
+                    "desc_ja": "選択した参照元領域をノードの矩形に収める方法を設定します。",
+                    "desc_ko": "선택한 소스 영역을 노드 사각형에 맞추는 방법을 설정합니다."
+                },
+                {
+                    "name": "textureNode:setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "global"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "desc_ja": "このノードの位置をグローバル座標で設定する。",
+                    "desc_ko": "이 노드의 위치를 글로벌 좌표로 설정한다."
+                },
+                {
+                    "name": "textureNode:setHeight",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "h"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's height.",
+                    "desc_ja": "矩形の高さを設定する。",
+                    "desc_ko": "사각형의 높이를 설정한다."
+                },
+                {
+                    "name": "textureNode:setName",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "desc_ja": "任意のインスタンス名を設定する。",
+                    "desc_ko": "선택적인 인스턴스 이름을 설정한다."
+                },
+                {
+                    "name": "textureNode:setPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "pos"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "desc_ja": "ローカル位置を設定する。",
+                    "desc_ko": "로컬 위치를 설정한다."
+                },
+                {
+                    "name": "textureNode:setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "desc_ja": "クォータニオンからローカル回転を設定する。",
+                    "desc_ko": "쿼터니언으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "textureNode:setRect",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, w, h"
+                        }
+                    ],
+                    "desc": "Sets the node's position and rectangle size.",
+                    "desc_ja": "ノードの位置と矩形のサイズを設定する。",
+                    "desc_ko": "노드의 위치와 사각형 크기를 설정한다."
+                },
+                {
+                    "name": "textureNode:setRot",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "desc_ja": "Z 軸まわりのローカル回転を設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "textureNode:setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "desc_ja": "Z 軸まわりのローカル回転を度で設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 도 단위로 설정한다."
+                },
+                {
+                    "name": "textureNode:setScale",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "uniform"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx, sy, sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "desc_ja": "ローカルスケールを設定する。",
+                    "desc_ko": "로컬 배율을 설정한다."
+                },
+                {
+                    "name": "textureNode:setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を設定する。",
+                    "desc_ko": "로컬 배율의 X 성분을 설정한다."
+                },
+                {
+                    "name": "textureNode:setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "textureNode:setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "textureNode:setSize",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "w, h"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "size"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's dimensions.",
+                    "desc_ja": "矩形の寸法を設定する。",
+                    "desc_ko": "사각형의 크기를 설정한다."
+                },
+                {
+                    "name": "textureNode:setSource",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "source"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "source"
+                        }
+                    ],
+                    "desc": "Changes the borrowed HasTexture or Texture displayed by the node.",
+                    "desc_ja": "ノードに表示する借用元の HasTexture または Texture を変更します。",
+                    "desc_ko": "노드에 표시할 빌린 HasTexture 또는 Texture를 변경합니다."
+                },
+                {
+                    "name": "textureNode:setSubsection",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "source"
+                        }
+                    ],
+                    "desc": "Selects a source rect in texture pixels before fitting.",
+                    "desc_ja": "配置前にテクスチャのピクセル単位で参照元矩形を選択します。",
+                    "desc_ko": "배치 전에 텍스처 픽셀 단위로 소스 사각형을 선택합니다."
+                },
+                {
+                    "name": "textureNode:setVisible",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "desc_ja": "ノードの表示状態を設定する。",
+                    "desc_ko": "노드의 표시 상태를 설정한다."
+                },
+                {
+                    "name": "textureNode:setWidth",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "w"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's width.",
+                    "desc_ja": "矩形の幅を設定する。",
+                    "desc_ko": "사각형의 너비를 설정한다."
+                },
+                {
+                    "name": "textureNode:setX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を設定する。",
+                    "desc_ko": "로컬 위치의 X 성분을 설정한다."
+                },
+                {
+                    "name": "textureNode:setY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "textureNode:setZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "textureNode:setup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "desc_ja": "ノードが実行中の App のツリーに加わったときに、一度だけ呼ばれる。子ノードやタイマーはここで作る。",
+                    "desc_ko": "노드가 실행 중인 App의 트리에 들어갈 때 한 번만 호출된다. 자식 노드와 타이머는 여기서 만든다."
+                },
+                {
+                    "name": "textureNode:update",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "desc_ja": "ノードがアクティブな間、update のたびに呼ばれる。mod や子の update より先に実行される。",
+                    "desc_ko": "노드가 활성인 동안 update 단계마다 호출된다. mod와 자식의 update보다 먼저 실행된다."
+                }
+            ]
+        },
+        {
             "name": "TouchEventArgs",
             "desc": "Carries active multitouch points in backend order for range-for iteration.",
             "keywords": [
@@ -35777,6 +38375,18 @@ const TrussCAPI = {
                     "desc_ko": "현재 비디오 이미지를 그린다."
                 },
                 {
+                    "name": "videoPlayer:extractAudioData",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Extracts the source audio bytes.",
+                    "desc_ja": "ソース音声のバイト列を抽出する。",
+                    "desc_ko": "소스 오디오 바이트를 추출한다."
+                },
+                {
                     "name": "videoPlayer:firstFrame",
                     "signatures": [
                         {
@@ -35811,18 +38421,6 @@ const TrussCAPI = {
                     "desc": "Returns the source audio codec identifier.",
                     "desc_ja": "ソース音声のコーデック識別子を返す。",
                     "desc_ko": "소스 오디오의 코덱 식별자를 반환한다."
-                },
-                {
-                    "name": "videoPlayer:getAudioData",
-                    "signatures": [
-                        {
-                            "ret": "table",
-                            "params": ""
-                        }
-                    ],
-                    "desc": "Extracts the source audio bytes.",
-                    "desc_ja": "ソース音声のバイト列を抽出する。",
-                    "desc_ko": "소스 오디오 바이트를 추출한다."
                 },
                 {
                     "name": "videoPlayer:getAudioSampleRate",
@@ -36730,6 +39328,18 @@ const TrussCAPI = {
                     "desc_ko": "지정한 위치와 선택적 크기로 텍스처를 그린다."
                 },
                 {
+                    "name": "videoPlayerBase:extractAudioData",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Return audio bytes in their original format.",
+                    "desc_ja": "元の形式の音声データを返す。",
+                    "desc_ko": "원래 형식의 오디오 데이터를 반환한다."
+                },
+                {
                     "name": "videoPlayerBase:firstFrame",
                     "signatures": [
                         {
@@ -36764,18 +39374,6 @@ const TrussCAPI = {
                     "desc": "Return the audio codec identifier.",
                     "desc_ja": "音声コーデックの識別子を返す。",
                     "desc_ko": "오디오 코덱 식별자를 반환한다."
-                },
-                {
-                    "name": "videoPlayerBase:getAudioData",
-                    "signatures": [
-                        {
-                            "ret": "table",
-                            "params": ""
-                        }
-                    ],
-                    "desc": "Return audio bytes in their original format.",
-                    "desc_ja": "元の形式の音声データを返す。",
-                    "desc_ko": "원래 형식의 오디오 데이터를 반환한다."
                 },
                 {
                     "name": "videoPlayerBase:getAudioSampleRate",
@@ -37698,6 +40296,1232 @@ const TrussCAPI = {
                     "desc": "Submits the previously locked encoder frame.",
                     "desc_ja": "直前にロックしたエンコーダのフレームを追加する。",
                     "desc_ko": "직전에 잠근 인코더 프레임을 제출한다."
+                }
+            ]
+        },
+        {
+            "name": "ViewportNode",
+            "desc": "Uses its rectangle as a small screen for its children.",
+            "keywords": [],
+            "desc_ja": "矩形を子の描画用の小さな画面にします。",
+            "desc_ko": "사각형을 자식을 그리는 작은 화면으로 사용합니다.",
+            "properties": [
+                {
+                    "name": "viewportNode.localMatrixChanged",
+                    "type": "Event",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                },
+                {
+                    "name": "viewportNode.mouseDragged",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives a mouse drag.",
+                    "desc_ja": "このノードがマウスのドラッグを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 드래그를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "viewportNode.mousePressed",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives a mouse press.",
+                    "desc_ja": "このノードがマウスのプレスを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 누름을 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "viewportNode.mouseReleased",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives a mouse release.",
+                    "desc_ja": "このノードがマウスのリリースを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 버튼 놓기를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "viewportNode.mouseScrolled",
+                    "type": "Event",
+                    "desc": "An event notified when this node receives mouse scrolling.",
+                    "desc_ja": "このノードがマウスのスクロールを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 스크롤을 받으면 통지되는 이벤트이다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "viewportNode:addChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "desc_ja": "子ノードを末尾に追加する。",
+                    "desc_ko": "자식 노드를 끝에 추가한다."
+                },
+                {
+                    "name": "viewportNode:callAfter",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "delay, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "desc_ja": "指定した時間のあとにコールバックを一度実行するよう予約する。",
+                    "desc_ko": "지정한 시간이 지난 뒤 콜백을 한 번 실행하도록 예약한다."
+                },
+                {
+                    "name": "viewportNode:callEvery",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "desc_ja": "指定した間隔でコールバックを繰り返し実行するよう予約する。",
+                    "desc_ko": "지정한 간격으로 콜백을 반복 실행하도록 예약한다."
+                },
+                {
+                    "name": "viewportNode:callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback, maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "desc_ja": "遅れた間隔分も実行する繰り返しコールバックを予約する。",
+                    "desc_ko": "놓친 간격의 호출도 실행하는 반복 콜백을 예약한다."
+                },
+                {
+                    "name": "viewportNode:cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "desc_ja": "このノードのすべてのフレームタイマーをキャンセルする。",
+                    "desc_ko": "이 노드의 모든 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "viewportNode:cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "desc_ja": "ID を指定してフレームタイマーをキャンセルする。",
+                    "desc_ko": "ID로 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "viewportNode:cleanup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "desc_ja": "destroy() したノードがツリーから外されるときと、App が終わるときにその App のすべてのノードで呼ばれる（子が先）。",
+                    "desc_ko": "destroy()한 노드가 트리에서 제거될 때와, App이 끝날 때 그 App의 모든 노드에서 호출된다(자식이 먼저)."
+                },
+                {
+                    "name": "viewportNode:destroy",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "desc_ja": "このノードの削除を予約する。",
+                    "desc_ko": "이 노드를 지연 제거 대상으로 표시한다."
+                },
+                {
+                    "name": "viewportNode:disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを無効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 비활성화한다."
+                },
+                {
+                    "name": "viewportNode:draw",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Draws the rectangle node's custom content.",
+                    "desc_ja": "矩形ノードの独自の内容を描画する。",
+                    "desc_ko": "사각형 노드의 사용자 정의 내용을 그린다."
+                },
+                {
+                    "name": "viewportNode:enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを有効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 활성화한다."
+                },
+                {
+                    "name": "viewportNode:findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "desc_ja": "このサブツリー内のノードをインスタンス ID で検索する。",
+                    "desc_ko": "이 하위 트리에서 인스턴스 ID로 노드를 찾는다."
+                },
+                {
+                    "name": "viewportNode:findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "desc_ja": "グローバル座標のレイがヒットするノードを探す。",
+                    "desc_ko": "전역 좌표의 레이가 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "viewportNode:findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "screenX, screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "desc_ja": "画面上の位置にヒットするノードを探す。",
+                    "desc_ko": "화면 위치에 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "viewportNode:getBottom",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local bottom edge.",
+                    "desc_ja": "矩形のローカル座標の下端を返す。",
+                    "desc_ko": "사각형의 로컬 아래쪽 경계를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "shared_ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "desc_ja": "このノードに保存されたカメラコンテキストを返す。",
+                    "desc_ko": "이 노드에 저장된 카메라 컨텍스트를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "desc_ja": "直接の子の数を返す。",
+                    "desc_ko": "직접 자식의 수를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "desc_ja": "親の子リスト内でのこのノードの位置を返す。",
+                    "desc_ko": "부모의 자식 목록에서 이 노드의 위치를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getChildren",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "desc_ja": "子リストのコピーを返す。",
+                    "desc_ko": "자식 목록의 복사본을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "desc_ja": "短い型名を基にした表示ラベルを返す。",
+                    "desc_ko": "짧은 타입 이름을 바탕으로 표시 라벨을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "desc_ja": "ローカル回転をラジアンのオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 라디안 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "viewportNode:getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "desc_ja": "ローカル回転を度のオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 도 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "viewportNode:getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列の逆行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬의 역행렬을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "desc_ja": "このノードの原点をグローバル座標で返す。",
+                    "desc_ko": "이 노드의 원점을 글로벌 좌표로 반환한다."
+                },
+                {
+                    "name": "viewportNode:getHeight",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's height.",
+                    "desc_ja": "矩形の高さを返す。",
+                    "desc_ko": "사각형의 높이를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "desc_ja": "このノードのインスタンス ID を返す。",
+                    "desc_ko": "이 노드의 인스턴스 ID를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getLeft",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local left edge.",
+                    "desc_ja": "矩形のローカル座標の左端を返す。",
+                    "desc_ko": "사각형의 로컬 왼쪽 경계를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "desc_ja": "このノードのローカル変換行列を返す。",
+                    "desc_ko": "이 노드의 로컬 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "desc_ja": "短い型名で取り付け済み Mod を検索する。",
+                    "desc_ko": "짧은 타입 이름으로 부착된 Mod를 찾는다."
+                },
+                {
+                    "name": "viewportNode:getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "desc_ja": "このノードに取り付けた Mod の短い型名を返す。",
+                    "desc_ko": "이 노드에 부착된 Mod의 짧은 타입 이름을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getMods",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "desc_ja": "このノードに取り付けたすべての Mod のポインタを返す。",
+                    "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "desc_ja": "任意に設定するインスタンス名を返す。",
+                    "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "desc_ja": "親ノードを返す。",
+                    "desc_ko": "부모 노드를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "desc_ja": "ローカル位置を返す。",
+                    "desc_ko": "로컬 위치를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "Quaternion",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "desc_ja": "ローカル回転のクォータニオンを返す。",
+                    "desc_ko": "로컬 회전의 쿼터니언을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getRight",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local right edge.",
+                    "desc_ja": "矩形のローカル座標の右端を返す。",
+                    "desc_ko": "사각형의 로컬 오른쪽 경계를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getRot",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "desc_ja": "ローカル回転の Z オイラー角をラジアンで返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 라디안으로 반환한다."
+                },
+                {
+                    "name": "viewportNode:getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "desc_ja": "ローカル回転の Z オイラー角を度で返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 도 단위로 반환한다."
+                },
+                {
+                    "name": "viewportNode:getScale",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "desc_ja": "ローカルスケールを返す。",
+                    "desc_ko": "로컬 배율을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を返す。",
+                    "desc_ko": "로컬 배율의 X 성분을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を返す。",
+                    "desc_ko": "로컬 배율의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を返す。",
+                    "desc_ko": "로컬 배율의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getSize",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's size as a Vec2.",
+                    "desc_ja": "矩形のサイズを Vec2 で返す。",
+                    "desc_ko": "사각형의 크기를 Vec2로 반환한다."
+                },
+                {
+                    "name": "viewportNode:getTop",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local top edge.",
+                    "desc_ja": "矩形のローカル座標の上端を返す。",
+                    "desc_ko": "사각형의 로컬 위쪽 경계를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "desc_ja": "ノードの C++ クラス名を返す。",
+                    "desc_ko": "노드의 C++ 클래스 이름을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getWidth",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's width.",
+                    "desc_ja": "矩形の幅を返す。",
+                    "desc_ko": "사각형의 너비를 반환한다."
+                },
+                {
+                    "name": "viewportNode:getX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を返す。",
+                    "desc_ko": "로컬 위치의 X 성분을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を返す。",
+                    "desc_ko": "로컬 위치의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を返す。",
+                    "desc_ko": "로컬 위치의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "viewportNode:globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "global"
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "desc_ja": "グローバル位置をこのノードのローカル座標に変換する。",
+                    "desc_ko": "글로벌 위치를 이 노드의 로컬 좌표로 변환한다."
+                },
+                {
+                    "name": "viewportNode:hasName",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "desc_ja": "インスタンス名が空でないかを返す。",
+                    "desc_ko": "인스턴스 이름이 비어 있지 않은지 반환한다."
+                },
+                {
+                    "name": "viewportNode:hitTest",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": "local"
+                        }
+                    ],
+                    "desc": "Tests whether a local point or ray hits the rectangle.",
+                    "desc_ja": "ローカル座標の点またはレイが矩形に当たるかを調べる。",
+                    "desc_ko": "로컬 좌표의 점이나 레이가 사각형에 닿는지 검사한다."
+                },
+                {
+                    "name": "viewportNode:insertChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "index, child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "desc_ja": "指定した位置に子ノードを挿入する。",
+                    "desc_ko": "지정한 위치에 자식 노드를 삽입한다."
+                },
+                {
+                    "name": "viewportNode:isActive",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "desc_ja": "ノードのアクティブフラグを返す。",
+                    "desc_ko": "노드의 활성 플래그를 반환한다."
+                },
+                {
+                    "name": "viewportNode:isClipping",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether rectangle clipping is enabled.",
+                    "desc_ja": "矩形のクリッピングが有効かを返す。",
+                    "desc_ko": "사각형 클리핑의 활성화 여부를 반환한다."
+                },
+                {
+                    "name": "viewportNode:isDead",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "desc_ja": "このノードが削除予約済みかを返す。",
+                    "desc_ko": "이 노드가 제거 대상으로 표시되었는지 반환한다."
+                },
+                {
+                    "name": "viewportNode:isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "desc_ja": "このノードのイベントフラグを返す。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 반환한다."
+                },
+                {
+                    "name": "viewportNode:isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "desc_ja": "このノードが現在のホバーノードかどうかを返す。",
+                    "desc_ko": "이 노드가 현재 호버된 노드인지 반환한다."
+                },
+                {
+                    "name": "viewportNode:isVisible",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "desc_ja": "ノードの表示フラグを返す。",
+                    "desc_ko": "노드의 표시 플래그를 반환한다."
+                },
+                {
+                    "name": "viewportNode:localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "local"
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "desc_ja": "ローカル位置をグローバル座標に変換する。",
+                    "desc_ko": "로컬 위치를 글로벌 좌표로 변환한다."
+                },
+                {
+                    "name": "viewportNode:moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "desc_ja": "兄弟リストの先頭にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 처음으로 이동한다."
+                },
+                {
+                    "name": "viewportNode:moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "desc_ja": "兄弟リストの末尾にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 끝으로 이동한다."
+                },
+                {
+                    "name": "viewportNode:onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "desc_ja": "直接の子が追加されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 추가되었을 때 호출된다."
+                },
+                {
+                    "name": "viewportNode:onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "desc_ja": "直接の子が取り外されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 분리되었을 때 호출된다."
+                },
+                {
+                    "name": "viewportNode:removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "desc_ja": "すべての直接の子ノードを親から外す。",
+                    "desc_ko": "모든 직접 자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "viewportNode:removeChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "desc_ja": "子ノードを親から外す。",
+                    "desc_ko": "자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "viewportNode:setActive",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "desc_ja": "ノードのアクティブ状態を設定する。",
+                    "desc_ko": "노드의 활성 상태를 설정한다."
+                },
+                {
+                    "name": "viewportNode:setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "desc_ja": "このノードに保存するカメラコンテキストを設定する。",
+                    "desc_ko": "이 노드에 저장할 카메라 컨텍스트를 설정한다."
+                },
+                {
+                    "name": "viewportNode:setClipping",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "enabled"
+                        }
+                    ],
+                    "desc": "Enables or disables rectangle clipping.",
+                    "desc_ja": "矩形のクリッピングを有効または無効にする。",
+                    "desc_ko": "사각형 클리핑을 활성화하거나 비활성화한다."
+                },
+                {
+                    "name": "viewportNode:setEuler",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "euler"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "pitch, yaw, roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "desc_ja": "ラジアンのオイラー角からローカル回転を設定する。",
+                    "desc_ko": "라디안 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "desc_ja": "度のオイラー角からローカル回転を設定する。",
+                    "desc_ko": "도 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "global"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "desc_ja": "このノードの位置をグローバル座標で設定する。",
+                    "desc_ko": "이 노드의 위치를 글로벌 좌표로 설정한다."
+                },
+                {
+                    "name": "viewportNode:setHeight",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "h"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's height.",
+                    "desc_ja": "矩形の高さを設定する。",
+                    "desc_ko": "사각형의 높이를 설정한다."
+                },
+                {
+                    "name": "viewportNode:setName",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "desc_ja": "任意のインスタンス名を設定する。",
+                    "desc_ko": "선택적인 인스턴스 이름을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "pos"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "desc_ja": "ローカル位置を設定する。",
+                    "desc_ko": "로컬 위치를 설정한다."
+                },
+                {
+                    "name": "viewportNode:setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "desc_ja": "クォータニオンからローカル回転を設定する。",
+                    "desc_ko": "쿼터니언으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setRect",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, w, h"
+                        }
+                    ],
+                    "desc": "Sets the node's position and rectangle size.",
+                    "desc_ja": "ノードの位置と矩形のサイズを設定する。",
+                    "desc_ko": "노드의 위치와 사각형 크기를 설정한다."
+                },
+                {
+                    "name": "viewportNode:setRot",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "desc_ja": "Z 軸まわりのローカル回転を設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "desc_ja": "Z 軸まわりのローカル回転を度で設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 도 단위로 설정한다."
+                },
+                {
+                    "name": "viewportNode:setScale",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "uniform"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx, sy, sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "desc_ja": "ローカルスケールを設定する。",
+                    "desc_ko": "로컬 배율을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を設定する。",
+                    "desc_ko": "로컬 배율의 X 성분을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setSize",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "w, h"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "size"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's dimensions.",
+                    "desc_ja": "矩形の寸法を設定する。",
+                    "desc_ko": "사각형의 크기를 설정한다."
+                },
+                {
+                    "name": "viewportNode:setVisible",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "desc_ja": "ノードの表示状態を設定する。",
+                    "desc_ko": "노드의 표시 상태를 설정한다."
+                },
+                {
+                    "name": "viewportNode:setWidth",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "w"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's width.",
+                    "desc_ja": "矩形の幅を設定する。",
+                    "desc_ko": "사각형의 너비를 설정한다."
+                },
+                {
+                    "name": "viewportNode:setX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を設定する。",
+                    "desc_ko": "로컬 위치의 X 성분을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "viewportNode:setup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "desc_ja": "ノードが実行中の App のツリーに加わったときに、一度だけ呼ばれる。子ノードやタイマーはここで作る。",
+                    "desc_ko": "노드가 실행 중인 App의 트리에 들어갈 때 한 번만 호출된다. 자식 노드와 타이머는 여기서 만든다."
+                },
+                {
+                    "name": "viewportNode:update",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "desc_ja": "ノードがアクティブな間、update のたびに呼ばれる。mod や子の update より先に実行される。",
+                    "desc_ko": "노드가 활성인 동안 update 단계마다 호출된다. mod와 자식의 update보다 먼저 실행된다."
                 }
             ]
         },
@@ -39634,6 +43458,43 @@ const TrussCAPI = {
                 "EaseMode",
                 "Tween<T>"
             ]
+        },
+        {
+            "name": "FitMode",
+            "desc": "Places a selected texture region inside a TextureNode.",
+            "keywords": [],
+            "values": [
+                {
+                    "name": "None",
+                    "value": 0,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Fit",
+                    "value": 1,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Fill",
+                    "value": 2,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Stretch",
+                    "value": 3,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                }
+            ],
+            "desc_ja": "TextureNode 内で選択したテクスチャ領域の配置方法を指定します。",
+            "desc_ko": "TextureNode 안에서 선택한 텍스처 영역을 배치하는 방법을 지정합니다."
         },
         {
             "name": "ImageType",

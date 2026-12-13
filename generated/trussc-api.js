@@ -13648,13 +13648,13 @@ const TrussCAPI = {
                     "params": "sampleHz, windowSeconds",
                     "params_typed": "double sampleHz = 1000, double windowSeconds = 60",
                     "return_type": "bool",
-                    "desc": "Starts sampling at 1000 Hz by default and returns whether it started. macOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture.",
+                    "desc": "Starts sampling at 1000 Hz by default and returns whether it started. macOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture. Environment capture: TRUSSC_PROFILE_CAPTURE_DURATION=15 TRUSSC_PROFILE_CAPTURE_DELAY=0 TRUSSC_PROFILE_CAPTURE_PATH=./profiles ./myApp. With DELAY 0 it includes setup; DELAY > 0 counts from app start and starts capture at the first main-loop turn after DELAY (after setup returns if still running), without pausing the app. DURATION counts from the actual capture start. Saves JSON with complete=true (false on early normal exit), and keeps running; memory is about 2.9 MB/min per sampled thread at 1000 Hz.",
                     "keywords": [],
-                    "desc_ja": "既定値 1000 Hz でサンプリングを開始し、開始できたかを返します。macOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。",
-                    "desc_ko": "기본값 1000 Hz로 샘플링을 시작하고 시작 여부를 반환합니다. macOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다.",
-                    "details": "The profiler is included in every configuration except Release and MinSizeRel on every OS; there is no user override. `trusscli build` defaults to RelWithDebInfo; `trusscli build --release` has no profiler. For CMake, use RelWithDebInfo (or Debug); with a multi-config generator, select it at build time. GCC/Clang builds outside Release/MinSizeRel preserve frame pointers; Apple macOS builds also link with -no_deduplicate so identical functions keep their own names, while Release/MinSizeRel keep deduplication.\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nIn Release and MinSizeRel, returns false and warns on every call to build with RelWithDebInfo (or Debug).\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Use RelWithDebInfo (or Debug)\";\n```\n\nSampling intervals are randomized around 1/sampleHz so samples do not lock to the frame rate. Call on the main thread. GPU execution time is not measured; no GPU execution timing API exists here. Present counts main-thread swapchain acquisition, native presentation and screenshot readback; Idle covers OS-loop waiting. Per-phase arrays use static_cast<size_t>(ProfilePhase::Present). Counts estimate elapsed time, not invocation counts.\n\nmacOS and Linux desktop arm64/x86-64, and Windows x64 built with MSVC or clang-cl (excluding ARM64, ARM64EC, and MinGW) are supported. Other platforms return false and warn on every call. sampleHz and windowSeconds must be finite and positive; the interval must fit the clock. Starting again replaces the session.\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};\n```\n\nProfiling can continue across hot reloads: symbols and executable ranges refresh after each guest unload/load, and stored samples keep their resolved names. Each function has one row keyed by (address, module, name), shared by edges and call trees. Across reload generations, unchanged functions merge; rows at the same address stay separate only when the name or module differs. Caution: a sample captured before unload and resolved afterward can still see missing or replacement code, including RTTI. This rare race is not synchronized with the loader.\n```cpp\nauto profile = tc::getProfile();\n```\n\nCaution: macOS/Linux hot-reload guests intentionally use -O0, so user-code timings are unoptimized. MSVC guests retain configured optimization (/O2 in RelWithDebInfo). To measure real cost, disable hot reload (remove TC_HOT_RELOAD) and profile a normal RelWithDebInfo build.\n```sh\ntrusscli build --relwithdebinfo\n```\n\nOn Linux, SIGRTMIN + 4 must initially have its default disposition and be unblocked on main. After the first session, a host-owned inert handler stays installed for the process lifetime, including after stop; reserve this signal until process exit. Later starts reuse that handler. A blocked signal on a non-main thread produces drops; the profiler never unmasks it. Changing the handler concurrently is unsupported. There is no signal-selection API.\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```\n\nWhile profiling, Linux signals main unconditionally and other threads that ran since the previous check and are in state R with SIGRTMIN + 4 and SA_RESTART. The R filter reduces but cannot eliminate EINTR in application or third-party code. poll, select, epoll_wait, nanosleep/clock_nanosleep, and socket calls with a receive/send timeout can still return early with EINTR; retry interrupted waits. Include <poll.h> and <cerrno> on Linux for this retry example:\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nOn Linux, static and local functions are named from the ELF symbol table, using the same symbol for the demangled name and runtime function-start address. Stripped binaries fall back to dynamic symbols or module+offset. Linux GL swap waits are attributed as Present.\n\nIf ResumeThread fails on Windows, further capture stops and store locking and DbgHelp cleanup are skipped, but local cache destruction still frees heap memory and can block on an allocator lock held by the suspended target thread, leaving stopProfiling() waiting to join.\n```cpp\ntc::stopProfiling();\n```\n\nOn Windows, names come from local PDBs through DbgHelp (no symbol server; _NT_SYMBOL_PATH is ignored). A module without a matching PDB, such as a system DLL, is named from its export table when an export starts the function; other functions show module+0xOFFSET rows keyed by function start. Incremental-link thunks show as [stub] <target>, with a decorated C++ target undecorated and an extern \"C\" target kept as is; only a thunk name that cannot be parsed shows [stub] <module>+0x<offset>. Hot-reload guests link with /PDBALTPATH:none and currently use offsets. DbgHelp options are process-wide, and concurrent use of DbgHelp elsewhere in the process is unsupported.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nmacOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture.\n\nThreads and OS names refresh at start and about every 10 ms on macOS, and about every 100 ms on Linux and Windows. Exited and zero-sample rows remain in the run. There is no audio opt-in or exclusion. Non-main samples have no Node or phase attribution.\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nOn macOS the sampler runs at the main thread’s QoS (user-interactive) because it suspends running threads; other platforms keep the default priority.\n\nCaution: macOS checks TH_STATE_RUNNING before suspension; Linux samples non-main threads only when their CPU clock advanced since the previous check and a retained task stat FD reports R. Time spent runnable but waiting for a CPU is not counted for non-main threads. The first observation and clock read errors fall through to the stat check. Both can race with a state change; these counts are not exact scheduled CPU time. Sleeping threads are skipped without a dropped record. Threads shorter than the discovery interval (~10 ms on macOS, ~100 ms on Linux and Windows) can be missed.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nCaution: missing stack bounds (pthread bounds on macOS or a readable mapping containing SP on Linux) produce a leaf-only truncated sample; system code without frame pointers can also produce incomplete stacks. Capturing any thread, including audio or a lock owner, can delay real-time output; device audio validation is still required.\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\nCaution: if thread_resume fails on macOS, further capture stops. Local cache destruction can still block on an allocator lock held by the suspended target, so stopProfiling can wait indefinitely. This existing exceptional failure is not recoverable here.\n```cpp\ntc::stopProfiling();\n```\n\nCaution: Windows skips a non-main thread on cycle-time read errors. The sampled share of short-burst threads can be off by about ±10%; use cpuSeconds for a thread's CPU share. Suspending audio or a lock-owning thread can delay real-time output; device audio validation is still required.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nIf the sampler stops on an error, a warning logs the reason and isProfiling() returns false; the MCP running field also becomes false. Exception warnings include what() when available and repeat for each occurrence. After a failed target resume, the warning is deferred to a main-thread isProfiling(), control, or profile-read call, before any store lock or join. Profiler control calls made by a diagnostic log listener are ignored to prevent reentrant joins.\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```\n\nRestart after a resume-failure warning is allowed; if the app then hangs, a thread stayed suspended — restart the app.\n```cpp\nif (!tc::isProfiling()) tc::startProfiling();\n```",
-                    "details_ja": "プロファイラーはすべての OS で Release と MinSizeRel 以外の構成に含まれ、ユーザーによる上書き設定はありません。`trusscli build` の既定値は RelWithDebInfo です。`trusscli build --release` にはプロファイラーが含まれません。CMake では RelWithDebInfo または Debug を使用します。複数構成のジェネレーターではビルド時に選択します。 Release/MinSizeRel 以外の GCC/Clang ビルドではフレームポインターを保持します。Apple の macOS ビルドでは -no_deduplicate も指定して同一の関数がそれぞれの名前を保つようにし、Release/MinSizeRel では重複排除を維持します。\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nRelease と MinSizeRel では false を返し、RelWithDebInfo または Debug でのビルドを促す警告を呼び出しのたびに表示します。\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Use RelWithDebInfo (or Debug)\";\n```\n\nサンプルがフレームレートに同期しないように、サンプリング間隔を 1/sampleHz の前後でランダム化します。 メインスレッドで呼び出してください。GPU の実行時間は計測しません。GPU の実行時間を取得する API はありません。Present はメインスレッドのスワップチェーン取得、ネイティブの表示とスクリーンショット読み戻しを表し、Idle は OS ループの待機を表します。フェーズ配列には static_cast<size_t>(ProfilePhase::Present) でアクセスします。サンプル数は経過時間の推定で、呼び出し回数ではありません。\n\nmacOS と Linux デスクトップの arm64/x86-64、および MSVC または clang-cl でビルドした Windows x64（ARM64、ARM64EC、MinGW は対象外）に対応します。他のプラットフォームでは false を返し、呼び出しのたびに警告します。sampleHz と windowSeconds は有限の正数で、間隔はクロックで表現できる必要があります。再度開始するとセッションを置き換えます。\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};\n```\n\nホットリロード中もプロファイリングを継続できます。guest のアンロード・ロードごとにシンボルと実行範囲を更新し、保存済みサンプルの解決済みの名前を保持します。関数ごとに (address, module, name) をキーにした 1 行へ集約し、エッジとコールツリーにも同じキーを使います。リロードの世代をまたいでも変化のない関数は統合し、同じアドレスの行は名前またはモジュールが異なる場合だけ分離します。注意：アンロード前に取得し、その後に解決するサンプルは、RTTI を含め、消失したコードや置換後のコードを参照する場合があります。このまれな競合はローダーと同期しません。\n```cpp\nauto profile = tc::getProfile();\n```\n\n注意：macOS/Linux のホットリロード guest は反復を速めるため意図的に -O0 を使うので、ユーザーコードの計測値は未最適化です。MSVC の guest は設定済みの最適化（RelWithDebInfo では /O2）を維持します。実際のコストを測るには TC_HOT_RELOAD を削除してホットリロードを無効にし、通常の RelWithDebInfo ビルドでプロファイリングしてください。\n```sh\ntrusscli build --relwithdebinfo\n```\n\nLinux では SIGRTMIN + 4 が初回に既定の処理で、メインでブロックされていない必要があります。最初のセッション以降、停止後もホスト所有の無効化済みハンドラーをプロセス終了まで保持します。このシグナルはプロセスの存続期間中、予約してください。再開時は同じハンドラーを使います。他のスレッドがブロックしている場合は dropped に数え、マスクを解除しません。ハンドラーの同時変更には対応しません。別のシグナルを選ぶ API はありません。\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```\n\nLinux では SIGRTMIN + 4 と SA_RESTART を使い、メインは無条件で、他のスレッドは前回の確認から実行され、状態が R の場合に割り込みます。R 判定を使っても、アプリや外部ライブラリでの EINTR をなくすことはできません。poll、select、epoll_wait、nanosleep/clock_nanosleep、受信・送信タイムアウト付きのソケット呼び出しは EINTR で早く戻ることがあるため、中断された待機を再試行してください。Linux では次の例に <poll.h> と <cerrno> をインクルードしてください。\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nLinux では ELF シンボルテーブルから静的関数とローカル関数の名前を取得し、同じシンボルからデマングルした名前と実行時の関数開始アドレスを取得します。シンボルを削除したバイナリでは、動的シンボルまたは module+offset にフォールバックします。Linux の GL スワップの待機は Present に帰属します。\n\nWindows で ResumeThread に失敗すると、その後の捕捉を停止し、ストアのロックと DbgHelp の後処理を省きますが、ローカルキャッシュの破棄はヒープを解放するため、停止中の対象スレッドが保持するアロケーターのロックで停止し、stopProfiling() が join を待ち続ける場合があります。\n```cpp\ntc::stopProfiling();\n```\n\nWindows では DbgHelp を通じてローカル PDB から名前を取得します。シンボルサーバーは使わず、_NT_SYMBOL_PATH は無視します。システム DLL など、一致する PDB がないモジュールでは、関数の開始位置にエクスポートがあればエクスポートテーブルから名前を取得します。それ以外の関数は、関数開始アドレスをキーにした module+0xOFFSET の行を使います。インクリメンタルリンクのサンクは [stub] <target> と表示します。C++ の装飾名はアンデコレートし、extern \"C\" の名前はそのまま使います。サンク名を解析できない場合だけ [stub] <module>+0x<offset> と表示します。ホットリロードの guest は /PDBALTPATH:none でリンクするため、現在はオフセットを使います。DbgHelp のオプションはプロセス全体で共有し、プロセス内の別の場所で DbgHelp を同時に使うことには対応しません。\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nmacOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。\n\n開始時と、macOS では約 10 ms ごと、Linux と Windows では約 100 ms ごとにスレッドと OS 名を更新します。終了した行とサンプル数がゼロの行も実行中の一覧に保持します。オーディオの参加設定や除外はありません。メイン以外のサンプルには Node やフェーズを帰属させません。\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nmacOS では実行中のスレッドを停止するため、サンプラーはメインスレッドと同じ QoS（user-interactive）で動作し、他のプラットフォームではデフォルトの優先度を維持します。\n\n注意：macOS は停止前に TH_STATE_RUNNING を確認し、Linux はメイン以外のスレッドについて、前回の確認から CPU クロックが進み、保持した task stat FD が R を示す場合にサンプリングします。実行可能でも CPU を待っている時間は、メイン以外では計上しません。初回とクロックの読み取りエラー時は stat の判定に進みます。どちらも状態変更と競合するため、件数は実際の CPU 時間の厳密な計測ではありません。待機中のスレッドは dropped に数えずスキップします。検出間隔（macOS では約 10 ms、Linux と Windows では約 100 ms）より短命なスレッドは見逃す場合があります。\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n注意：スタック境界（macOS の pthread 境界、Linux の SP を含む読み取り可能なマッピング）が得られない場合は leaf のみを保持して truncated に数えます。フレームポインターのないシステムコードでもスタックが不完全になる場合があります。オーディオやロックを保持するスレッドを含め、スレッドの停止はリアルタイム出力を遅らせる場合があり、実機での音声検証が必要です。\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\n注意：macOS で thread_resume が失敗すると、その後の捕捉を停止します。ローカルキャッシュの破棄が停止中の対象が保持するアロケーターロックでブロックし、stopProfiling が無期限に待機する場合があります。この既存の例外的な失敗からの復旧には対応しません。\n```cpp\ntc::stopProfiling();\n```\n\n注意：Windows はサイクル時間の読み取りに失敗したメイン以外のスレッドをその tick では捕捉しません。短時間だけ動くスレッドのサンプル上の割合は ±10% 程度ずれることがあります。スレッドの CPU 使用割合には cpuSeconds を使ってください。オーディオやロックを保持するスレッドの停止はリアルタイム出力を遅らせる場合があり、実機での音声検証が必要です。\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nサンプラーがエラーで停止すると、理由を警告に記録し、isProfiling() は false を返します。MCP の running も false になります。例外の what() を取得できる場合は警告に含め、発生するたびに警告を記録します。対象スレッドの再開に失敗した場合は、メインスレッドから isProfiling()、制御関数、またはプロファイル読み取り関数を呼び出した際に、保存用ロックの取得や join より前に警告を記録します。診断ログのリスナー内からのプロファイラー制御呼び出しは、再入による join を防ぐため無視します。\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```\n\n再開失敗の warning の後も、もう一度開始できます。その後アプリが固まった場合は、スレッドが停止したまま残っているので、アプリを再起動してください。\n```cpp\nif (!tc::isProfiling()) tc::startProfiling();\n```",
-                    "details_ko": "프로파일러는 모든 OS에서 Release와 MinSizeRel을 제외한 모든 구성에 포함하며 사용자 재정의 설정은 제공하지 않습니다. `trusscli build`는 기본적으로 RelWithDebInfo를 사용합니다. `trusscli build --release`에는 프로파일러를 포함하지 않습니다. CMake에서는 RelWithDebInfo 또는 Debug를 사용하며 다중 구성 생성기에서는 빌드할 때 선택합니다. Release/MinSizeRel 이외의 GCC/Clang 빌드는 프레임 포인터를 유지합니다. Apple macOS 빌드는 -no_deduplicate도 지정하여 동일한 함수가 각자의 이름을 유지하도록 하며 Release/MinSizeRel에서는 중복 제거를 유지합니다.\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nRelease와 MinSizeRel에서는 false를 반환하며 RelWithDebInfo 또는 Debug로 빌드하도록 호출할 때마다 경고합니다.\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Use RelWithDebInfo (or Debug)\";\n```\n\n샘플이 프레임 속도에 동기화되지 않도록 샘플링 간격을 1/sampleHz 전후로 무작위화합니다. 메인 스레드에서 호출합니다. GPU 실행 시간은 측정하지 않습니다. GPU 실행 시간을 가져오는 API는 없습니다. Present는 메인 스레드의 스왑체인 획득, 네이티브 표시 및 스크린샷 읽기를 집계하며 Idle은 OS 루프 대기를 집계합니다. 단계 배열에는 static_cast<size_t>(ProfilePhase::Present)로 접근합니다. 샘플 수는 경과 시간의 추정치이며 호출 횟수가 아닙니다.\n\nmacOS와 Linux 데스크톱 arm64/x86-64 및 MSVC 또는 clang-cl로 빌드한 Windows x64(ARM64, ARM64EC, MinGW 제외)를 지원합니다. 다른 플랫폼에서는 false를 반환하고 호출할 때마다 경고합니다. sampleHz와 windowSeconds는 유한한 양수여야 하며 간격은 클록으로 표현 가능해야 합니다. 다시 시작하면 세션을 교체합니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};\n```\n\n핫 리로드 중에도 프로파일링을 계속할 수 있습니다. guest 언로드 및 로드마다 심볼과 실행 범위를 갱신하며 저장된 샘플의 해석된 이름을 유지합니다. 함수마다 (address, module, name)을 키로 한 행으로 집계하며 에지와 호출 트리에도 같은 키를 사용합니다. 리로드 세대에 걸쳐 바뀌지 않은 함수는 병합하며 같은 주소의 행은 이름이나 모듈이 다를 때만 분리합니다. 주의: 언로드 전에 캡처하고 이후에 해석하는 샘플은 RTTI를 포함하여 사라지거나 교체된 코드를 참조할 수 있습니다. 이 드문 경합은 로더와 동기화하지 않습니다.\n```cpp\nauto profile = tc::getProfile();\n```\n\n주의: macOS/Linux 핫 리로드 guest는 반복 작업을 빠르게 하려고 의도적으로 -O0를 사용하므로 사용자 코드의 측정값은 최적화되지 않은 상태입니다. MSVC guest는 설정된 최적화(RelWithDebInfo에서는 /O2)를 유지합니다. 실제 비용을 측정하려면 TC_HOT_RELOAD를 제거하여 핫 리로드를 비활성화하고 일반 RelWithDebInfo 빌드를 프로파일링합니다.\n```sh\ntrusscli build --relwithdebinfo\n```\n\nLinux에서는 SIGRTMIN + 4가 처음에는 기본 처리이고 메인에서 차단되지 않아야 합니다. 첫 세션 이후에는 정지 후에도 호스트가 소유한 비활성 핸들러를 프로세스 수명 동안 유지하므로 종료할 때까지 이 시그널을 예약합니다. 재시작은 같은 핸들러를 사용합니다. 다른 스레드가 시그널을 차단하면 dropped에 집계하며 마스크를 해제하지 않습니다. 핸들러 동시 변경은 지원하지 않으며 다른 시그널을 선택하는 API는 없습니다.\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```\n\nLinux에서는 SIGRTMIN + 4와 SA_RESTART를 사용하여 메인은 항상, 다른 스레드는 이전 확인 이후 실행되었고 상태가 R일 때 인터럽트합니다. R 필터는 애플리케이션이나 외부 라이브러리의 EINTR를 줄이지만 제거하지는 못합니다. poll, select, epoll_wait, nanosleep/clock_nanosleep 및 수신/송신 타임아웃이 있는 소켓 호출은 EINTR로 일찍 반환할 수 있으므로 중단된 대기를 재시도합니다. Linux에서는 다음 예제에 <poll.h>와 <cerrno>를 포함합니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nLinux에서는 ELF 심볼 테이블에서 정적 함수와 로컬 함수의 이름을 가져오며, 같은 심볼에서 디맹글된 이름과 실행 중 함수 시작 주소를 가져옵니다. 심볼이 제거된 바이너리는 동적 심볼 또는 module+offset으로 폴백합니다. Linux GL 스왑 대기를 Present로 집계합니다.\n\nWindows에서 ResumeThread가 실패하면 이후 캡처를 중지하고 저장소 잠금과 DbgHelp 정리를 생략하지만 로컬 캐시 소멸은 힙 메모리를 해제하므로 중단된 대상 스레드가 보유한 할당자 잠금에서 멈추어 stopProfiling()이 join을 계속 기다릴 수 있습니다.\n```cpp\ntc::stopProfiling();\n```\n\nWindows에서는 DbgHelp를 통해 로컬 PDB에서 이름을 가져옵니다. 심볼 서버는 사용하지 않으며 _NT_SYMBOL_PATH는 무시합니다. 시스템 DLL처럼 일치하는 PDB가 없는 모듈은 함수 시작 위치에 내보내기가 있으면 내보내기 테이블에서 이름을 가져옵니다. 나머지 함수는 함수 시작 주소를 키로 하는 module+0xOFFSET 행을 사용합니다. 증분 링크 썽크는 [stub] <target>으로 표시합니다. C++ 장식 이름은 역장식하고 extern \"C\" 이름은 그대로 사용합니다. 썽크 이름을 파싱할 수 없는 경우에만 [stub] <module>+0x<offset>으로 표시합니다. 핫 리로드 guest는 /PDBALTPATH:none으로 링크하므로 현재 오프셋을 사용합니다. DbgHelp 옵션은 프로세스 전체에서 공유하며 프로세스 내 다른 위치에서 DbgHelp를 동시에 사용하는 방식은 지원하지 않습니다.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nmacOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다.\n\n시작 시점과 macOS에서는 약 10 ms마다, Linux와 Windows에서는 약 100 ms마다 스레드와 OS 이름을 갱신합니다. 종료한 행과 샘플 수가 0인 행도 실행 목록에 유지합니다. 오디오의 참여 설정이나 제외는 없습니다. 메인이 아닌 샘플에는 Node나 단계를 귀속하지 않습니다.\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nmacOS에서는 실행 중인 스레드를 정지하므로 샘플러가 메인 스레드와 같은 QoS(user-interactive)로 실행되며 다른 플랫폼에서는 기본 우선순위를 유지합니다.\n\n주의: macOS는 정지 전에 TH_STATE_RUNNING을 확인하며 Linux는 메인이 아닌 스레드의 CPU 클록이 이전 확인 이후 증가하고 유지한 task stat FD가 R을 나타낼 때 샘플링합니다. 실행 가능하지만 CPU를 기다리는 시간은 메인이 아닌 스레드에서 집계하지 않습니다. 첫 관측과 클록 읽기 오류 시에는 stat 판정을 수행합니다. 둘 다 상태 변경과 경합할 수 있으며 실제 CPU 할당 시간을 정확히 측정하지는 않습니다. 대기 중인 스레드는 dropped에 포함하지 않고 건너뜁니다. 검색 간격(macOS에서는 약 10 ms, Linux와 Windows에서는 약 100 ms)보다 수명이 짧은 스레드는 놓칠 수 있습니다.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n주의: 스택 경계(macOS의 pthread 경계 또는 Linux의 SP를 포함하는 읽기 가능한 매핑)를 얻지 못하면 leaf만 유지하고 truncated에 집계합니다. 프레임 포인터가 없는 시스템 코드도 불완전한 스택을 만들 수 있습니다. 오디오나 잠금을 보유한 스레드를 포함한 모든 스레드의 정지는 실시간 출력을 지연시킬 수 있으므로 실제 장치에서 오디오 검증이 필요합니다.\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\n주의: macOS에서 thread_resume이 실패하면 이후 캡처를 중지합니다. 로컬 캐시 해제가 정지한 대상이 보유한 할당자 잠금에서 차단되어 stopProfiling이 무기한 대기할 수 있습니다. 이 기존의 예외적인 실패 복구는 지원하지 않습니다.\n```cpp\ntc::stopProfiling();\n```\n\n주의: Windows는 사이클 시간 읽기에 실패한 메인이 아닌 스레드를 해당 tick에서 건너뜁니다. 짧게 실행되는 스레드의 샘플 비율은 ±10% 정도 어긋날 수 있습니다. 스레드의 CPU 사용 비율에는 cpuSeconds를 사용하세요. 오디오나 잠금을 보유한 스레드의 정지는 실시간 출력을 지연시킬 수 있으므로 실제 장치에서 오디오 검증이 필요합니다.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n샘플러가 오류로 중지되면 경고에 이유를 기록하고 isProfiling()은 false를 반환합니다. MCP의 running도 false가 됩니다. 예외의 what()을 사용할 수 있으면 경고에 포함하며 발생할 때마다 경고를 기록합니다. 대상 스레드 재개에 실패하면 메인 스레드에서 isProfiling(), 제어 함수 또는 프로파일 읽기 함수를 호출할 때 저장소 잠금이나 join 전에 경고를 기록합니다. 진단 로그 리스너 안에서 호출한 프로파일러 제어 함수는 재진입에 따른 join을 방지하기 위해 무시합니다.\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```\n\n재개 실패 경고 후에도 다시 시작할 수 있습니다. 그 후 앱이 멈추면 스레드가 정지된 채 남아 있는 것이므로 앱을 다시 시작하세요.\n```cpp\nif (!tc::isProfiling()) tc::startProfiling();\n```",
+                    "desc_ja": "既定値 1000 Hz でサンプリングを開始し、開始できたかを返します。macOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。 環境変数 TRUSSC_PROFILE_CAPTURE_DURATION=15 TRUSSC_PROFILE_CAPTURE_DELAY=0 TRUSSC_PROFILE_CAPTURE_PATH=./profiles ./myApp で記録します。DELAY はアプリ起動から数え、アプリを停止しません。DELAY 0 は setup を含み、DELAY > 0 は経過後の最初のメインループの周回で（setup 実行中なら戻った後に）記録を開始します。DURATION は実際の記録開始から数えます。JSON の complete は完了時 true、通常の早期終了時 false です。保存後も実行を継続します。メモリは 1000 Hz でスレッドあたり約 2.9 MB/分です。",
+                    "desc_ko": "기본값 1000 Hz로 샘플링을 시작하고 시작 여부를 반환합니다. macOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다. TRUSSC_PROFILE_CAPTURE_DURATION=15 TRUSSC_PROFILE_CAPTURE_DELAY=0 TRUSSC_PROFILE_CAPTURE_PATH=./profiles ./myApp으로 캡처합니다. DELAY는 앱 시작부터 계산하며 앱을 멈추지 않습니다. DELAY 0은 setup을 포함하고 DELAY > 0은 경과 후 첫 메인 루프 바퀴에서 (setup 실행 중이면 반환 후) 캡처를 시작합니다. DURATION은 실제 캡처 시작부터 계산합니다. JSON complete는 완료 시 true, 정상 조기 종료 시 false이며 저장 후 계속 실행합니다. 메모리는 1000 Hz에서 스레드당 약 2.9 MB/분입니다.",
+                    "details": "The profiler is included in every configuration except Release and MinSizeRel on every OS; there is no user override. `trusscli build` defaults to RelWithDebInfo; `trusscli build --release` has no profiler. For CMake, use RelWithDebInfo (or Debug); with a multi-config generator, select it at build time. GCC/Clang builds outside Release/MinSizeRel preserve frame pointers; Apple macOS builds also link with -no_deduplicate so identical functions keep their own names, while Release/MinSizeRel keep deduplication.\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nIn Release and MinSizeRel, returns false and warns on every call to build with RelWithDebInfo (or Debug).\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Use RelWithDebInfo (or Debug)\";\n```\n\nSampling intervals are randomized around 1/sampleHz so samples do not lock to the frame rate. Call on the main thread. GPU execution time is not measured; no GPU execution timing API exists here. Present counts main-thread swapchain acquisition, native presentation and screenshot readback; Idle covers OS-loop waiting. Per-phase arrays use static_cast<size_t>(ProfilePhase::Present). Counts estimate elapsed time, not invocation counts.\n\nmacOS and Linux desktop arm64/x86-64, and Windows x64 built with MSVC or clang-cl (excluding ARM64, ARM64EC, and MinGW) are supported. Other platforms return false and warn on every call. sampleHz and windowSeconds must be finite and positive; the interval must fit the clock. Starting again replaces the session.\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};\n```\n\nProfiling can continue across hot reloads: symbols and executable ranges refresh after each guest unload/load, and stored samples keep their resolved names. Each function has one row keyed by (address, module, name), shared by edges and call trees. Across reload generations, unchanged functions merge; rows at the same address stay separate only when the name or module differs. Caution: a sample captured before unload and resolved afterward can still see missing or replacement code, including RTTI. This rare race is not synchronized with the loader.\n```cpp\nauto profile = tc::getProfile();\n```\n\nCaution: macOS/Linux hot-reload guests intentionally use -O0, so user-code timings are unoptimized. MSVC guests retain configured optimization (/O2 in RelWithDebInfo). To measure real cost, disable hot reload (remove TC_HOT_RELOAD) and profile a normal RelWithDebInfo build.\n```sh\ntrusscli build --relwithdebinfo\n```\n\nOn Linux, SIGRTMIN + 4 must initially have its default disposition and be unblocked on main. After the first session, a host-owned inert handler stays installed for the process lifetime, including after stop; reserve this signal until process exit. Later starts reuse that handler. A blocked signal on a non-main thread produces drops; the profiler never unmasks it. Changing the handler concurrently is unsupported. There is no signal-selection API.\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```\n\nWhile profiling, Linux signals main unconditionally and other threads that ran since the previous check and are in state R with SIGRTMIN + 4 and SA_RESTART. The R filter reduces but cannot eliminate EINTR in application or third-party code. poll, select, epoll_wait, nanosleep/clock_nanosleep, and socket calls with a receive/send timeout can still return early with EINTR; retry interrupted waits. Include <poll.h> and <cerrno> on Linux for this retry example:\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nOn Linux, static and local functions are named from the ELF symbol table, using the same symbol for the demangled name and runtime function-start address. Stripped binaries fall back to dynamic symbols or module+offset. Linux GL swap waits are attributed as Present.\n\nIf ResumeThread fails on Windows, further capture stops and store locking and DbgHelp cleanup are skipped, but local cache destruction still frees heap memory and can block on an allocator lock held by the suspended target thread, leaving stopProfiling() waiting to join.\n```cpp\ntc::stopProfiling();\n```\n\nOn Windows, names come from local PDBs through DbgHelp (no symbol server; _NT_SYMBOL_PATH is ignored). A module without a matching PDB, such as a system DLL, is named from its export table when an export starts the function; other functions show module+0xOFFSET rows keyed by function start. Incremental-link thunks show as [stub] <target>, with a decorated C++ target undecorated and an extern \"C\" target kept as is; only a thunk name that cannot be parsed shows [stub] <module>+0x<offset>. Hot-reload guests link with /PDBALTPATH:none and currently use offsets. DbgHelp options are process-wide, and concurrent use of DbgHelp elsewhere in the process is unsupported.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nmacOS, Linux, and Windows x64 (MSVC/clang-cl) sample all process threads by default, including audio, and exclude the sampler. Main retains elapsed-time sampling, including waits; other threads contribute best-effort running samples only. Windows samples non-main threads only if CPU cycle time advanced since the previous check and is advancing at the check (running now). The NT snapshot refreshes thread identities about every 100 ms, never running state. If the Windows NT thread-discovery adapter is unavailable, Windows warns and falls back to main-only capture.\n\nThreads and OS names refresh at start and about every 10 ms on macOS, and about every 100 ms on Linux and Windows. Exited and zero-sample rows remain in the run. There is no audio opt-in or exclusion. Non-main samples have no Node or phase attribution.\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nOn macOS the sampler runs at the main thread’s QoS (user-interactive) because it suspends running threads; other platforms keep the default priority.\n\nCaution: macOS checks TH_STATE_RUNNING before suspension; Linux samples non-main threads only when their CPU clock advanced since the previous check and a retained task stat FD reports R. Time spent runnable but waiting for a CPU is not counted for non-main threads. The first observation and clock read errors fall through to the stat check. Both can race with a state change; these counts are not exact scheduled CPU time. Sleeping threads are skipped without a dropped record. Threads shorter than the discovery interval (~10 ms on macOS, ~100 ms on Linux and Windows) can be missed.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nCaution: missing stack bounds (pthread bounds on macOS or a readable mapping containing SP on Linux) produce a leaf-only truncated sample; system code without frame pointers can also produce incomplete stacks. Capturing any thread, including audio or a lock owner, can delay real-time output; device audio validation is still required.\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\nCaution: if thread_resume fails on macOS, further capture stops. Local cache destruction can still block on an allocator lock held by the suspended target, so stopProfiling can wait indefinitely. This existing exceptional failure is not recoverable here.\n```cpp\ntc::stopProfiling();\n```\n\nCaution: Windows skips a non-main thread on cycle-time read errors. The sampled share of short-burst threads can be off by about ±10%; use cpuSeconds for a thread's CPU share. Suspending audio or a lock-owning thread can delay real-time output; device audio validation is still required.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nIf the sampler stops on an error, a warning logs the reason and isProfiling() returns false; the MCP running field also becomes false. Exception warnings include what() when available and repeat for each occurrence. After a failed target resume, the warning is deferred to a main-thread isProfiling(), control, or profile-read call, before any store lock or join. Profiler control calls made by a diagnostic log listener are ignored to prevent reentrant joins.\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```\n\nRestart after a resume-failure warning is allowed; if the app then hangs, a thread stayed suspended — restart the app.\n```cpp\nif (!tc::isProfiling()) tc::startProfiling();\n```\n\nEnvironment capture: TRUSSC_PROFILE_CAPTURE_DURATION=15 TRUSSC_PROFILE_CAPTURE_DELAY=0 TRUSSC_PROFILE_CAPTURE_PATH=./profiles ./myApp. DURATION (seconds > 0) turns it on; DELAY (default 0) counts from app start and never pauses the app; DELAY 0 captures setup. Start and stop are checked on main once per main-loop turn, not per frame, so a very slow app can save frames 0; a hidden or minimized window may delay the stop until its next event. PATH ending .json overwrites that file; otherwise it is a folder for profile-<datetime>.json, never replacing a file (-2, -3). Unset uses getUserDataPath(). The file is the tc_get_profile JSON (topN=1000) plus complete: true when finished, false on early normal exit (including std::exit). A restart of profiling by the app or MCP drops the capture with a warning; a plain stop saves complete=false. Memory: about 2.9 MB/min per sampled thread at 1000 Hz. Details: guides/PROFILER.md.",
+                    "details_ja": "プロファイラーはすべての OS で Release と MinSizeRel 以外の構成に含まれ、ユーザーによる上書き設定はありません。`trusscli build` の既定値は RelWithDebInfo です。`trusscli build --release` にはプロファイラーが含まれません。CMake では RelWithDebInfo または Debug を使用します。複数構成のジェネレーターではビルド時に選択します。 Release/MinSizeRel 以外の GCC/Clang ビルドではフレームポインターを保持します。Apple の macOS ビルドでは -no_deduplicate も指定して同一の関数がそれぞれの名前を保つようにし、Release/MinSizeRel では重複排除を維持します。\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nRelease と MinSizeRel では false を返し、RelWithDebInfo または Debug でのビルドを促す警告を呼び出しのたびに表示します。\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Use RelWithDebInfo (or Debug)\";\n```\n\nサンプルがフレームレートに同期しないように、サンプリング間隔を 1/sampleHz の前後でランダム化します。 メインスレッドで呼び出してください。GPU の実行時間は計測しません。GPU の実行時間を取得する API はありません。Present はメインスレッドのスワップチェーン取得、ネイティブの表示とスクリーンショット読み戻しを表し、Idle は OS ループの待機を表します。フェーズ配列には static_cast<size_t>(ProfilePhase::Present) でアクセスします。サンプル数は経過時間の推定で、呼び出し回数ではありません。\n\nmacOS と Linux デスクトップの arm64/x86-64、および MSVC または clang-cl でビルドした Windows x64（ARM64、ARM64EC、MinGW は対象外）に対応します。他のプラットフォームでは false を返し、呼び出しのたびに警告します。sampleHz と windowSeconds は有限の正数で、間隔はクロックで表現できる必要があります。再度開始するとセッションを置き換えます。\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};\n```\n\nホットリロード中もプロファイリングを継続できます。guest のアンロード・ロードごとにシンボルと実行範囲を更新し、保存済みサンプルの解決済みの名前を保持します。関数ごとに (address, module, name) をキーにした 1 行へ集約し、エッジとコールツリーにも同じキーを使います。リロードの世代をまたいでも変化のない関数は統合し、同じアドレスの行は名前またはモジュールが異なる場合だけ分離します。注意：アンロード前に取得し、その後に解決するサンプルは、RTTI を含め、消失したコードや置換後のコードを参照する場合があります。このまれな競合はローダーと同期しません。\n```cpp\nauto profile = tc::getProfile();\n```\n\n注意：macOS/Linux のホットリロード guest は反復を速めるため意図的に -O0 を使うので、ユーザーコードの計測値は未最適化です。MSVC の guest は設定済みの最適化（RelWithDebInfo では /O2）を維持します。実際のコストを測るには TC_HOT_RELOAD を削除してホットリロードを無効にし、通常の RelWithDebInfo ビルドでプロファイリングしてください。\n```sh\ntrusscli build --relwithdebinfo\n```\n\nLinux では SIGRTMIN + 4 が初回に既定の処理で、メインでブロックされていない必要があります。最初のセッション以降、停止後もホスト所有の無効化済みハンドラーをプロセス終了まで保持します。このシグナルはプロセスの存続期間中、予約してください。再開時は同じハンドラーを使います。他のスレッドがブロックしている場合は dropped に数え、マスクを解除しません。ハンドラーの同時変更には対応しません。別のシグナルを選ぶ API はありません。\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```\n\nLinux では SIGRTMIN + 4 と SA_RESTART を使い、メインは無条件で、他のスレッドは前回の確認から実行され、状態が R の場合に割り込みます。R 判定を使っても、アプリや外部ライブラリでの EINTR をなくすことはできません。poll、select、epoll_wait、nanosleep/clock_nanosleep、受信・送信タイムアウト付きのソケット呼び出しは EINTR で早く戻ることがあるため、中断された待機を再試行してください。Linux では次の例に <poll.h> と <cerrno> をインクルードしてください。\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nLinux では ELF シンボルテーブルから静的関数とローカル関数の名前を取得し、同じシンボルからデマングルした名前と実行時の関数開始アドレスを取得します。シンボルを削除したバイナリでは、動的シンボルまたは module+offset にフォールバックします。Linux の GL スワップの待機は Present に帰属します。\n\nWindows で ResumeThread に失敗すると、その後の捕捉を停止し、ストアのロックと DbgHelp の後処理を省きますが、ローカルキャッシュの破棄はヒープを解放するため、停止中の対象スレッドが保持するアロケーターのロックで停止し、stopProfiling() が join を待ち続ける場合があります。\n```cpp\ntc::stopProfiling();\n```\n\nWindows では DbgHelp を通じてローカル PDB から名前を取得します。シンボルサーバーは使わず、_NT_SYMBOL_PATH は無視します。システム DLL など、一致する PDB がないモジュールでは、関数の開始位置にエクスポートがあればエクスポートテーブルから名前を取得します。それ以外の関数は、関数開始アドレスをキーにした module+0xOFFSET の行を使います。インクリメンタルリンクのサンクは [stub] <target> と表示します。C++ の装飾名はアンデコレートし、extern \"C\" の名前はそのまま使います。サンク名を解析できない場合だけ [stub] <module>+0x<offset> と表示します。ホットリロードの guest は /PDBALTPATH:none でリンクするため、現在はオフセットを使います。DbgHelp のオプションはプロセス全体で共有し、プロセス内の別の場所で DbgHelp を同時に使うことには対応しません。\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nmacOS、Linux、および Windows x64（MSVC/clang-cl）ではオーディオを含むプロセス内の全スレッドを既定でサンプリングし、サンプラー自身を除外します。メインでは待機を含む経過時間の計測を維持し、他のスレッドでは実行状態をできる限り判定してサンプリングします。Windows は CPU サイクル時間が前回の確認以降に進み、確認時にも進んでいる（現在実行中の）メイン以外のスレッドをサンプリングします。NT スナップショットは約 100 ms ごとにスレッドの一覧と識別情報を更新し、実行状態の判定には使いません。Windows の NT スレッド検出アダプターが利用できない場合は警告し、メインだけの捕捉に切り替えます。\n\n開始時と、macOS では約 10 ms ごと、Linux と Windows では約 100 ms ごとにスレッドと OS 名を更新します。終了した行とサンプル数がゼロの行も実行中の一覧に保持します。オーディオの参加設定や除外はありません。メイン以外のサンプルには Node やフェーズを帰属させません。\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nmacOS では実行中のスレッドを停止するため、サンプラーはメインスレッドと同じ QoS（user-interactive）で動作し、他のプラットフォームではデフォルトの優先度を維持します。\n\n注意：macOS は停止前に TH_STATE_RUNNING を確認し、Linux はメイン以外のスレッドについて、前回の確認から CPU クロックが進み、保持した task stat FD が R を示す場合にサンプリングします。実行可能でも CPU を待っている時間は、メイン以外では計上しません。初回とクロックの読み取りエラー時は stat の判定に進みます。どちらも状態変更と競合するため、件数は実際の CPU 時間の厳密な計測ではありません。待機中のスレッドは dropped に数えずスキップします。検出間隔（macOS では約 10 ms、Linux と Windows では約 100 ms）より短命なスレッドは見逃す場合があります。\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n注意：スタック境界（macOS の pthread 境界、Linux の SP を含む読み取り可能なマッピング）が得られない場合は leaf のみを保持して truncated に数えます。フレームポインターのないシステムコードでもスタックが不完全になる場合があります。オーディオやロックを保持するスレッドを含め、スレッドの停止はリアルタイム出力を遅らせる場合があり、実機での音声検証が必要です。\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\n注意：macOS で thread_resume が失敗すると、その後の捕捉を停止します。ローカルキャッシュの破棄が停止中の対象が保持するアロケーターロックでブロックし、stopProfiling が無期限に待機する場合があります。この既存の例外的な失敗からの復旧には対応しません。\n```cpp\ntc::stopProfiling();\n```\n\n注意：Windows はサイクル時間の読み取りに失敗したメイン以外のスレッドをその tick では捕捉しません。短時間だけ動くスレッドのサンプル上の割合は ±10% 程度ずれることがあります。スレッドの CPU 使用割合には cpuSeconds を使ってください。オーディオやロックを保持するスレッドの停止はリアルタイム出力を遅らせる場合があり、実機での音声検証が必要です。\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\nサンプラーがエラーで停止すると、理由を警告に記録し、isProfiling() は false を返します。MCP の running も false になります。例外の what() を取得できる場合は警告に含め、発生するたびに警告を記録します。対象スレッドの再開に失敗した場合は、メインスレッドから isProfiling()、制御関数、またはプロファイル読み取り関数を呼び出した際に、保存用ロックの取得や join より前に警告を記録します。診断ログのリスナー内からのプロファイラー制御呼び出しは、再入による join を防ぐため無視します。\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```\n\n再開失敗の warning の後も、もう一度開始できます。その後アプリが固まった場合は、スレッドが停止したまま残っているので、アプリを再起動してください。\n```cpp\nif (!tc::isProfiling()) tc::startProfiling();\n```\n\nTRUSSC_PROFILE_CAPTURE_DURATION は正の有限秒数（上限なし）。TRUSSC_PROFILE_CAPTURE_DELAY は既定 0 でアプリ起動時から数え、アプリを停止しません。DELAY 0 は App 構築・setup 前に 1000 Hz の計測を開始し、setup を含みます。開始と停止はフレーム開始ではなく、メインループの 1 周ごと（OS イベントループが起きるたび、またはヘッドレスループの 1 周ごと）にメインスレッドで確認します。DELAY > 0 は経過後の最初の周回で（setup 実行中なら戻った後に）開始し、実際の開始から DURATION 後の最初の周回で停止・保存します。そのためとても遅いアプリでは frames が 0 のこともあります。表示中のウィンドウは EVENT_DRIVEN で描画がなくても画面更新ごとに周回するので時間どおり止まります。非表示や最小化のウィンドウは次のイベントまで周回しないことがあり、停止が遅れます。DELAY 0 で setup が長引いても開始時から保持します。TRUSSC_PROFILE_CAPTURE_PATH が .json で終わる場合はそのファイルを上書き、それ以外は作成可能なフォルダーとして profile-<datetime>.json を保存します。既存ファイルは置き換えず、空いている -2、-3 などの名前を使い、保存時にも確認し直します。相対パスは起動時 cwd 基準、未設定は getUserDataPath()。同じフォルダーの一時ファイルから原子的に rename します。tc_get_profile と共通の JSON（topN=1000）に complete を追加し、完了は true、ウィンドウを閉じる・std::exit などの通常の早期終了では途中結果を false で保存して打ち切りをログに表示します。クラッシュ・kill は保存しません。記録中にアプリのコードや MCP が計測をやり直した場合は、警告を出して記録を破棄し、新しいセッションはそのままにします。停止だけなら途中結果を false で保存します。開始ログは秒数と保存先、終了ログは保存先と待機を除く self 上位 5 関数の shortName・self %（待機を除くサンプルに対する割合）・total %（全サンプルに対する割合）、続いてアプリ関数の own 上位 3 件と割合。保存後も実行を継続します。DURATION のみが起動条件で PATH 単独は無効。無効値、DURATION なしの DELAY、Release・未対応環境、開始時の既存セッションは警告して省略します。capture 用 worker・定期保存はなく、未設定時のフレーム処理もありません。メモリは 1000 Hz で計測スレッドあたり約 2.9 MB/分です。",
+                    "details_ko": "프로파일러는 모든 OS에서 Release와 MinSizeRel을 제외한 모든 구성에 포함하며 사용자 재정의 설정은 제공하지 않습니다. `trusscli build`는 기본적으로 RelWithDebInfo를 사용합니다. `trusscli build --release`에는 프로파일러를 포함하지 않습니다. CMake에서는 RelWithDebInfo 또는 Debug를 사용하며 다중 구성 생성기에서는 빌드할 때 선택합니다. Release/MinSizeRel 이외의 GCC/Clang 빌드는 프레임 포인터를 유지합니다. Apple macOS 빌드는 -no_deduplicate도 지정하여 동일한 함수가 각자의 이름을 유지하도록 하며 Release/MinSizeRel에서는 중복 제거를 유지합니다.\n```sh\ntrusscli build\ncmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo\ncmake --build build --config RelWithDebInfo\n```\n\nRelease와 MinSizeRel에서는 false를 반환하며 RelWithDebInfo 또는 Debug로 빌드하도록 호출할 때마다 경고합니다.\n```cpp\nif (!tc::startProfiling()) tc::logNotice() << \"Use RelWithDebInfo (or Debug)\";\n```\n\n샘플이 프레임 속도에 동기화되지 않도록 샘플링 간격을 1/sampleHz 전후로 무작위화합니다. 메인 스레드에서 호출합니다. GPU 실행 시간은 측정하지 않습니다. GPU 실행 시간을 가져오는 API는 없습니다. Present는 메인 스레드의 스왑체인 획득, 네이티브 표시 및 스크린샷 읽기를 집계하며 Idle은 OS 루프 대기를 집계합니다. 단계 배열에는 static_cast<size_t>(ProfilePhase::Present)로 접근합니다. 샘플 수는 경과 시간의 추정치이며 호출 횟수가 아닙니다.\n\nmacOS와 Linux 데스크톱 arm64/x86-64 및 MSVC 또는 clang-cl로 빌드한 Windows x64(ARM64, ARM64EC, MinGW 제외)를 지원합니다. 다른 플랫폼에서는 false를 반환하고 호출할 때마다 경고합니다. sampleHz와 windowSeconds는 유한한 양수여야 하며 간격은 클록으로 표현 가능해야 합니다. 다시 시작하면 세션을 교체합니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};\n```\n\n핫 리로드 중에도 프로파일링을 계속할 수 있습니다. guest 언로드 및 로드마다 심볼과 실행 범위를 갱신하며 저장된 샘플의 해석된 이름을 유지합니다. 함수마다 (address, module, name)을 키로 한 행으로 집계하며 에지와 호출 트리에도 같은 키를 사용합니다. 리로드 세대에 걸쳐 바뀌지 않은 함수는 병합하며 같은 주소의 행은 이름이나 모듈이 다를 때만 분리합니다. 주의: 언로드 전에 캡처하고 이후에 해석하는 샘플은 RTTI를 포함하여 사라지거나 교체된 코드를 참조할 수 있습니다. 이 드문 경합은 로더와 동기화하지 않습니다.\n```cpp\nauto profile = tc::getProfile();\n```\n\n주의: macOS/Linux 핫 리로드 guest는 반복 작업을 빠르게 하려고 의도적으로 -O0를 사용하므로 사용자 코드의 측정값은 최적화되지 않은 상태입니다. MSVC guest는 설정된 최적화(RelWithDebInfo에서는 /O2)를 유지합니다. 실제 비용을 측정하려면 TC_HOT_RELOAD를 제거하여 핫 리로드를 비활성화하고 일반 RelWithDebInfo 빌드를 프로파일링합니다.\n```sh\ntrusscli build --relwithdebinfo\n```\n\nLinux에서는 SIGRTMIN + 4가 처음에는 기본 처리이고 메인에서 차단되지 않아야 합니다. 첫 세션 이후에는 정지 후에도 호스트가 소유한 비활성 핸들러를 프로세스 수명 동안 유지하므로 종료할 때까지 이 시그널을 예약합니다. 재시작은 같은 핸들러를 사용합니다. 다른 스레드가 시그널을 차단하면 dropped에 집계하며 마스크를 해제하지 않습니다. 핸들러 동시 변경은 지원하지 않으며 다른 시그널을 선택하는 API는 없습니다.\n```cpp\nstruct tcApp : tc::App {\n    void cleanup() override { tc::stopProfiling(); }\n};\n```\n\nLinux에서는 SIGRTMIN + 4와 SA_RESTART를 사용하여 메인은 항상, 다른 스레드는 이전 확인 이후 실행되었고 상태가 R일 때 인터럽트합니다. R 필터는 애플리케이션이나 외부 라이브러리의 EINTR를 줄이지만 제거하지는 못합니다. poll, select, epoll_wait, nanosleep/clock_nanosleep 및 수신/송신 타임아웃이 있는 소켓 호출은 EINTR로 일찍 반환할 수 있으므로 중단된 대기를 재시도합니다. Linux에서는 다음 예제에 <poll.h>와 <cerrno>를 포함합니다.\n\n```cpp\nstruct tcApp : tc::App {\n    void update() override { int n; do n = ::poll(nullptr, 0, 1); while (n < 0 && errno == EINTR); }\n};\n```\n\nLinux에서는 ELF 심볼 테이블에서 정적 함수와 로컬 함수의 이름을 가져오며, 같은 심볼에서 디맹글된 이름과 실행 중 함수 시작 주소를 가져옵니다. 심볼이 제거된 바이너리는 동적 심볼 또는 module+offset으로 폴백합니다. Linux GL 스왑 대기를 Present로 집계합니다.\n\nWindows에서 ResumeThread가 실패하면 이후 캡처를 중지하고 저장소 잠금과 DbgHelp 정리를 생략하지만 로컬 캐시 소멸은 힙 메모리를 해제하므로 중단된 대상 스레드가 보유한 할당자 잠금에서 멈추어 stopProfiling()이 join을 계속 기다릴 수 있습니다.\n```cpp\ntc::stopProfiling();\n```\n\nWindows에서는 DbgHelp를 통해 로컬 PDB에서 이름을 가져옵니다. 심볼 서버는 사용하지 않으며 _NT_SYMBOL_PATH는 무시합니다. 시스템 DLL처럼 일치하는 PDB가 없는 모듈은 함수 시작 위치에 내보내기가 있으면 내보내기 테이블에서 이름을 가져옵니다. 나머지 함수는 함수 시작 주소를 키로 하는 module+0xOFFSET 행을 사용합니다. 증분 링크 썽크는 [stub] <target>으로 표시합니다. C++ 장식 이름은 역장식하고 extern \"C\" 이름은 그대로 사용합니다. 썽크 이름을 파싱할 수 없는 경우에만 [stub] <module>+0x<offset>으로 표시합니다. 핫 리로드 guest는 /PDBALTPATH:none으로 링크하므로 현재 오프셋을 사용합니다. DbgHelp 옵션은 프로세스 전체에서 공유하며 프로세스 내 다른 위치에서 DbgHelp를 동시에 사용하는 방식은 지원하지 않습니다.\n```cpp\nfor (const auto& f : tc::getProfile().functions) tc::logNotice(\"Profile\") << f.name;\n```\n\nmacOS, Linux 및 Windows x64(MSVC/clang-cl)에서는 오디오를 포함한 프로세스 내 모든 스레드를 기본으로 샘플링하며 샘플러 자체는 제외합니다. 메인은 대기를 포함한 경과 시간 샘플링을 유지하며 다른 스레드는 실행 상태를 최선의 노력으로 판별하여 샘플링합니다. Windows는 CPU 사이클 시간이 이전 확인 이후 증가하고 확인 시점에도 증가하는(현재 실행 중인) 메인이 아닌 스레드를 샘플링합니다. NT 스냅샷은 약 100 ms마다 스레드 목록과 식별 정보를 갱신하며 실행 상태 판정에는 사용하지 않습니다. Windows NT 스레드 검색 어댑터를 사용할 수 없으면 경고하고 메인만 캡처합니다.\n\n시작 시점과 macOS에서는 약 10 ms마다, Linux와 Windows에서는 약 100 ms마다 스레드와 OS 이름을 갱신합니다. 종료한 행과 샘플 수가 0인 행도 실행 목록에 유지합니다. 오디오의 참여 설정이나 제외는 없습니다. 메인이 아닌 샘플에는 Node나 단계를 귀속하지 않습니다.\n```cpp\nauto p = tc::getProfile();\nfor (const auto& t : p.threads) tc::logNotice(\"Thread\") << t.id << \" \" << t.samples;\n```\n\nmacOS에서는 실행 중인 스레드를 정지하므로 샘플러가 메인 스레드와 같은 QoS(user-interactive)로 실행되며 다른 플랫폼에서는 기본 우선순위를 유지합니다.\n\n주의: macOS는 정지 전에 TH_STATE_RUNNING을 확인하며 Linux는 메인이 아닌 스레드의 CPU 클록이 이전 확인 이후 증가하고 유지한 task stat FD가 R을 나타낼 때 샘플링합니다. 실행 가능하지만 CPU를 기다리는 시간은 메인이 아닌 스레드에서 집계하지 않습니다. 첫 관측과 클록 읽기 오류 시에는 stat 판정을 수행합니다. 둘 다 상태 변경과 경합할 수 있으며 실제 CPU 할당 시간을 정확히 측정하지는 않습니다. 대기 중인 스레드는 dropped에 포함하지 않고 건너뜁니다. 검색 간격(macOS에서는 약 10 ms, Linux와 Windows에서는 약 100 ms)보다 수명이 짧은 스레드는 놓칠 수 있습니다.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n주의: 스택 경계(macOS의 pthread 경계 또는 Linux의 SP를 포함하는 읽기 가능한 매핑)를 얻지 못하면 leaf만 유지하고 truncated에 집계합니다. 프레임 포인터가 없는 시스템 코드도 불완전한 스택을 만들 수 있습니다. 오디오나 잠금을 보유한 스레드를 포함한 모든 스레드의 정지는 실시간 출력을 지연시킬 수 있으므로 실제 장치에서 오디오 검증이 필요합니다.\n```cpp\nauto p = tc::getProfile(10, savedThreadId);\ntc::logNotice(\"Quality\") << p.truncated << \" / \" << p.samples;\n```\n\n주의: macOS에서 thread_resume이 실패하면 이후 캡처를 중지합니다. 로컬 캐시 해제가 정지한 대상이 보유한 할당자 잠금에서 차단되어 stopProfiling이 무기한 대기할 수 있습니다. 이 기존의 예외적인 실패 복구는 지원하지 않습니다.\n```cpp\ntc::stopProfiling();\n```\n\n주의: Windows는 사이클 시간 읽기에 실패한 메인이 아닌 스레드를 해당 tick에서 건너뜁니다. 짧게 실행되는 스레드의 샘플 비율은 ±10% 정도 어긋날 수 있습니다. 스레드의 CPU 사용 비율에는 cpuSeconds를 사용하세요. 오디오나 잠금을 보유한 스레드의 정지는 실시간 출력을 지연시킬 수 있으므로 실제 장치에서 오디오 검증이 필요합니다.\n```cpp\nauto p = tc::getProfile(10);\nfor (const auto& t : p.threads) if (!t.main) tc::logNotice(\"Running samples\") << t.samples;\n```\n\n샘플러가 오류로 중지되면 경고에 이유를 기록하고 isProfiling()은 false를 반환합니다. MCP의 running도 false가 됩니다. 예외의 what()을 사용할 수 있으면 경고에 포함하며 발생할 때마다 경고를 기록합니다. 대상 스레드 재개에 실패하면 메인 스레드에서 isProfiling(), 제어 함수 또는 프로파일 읽기 함수를 호출할 때 저장소 잠금이나 join 전에 경고를 기록합니다. 진단 로그 리스너 안에서 호출한 프로파일러 제어 함수는 재진입에 따른 join을 방지하기 위해 무시합니다.\n```cpp\nif (!tc::isProfiling())\n    tc::logNotice(\"Profile\") << \"Sampling stopped; check profiler warnings.\";\n```\n\n재개 실패 경고 후에도 다시 시작할 수 있습니다. 그 후 앱이 멈추면 스레드가 정지된 채 남아 있는 것이므로 앱을 다시 시작하세요.\n```cpp\nif (!tc::isProfiling()) tc::startProfiling();\n```\n\nTRUSSC_PROFILE_CAPTURE_DURATION은 양의 유한 초(상한 없음)입니다. TRUSSC_PROFILE_CAPTURE_DELAY 기본값은 0이며 앱 시작부터 계산하고 앱을 멈추지 않습니다. DELAY 0은 App 생성 및 setup 전에 1000 Hz 프로파일링을 시작하여 setup을 포함합니다. 시작과 중지는 프레임 시작이 아니라 메인 루프 한 바퀴마다(OS 이벤트 루프가 깨어날 때마다 또는 헤드리스 루프 한 바퀴마다) 메인 스레드에서 확인합니다. DELAY > 0은 경과 후 첫 바퀴에서 (setup 실행 중이면 반환 후) 시작하고, 실제 시작부터 DURATION 이후 첫 바퀴에서 중지/저장합니다. 그래서 아주 느린 앱은 frames가 0일 수 있습니다. 보이는 창은 EVENT_DRIVEN으로 그릴 것이 없어도 화면 갱신마다 루프가 돌아 제시간에 멈춥니다. 숨겨지거나 최소화된 창은 다음 이벤트까지 루프가 돌지 않을 수 있어 중지가 늦어집니다. DELAY 0에서 setup이 오래 걸려도 시작 샘플을 유지합니다. TRUSSC_PROFILE_CAPTURE_PATH가 .json으로 끝나면 정확한 파일을 덮어쓰고, 그 외에는 폴더를 생성하여 profile-<datetime>.json을 저장합니다. 기존 파일은 바꾸지 않고 비어 있는 -2, -3 등의 이름을 쓰며 저장할 때 다시 확인합니다. 상대 경로는 시작 cwd 기준이고 미설정 시 getUserDataPath()를 사용합니다. 같은 폴더의 임시 파일을 원자적으로 rename합니다. 공통 tc_get_profile JSON(topN=1000)에 complete를 추가하며 완료는 true, std::exit를 포함한 정상 조기 종료는 부분 결과를 false로 저장하고 중단 로그를 남깁니다. 충돌/kill 시 저장하지 않습니다. 캡처 중에 앱 코드나 MCP가 프로파일링을 다시 시작하면 경고와 함께 캡처를 버리고 새 세션은 그대로 둡니다. 중지만 하면 부분 결과를 false로 저장합니다. 시작 로그는 기간과 경로, 종료 로그는 경로와 대기를 제외한 self 상위 5개 함수 shortName, self %(대기 제외 샘플 대비), total %(전체 샘플 대비), 이어서 앱 함수 own 상위 3개와 비율을 표시합니다. 앱은 계속 실행합니다. DURATION만 트리거이며 PATH만으로는 시작하지 않습니다. 잘못된 값, DURATION 없는 DELAY, 미지원/Release 빌드, 시작 시 기존 세션은 경고하고 건너뜁니다. 캡처 worker나 주기적 저장은 없고 미설정 시 프레임 작업도 없습니다. 메모리는 1000 Hz에서 샘플링 스레드당 약 2.9 MB/분입니다.",
                     "snippet": "struct tcApp : tc::App {\n    void setup() override { if (!tc::startProfiling()) tc::logNotice(\"Profile\") << \"unavailable\"; }\n};",
                     "examples": [
                         {
@@ -14562,24 +14562,29 @@ const TrussCAPI = {
                     "params": "value",
                     "params_typed": "const T & value",
                     "return_type": "std::string",
-                    "desc": "Convert a value to a string.",
+                    "desc": "Convert a value to readable text.",
                     "keywords": [
-                        "stringify",
-                        "format",
+                        "string",
                         "convert",
-                        "str"
+                        "format",
+                        "precision",
+                        "bool",
+                        "path",
+                        "enum"
                     ],
-                    "desc_ja": "値を文字列に変換する。",
-                    "desc_ko": "값을 문자열로 변환한다.",
+                    "desc_ja": "値を読みやすい文字列に変換します。",
+                    "desc_ko": "값을 읽기 쉬운 문자열로 변환합니다.",
                     "related": [
+                        "operator<<",
+                        "enumLabel",
                         "toInt",
                         "toFloat",
                         "joinString"
                     ],
-                    "details": "- `toString(value)` formats a value through its output-stream insertion operator; supported types must provide `operator<<`.\n- `toString(value, precision)` uses fixed-point formatting with the specified number of digits after the decimal point for floating-point values.\n- `toString(value, width, fill)` pads to a minimum width with the chosen character; `toString(value, precision, width, fill)` combines both options. Width never truncates longer output.\n- The vector overload returns elements enclosed in braces and separated by `\", \"`, such as `\"{1, 2, 3}\"`; an empty vector returns `\"{}\"`.",
-                    "details_ja": "- `toString(value)` は値の出力ストリーム挿入演算子で文字列化します。対応する型には `operator<<` が必要です。\n- `toString(value, precision)` は固定小数点形式を使い、浮動小数点数の小数点以下の桁数を指定します。\n- `toString(value, width, fill)` は指定した文字で最小幅まで埋めます。`toString(value, precision, width, fill)` では両方を指定できます。幅を超える出力は切り詰めません。\n- ベクター版は要素を波括弧で囲み、`\", \"` で区切った `\"{1, 2, 3}\"` のような文字列を返します。空のベクターは `\"{}\"` を返します。",
-                    "details_ko": "- `toString(value)`는 값의 출력 스트림 삽입 연산자로 문자열을 만듭니다. 지원하는 타입에는 `operator<<`가 필요합니다.\n- `toString(value, precision)`은 고정 소수점 형식을 사용하며 부동소수점 값의 소수점 아래 자릿수를 지정합니다.\n- `toString(value, width, fill)`은 지정한 문자로 최소 너비까지 채웁니다. `toString(value, precision, width, fill)`은 두 옵션을 함께 지정합니다. 너비보다 긴 출력은 잘라내지 않습니다.\n- 벡터 버전은 요소를 중괄호로 감싸고 `\", \"`로 구분한 `\"{1, 2, 3}\"` 같은 문자열을 반환합니다. 빈 벡터는 `\"{}\"`를 반환합니다.",
-                    "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
+                    "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
                     "examples": [
                         {
                             "name": "nodeExample",
@@ -14600,24 +14605,29 @@ const TrussCAPI = {
                     "params": "value, precision",
                     "params_typed": "const T & value, int precision",
                     "return_type": "std::string",
-                    "desc": "Convert a value to a string.",
+                    "desc": "Convert a value to readable text.",
                     "keywords": [
-                        "stringify",
-                        "format",
+                        "string",
                         "convert",
-                        "str"
+                        "format",
+                        "precision",
+                        "bool",
+                        "path",
+                        "enum"
                     ],
-                    "desc_ja": "値を文字列に変換する。",
-                    "desc_ko": "값을 문자열로 변환한다.",
+                    "desc_ja": "値を読みやすい文字列に変換します。",
+                    "desc_ko": "값을 읽기 쉬운 문자열로 변환합니다.",
                     "related": [
+                        "operator<<",
+                        "enumLabel",
                         "toInt",
                         "toFloat",
                         "joinString"
                     ],
-                    "details": "- `toString(value)` formats a value through its output-stream insertion operator; supported types must provide `operator<<`.\n- `toString(value, precision)` uses fixed-point formatting with the specified number of digits after the decimal point for floating-point values.\n- `toString(value, width, fill)` pads to a minimum width with the chosen character; `toString(value, precision, width, fill)` combines both options. Width never truncates longer output.\n- The vector overload returns elements enclosed in braces and separated by `\", \"`, such as `\"{1, 2, 3}\"`; an empty vector returns `\"{}\"`.",
-                    "details_ja": "- `toString(value)` は値の出力ストリーム挿入演算子で文字列化します。対応する型には `operator<<` が必要です。\n- `toString(value, precision)` は固定小数点形式を使い、浮動小数点数の小数点以下の桁数を指定します。\n- `toString(value, width, fill)` は指定した文字で最小幅まで埋めます。`toString(value, precision, width, fill)` では両方を指定できます。幅を超える出力は切り詰めません。\n- ベクター版は要素を波括弧で囲み、`\", \"` で区切った `\"{1, 2, 3}\"` のような文字列を返します。空のベクターは `\"{}\"` を返します。",
-                    "details_ko": "- `toString(value)`는 값의 출력 스트림 삽입 연산자로 문자열을 만듭니다. 지원하는 타입에는 `operator<<`가 필요합니다.\n- `toString(value, precision)`은 고정 소수점 형식을 사용하며 부동소수점 값의 소수점 아래 자릿수를 지정합니다.\n- `toString(value, width, fill)`은 지정한 문자로 최소 너비까지 채웁니다. `toString(value, precision, width, fill)`은 두 옵션을 함께 지정합니다. 너비보다 긴 출력은 잘라내지 않습니다.\n- 벡터 버전은 요소를 중괄호로 감싸고 `\", \"`로 구분한 `\"{1, 2, 3}\"` 같은 문자열을 반환합니다. 빈 벡터는 `\"{}\"`를 반환합니다.",
-                    "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
+                    "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
                     "examples": [
                         {
                             "name": "nodeExample",
@@ -14638,24 +14648,29 @@ const TrussCAPI = {
                     "params": "value, width, fill",
                     "params_typed": "const T & value, int width, char fill",
                     "return_type": "std::string",
-                    "desc": "Convert a value to a string.",
+                    "desc": "Convert a value to readable text.",
                     "keywords": [
-                        "stringify",
-                        "format",
+                        "string",
                         "convert",
-                        "str"
+                        "format",
+                        "precision",
+                        "bool",
+                        "path",
+                        "enum"
                     ],
-                    "desc_ja": "値を文字列に変換する。",
-                    "desc_ko": "값을 문자열로 변환한다.",
+                    "desc_ja": "値を読みやすい文字列に変換します。",
+                    "desc_ko": "값을 읽기 쉬운 문자열로 변환합니다.",
                     "related": [
+                        "operator<<",
+                        "enumLabel",
                         "toInt",
                         "toFloat",
                         "joinString"
                     ],
-                    "details": "- `toString(value)` formats a value through its output-stream insertion operator; supported types must provide `operator<<`.\n- `toString(value, precision)` uses fixed-point formatting with the specified number of digits after the decimal point for floating-point values.\n- `toString(value, width, fill)` pads to a minimum width with the chosen character; `toString(value, precision, width, fill)` combines both options. Width never truncates longer output.\n- The vector overload returns elements enclosed in braces and separated by `\", \"`, such as `\"{1, 2, 3}\"`; an empty vector returns `\"{}\"`.",
-                    "details_ja": "- `toString(value)` は値の出力ストリーム挿入演算子で文字列化します。対応する型には `operator<<` が必要です。\n- `toString(value, precision)` は固定小数点形式を使い、浮動小数点数の小数点以下の桁数を指定します。\n- `toString(value, width, fill)` は指定した文字で最小幅まで埋めます。`toString(value, precision, width, fill)` では両方を指定できます。幅を超える出力は切り詰めません。\n- ベクター版は要素を波括弧で囲み、`\", \"` で区切った `\"{1, 2, 3}\"` のような文字列を返します。空のベクターは `\"{}\"` を返します。",
-                    "details_ko": "- `toString(value)`는 값의 출력 스트림 삽입 연산자로 문자열을 만듭니다. 지원하는 타입에는 `operator<<`가 필요합니다.\n- `toString(value, precision)`은 고정 소수점 형식을 사용하며 부동소수점 값의 소수점 아래 자릿수를 지정합니다.\n- `toString(value, width, fill)`은 지정한 문자로 최소 너비까지 채웁니다. `toString(value, precision, width, fill)`은 두 옵션을 함께 지정합니다. 너비보다 긴 출력은 잘라내지 않습니다.\n- 벡터 버전은 요소를 중괄호로 감싸고 `\", \"`로 구분한 `\"{1, 2, 3}\"` 같은 문자열을 반환합니다. 빈 벡터는 `\"{}\"`를 반환합니다.",
-                    "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
+                    "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
                     "examples": [
                         {
                             "name": "nodeExample",
@@ -14676,24 +14691,29 @@ const TrussCAPI = {
                     "params": "value, precision, width, fill",
                     "params_typed": "const T & value, int precision, int width, char fill",
                     "return_type": "std::string",
-                    "desc": "Convert a value to a string.",
+                    "desc": "Convert a value to readable text.",
                     "keywords": [
-                        "stringify",
-                        "format",
+                        "string",
                         "convert",
-                        "str"
+                        "format",
+                        "precision",
+                        "bool",
+                        "path",
+                        "enum"
                     ],
-                    "desc_ja": "値を文字列に変換する。",
-                    "desc_ko": "값을 문자열로 변환한다.",
+                    "desc_ja": "値を読みやすい文字列に変換します。",
+                    "desc_ko": "값을 읽기 쉬운 문자열로 변환합니다.",
                     "related": [
+                        "operator<<",
+                        "enumLabel",
                         "toInt",
                         "toFloat",
                         "joinString"
                     ],
-                    "details": "- `toString(value)` formats a value through its output-stream insertion operator; supported types must provide `operator<<`.\n- `toString(value, precision)` uses fixed-point formatting with the specified number of digits after the decimal point for floating-point values.\n- `toString(value, width, fill)` pads to a minimum width with the chosen character; `toString(value, precision, width, fill)` combines both options. Width never truncates longer output.\n- The vector overload returns elements enclosed in braces and separated by `\", \"`, such as `\"{1, 2, 3}\"`; an empty vector returns `\"{}\"`.",
-                    "details_ja": "- `toString(value)` は値の出力ストリーム挿入演算子で文字列化します。対応する型には `operator<<` が必要です。\n- `toString(value, precision)` は固定小数点形式を使い、浮動小数点数の小数点以下の桁数を指定します。\n- `toString(value, width, fill)` は指定した文字で最小幅まで埋めます。`toString(value, precision, width, fill)` では両方を指定できます。幅を超える出力は切り詰めません。\n- ベクター版は要素を波括弧で囲み、`\", \"` で区切った `\"{1, 2, 3}\"` のような文字列を返します。空のベクターは `\"{}\"` を返します。",
-                    "details_ko": "- `toString(value)`는 값의 출력 스트림 삽입 연산자로 문자열을 만듭니다. 지원하는 타입에는 `operator<<`가 필요합니다.\n- `toString(value, precision)`은 고정 소수점 형식을 사용하며 부동소수점 값의 소수점 아래 자릿수를 지정합니다.\n- `toString(value, width, fill)`은 지정한 문자로 최소 너비까지 채웁니다. `toString(value, precision, width, fill)`은 두 옵션을 함께 지정합니다. 너비보다 긴 출력은 잘라내지 않습니다.\n- 벡터 버전은 요소를 중괄호로 감싸고 `\", \"`로 구분한 `\"{1, 2, 3}\"` 같은 문자열을 반환합니다. 빈 벡터는 `\"{}\"`를 반환합니다.",
-                    "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
+                    "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
                     "examples": [
                         {
                             "name": "nodeExample",
@@ -14714,24 +14734,29 @@ const TrussCAPI = {
                     "params": "values",
                     "params_typed": "const std::vector<T> & values",
                     "return_type": "std::string",
-                    "desc": "Convert a value to a string.",
+                    "desc": "Convert a value to readable text.",
                     "keywords": [
-                        "stringify",
-                        "format",
+                        "string",
                         "convert",
-                        "str"
+                        "format",
+                        "precision",
+                        "bool",
+                        "path",
+                        "enum"
                     ],
-                    "desc_ja": "値を文字列に変換する。",
-                    "desc_ko": "값을 문자열로 변환한다.",
+                    "desc_ja": "値を読みやすい文字列に変換します。",
+                    "desc_ko": "값을 읽기 쉬운 문자열로 변환합니다.",
                     "related": [
+                        "operator<<",
+                        "enumLabel",
                         "toInt",
                         "toFloat",
                         "joinString"
                     ],
-                    "details": "- `toString(value)` formats a value through its output-stream insertion operator; supported types must provide `operator<<`.\n- `toString(value, precision)` uses fixed-point formatting with the specified number of digits after the decimal point for floating-point values.\n- `toString(value, width, fill)` pads to a minimum width with the chosen character; `toString(value, precision, width, fill)` combines both options. Width never truncates longer output.\n- The vector overload returns elements enclosed in braces and separated by `\", \"`, such as `\"{1, 2, 3}\"`; an empty vector returns `\"{}\"`.",
-                    "details_ja": "- `toString(value)` は値の出力ストリーム挿入演算子で文字列化します。対応する型には `operator<<` が必要です。\n- `toString(value, precision)` は固定小数点形式を使い、浮動小数点数の小数点以下の桁数を指定します。\n- `toString(value, width, fill)` は指定した文字で最小幅まで埋めます。`toString(value, precision, width, fill)` では両方を指定できます。幅を超える出力は切り詰めません。\n- ベクター版は要素を波括弧で囲み、`\", \"` で区切った `\"{1, 2, 3}\"` のような文字列を返します。空のベクターは `\"{}\"` を返します。",
-                    "details_ko": "- `toString(value)`는 값의 출력 스트림 삽입 연산자로 문자열을 만듭니다. 지원하는 타입에는 `operator<<`가 필요합니다.\n- `toString(value, precision)`은 고정 소수점 형식을 사용하며 부동소수점 값의 소수점 아래 자릿수를 지정합니다.\n- `toString(value, width, fill)`은 지정한 문자로 최소 너비까지 채웁니다. `toString(value, precision, width, fill)`은 두 옵션을 함께 지정합니다. 너비보다 긴 출력은 잘라내지 않습니다.\n- 벡터 버전은 요소를 중괄호로 감싸고 `\", \"`로 구분한 `\"{1, 2, 3}\"` 같은 문자열을 반환합니다. 빈 벡터는 `\"{}\"`를 반환합니다.",
-                    "snippet": "void tcApp::setup() {\n    string number = toString(42, 5, '0');\n    string decimal = toString(6.28318, 2);\n}\n",
+                    "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
                     "examples": [
                         {
                             "name": "nodeExample",
@@ -15459,7 +15484,7 @@ const TrussCAPI = {
                     "name": "listDirectory",
                     "params": "path",
                     "params_typed": "const fs::path & path",
-                    "return_type": "std::vector<std::string>",
+                    "return_type": "std::vector<fs::path>",
                     "desc": "Lists the immediate files and directories in a directory.",
                     "keywords": [
                         "ls",
@@ -15476,10 +15501,10 @@ const TrussCAPI = {
                         "getDataPath",
                         "pathToUtf8"
                     ],
-                    "details": "- Resolves `path` through `getDataPath()` and returns a `vector<string>` of entry names without parent paths. Includes files and directories, does not recurse, and does not sort the result.\n- Returns an empty vector if the path is missing or is not a directory. Local listings have no entry or name-size policy cap; entries are streamed and only result names are retained.\n- I/O or allocation failure logs an Error and returns an empty vector. A filename-conversion error logs a Warning and skips that entry.\n- Names are converted through `pathToUtf8()`; see `pathToUtf8` for encoding rules.",
-                    "details_ja": "- `path` を `getDataPath()` で解決し、親パスを含まない項目名を `vector<string>` で返します。ファイルとディレクトリを含み、再帰的な列挙や並べ替えは行いません。\n- パスが存在しない場合やディレクトリでない場合は空の vector を返します。ローカルの一覧に項目数や名前のサイズのポリシー上限はなく、項目を逐次列挙して結果の名前だけを保持します。\n- I/O または確保の失敗は Error を記録して空の vector を返します。ファイル名の変換エラーは Warning を記録し、その項目をスキップします。\n- 名前は `pathToUtf8()` で変換します。エンコーディングの規則は `pathToUtf8` を参照してください。",
-                    "details_ko": "- `path`를 `getDataPath()`로 해석하고 상위 경로를 포함하지 않는 항목 이름을 `vector<string>`으로 반환합니다. 파일과 디렉터리를 포함하며 재귀적으로 나열하거나 결과를 정렬하지 않습니다.\n- 경로가 없거나 디렉터리가 아니면 빈 vector를 반환합니다. 로컬 목록의 항목 수와 이름 크기에는 정책 상한이 없으며 항목을 순차적으로 열거하고 결과 이름만 유지합니다.\n- I/O 또는 할당 실패는 Error를 기록하고 빈 vector를 반환합니다. 파일명 변환 오류는 Warning을 기록하고 해당 항목을 건너뜁니다.\n- 이름은 `pathToUtf8()`로 변환합니다. 인코딩 규칙은 `pathToUtf8`을 참조하세요.",
-                    "snippet": "void tcApp::setup() {\n    for (const auto& name : listDirectory(\"images\")) {\n        logNotice() << name;\n    }\n}\n",
+                    "details": "- Resolves `path` through `getDataPath()` and returns the entry names, without parent paths, as `vector<fs::path>`. Includes files and directories, does not recurse, and does not sort the result.\n- Returns an empty vector if the path is missing or is not a directory. Local listings have no cap on the number of entries or name size.\n- An I/O or allocation failure logs an Error and returns an empty vector.\n- Names keep the native filename as is, including names that cannot be converted to UTF-8. Pass the `fs::path` to file functions, and convert it with `pathToUtf8()` only for display, as in the snippet. See `pathToUtf8` for the encoding rules.",
+                    "details_ja": "- `path` を `getDataPath()` で解決し、親パスを含まない項目名を `vector<fs::path>` で返します。ファイルとディレクトリを含み、再帰的な列挙や並べ替えは行いません。\n- パスが存在しない場合やディレクトリでない場合は空の vector を返します。ローカルの一覧には、項目数や名前の長さの上限はありません。\n- I/O または確保の失敗は Error を記録して空の vector を返します。\n- 名前はネイティブのファイル名をそのまま保持します。UTF-8 に変換できない名前も含みます。ファイルを扱う関数には `fs::path` のまま渡し、表示するときだけスニペットのように `pathToUtf8()` で変換してください。エンコーディングの規則は `pathToUtf8` を参照してください。",
+                    "details_ko": "- `path`를 `getDataPath()`로 해석하고 상위 경로를 포함하지 않는 항목 이름을 `vector<fs::path>`로 반환합니다. 파일과 디렉터리를 포함하며 재귀적으로 나열하거나 결과를 정렬하지 않습니다.\n- 경로가 없거나 디렉터리가 아니면 빈 vector를 반환합니다. 로컬 목록에는 항목 수나 이름 길이의 상한이 없습니다.\n- I/O 또는 할당 실패는 Error를 기록하고 빈 vector를 반환합니다.\n- 이름은 네이티브 파일명을 그대로 유지하며 UTF-8로 변환할 수 없는 이름도 포함합니다. 파일을 다루는 함수에는 `fs::path` 그대로 전달하고, 표시할 때만 스니펫처럼 `pathToUtf8()`로 변환하세요. 인코딩 규칙은 `pathToUtf8`을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    for (const auto& name : listDirectory(\"images\")) {\n        auto fullPath = getDataPath(\"images\") / name;\n        logNotice() << pathToUtf8(fullPath);\n    }\n}\n",
                     "examples": [
                         {
                             "name": "fileExample",
@@ -15677,6 +15702,10 @@ const TrussCAPI = {
                     "details_ja": "- `fs::path` を受け取り、`string` を返します。Windows ではネイティブの UTF-16 パスを UTF-8 に変換し、それ以外のプラットフォームでは文字コードを検証せずネイティブのバイト列をそのまま返します。\n- UTF-8 のテキストが必要な場合は `path.string()` の代わりに使います。Windows の `path.string()` はプロセスのコードページを使い、そのコードページで表せない文字で例外を投げることがあります。\n- Windows では、対になっていないサロゲートなど、不正な UTF-16 を含むパスで例外を投げることがあります。ログには `logNotice() << path` を使ってください。パスのログ出力は不正な UTF-16 を置換文字に変え、名前の文字コードを理由に例外を投げません。",
                     "details_ko": "- `fs::path`를 받아 `string`을 반환합니다. Windows에서는 네이티브 UTF-16 경로를 UTF-8로 변환하며, 다른 플랫폼에서는 인코딩을 검사하지 않고 네이티브 바이트를 그대로 반환합니다.\n- UTF-8 텍스트가 필요하면 `path.string()` 대신 사용합니다. Windows의 `path.string()`은 프로세스 코드 페이지를 사용하며, 해당 코드 페이지로 표현할 수 없는 문자에서 예외를 던질 수 있습니다.\n- Windows에서는 짝이 없는 서로게이트 등 잘못된 UTF-16이 포함된 경로에서 예외를 던질 수 있습니다. 로그에는 `logNotice() << path`를 사용하세요. 경로 로그 출력은 잘못된 UTF-16을 대체 문자로 바꾸며, 이름의 인코딩 때문에 예외를 던지지 않습니다.",
                     "examples": [
+                        {
+                            "name": "fileExample",
+                            "group": "utils"
+                        },
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
@@ -18029,9 +18058,9 @@ const TrussCAPI = {
                         "clearMaterial",
                         "Mesh"
                     ],
-                    "details": "- Accepts a `Material&` and selects it in the current window. Ordinary `Mesh::draw()` uses GPU PBR when the mesh has a normal for every vertex; point meshes use their separate drawing path.\n- Selection stores the object's address without copying or owning it. Keep it at a stable address while selected; subsequent draws read its current values. Destroying it clears matching selections in all window contexts.\n- The selection persists until another material is selected or `clearMaterial()` is called; clearing does not restore an earlier selection.\n- Lit drawing is opaque and always tests and writes depth; `enableDepthTest()`, `disableDepthTest()` and the blend mode do not apply to it. Call `clearMaterial()` before drawing that should follow them.\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
-                    "details_ja": "- `Material&` を受け取り、現在のウィンドウで選択します。通常の `Mesh::draw()` は、すべての頂点に法線がある場合に GPU で PBR 描画します。点のメッシュは専用の描画処理を使います。\n- オブジェクトをコピー・所有せず、そのアドレスを保存します。選択中はアドレスが変わらない場所に保持してください。以降の描画では現在の値を読み取り、破棄するとすべてのウィンドウの該当する選択を解除します。\n- 別のマテリアルを選択するか `clearMaterial()` を呼ぶまで選択を保持します。解除しても以前の選択には戻りません。\n- 光を使う描画は不透明で、常に深度の判定と書き込みを行います。`enableDepthTest()`、`disableDepthTest()`、ブレンドモードは適用されません。これらに従わせたい描画の前に `clearMaterial()` を呼んでください。\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
-                    "details_ko": "- `Material&`를 받아 현재 창에서 선택합니다. 일반적인 `Mesh::draw()`는 모든 정점에 법선이 있으면 GPU PBR로 그립니다. 점 메시는 별도의 그리기 경로를 사용합니다.\n- 객체를 복사하거나 소유하지 않고 주소를 저장합니다. 선택된 동안 주소가 바뀌지 않는 곳에 보관하세요. 이후 그리기는 현재 값을 읽으며, 객체를 파괴하면 모든 창의 해당 선택을 해제합니다.\n- 다른 재질을 선택하거나 `clearMaterial()`을 호출할 때까지 선택을 유지합니다. 해제해도 이전 선택은 복원하지 않습니다.\n- 조명을 사용하는 그리기는 불투명하며 항상 깊이를 판정하고 기록합니다. `enableDepthTest()`, `disableDepthTest()`, 블렌드 모드는 적용되지 않습니다. 이들을 따라야 하는 그리기 전에 `clearMaterial()`을 호출하세요.\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
+                    "details": "- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- Accepts a `Material&` and selects it in the current window. Ordinary `Mesh::draw()` uses GPU PBR when the mesh has a normal for every vertex; point meshes use their separate drawing path.\n- Selection stores the object's address without copying or owning it. Keep it at a stable address while selected; subsequent draws read its current values. Destroying it clears matching selections in all window contexts.\n- The selection persists until another material is selected or `clearMaterial()` is called; clearing does not restore an earlier selection.\n- Lit drawing is opaque and always tests and writes depth; `enableDepthTest()`, `disableDepthTest()` and the blend mode do not apply to it. Call `clearMaterial()` before drawing that should follow them.\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
+                    "details_ja": "- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- `Material&` を受け取り、現在のウィンドウで選択します。通常の `Mesh::draw()` は、すべての頂点に法線がある場合に GPU で PBR 描画します。点のメッシュは専用の描画処理を使います。\n- オブジェクトをコピー・所有せず、そのアドレスを保存します。選択中はアドレスが変わらない場所に保持してください。以降の描画では現在の値を読み取り、破棄するとすべてのウィンドウの該当する選択を解除します。\n- 別のマテリアルを選択するか `clearMaterial()` を呼ぶまで選択を保持します。解除しても以前の選択には戻りません。\n- 光を使う描画は不透明で、常に深度の判定と書き込みを行います。`enableDepthTest()`、`disableDepthTest()`、ブレンドモードは適用されません。これらに従わせたい描画の前に `clearMaterial()` を呼んでください。\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
+                    "details_ko": "- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- `Material&`를 받아 현재 창에서 선택합니다. 일반적인 `Mesh::draw()`는 모든 정점에 법선이 있으면 GPU PBR로 그립니다. 점 메시는 별도의 그리기 경로를 사용합니다.\n- 객체를 복사하거나 소유하지 않고 주소를 저장합니다. 선택된 동안 주소가 바뀌지 않는 곳에 보관하세요. 이후 그리기는 현재 값을 읽으며, 객체를 파괴하면 모든 창의 해당 선택을 해제합니다.\n- 다른 재질을 선택하거나 `clearMaterial()`을 호출할 때까지 선택을 유지합니다. 해제해도 이전 선택은 복원하지 않습니다.\n- 조명을 사용하는 그리기는 불투명하며 항상 깊이를 판정하고 기록합니다. `enableDepthTest()`, `disableDepthTest()`, 블렌드 모드는 적용되지 않습니다. 이들을 따라야 하는 그리기 전에 `clearMaterial()`을 호출하세요.\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
                     "snippet": "void tcApp::draw() {\n    Material material = Material::gold();\n    Mesh mesh = createBox(100);\n    setMaterial(material);\n    mesh.draw();\n    clearMaterial();\n}\n",
                     "examples": [
                         {
@@ -31778,10 +31807,11 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns a token for observing this Fbo object's lifetime.",
-                    "details": "- Returns a `shared_ptr<void>` token for observers holding a raw Fbo pointer. Store it as `weak_ptr<void> token = fbo.lifetimeToken();` to detect destruction with `token.expired()`; retaining a shared pointer keeps the token alive.\n- The token belongs to the object, survives `clear()` and reallocation, and does not transfer on move. An observer of a moved-from Fbo continues to observe that original object.\n- `ScreenRecorder` uses this mechanism to stop automatically when the recorded Fbo is destroyed.",
-                    "details_ja": "- Fbo の生ポインターを持つ監視側に `shared_ptr<void>` のトークンを返します。`weak_ptr<void> token = fbo.lifetimeToken();` として保持すると、`token.expired()` で破棄を検出できます。shared pointer を保持するとトークンは生存し続けます。\n- トークンはオブジェクト固有で、`clear()` や再確保をまたいで保持され、ムーブしても移りません。移動元 Fbo の監視側は、その元のオブジェクトを引き続き監視します。\n- `ScreenRecorder` はこの仕組みを使い、録画対象の Fbo が破棄されると自動停止します。",
-                    "details_ko": "- Fbo의 원시 포인터를 가진 관찰자에게 `shared_ptr<void>` 토큰을 반환합니다. `weak_ptr<void> token = fbo.lifetimeToken();`으로 보관하면 `token.expired()`로 파괴를 감지할 수 있으며 shared pointer를 보관하면 토큰이 계속 유지됩니다.\n- 토큰은 객체마다 고유하며 `clear()`와 재할당 후에도 유지되고 이동 시 이전되지 않습니다. 이동된 원본 Fbo의 관찰자는 계속 원래 객체를 관찰합니다.\n- `ScreenRecorder`는 이 방식을 사용하여 녹화 대상 Fbo가 파괴되면 자동으로 정지합니다."
+                    "desc": "Returns a per-object token for borrowed observers.",
+                    "inherited": "HasTexture",
+                    "details": "Store the token weakly, as below; a shared pointer keeps it alive. It expires on destruction or a move from the source, but survives clear and reallocation. ScreenRecorder uses the inherited HasTexture token for Fbo recording.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ja": "以下のように弱参照で保持してください。shared pointer を保持するとトークンが生存し続けます。破棄または移動元になった時点で失効し、clear と再確保では維持します。ScreenRecorder は Fbo の録画に継承した HasTexture のトークンを使います。\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ko": "아래처럼 약한 참조로 보관합니다. shared pointer로 보관하면 토큰이 계속 유지됩니다. 파괴하거나 이동의 소스가 되면 만료되며 clear와 재할당 시에는 유지합니다. ScreenRecorder는 Fbo 녹화에 상속한 HasTexture 토큰을 사용합니다.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```"
                 },
                 {
                     "name": "readPixels",
@@ -34890,6 +34920,19 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "lifetimeToken",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<void>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a per-object token for borrowed observers.",
+                    "details": "Store the token weakly, as below; a shared pointer keeps it alive. It expires on destruction or a move from the source, but survives clear and reallocation. ScreenRecorder uses the inherited HasTexture token for Fbo recording.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ja": "以下のように弱参照で保持してください。shared pointer を保持するとトークンが生存し続けます。破棄または移動元になった時点で失効し、clear と再確保では維持します。ScreenRecorder は Fbo の録画に継承した HasTexture のトークンを使います。\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ko": "아래처럼 약한 참조로 보관합니다. shared pointer로 보관하면 토큰이 계속 유지됩니다. 파괴하거나 이동의 소스가 되면 만료되며 clear와 재할당 시에는 유지합니다. ScreenRecorder는 Fbo 녹화에 상속한 HasTexture 토큰을 사용합니다.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```"
+                },
+                {
                     "name": "save",
                     "signatures": [
                         {
@@ -35020,6 +35063,17 @@ const TrussCAPI = {
                         "HasTexture::setWrap",
                         "HasTexture::getWrapV"
                     ]
+                }
+            ],
+            "operators": [
+                {
+                    "symbol": "=",
+                    "signature": "HasTexture = HasTexture → HasTexture &",
+                    "cpp": "HasTexture & operator=(const HasTexture &)",
+                    "free": false,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
                 }
             ]
         },
@@ -35536,8 +35590,8 @@ const TrussCAPI = {
                 "sprite",
                 "of image"
             ],
-            "desc_ja": "CPU ピクセルと GPU テクスチャを持つ画像を表す。",
-            "desc_ko": "CPU 픽셀과 GPU 텍스처를 가진 이미지를 나타낸다.",
+            "desc_ja": "CPU ピクセルと GPU テクスチャを持つ画像を表します。",
+            "desc_ko": "CPU 픽셀과 GPU 텍스처를 가진 이미지를 나타냅니다.",
             "examples": [
                 {
                     "name": "imageOpsExample",
@@ -35557,9 +35611,9 @@ const TrussCAPI = {
                 "Texture",
                 "Pixels"
             ],
-            "details": "- Linux decodes JPEG with libjpeg-turbo; CMYK/YCCK JPEGs fall back to stb_image.\n- Moving a loading Image, or copying, assigning or moving a loading SoundBuffer or Font, is not supported; the destination is not loading. If you keep loading objects in a container, make sure it does not move them: call `reserve()` on a `vector` before loading, or hold them through pointers such as `unique_ptr`.\n- Pixel access and `save()` use the CPU `Pixels`; drawing uses the GPU `Texture`. Changes to the texture do not update the CPU pixels.\n- Loading uploads pixels into an Immutable texture. `allocate()` creates a Dynamic texture without uploading the zero-filled CPU pixels.\n- `setColor()` marks the image as dirty. After editing through `getPixels()` or `getPixelsData()`, call `setDirty()` yourself, then call `update()` to upload changes to a Dynamic texture. Drawing and `getTexture()` do not upload changes automatically.\n- `crop()`, `resize()`, `halve()` and the mirror methods rebuild the texture while preserving its usage and mipmap setting. Both Immutable and Dynamic textures receive the changed pixels immediately. Calling `update()` afterwards has no effect unless the pixels are edited again.\n- Direct edits through the returned pixel reference or pointer do not cancel a pending asynchronous load; its result can replace those edits. See `Image::loadAsync` for cancellation and delivery rules.\n- Images cannot be copied. Moving transfers committed pixels and texture resources; see `Image::loadAsync` for the effect on pending requests and listeners.\n- See `Texture` for GPU resource rules and upload costs, and `TextureFormat` for pixel and texture formats.",
-            "details_ja": "- Linux では libjpeg-turbo で JPEG をデコードします。CMYK/YCCK JPEG は stb_image にフォールバックします。\n- 読み込み中の Image の移動や、読み込み中の SoundBuffer・Font のコピー・代入・移動はサポートしません。コピー先・移動先は読み込み中にはなりません。読み込み中のオブジェクトをコンテナに入れる場合は、中身が移動しないようにしてください。`vector` なら読み込む前に `reserve()` するか、`unique_ptr` などのポインタで持ちます。\n- ピクセルの参照と `save()` は CPU の `Pixels` を使い、描画は GPU の `Texture` を使います。テクスチャを変更しても CPU ピクセルは更新されません。\n- 読み込みではピクセルを Immutable テクスチャに転送します。`allocate()` は Dynamic テクスチャを作成しますが、ゼロで初期化した CPU ピクセルは転送しません。\n- `setColor()` は画像を更新が必要な状態にします。`getPixels()` または `getPixelsData()` で編集した場合は、自分で `setDirty()` を呼び、その後 `update()` で Dynamic テクスチャに変更を転送してください。描画と `getTexture()` は変更を自動転送しません。\n- `crop()`、`resize()`、`halve()`、各反転メソッドは、使用方法とミップマップ設定を保持してテクスチャを作り直します。Immutable と Dynamic のどちらも変更したピクセルを直ちに転送します。その後の `update()` は、ピクセルを再編集しない限り何もしません。\n- 取得したピクセル参照やポインタでの直接編集は、進行中の非同期読み込みを取り消しません。その結果が編集内容を置き換えることがあります。取消しと通知の規則は `Image::loadAsync` を参照してください。\n- Image はコピーできません。移動すると確定済みのピクセルとテクスチャリソースを引き継ぎます。進行中の要求とリスナーへの影響は `Image::loadAsync` を参照してください。\n- GPU リソースの扱いと転送コストは `Texture`、ピクセルとテクスチャの形式は `TextureFormat` を参照してください。",
-            "details_ko": "- Linux에서는 libjpeg-turbo로 JPEG를 디코딩합니다. CMYK/YCCK JPEG는 stb_image로 폴백합니다.\n- 로드 중인 Image의 이동, 그리고 로드 중인 SoundBuffer, Font의 복사, 대입 또는 이동은 지원하지 않습니다. 대상은 로드 중인 상태가 되지 않습니다. 로드 중인 객체를 컨테이너에 넣을 때는 내용이 이동하지 않게 하세요. `vector`라면 로드 전에 `reserve()`하거나 `unique_ptr` 같은 포인터로 보관합니다.\n- 픽셀 접근과 `save()`는 CPU의 `Pixels`를 사용하고, 그리기는 GPU의 `Texture`를 사용합니다. 텍스처를 변경해도 CPU 픽셀은 갱신되지 않습니다.\n- 로드하면 픽셀을 Immutable 텍스처에 업로드합니다. `allocate()`는 Dynamic 텍스처를 생성하지만, 0으로 초기화한 CPU 픽셀은 업로드하지 않습니다.\n- `setColor()`는 이미지를 갱신이 필요한 상태로 표시합니다. `getPixels()` 또는 `getPixelsData()`로 편집한 경우 직접 `setDirty()`를 호출한 뒤 `update()`를 호출하여 Dynamic 텍스처에 변경 사항을 업로드합니다. 그리기와 `getTexture()`는 변경 사항을 자동으로 업로드하지 않습니다.\n- `crop()`, `resize()`, `halve()`와 미러 메서드는 사용 방식과 밉맵 설정을 유지하면서 텍스처를 다시 생성합니다. Immutable과 Dynamic 텍스처 모두 변경된 픽셀을 즉시 업로드합니다. 이후 픽셀을 다시 편집하지 않으면 `update()`는 아무 작업도 하지 않습니다.\n- 반환된 픽셀 참조나 포인터를 통한 직접 편집은 진행 중인 비동기 로드를 취소하지 않습니다. 로드 결과가 편집 내용을 대체할 수 있습니다. 취소와 알림 규칙은 `Image::loadAsync`를 참조합니다.\n- Image는 복사할 수 없습니다. 이동하면 확정된 픽셀과 텍스처 리소스를 이전합니다. 진행 중인 요청과 리스너에 미치는 영향은 `Image::loadAsync`를 참조합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`, 픽셀과 텍스처 형식은 `TextureFormat`을 참조합니다.",
+            "details": "- Linux decodes JPEG with libjpeg-turbo; CMYK/YCCK JPEGs fall back to stb_image.\n- Moving a loading Image, or copying, assigning or moving a loading SoundBuffer or Font, is not supported; the destination is not loading. If you keep loading objects in a container, make sure it does not move them: call `reserve()` on a `vector` before loading, or hold them through pointers such as `unique_ptr`.\n- Pixel access and `save()` use the CPU `Pixels`; drawing uses the GPU `Texture`. Changes to the texture do not update the CPU pixels.\n- Loading and `allocate()` use Dynamic textures by default. `setUsage()` selects the usage for both. Dynamic allocation does not upload the zero-filled CPU pixels.\n- `setColor()` marks the image as dirty. After editing through `getPixels()` or `getPixelsData()`, call `setDirty()` yourself, then call `update()` to upload changes to a Dynamic texture. Drawing and `getTexture()` do not upload changes automatically.\n- `crop()`, `resize()`, `halve()` and the mirror methods rebuild the texture while preserving its usage and mipmap setting. Both Immutable and Dynamic textures receive the changed pixels immediately. Calling `update()` afterwards has no effect unless the pixels are edited again.\n- Direct edits through the returned pixel reference or pointer do not cancel a pending asynchronous load; its result can replace those edits. See `Image::loadAsync` for cancellation and delivery rules.\n- Images cannot be copied. Moving transfers committed pixels and texture resources; see `Image::loadAsync` for the effect on pending requests and listeners.\n- See `Texture` for GPU resource rules and upload costs, and `TextureFormat` for pixel and texture formats.",
+            "details_ja": "- Linux では libjpeg-turbo で JPEG をデコードします。CMYK/YCCK JPEG は stb_image にフォールバックします。\n- 読み込み中の Image の移動や、読み込み中の SoundBuffer・Font のコピー・代入・移動はサポートしません。コピー先・移動先は読み込み中にはなりません。読み込み中のオブジェクトをコンテナに入れる場合は、中身が移動しないようにしてください。`vector` なら読み込む前に `reserve()` するか、`unique_ptr` などのポインタで持ちます。\n- ピクセルの参照と `save()` は CPU の `Pixels` を使い、描画は GPU の `Texture` を使います。テクスチャを変更しても CPU ピクセルは更新されません。\n- 読み込みと `allocate()` は既定で Dynamic テクスチャを使います。どちらも `setUsage()` で使用方法を選べます。Dynamic の確保ではゼロで初期化した CPU ピクセルは転送しません。\n- `setColor()` は画像を更新が必要な状態にします。`getPixels()` または `getPixelsData()` で編集した場合は、自分で `setDirty()` を呼び、その後 `update()` で Dynamic テクスチャに変更を転送してください。描画と `getTexture()` は変更を自動転送しません。\n- `crop()`、`resize()`、`halve()`、各反転メソッドは、使用方法とミップマップ設定を保持してテクスチャを作り直します。Immutable と Dynamic のどちらも変更したピクセルを直ちに転送します。その後の `update()` は、ピクセルを再編集しない限り何もしません。\n- 取得したピクセル参照やポインタでの直接編集は、進行中の非同期読み込みを取り消しません。その結果が編集内容を置き換えることがあります。取消しと通知の規則は `Image::loadAsync` を参照してください。\n- Image はコピーできません。移動すると確定済みのピクセルとテクスチャリソースを引き継ぎます。進行中の要求とリスナーへの影響は `Image::loadAsync` を参照してください。\n- GPU リソースの扱いと転送コストは `Texture`、ピクセルとテクスチャの形式は `TextureFormat` を参照してください。",
+            "details_ko": "- Linux에서는 libjpeg-turbo로 JPEG를 디코딩합니다. CMYK/YCCK JPEG는 stb_image로 폴백합니다.\n- 로드 중인 Image의 이동, 그리고 로드 중인 SoundBuffer, Font의 복사, 대입 또는 이동은 지원하지 않습니다. 대상은 로드 중인 상태가 되지 않습니다. 로드 중인 객체를 컨테이너에 넣을 때는 내용이 이동하지 않게 합니다. `vector`라면 로드 전에 `reserve()`하거나 `unique_ptr` 같은 포인터로 보관합니다.\n- 픽셀 접근과 `save()`는 CPU의 `Pixels`를 사용하고, 그리기는 GPU의 `Texture`를 사용합니다. 텍스처를 변경해도 CPU 픽셀은 갱신되지 않습니다.\n- 로드와 `allocate()`는 기본적으로 Dynamic 텍스처를 사용합니다. 두 경우 모두 `setUsage()`로 사용 방식을 선택합니다. Dynamic 할당은 0으로 초기화한 CPU 픽셀을 업로드하지 않습니다.\n- `setColor()`는 이미지를 갱신이 필요한 상태로 표시합니다. `getPixels()` 또는 `getPixelsData()`로 편집한 경우 직접 `setDirty()`를 호출한 뒤 `update()`를 호출하여 Dynamic 텍스처에 변경 사항을 업로드합니다. 그리기와 `getTexture()`는 변경 사항을 자동으로 업로드하지 않습니다.\n- `crop()`, `resize()`, `halve()`와 미러 메서드는 사용 방식과 밉맵 설정을 유지하면서 텍스처를 다시 생성합니다. Immutable과 Dynamic 텍스처 모두 변경된 픽셀을 즉시 업로드합니다. 이후 픽셀을 다시 편집하지 않으면 `update()`는 아무 작업도 하지 않습니다.\n- 반환된 픽셀 참조나 포인터를 통한 직접 편집은 진행 중인 비동기 로드를 취소하지 않습니다. 로드 결과가 편집 내용을 대체할 수 있습니다. 취소와 알림 규칙은 `Image::loadAsync`를 참조합니다.\n- Image는 복사할 수 없습니다. 이동하면 확정된 픽셀과 텍스처 리소스를 이전합니다. 진행 중인 요청과 리스너에 미치는 영향은 `Image::loadAsync`를 참조합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`, 픽셀과 텍스처 형식은 `TextureFormat`을 참조합니다.",
             "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.load(\"photo.png\");\n}\nvoid tcApp::draw() {\n    image.draw(0, 0);\n}\n",
             "constructor": {
                 "signatures": [
@@ -35586,9 +35640,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Allocates an image for pixel updates.",
-                    "details": "- `allocate(width, height, channels = 4, mipmaps = false)` replaces the image with a zero-filled U8 pixel buffer and a Dynamic texture. Width and height are in pixels.\n- CPU channel counts from 1 to 4 are accepted. The current GPU allocation selects RGBA8 for four channels and R8 otherwise; see `TextureFormat` for format details.\n- Edit the pixels and call `update()` to upload them; allocation alone does not upload the CPU buffer or mark it as dirty. See `Image` for CPU and GPU synchronization.\n- With `mipmaps = true`, each upload rebuilds and uploads the mip chain using CPU 2×2 averaging.\n- Negative dimensions, invalid channel counts and byte-count overflow log an error and leave the CPU buffer empty. Zero dimensions are accepted by the CPU allocator; GPU allocation is separate. `isAllocated()` reports CPU allocation even if GPU allocation fails.\n- Cancels pending asynchronous loading before releasing the previous image. See `Texture` for GPU resource rules.",
-                    "details_ja": "- `allocate(width, height, channels = 4, mipmaps = false)` は、画像をゼロで初期化した U8 ピクセルバッファと Dynamic テクスチャに置き換えます。幅と高さの単位はピクセルです。\n- CPU のチャンネル数には 1～4 を指定できます。現在の GPU 確保では、4 チャンネルの場合は RGBA8、それ以外は R8 を選びます。形式の詳細は `TextureFormat` を参照してください。\n- ピクセルを編集し、`update()` で転送してください。確保だけでは CPU バッファを転送せず、更新が必要な状態にもなりません。CPU と GPU の同期は `Image` を参照してください。\n- `mipmaps = true` の場合、転送ごとに CPU の 2×2 平均処理でミップマップ連鎖を作り直し、転送します。\n- 負の寸法、不正なチャンネル数、バイト数のオーバーフローではエラーを記録し、CPU バッファを空にします。CPU の確保処理は寸法 0 を受け付けますが、GPU の確保は別です。GPU の確保に失敗しても、`isAllocated()` は CPU の確保状態を返します。\n- 以前の画像を解放する前に、進行中の非同期読み込みを取り消します。GPU リソースの扱いは `Texture` を参照してください。",
-                    "details_ko": "- `allocate(width, height, channels = 4, mipmaps = false)`는 이미지를 0으로 초기화한 U8 픽셀 버퍼와 Dynamic 텍스처로 대체합니다. 너비와 높이의 단위는 픽셀입니다.\n- CPU 채널 수는 1부터 4까지 지정할 수 있습니다. 현재 GPU 할당은 4채널이면 RGBA8, 그 외에는 R8을 선택합니다. 형식의 자세한 내용은 `TextureFormat`을 참조합니다.\n- 픽셀을 편집하고 `update()`를 호출하여 업로드합니다. 할당만으로는 CPU 버퍼를 업로드하거나 갱신이 필요한 상태로 표시하지 않습니다. CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- `mipmaps = true`이면 업로드할 때마다 CPU의 2×2 평균 처리로 밉맵 체인을 다시 생성하고 업로드합니다.\n- 음수 크기, 잘못된 채널 수, 바이트 수 오버플로는 오류를 기록하고 CPU 버퍼를 비웁니다. CPU 할당은 크기 0을 허용하지만 GPU 할당은 별개입니다. GPU 할당에 실패해도 `isAllocated()`는 CPU 할당 상태를 반환합니다.\n- 이전 이미지를 해제하기 전에 진행 중인 비동기 로드를 취소합니다. GPU 리소스 규칙은 `Texture`를 참조합니다.",
+                    "details": "- `allocate(width, height, channels = 4, mipmaps = false)` replaces the image with a zero-filled U8 pixel buffer and a texture using the selected usage (Dynamic by default). Width and height are in pixels.\n- CPU channel counts from 1 to 4 are accepted. The current GPU allocation selects RGBA8 for four channels and R8 otherwise; see `TextureFormat` for format details.\n- For Dynamic usage, edit the pixels and call `update()` to upload them; allocation alone does not upload the CPU buffer or mark it as dirty. See `Image` for CPU and GPU synchronization.\n- With `mipmaps = true`, each upload rebuilds and uploads the mip chain using CPU 2×2 averaging.\n- Negative dimensions, invalid channel counts and byte-count overflow log an error and leave the CPU buffer empty. Zero dimensions are accepted by the CPU allocator; GPU allocation is separate. `isAllocated()` reports CPU allocation even if GPU allocation fails.\n- Cancels pending asynchronous loading before releasing the previous image. See `Texture` for GPU resource rules.",
+                    "details_ja": "- `allocate(width, height, channels = 4, mipmaps = false)` は、画像をゼロで初期化した U8 ピクセルバッファと選択済みの使用方法（既定は Dynamic）のテクスチャに置き換えます。幅と高さの単位はピクセルです。\n- CPU のチャンネル数には 1～4 を指定できます。現在の GPU 確保では、4 チャンネルの場合は RGBA8、それ以外は R8 を選びます。形式の詳細は `TextureFormat` を参照してください。\n- Dynamic の場合はピクセルを編集し、`update()` で転送してください。確保だけでは CPU バッファを転送せず、更新が必要な状態にもなりません。CPU と GPU の同期は `Image` を参照してください。\n- `mipmaps = true` の場合、転送ごとに CPU の 2×2 平均処理でミップマップ連鎖を作り直し、転送します。\n- 負の寸法、不正なチャンネル数、バイト数のオーバーフローではエラーを記録し、CPU バッファを空にします。CPU の確保処理は寸法 0 を受け付けますが、GPU の確保は別です。GPU の確保に失敗しても、`isAllocated()` は CPU の確保状態を返します。\n- 以前の画像を解放する前に、進行中の非同期読み込みを取り消します。GPU リソースの扱いは `Texture` を参照してください。",
+                    "details_ko": "- `allocate(width, height, channels = 4, mipmaps = false)`는 이미지를 0으로 초기화한 U8 픽셀 버퍼와 선택한 사용 방식(기본값 Dynamic)의 텍스처로 대체합니다. 너비와 높이의 단위는 픽셀입니다.\n- CPU 채널 수는 1부터 4까지 지정할 수 있습니다. 현재 GPU 할당은 4채널이면 RGBA8, 그 외에는 R8을 선택합니다. 형식의 자세한 내용은 `TextureFormat`을 참조합니다.\n- Dynamic에서는 픽셀을 편집하고 `update()`를 호출하여 업로드합니다. 할당만으로는 CPU 버퍼를 업로드하거나 갱신이 필요한 상태로 표시하지 않습니다. CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- `mipmaps = true`이면 업로드할 때마다 CPU의 2×2 평균 처리로 밉맵 체인을 다시 생성하고 업로드합니다.\n- 음수 크기, 잘못된 채널 수, 바이트 수 오버플로는 오류를 기록하고 CPU 버퍼를 비웁니다. CPU 할당은 크기 0을 허용하지만 GPU 할당은 별개입니다. GPU 할당에 실패해도 `isAllocated()`는 CPU 할당 상태를 반환합니다.\n- 이전 이미지를 해제하기 전에 진행 중인 비동기 로드를 취소합니다. GPU 리소스 규칙은 `Texture`를 참조합니다.",
                     "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.allocate(256, 256);\n    image.setColor(0, 0, Color(1.0f, 0.0f, 0.0f, 1.0f));\n    image.update();\n}\nvoid tcApp::draw() {\n    image.draw(0, 0);\n}\n"
                 },
                 {
@@ -35897,6 +35951,20 @@ const TrussCAPI = {
                     "details_ko": "- 현재 요청이 실행 중인 앱에 속하고 디코딩 중이거나 메인 스레드의 반영을 기다리는 경우 true를 반환합니다.\n- 취소 후, 반영 후의 `onLoad` 알림 전, 연결된 앱 실행이 종료된 후에는 false를 반환합니다. 확정된 픽셀의 할당 상태는 나타내지 않으므로 해당 상태는 `isAllocated()`로 확인합니다."
                 },
                 {
+                    "name": "lifetimeToken",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<void>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a per-object token for borrowed observers.",
+                    "inherited": "HasTexture",
+                    "details": "Store the token weakly, as below; a shared pointer keeps it alive. It expires on destruction or a move from the source, but survives clear and reallocation. ScreenRecorder uses the inherited HasTexture token for Fbo recording.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ja": "以下のように弱参照で保持してください。shared pointer を保持するとトークンが生存し続けます。破棄または移動元になった時点で失効し、clear と再確保では維持します。ScreenRecorder は Fbo の録画に継承した HasTexture のトークンを使います。\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ko": "아래처럼 약한 참조로 보관합니다. shared pointer로 보관하면 토큰이 계속 유지됩니다. 파괴하거나 이동의 소스가 되면 만료되며 clear와 재할당 시에는 유지합니다. ScreenRecorder는 Fbo 녹화에 상속한 HasTexture 토큰을 사용합니다.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```"
+                },
+                {
                     "name": "load",
                     "signatures": [
                         {
@@ -35905,9 +35973,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Loads an image from a file.",
-                    "details": "- HTTP(S) URLs are not supported. Download the bytes with `tcxCurl`, then call `loadFromMemory()`.\n- OOM recovery is supported in Release builds, or with iterator debugging off (`_ITERATOR_DEBUG_LEVEL=0` on MSVC). With iterator debugging enabled, even an empty `std::string` or container, including a move on return, can allocate a proxy; persistent allocation failure can terminate in a `noexcept` operation. Diagnostic text and logging are best effort under OOM.\n- Encoded image size has no cap, for files and for memory inputs alike. CPU `Pixels` loading has no GPU axis cap and lets the decoder read headers; GPU uploads still check device dimensions. Allocation failure reports an error without publishing a partial image.\n- Local image input is limited to what stb_image can address (about 2 GiB).\n- `load(path, mipmaps = false)` decodes the file into four-channel U8 RGBA pixels and uploads an Immutable texture. Relative paths resolve through `getDataPath()`; absolute paths are used as given.\n- The decoder supports JPEG, PNG, TGA, BMP, PSD, GIF, Radiance HDR, Softimage PIC and binary PPM/PGM, subject to each decoder's supported variants. This method produces U8 pixels even for HDR or higher-bit-depth input; use `Pixels::loadHDR()` for floating-point HDR pixels.\n- On macOS and iOS, files rejected by the first decoder are tried with ImageIO, including HEIC/HEIF, TIFF and JPEG 2000 where supported by the OS. This fallback sets alpha to 1.\n- Returns a `LoadResult` that is true on success. An unavailable file returns `FileNotFound`, rejected image data returns `DecodeFailed`, dimensions above the active GPU texture limit return `TooLarge`, and texture upload failure returns `Unknown`.\n- Clears the previous image and cancels pending asynchronous loading before decoding. Failure leaves the image empty. Without an active GPU, successful loading retains CPU pixels and leaves the texture unallocated.\n- `mipmaps = true` builds a mip chain for sampling at varying scales, such as on a 3D surface. See `Image` for subsequent CPU and GPU synchronization.\n- Call on the main thread; see `Texture` for GPU resource rules. Use `loadAsync()` for deferred loading, or `Pixels::load()` for CPU decoding on a worker.",
-                    "details_ja": "- HTTP(S) URL には対応しません。`tcxCurl` でバイト列を取得してから `loadFromMemory()` に渡してください。\n- OOM からの回復は Release ビルド、またはイテレータデバッグ無効時（MSVC では `_ITERATOR_DEBUG_LEVEL=0`）に対応します。イテレータデバッグが有効だと、空の `std::string` やコンテナ、返却時のムーブでもプロキシを確保するため、持続的なメモリ確保失敗は `noexcept` 操作内で終了を招く場合があります。OOM 時の診断文とログは可能な範囲で出力します。\n- 符号化済み画像のサイズに上限はなく、ファイルでもメモリ入力でも同じです。CPU の `Pixels` 読み込みには GPU の軸上限を適用せず、ヘッダーの解釈はデコーダーに任せます。GPU 転送時のデバイス寸法の確認は残ります。メモリ確保に失敗するとエラーを報告し、部分的な画像は公開しません。\n- ローカル画像入力は stb_image が扱える範囲（約 2 GiB）に制限されます。\n- `load(path, mipmaps = false)` はファイルを 4 チャンネルの U8 RGBA ピクセルにデコードし、Immutable テクスチャに転送します。相対パスは `getDataPath()` で解決し、絶対パスはそのまま使います。\n- デコーダーは JPEG、PNG、TGA、BMP、PSD、GIF、Radiance HDR、Softimage PIC、バイナリ PPM/PGM に対応します。各形式の対応範囲はデコーダーによります。HDR や高ビット深度の入力も、このメソッドでは U8 ピクセルになります。浮動小数点の HDR ピクセルには `Pixels::loadHDR()` を使ってください。\n- macOS と iOS では、最初のデコーダーが読み込めなかったファイルを ImageIO でも試します。OS が対応する HEIC/HEIF、TIFF、JPEG 2000 などを読み込めます。このフォールバックではアルファを 1 にします。\n- 成功時に真となる `LoadResult` を返します。利用できないファイルは `FileNotFound`、デコードできない画像データは `DecodeFailed`、使用中の GPU のテクスチャ上限を超える寸法は `TooLarge`、テクスチャ転送の失敗は `Unknown` です。\n- デコード前に以前の画像を消去し、進行中の非同期読み込みを取り消します。失敗時は画像が空になります。有効な GPU がない場合、読み込み成功時は CPU ピクセルを保持し、テクスチャは未確保のままです。\n- `mipmaps = true` は、3D サーフェスなど表示倍率が変わる用途向けにミップマップ連鎖を作成します。その後の CPU と GPU の同期は `Image` を参照してください。\n- メインスレッドで呼び出してください。GPU リソースの扱いは `Texture` を参照してください。遅延読み込みには `loadAsync()`、ワーカーでの CPU デコードには `Pixels::load()` を使ってください。",
-                    "details_ko": "- HTTP(S) URL은 지원하지 않습니다. `tcxCurl`로 바이트를 다운로드한 뒤 `loadFromMemory()`에 전달하세요.\n- OOM 복구는 Release 빌드 또는 반복자 디버깅을 끈 경우(MSVC의 `_ITERATOR_DEBUG_LEVEL=0`)에 지원합니다. 반복자 디버깅이 켜져 있으면 빈 `std::string`이나 컨테이너 및 반환 시 이동도 프록시를 할당할 수 있어 지속적인 할당 실패가 `noexcept` 연산에서 종료를 일으킬 수 있습니다. OOM 시 진단 메시지와 로그는 가능한 범위에서 출력합니다.\n- 인코딩된 이미지 크기에는 한도가 없으며 파일과 메모리 입력 모두 같습니다. CPU `Pixels` 로드에는 GPU 축 한도를 적용하지 않으며 헤더 해석은 디코더에 맡깁니다. GPU 업로드는 장치 크기를 확인합니다. 메모리 할당에 실패하면 오류를 보고하며 부분 이미지를 공개하지 않습니다.\n- 로컬 이미지 입력은 stb_image가 처리할 수 있는 범위(약 2 GiB)로 제한됩니다.\n- `load(path, mipmaps = false)`는 파일을 4채널 U8 RGBA 픽셀로 디코딩하고 Immutable 텍스처에 업로드합니다. 상대 경로는 `getDataPath()`로 해석하며 절대 경로는 그대로 사용합니다.\n- 디코더는 JPEG, PNG, TGA, BMP, PSD, GIF, Radiance HDR, Softimage PIC, 바이너리 PPM/PGM을 지원합니다. 각 형식의 세부 지원 범위는 디코더에 따릅니다. 이 메서드는 HDR이나 높은 비트 깊이의 입력도 U8 픽셀로 변환합니다. 부동소수점 HDR 픽셀에는 `Pixels::loadHDR()`를 사용합니다.\n- macOS와 iOS에서는 첫 디코더가 읽지 못한 파일을 ImageIO로도 시도합니다. OS가 지원하는 HEIC/HEIF, TIFF, JPEG 2000 등을 읽을 수 있습니다. 이 대체 경로는 알파를 1로 설정합니다.\n- 성공 시 참으로 평가되는 `LoadResult`를 반환합니다. 사용할 수 없는 파일은 `FileNotFound`, 디코딩할 수 없는 이미지 데이터는 `DecodeFailed`, 활성 GPU의 텍스처 한도를 초과하는 크기는 `TooLarge`, 텍스처 업로드 실패는 `Unknown`을 반환합니다.\n- 디코딩 전에 이전 이미지를 비우고 진행 중인 비동기 로드를 취소합니다. 실패하면 이미지는 빈 상태가 됩니다. 활성 GPU가 없으면 로드 성공 시 CPU 픽셀을 유지하고 텍스처는 할당하지 않습니다.\n- `mipmaps = true`는 3D 표면처럼 표시 배율이 바뀌는 용도를 위한 밉맵 체인을 생성합니다. 이후 CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- 메인 스레드에서 호출합니다. GPU 리소스 규칙은 `Texture`를 참조합니다. 지연 로드에는 `loadAsync()`, 워커의 CPU 디코딩에는 `Pixels::load()`를 사용합니다.",
+                    "details": "- HTTP(S) URLs are not supported. Download the bytes with `tcxCurl`, then call `loadFromMemory()`.\n- OOM recovery is supported in Release builds, or with iterator debugging off (`_ITERATOR_DEBUG_LEVEL=0` on MSVC). With iterator debugging enabled, even an empty `std::string` or container, including a move on return, can allocate a proxy; persistent allocation failure can terminate in a `noexcept` operation. Diagnostic text and logging are best effort under OOM.\n- Encoded image size has no cap, for files and for memory inputs alike. CPU `Pixels` loading has no GPU axis cap and lets the decoder read headers; GPU uploads still check device dimensions. Allocation failure reports an error without publishing a partial image.\n- Local image input is limited to what stb_image can address (about 2 GiB).\n- `load(path, mipmaps = false)` decodes the file into four-channel U8 RGBA pixels and uploads a Dynamic texture by default. Relative paths resolve through `getDataPath()`; absolute paths are used as given.\n- The decoder supports JPEG, PNG, TGA, BMP, PSD, GIF, Radiance HDR, Softimage PIC and binary PPM/PGM, subject to each decoder's supported variants. This method produces U8 pixels even for HDR or higher-bit-depth input; use `Pixels::loadHDR()` for floating-point HDR pixels.\n- On macOS and iOS, files rejected by the first decoder are tried with ImageIO, including HEIC/HEIF, TIFF and JPEG 2000 where supported by the OS. This fallback sets alpha to 1.\n- Returns a `LoadResult` that is true on success. An unavailable file returns `FileNotFound`, rejected image data returns `DecodeFailed`, dimensions above the active GPU texture limit return `TooLarge`, and texture upload failure returns `Unknown`.\n- Clears the previous image and cancels pending asynchronous loading before decoding. Failure leaves the image empty. Without an active GPU, successful loading retains CPU pixels and leaves the texture unallocated.\n- `mipmaps = true` builds a mip chain for sampling at varying scales, such as on a 3D surface. See `Image` for subsequent CPU and GPU synchronization.\n- Call on the main thread; see `Texture` for GPU resource rules. Use `loadAsync()` for deferred loading, or `Pixels::load()` for CPU decoding on a worker.",
+                    "details_ja": "- HTTP(S) URL には対応しません。`tcxCurl` でバイト列を取得してから `loadFromMemory()` に渡してください。\n- OOM からの回復は Release ビルド、またはイテレータデバッグ無効時（MSVC では `_ITERATOR_DEBUG_LEVEL=0`）に対応します。イテレータデバッグが有効だと、空の `std::string` やコンテナ、返却時のムーブでもプロキシを確保するため、持続的なメモリ確保失敗は `noexcept` 操作内で終了を招く場合があります。OOM 時の診断文とログは可能な範囲で出力します。\n- 符号化済み画像のサイズに上限はなく、ファイルでもメモリ入力でも同じです。CPU の `Pixels` 読み込みには GPU の軸上限を適用せず、ヘッダーの解釈はデコーダーに任せます。GPU 転送時のデバイス寸法の確認は残ります。メモリ確保に失敗するとエラーを報告し、部分的な画像は公開しません。\n- ローカル画像入力は stb_image が扱える範囲（約 2 GiB）に制限されます。\n- `load(path, mipmaps = false)` はファイルを 4 チャンネルの U8 RGBA ピクセルにデコードし、既定で Dynamic テクスチャに転送します。相対パスは `getDataPath()` で解決し、絶対パスはそのまま使います。\n- デコーダーは JPEG、PNG、TGA、BMP、PSD、GIF、Radiance HDR、Softimage PIC、バイナリ PPM/PGM に対応します。各形式の対応範囲はデコーダーによります。HDR や高ビット深度の入力も、このメソッドでは U8 ピクセルになります。浮動小数点の HDR ピクセルには `Pixels::loadHDR()` を使ってください。\n- macOS と iOS では、最初のデコーダーが読み込めなかったファイルを ImageIO でも試します。OS が対応する HEIC/HEIF、TIFF、JPEG 2000 などを読み込めます。このフォールバックではアルファを 1 にします。\n- 成功時に真となる `LoadResult` を返します。利用できないファイルは `FileNotFound`、デコードできない画像データは `DecodeFailed`、使用中の GPU のテクスチャ上限を超える寸法は `TooLarge`、テクスチャ転送の失敗は `Unknown` です。\n- デコード前に以前の画像を消去し、進行中の非同期読み込みを取り消します。失敗時は画像が空になります。有効な GPU がない場合、読み込み成功時は CPU ピクセルを保持し、テクスチャは未確保のままです。\n- `mipmaps = true` は、3D サーフェスなど表示倍率が変わる用途向けにミップマップ連鎖を作成します。その後の CPU と GPU の同期は `Image` を参照してください。\n- メインスレッドで呼び出してください。GPU リソースの扱いは `Texture` を参照してください。遅延読み込みには `loadAsync()`、ワーカーでの CPU デコードには `Pixels::load()` を使ってください。",
+                    "details_ko": "- HTTP(S) URL은 지원하지 않습니다. `tcxCurl`로 바이트를 다운로드한 뒤 `loadFromMemory()`에 전달합니다.\n- OOM 복구는 Release 빌드 또는 반복자 디버깅을 끈 경우(MSVC의 `_ITERATOR_DEBUG_LEVEL=0`)에 지원합니다. 반복자 디버깅이 켜져 있으면 빈 `std::string`이나 컨테이너 및 반환 시 이동도 프록시를 할당할 수 있어 지속적인 할당 실패가 `noexcept` 연산에서 종료를 일으킬 수 있습니다. OOM 시 진단 메시지와 로그는 가능한 범위에서 출력합니다.\n- 인코딩된 이미지 크기에는 한도가 없으며 파일과 메모리 입력 모두 같습니다. CPU `Pixels` 로드에는 GPU 축 한도를 적용하지 않으며 헤더 해석은 디코더에 맡깁니다. GPU 업로드는 장치 크기를 확인합니다. 메모리 할당에 실패하면 오류를 보고하며 부분 이미지를 공개하지 않습니다.\n- 로컬 이미지 입력은 stb_image가 처리할 수 있는 범위(약 2 GiB)로 제한됩니다.\n- `load(path, mipmaps = false)`는 파일을 4채널 U8 RGBA 픽셀로 디코딩하고 기본적으로 Dynamic 텍스처에 업로드합니다. 상대 경로는 `getDataPath()`로 해석하며 절대 경로는 그대로 사용합니다.\n- 디코더는 JPEG, PNG, TGA, BMP, PSD, GIF, Radiance HDR, Softimage PIC, 바이너리 PPM/PGM을 지원합니다. 각 형식의 세부 지원 범위는 디코더에 따릅니다. 이 메서드는 HDR이나 높은 비트 깊이의 입력도 U8 픽셀로 변환합니다. 부동소수점 HDR 픽셀에는 `Pixels::loadHDR()`를 사용합니다.\n- macOS와 iOS에서는 첫 디코더가 읽지 못한 파일을 ImageIO로도 시도합니다. OS가 지원하는 HEIC/HEIF, TIFF, JPEG 2000 등을 읽을 수 있습니다. 이 대체 경로는 알파를 1로 설정합니다.\n- 성공 시 참으로 평가되는 `LoadResult`를 반환합니다. 사용할 수 없는 파일은 `FileNotFound`, 디코딩할 수 없는 이미지 데이터는 `DecodeFailed`, 활성 GPU의 텍스처 한도를 초과하는 크기는 `TooLarge`, 텍스처 업로드 실패는 `Unknown`을 반환합니다.\n- 디코딩 전에 이전 이미지를 비우고 진행 중인 비동기 로드를 취소합니다. 실패하면 이미지는 빈 상태가 됩니다. 활성 GPU가 없으면 로드 성공 시 CPU 픽셀을 유지하고 텍스처는 할당하지 않습니다.\n- `mipmaps = true`는 3D 표면처럼 표시 배율이 바뀌는 용도를 위한 밉맵 체인을 생성합니다. 이후 CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- 메인 스레드에서 호출합니다. GPU 리소스 규칙은 `Texture`를 참조합니다. 지연 로드에는 `loadAsync()`, 워커의 CPU 디코딩에는 `Pixels::load()`를 사용합니다.",
                     "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    auto result = image.load(\"photo.png\", true);\n    if (!result) logError(\"Image\") << result.message;\n}\nvoid tcApp::draw() {\n    image.draw(0, 0);\n}\n",
                     "keywords": [
                         "open",
@@ -35956,9 +36024,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Loads an encoded image from memory.",
-                    "details": "- OOM recovery is supported in Release builds, or with iterator debugging off (`_ITERATOR_DEBUG_LEVEL=0` on MSVC). With iterator debugging enabled, even an empty `std::string` or container, including a move on return, can allocate a proxy; persistent allocation failure can terminate in a `noexcept` operation. Diagnostic text and logging are best effort under OOM.\n- Encoded image size has no cap, for files and for memory inputs alike. CPU `Pixels` loading has no GPU axis cap and lets the decoder read headers; GPU uploads still check device dimensions. Allocation failure reports an error without publishing a partial image.\n- Local image input is limited to what stb_image can address (about 2 GiB).\n- `loadFromMemory(buffer, len, mipmaps = false)` decodes `len` bytes of encoded image data into four-channel U8 RGBA pixels and uploads an Immutable texture. It copies the decoded pixels and does not retain the input buffer.\n- Uses the same primary decoder as `Image::load`, without the platform file-loading fallback. `mipmaps = true` builds a mip chain.\n- Returns `LoadResult`: `DecodeFailed` for rejected data, `TooLarge` for dimensions above the active GPU texture limit, or `Unknown` for texture upload failure. Clears the previous image and cancels asynchronous loading before decoding; failure leaves the image empty.\n- Without an active GPU, successful decoding keeps CPU pixels and leaves the texture unallocated. Call on the main thread; see `Texture` for GPU resource rules. For worker decoding, use `Pixels::loadFromMemory()`.",
-                    "details_ja": "- OOM からの回復は Release ビルド、またはイテレータデバッグ無効時（MSVC では `_ITERATOR_DEBUG_LEVEL=0`）に対応します。イテレータデバッグが有効だと、空の `std::string` やコンテナ、返却時のムーブでもプロキシを確保するため、持続的なメモリ確保失敗は `noexcept` 操作内で終了を招く場合があります。OOM 時の診断文とログは可能な範囲で出力します。\n- 符号化済み画像のサイズに上限はなく、ファイルでもメモリ入力でも同じです。CPU の `Pixels` 読み込みには GPU の軸上限を適用せず、ヘッダーの解釈はデコーダーに任せます。GPU 転送時のデバイス寸法の確認は残ります。メモリ確保に失敗するとエラーを報告し、部分的な画像は公開しません。\n- ローカル画像入力は stb_image が扱える範囲（約 2 GiB）に制限されます。\n- `loadFromMemory(buffer, len, mipmaps = false)` は、符号化された画像データ `len` バイトを 4 チャンネルの U8 RGBA ピクセルにデコードし、Immutable テクスチャに転送します。デコードしたピクセルをコピーし、入力バッファは保持しません。\n- `Image::load` と同じ最初のデコーダーを使いますが、プラットフォーム固有のファイル読み込みへのフォールバックは行いません。`mipmaps = true` はミップマップ連鎖を作成します。\n- `LoadResult` を返し、デコードできないデータは `DecodeFailed`、使用中の GPU のテクスチャ上限を超える寸法は `TooLarge`、テクスチャ転送の失敗は `Unknown` です。デコード前に以前の画像を消去して非同期読み込みを取り消し、失敗時は画像が空になります。\n- 有効な GPU がない場合、デコード成功時は CPU ピクセルを保持し、テクスチャは未確保のままです。メインスレッドで呼び出してください。GPU リソースの扱いは `Texture` を参照してください。ワーカーでのデコードには `Pixels::loadFromMemory()` を使ってください。",
-                    "details_ko": "- OOM 복구는 Release 빌드 또는 반복자 디버깅을 끈 경우(MSVC의 `_ITERATOR_DEBUG_LEVEL=0`)에 지원합니다. 반복자 디버깅이 켜져 있으면 빈 `std::string`이나 컨테이너 및 반환 시 이동도 프록시를 할당할 수 있어 지속적인 할당 실패가 `noexcept` 연산에서 종료를 일으킬 수 있습니다. OOM 시 진단 메시지와 로그는 가능한 범위에서 출력합니다.\n- 인코딩된 이미지 크기에는 한도가 없으며 파일과 메모리 입력 모두 같습니다. CPU `Pixels` 로드에는 GPU 축 한도를 적용하지 않으며 헤더 해석은 디코더에 맡깁니다. GPU 업로드는 장치 크기를 확인합니다. 메모리 할당에 실패하면 오류를 보고하며 부분 이미지를 공개하지 않습니다.\n- 로컬 이미지 입력은 stb_image가 처리할 수 있는 범위(약 2 GiB)로 제한됩니다.\n- `loadFromMemory(buffer, len, mipmaps = false)`는 인코딩된 이미지 데이터 `len`바이트를 4채널 U8 RGBA 픽셀로 디코딩하고 Immutable 텍스처에 업로드합니다. 디코딩된 픽셀을 복사하며 입력 버퍼는 보관하지 않습니다.\n- `Image::load`와 같은 기본 디코더를 사용하지만 플랫폼별 파일 로드 대체 경로는 사용하지 않습니다. `mipmaps = true`는 밉맵 체인을 생성합니다.\n- `LoadResult`를 반환하며, 디코딩할 수 없는 데이터는 `DecodeFailed`, 활성 GPU의 텍스처 한도를 초과하는 크기는 `TooLarge`, 텍스처 업로드 실패는 `Unknown`을 반환합니다. 디코딩 전에 이전 이미지를 비우고 비동기 로드를 취소하며, 실패하면 이미지는 빈 상태가 됩니다.\n- 활성 GPU가 없으면 디코딩 성공 시 CPU 픽셀을 유지하고 텍스처는 할당하지 않습니다. 메인 스레드에서 호출합니다. GPU 리소스 규칙은 `Texture`를 참조합니다. 워커 디코딩에는 `Pixels::loadFromMemory()`를 사용합니다."
+                    "details": "- OOM recovery is supported in Release builds, or with iterator debugging off (`_ITERATOR_DEBUG_LEVEL=0` on MSVC). With iterator debugging enabled, even an empty `std::string` or container, including a move on return, can allocate a proxy; persistent allocation failure can terminate in a `noexcept` operation. Diagnostic text and logging are best effort under OOM.\n- Encoded image size has no cap, for files and for memory inputs alike. CPU `Pixels` loading has no GPU axis cap and lets the decoder read headers; GPU uploads still check device dimensions. Allocation failure reports an error without publishing a partial image.\n- Local image input is limited to what stb_image can address (about 2 GiB).\n- `loadFromMemory(buffer, len, mipmaps = false)` decodes `len` bytes of encoded image data into four-channel U8 RGBA pixels and uploads a Dynamic texture by default. It copies the decoded pixels and does not retain the input buffer.\n- Uses the same primary decoder as `Image::load`, without the platform file-loading fallback. `mipmaps = true` builds a mip chain.\n- Returns `LoadResult`: `DecodeFailed` for rejected data, `TooLarge` for dimensions above the active GPU texture limit, or `Unknown` for texture upload failure. Clears the previous image and cancels asynchronous loading before decoding; failure leaves the image empty.\n- Without an active GPU, successful decoding keeps CPU pixels and leaves the texture unallocated. Call on the main thread; see `Texture` for GPU resource rules. For worker decoding, use `Pixels::loadFromMemory()`.",
+                    "details_ja": "- OOM からの回復は Release ビルド、またはイテレータデバッグ無効時（MSVC では `_ITERATOR_DEBUG_LEVEL=0`）に対応します。イテレータデバッグが有効だと、空の `std::string` やコンテナ、返却時のムーブでもプロキシを確保するため、持続的なメモリ確保失敗は `noexcept` 操作内で終了を招く場合があります。OOM 時の診断文とログは可能な範囲で出力します。\n- 符号化済み画像のサイズに上限はなく、ファイルでもメモリ入力でも同じです。CPU の `Pixels` 読み込みには GPU の軸上限を適用せず、ヘッダーの解釈はデコーダーに任せます。GPU 転送時のデバイス寸法の確認は残ります。メモリ確保に失敗するとエラーを報告し、部分的な画像は公開しません。\n- ローカル画像入力は stb_image が扱える範囲（約 2 GiB）に制限されます。\n- `loadFromMemory(buffer, len, mipmaps = false)` は、符号化された画像データ `len` バイトを 4 チャンネルの U8 RGBA ピクセルにデコードし、既定で Dynamic テクスチャに転送します。デコードしたピクセルをコピーし、入力バッファは保持しません。\n- `Image::load` と同じ最初のデコーダーを使いますが、プラットフォーム固有のファイル読み込みへのフォールバックは行いません。`mipmaps = true` はミップマップ連鎖を作成します。\n- `LoadResult` を返し、デコードできないデータは `DecodeFailed`、使用中の GPU のテクスチャ上限を超える寸法は `TooLarge`、テクスチャ転送の失敗は `Unknown` です。デコード前に以前の画像を消去して非同期読み込みを取り消し、失敗時は画像が空になります。\n- 有効な GPU がない場合、デコード成功時は CPU ピクセルを保持し、テクスチャは未確保のままです。メインスレッドで呼び出してください。GPU リソースの扱いは `Texture` を参照してください。ワーカーでのデコードには `Pixels::loadFromMemory()` を使ってください。",
+                    "details_ko": "- OOM 복구는 Release 빌드 또는 반복자 디버깅을 끈 경우(MSVC의 `_ITERATOR_DEBUG_LEVEL=0`)에 지원합니다. 반복자 디버깅이 켜져 있으면 빈 `std::string`이나 컨테이너 및 반환 시 이동도 프록시를 할당할 수 있어 지속적인 할당 실패가 `noexcept` 연산에서 종료를 일으킬 수 있습니다. OOM 시 진단 메시지와 로그는 가능한 범위에서 출력합니다.\n- 인코딩된 이미지 크기에는 한도가 없으며 파일과 메모리 입력 모두 같습니다. CPU `Pixels` 로드에는 GPU 축 한도를 적용하지 않으며 헤더 해석은 디코더에 맡깁니다. GPU 업로드는 장치 크기를 확인합니다. 메모리 할당에 실패하면 오류를 보고하며 부분 이미지를 공개하지 않습니다.\n- 로컬 이미지 입력은 stb_image가 처리할 수 있는 범위(약 2 GiB)로 제한됩니다.\n- `loadFromMemory(buffer, len, mipmaps = false)`는 인코딩된 이미지 데이터 `len`바이트를 4채널 U8 RGBA 픽셀로 디코딩하고 기본적으로 Dynamic 텍스처에 업로드합니다. 디코딩된 픽셀을 복사하며 입력 버퍼는 보관하지 않습니다.\n- `Image::load`와 같은 기본 디코더를 사용하지만 플랫폼별 파일 로드 대체 경로는 사용하지 않습니다. `mipmaps = true`는 밉맵 체인을 생성합니다.\n- `LoadResult`를 반환하며, 디코딩할 수 없는 데이터는 `DecodeFailed`, 활성 GPU의 텍스처 한도를 초과하는 크기는 `TooLarge`, 텍스처 업로드 실패는 `Unknown`을 반환합니다. 디코딩 전에 이전 이미지를 비우고 비동기 로드를 취소하며, 실패하면 이미지는 빈 상태가 됩니다.\n- 활성 GPU가 없으면 디코딩 성공 시 CPU 픽셀을 유지하고 텍스처는 할당하지 않습니다. 메인 스레드에서 호출합니다. GPU 리소스 규칙은 `Texture`를 참조합니다. 워커 디코딩에는 `Pixels::loadFromMemory()`를 사용합니다."
                 },
                 {
                     "name": "mirror",
@@ -36132,6 +36200,25 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "setUsage",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "TextureUsage usage"
+                        }
+                    ],
+                    "desc": "Selects the texture usage for an image.",
+                    "details": "- Accepts `TextureUsage::Immutable`, `TextureUsage::Dynamic` and `TextureUsage::Stream`. `RenderTarget` or `Storage` logs a warning on every call naming the accepted values and leaves the current usage unchanged.\n- Images default to `TextureUsage::Dynamic`, including file, memory and asynchronous loads. The selection is retained across `clear()`, loads and allocations.\n- On an allocated Image, changing usage rebuilds the texture from the current CPU pixels and preserves mipmaps. On an empty Image, it selects usage for the next load or allocation. Selecting the current usage does nothing.\n- Immutable is an explicit write guarantee. `update()` cannot upload changes and warns once per Image. Select Dynamic before editing:\n```cpp\nvoid tcApp::setup() {\n    image.setUsage(TextureUsage::Dynamic);\n}\n```",
+                    "details_ja": "- `TextureUsage::Immutable`、`TextureUsage::Dynamic`、`TextureUsage::Stream` を受け付けます。`RenderTarget` または `Storage` を指定すると、呼び出すたびに受け付ける値を示す警告を記録し、現在の使用方法を保持します。\n- ファイル・メモリ・非同期の読み込みを含め、画像の既定は `TextureUsage::Dynamic` です。選択は `clear()`、読み込み、確保の後も保持します。\n- 確保済みの Image では、使用方法を変えると現在の CPU ピクセルからテクスチャを作り直し、ミップマップを保持します。空の Image では次の読み込みや確保で使う方法を選びます。同じ使用方法の指定は何もしません。\n- Immutable は明示的に書き込みを防ぎます。`update()` では転送できず、Image ごとに一度警告します。編集する前に Dynamic を選んでください。\n```cpp\nvoid tcApp::setup() {\n    image.setUsage(TextureUsage::Dynamic);\n}\n```",
+                    "details_ko": "- `TextureUsage::Immutable`, `TextureUsage::Dynamic`, `TextureUsage::Stream`을 허용합니다. `RenderTarget` 또는 `Storage`를 지정하면 호출할 때마다 허용되는 값을 명시한 경고를 기록하고 현재 사용 방식을 유지합니다.\n- 파일, 메모리, 비동기 로드를 포함하여 이미지의 기본값은 `TextureUsage::Dynamic`입니다. 선택은 `clear()`, 로드, 할당 후에도 유지됩니다.\n- 할당된 Image에서 사용 방식을 바꾸면 현재 CPU 픽셀로 텍스처를 다시 만들고 밉맵을 유지합니다. 빈 Image에서는 다음 로드나 할당에 사용할 방식을 선택합니다. 현재 사용 방식을 다시 선택하면 아무 작업도 하지 않습니다.\n- Immutable은 명시적으로 쓰기를 막습니다. `update()`는 업로드할 수 없으며 Image마다 한 번 경고합니다. 편집하기 전에 Dynamic을 선택합니다.\n```cpp\nvoid tcApp::setup() {\n    image.setUsage(TextureUsage::Dynamic);\n}\n```",
+                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.load(\"photo.png\");\n    image.setUsage(TextureUsage::Immutable);\n}\nvoid tcApp::update() {\n    image.setUsage(TextureUsage::Dynamic);\n    image.setColor(0, 0, colors::red);\n    image.update();\n}\n",
+                    "related": [
+                        "Image::load",
+                        "Image::update",
+                        "TextureUsage"
+                    ]
+                },
+                {
                     "name": "setWrap",
                     "signatures": [
                         {
@@ -36199,10 +36286,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Uploads pending CPU pixel changes to the texture.",
-                    "details": "- After `resize()`, `halve()`, `crop()` or a mirror operation, the texture is already synchronized and `update()` does nothing until further pixel edits.\n- Attempts an upload only when the image is dirty and its texture is allocated. Use `setColor()`, or call `setDirty()` after direct pixel edits; see `Image` for CPU and GPU synchronization.\n- Images created with `allocate()` use Dynamic textures. Loaded images use Immutable textures, whose uploads are ignored. A width, height or channel mismatch also prevents uploading.\n- Clears the dirty flag after the upload attempt, even if the texture rejects it. With no allocated texture, it leaves the dirty flag unchanged.\n- Copies immediately through staging storage, including repeated uploads in one device frame. During a render pass, flushes pending drawing, suspends the pass, copies, and resumes with its contents preserved; the next draw sees the new pixels.\n- With Dynamic mipmaps, `loadData(pixels)` rebuilds lower mip levels on the CPU and copies them into the existing GPU image. The image and view keep their identity. The pointer overload updates only the base level.\n- See `Texture` for GPU resource rules and upload costs.",
-                    "details_ja": "- `resize()`、`halve()`、`crop()`、反転操作の直後はテクスチャが同期済みで、再びピクセルを編集するまで `update()` は何もしません。\n- 画像が更新を必要とし、テクスチャが確保済みの場合だけ転送を試みます。`setColor()` を使うか、直接編集後に `setDirty()` を呼んでください。CPU と GPU の同期は `Image` を参照してください。\n- `allocate()` した画像は Dynamic テクスチャを使います。読み込んだ画像は Immutable テクスチャを使い、転送は無視されます。幅、高さ、チャンネル数が一致しない場合も転送しません。\n- テクスチャ側が転送を受け付けなかった場合も、転送を試みた後は更新が必要な状態を解除します。テクスチャが未確保の場合は、その状態を保持します。\n- ステージング領域経由で直ちにコピーし、同じデバイスフレーム内でも繰り返し転送できます。描画パス中では記録済みの描画を実行してパスを中断し、コピー後に内容を保持して再開します。直後の描画には新しいピクセルが使われます。\n- Dynamic のミップマップ付きテクスチャでは、`loadData(pixels)` が CPU で下位ミップを生成し、既存の GPU 画像へコピーします。画像とビューのハンドルは維持されます。ポインタ版は基本レベルのみを更新します。\n- GPU リソースの扱いと転送コストは `Texture` を参照してください。",
-                    "details_ko": "- `resize()`, `halve()`, `crop()` 또는 미러 작업 직후에는 텍스처가 동기화되어 있으므로 픽셀을 다시 편집하기 전까지 `update()`는 아무 작업도 하지 않습니다.\n- 이미지가 갱신이 필요한 상태이고 텍스처가 할당되어 있을 때만 업로드를 시도합니다. `setColor()`를 사용하거나 직접 편집한 뒤 `setDirty()`를 호출합니다. CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- `allocate()`로 만든 이미지는 Dynamic 텍스처를 사용합니다. 로드한 이미지는 Immutable 텍스처를 사용하며 업로드를 무시합니다. 너비, 높이 또는 채널 수가 일치하지 않아도 업로드하지 않습니다.\n- 텍스처가 업로드를 거부해도 업로드 시도 후에는 갱신 필요 상태를 해제합니다. 텍스처가 할당되지 않았으면 해당 상태를 유지합니다.\n- 스테이징 저장소를 통해 즉시 복사하며 같은 디바이스 프레임에서도 반복 업로드할 수 있습니다. 렌더 패스 중에는 대기 중인 그리기를 실행하고 패스를 중단한 뒤 복사하고 내용을 보존하여 재개합니다. 바로 다음 그리기는 새 픽셀을 사용합니다.\n- Dynamic 밉맵 텍스처에서는 `loadData(pixels)`가 CPU에서 하위 밉을 생성하고 기존 GPU 이미지로 복사합니다. 이미지와 뷰의 핸들은 유지됩니다. 포인터 오버로드는 기본 레벨만 갱신합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`를 참조합니다.",
-                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.allocate(64, 64);\n}\nvoid tcApp::draw() {\n    image.setColor(0, 0, Color(1.0f, 0.0f, 0.0f, 1.0f));\n    image.update();\n    image.draw(0, 0);\n}\n"
+                    "details": "- After `resize()`, `halve()`, `crop()` or a mirror operation, the texture is already synchronized and `update()` does nothing until further pixel edits.\n- Attempts an upload only when the image is dirty and its texture is allocated. Use `setColor()`, or call `setDirty()` after direct pixel edits; see `Image` for CPU and GPU synchronization.\n- Images use Dynamic textures by default, including loaded images. On an Immutable Image, `update()` does nothing and warns once per Image; select Dynamic to enable uploads. A width, height or channel mismatch also prevents uploading.\n```cpp\nvoid tcApp::setup() {\n    image.setUsage(TextureUsage::Dynamic);\n}\n```\n- Clears the dirty flag after the upload attempt, even if the texture rejects it. With no allocated texture or with Immutable usage, it leaves the dirty flag unchanged.\n- Copies immediately through staging storage, including repeated uploads in one device frame. During a render pass, flushes pending drawing, suspends the pass, copies, and resumes with its contents preserved; the next draw sees the new pixels.\n- With Dynamic mipmaps, `loadData(pixels)` rebuilds lower mip levels on the CPU and copies them into the existing GPU image. The image and view keep their identity. The pointer overload updates only the base level.\n- See `Texture` for GPU resource rules and upload costs.",
+                    "details_ja": "- `resize()`、`halve()`、`crop()`、反転操作の直後はテクスチャが同期済みで、再びピクセルを編集するまで `update()` は何もしません。\n- 画像が更新を必要とし、テクスチャが確保済みの場合だけ転送を試みます。`setColor()` を使うか、直接編集後に `setDirty()` を呼んでください。CPU と GPU の同期は `Image` を参照してください。\n- 読み込んだ画像を含め、既定は Dynamic です。Immutable の Image では `update()` は何もせず、Image ごとに一度警告します。転送するには Dynamic を選んでください。幅、高さ、チャンネル数が一致しない場合も転送しません。\n```cpp\nvoid tcApp::setup() {\n    image.setUsage(TextureUsage::Dynamic);\n}\n```\n- テクスチャ側が転送を受け付けなかった場合も、転送を試みた後は更新が必要な状態を解除します。テクスチャが未確保または Immutable の場合は、その状態を保持します。\n- ステージング領域経由で直ちにコピーし、同じデバイスフレーム内でも繰り返し転送できます。描画パス中では記録済みの描画を実行してパスを中断し、コピー後に内容を保持して再開します。直後の描画には新しいピクセルが使われます。\n- Dynamic のミップマップ付きテクスチャでは、`loadData(pixels)` が CPU で下位ミップを生成し、既存の GPU 画像へコピーします。画像とビューのハンドルは維持されます。ポインタ版は基本レベルのみを更新します。\n- GPU リソースの扱いと転送コストは `Texture` を参照してください。",
+                    "details_ko": "- `resize()`, `halve()`, `crop()` 또는 미러 작업 직후에는 텍스처가 동기화되어 있으므로 픽셀을 다시 편집하기 전까지 `update()`는 아무 작업도 하지 않습니다.\n- 이미지가 갱신이 필요한 상태이고 텍스처가 할당되어 있을 때만 업로드를 시도합니다. `setColor()`를 사용하거나 직접 편집한 뒤 `setDirty()`를 호출합니다. CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- 로드한 이미지를 포함하여 기본값은 Dynamic입니다. Immutable Image에서 `update()`는 아무 작업도 하지 않고 Image마다 한 번 경고합니다. 업로드하려면 Dynamic을 선택합니다. 너비, 높이 또는 채널 수가 일치하지 않아도 업로드하지 않습니다.\n```cpp\nvoid tcApp::setup() {\n    image.setUsage(TextureUsage::Dynamic);\n}\n```\n- 텍스처가 업로드를 거부해도 업로드 시도 후에는 갱신 필요 상태를 해제합니다. 텍스처가 할당되지 않았거나 Immutable이면 해당 상태를 유지합니다.\n- 스테이징 저장소를 통해 즉시 복사하며 같은 디바이스 프레임에서도 반복 업로드할 수 있습니다. 렌더 패스 중에는 대기 중인 그리기를 실행하고 패스를 중단한 뒤 복사하고 내용을 보존하여 재개합니다. 바로 다음 그리기는 새 픽셀을 사용합니다.\n- Dynamic 밉맵 텍스처에서는 `loadData(pixels)`가 CPU에서 하위 밉을 생성하고 기존 GPU 이미지로 복사합니다. 이미지와 뷰의 핸들은 유지됩니다. 포인터 오버로드는 기본 레벨만 갱신합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`를 참조합니다.",
+                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.load(\"photo.png\");\n}\nvoid tcApp::draw() {\n    image.setColor(0, 0, Color(1.0f, 0.0f, 0.0f, 1.0f));\n    image.update();\n    image.draw(0, 0);\n}\n"
                 }
             ],
             "operators": [
@@ -37220,6 +37307,2896 @@ const TrussCAPI = {
                     "desc": "Indicates whether Super or Command is held.",
                     "desc_ja": "Super または Command キーが押されているかを表す。",
                     "desc_ko": "Super 또는 Command 키가 눌려 있는지 나타낸다."
+                }
+            ]
+        },
+        {
+            "name": "LayerNode",
+            "desc": "Owns an Fbo, draws its children into it, and composites the group in tree order.",
+            "keywords": [],
+            "desc_ja": "Fbo を所有し、子を描画してからツリー順に画像を重ねます。",
+            "desc_ko": "Fbo를 소유하고 자식을 그린 뒤 트리 순서대로 이미지를 합성합니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "details": "The Fbo is allocated on drawing and reallocated when size changes. Set positive dimensions; invalid dimensions or a failed activation skip the subtree with a warning. The default clear color is transparent, and clearing is enabled every frame.\n```cpp\n// tcApp.cpp: setup()\nauto layer = make_shared<LayerNode>();\nlayer->setSize(400, 300);\n```",
+            "details_ja": "Fbo は描画時に確保され、サイズが変わると再確保されます。寸法は正の値にしてください。無効な寸法や描画先の有効化失敗では警告を出し、子の描画をスキップします。初期状態では毎フレーム透明色で消去します。\n```cpp\n// tcApp.cpp: setup()\nauto layer = make_shared<LayerNode>();\nlayer->setSize(400, 300);\n```",
+            "details_ko": "Fbo는 그릴 때 할당되며 크기가 바뀌면 다시 할당됩니다. 양수 크기를 설정하세요. 크기가 잘못되거나 대상 활성화에 실패하면 경고하고 자식 그리기를 건너뜁니다. 기본적으로 매 프레임 투명색으로 지웁니다.\n```cpp\n// tcApp.cpp: setup()\nauto layer = make_shared<LayerNode>();\nlayer->setSize(400, 300);\n```",
+            "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto layer = make_shared<LayerNode>();\n    layer->setSize(400, 300);\n    layer->setOpacity(0.5f);\n    addChild(layer);\n}\n",
+            "properties": [
+                {
+                    "name": "localMatrixChanged",
+                    "type": "Event<void>",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                },
+                {
+                    "name": "mouseDragged",
+                    "type": "Event<MouseDragEventArgs>",
+                    "desc": "An event notified when this node receives a mouse drag.",
+                    "desc_ja": "このノードがマウスのドラッグを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 드래그를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "mousePressed",
+                    "type": "Event<MouseEventArgs>",
+                    "desc": "An event notified when this node receives a mouse press.",
+                    "desc_ja": "このノードがマウスのプレスを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 누름을 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "mouseReleased",
+                    "type": "Event<MouseEventArgs>",
+                    "desc": "An event notified when this node receives a mouse release.",
+                    "desc_ja": "このノードがマウスのリリースを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 버튼 놓기를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "mouseScrolled",
+                    "type": "Event<ScrollEventArgs>",
+                    "desc": "An event notified when this node receives mouse scrolling.",
+                    "desc_ja": "このノードがマウスのスクロールを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 스크롤을 받으면 통지되는 이벤트이다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "addChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "inherited": "Node",
+                    "details": "- `addChild(Ptr child, bool keepGlobalPosition = false)` immediately appends the child to this node's list. The default traversal draws children in list order, so later children appear in front in ordinary 2D drawing.\n- An existing parent first removes the child and receives `onChildRemoved`; the new parent then receives `onChildAdded`. Adding an existing child to the same parent moves it to the end and calls both callbacks.\n- By default, the child's local position, rotation, and scale remain unchanged. With `keepGlobalPosition = true`, the previous global origin is converted to the new parent's local space, but only local X and Y are replaced; local Z, rotation, and scale remain unchanged, so the full global transform is not preserved.\n- A null child or this node itself is ignored, and no status is returned. Ancestor cycles are not checked; do not add an ancestor as a child. See `Node` for shared ownership.\n- If this node is already set up in the running App's tree, the child and its subtree are set up before `addChild()` returns, after `onChildAdded`. Configure the child before calling `addChild()`; see `Node::setup`.\n- Each update traversal copies the child list after the parent's timers, `update()`, and Mod updates; the default draw traversal copies it after the parent's `draw()` and Mod drawing. Changes made before that copy affect the same traversal.\n- Changes made while visiting children immediately affect the live list but leave the existing copy unchanged. Added children wait for a later copy; children that were removed, moved to another parent, or destroyed since the copy are skipped.\n- Update and draw take separate copies, so an update change can affect drawing in the same frame. Reparenting under a parent visited later can also cause another visit in the same update or draw traversal.\n- `removeChild()` and `removeAllChildren()` detach nodes without marking them dead or calling `cleanup()`. `destroy()` marks a node dead immediately; its parent removes it and cleans up its subtree when the parent's next active update traversal begins.\n- Perform structural changes on the main thread; debug builds assert this requirement. Use `runOnMainThread()` to request changes from another thread; `destroy()` alone can be called from any thread.",
+                    "details_ja": "- `addChild(Ptr child, bool keepGlobalPosition = false)` は、このノードの子リストの末尾に子を即座に追加します。標準の走査ではリスト順に描画するため、通常の 2D 描画では後ろの子ほど手前に表示されます。\n- 既存の親がある場合は、まずその親から子を外して `onChildRemoved` を呼び、その後、新しい親の `onChildAdded` を呼びます。同じ親に既存の子を追加すると末尾へ移動し、両方のコールバックを呼びます。\n- 既定では、子のローカル位置、回転、スケールは変わりません。`keepGlobalPosition = true` では、移動前のグローバル原点を新しい親のローカル座標に変換しますが、置き換えるのはローカル X、Y だけです。ローカル Z、回転、スケールは変わらないため、グローバル変換全体は保持されません。\n- 子が null またはこのノード自身なら何もせず、結果を示す値は返しません。祖先との循環は検査しないため、祖先を子として追加しないでください。共有所有権は `Node` を参照してください。\n- このノードが実行中の App のツリーで setup 済みなら、`onChildAdded` の後、`addChild()` が戻る前に、子とそのサブツリーを setup します。子の設定は `addChild()` の前に行ってください。`Node::setup` を参照してください。\n- update の走査では、親のタイマー、`update()`、Mod の更新が終わった後に子リストをコピーします。標準の draw の走査では、親の `draw()` と Mod の描画が終わった後にコピーします。コピー前の変更は、その走査に反映されます。\n- 子を走査している間の変更は実際のリストには即座に反映されますが、既存のコピーは変わりません。追加した子は次のコピーを使う走査まで待ちます。コピーの後に外した子、親を変更した子、削除予約した子はスキップします。\n- update と draw は別々にコピーするため、update 中の変更が同じフレームの描画に反映される場合があります。後で走査される親へ移すと、同じ update または draw の走査中に再び処理される場合もあります。\n- `removeChild()` と `removeAllChildren()` は、削除予約や `cleanup()` の呼び出しをせずにノードを外します。`destroy()` は即座に削除予約し、親の次の有効な update 走査の開始時に、親がそのノードを外してサブツリーをクリーンアップします。\n- ツリー構造の変更はメインスレッドで行ってください。デバッグビルドではこの条件をアサートします。別スレッドから変更を依頼する場合は `runOnMainThread()` を使ってください。`destroy()` だけは任意のスレッドから呼び出せます。",
+                    "details_ko": "- `addChild(Ptr child, bool keepGlobalPosition = false)`는 이 노드의 자식 목록 끝에 자식을 즉시 추가합니다. 기본 순회는 목록 순서대로 그리므로 일반적인 2D 그리기에서는 뒤쪽 자식이 앞에 표시됩니다.\n- 기존 부모가 있으면 먼저 그 부모에서 자식을 분리하고 `onChildRemoved`를 호출한 다음 새 부모의 `onChildAdded`를 호출합니다. 같은 부모에 기존 자식을 추가하면 끝으로 이동하며 두 콜백을 모두 호출합니다.\n- 기본적으로 자식의 로컬 위치, 회전, 크기 배율은 바뀌지 않습니다. `keepGlobalPosition = true`이면 이전 전역 원점을 새 부모의 로컬 좌표로 변환하지만 로컬 X와 Y만 바꿉니다. 로컬 Z, 회전, 크기 배율은 유지하므로 전역 변환 전체를 보존하지는 않습니다.\n- 자식이 null이거나 이 노드 자신이면 아무 작업도 하지 않으며 상태 값을 반환하지 않습니다. 조상과의 순환은 검사하지 않으므로 조상을 자식으로 추가하지 마세요. 공유 소유권은 `Node`를 참조하세요.\n- 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `onChildAdded` 다음, `addChild()`가 반환되기 전에 자식과 그 하위 트리를 setup합니다. 자식 설정은 `addChild()` 전에 하세요. `Node::setup`을 참조하세요.\n- update 순회는 부모의 타이머, `update()`, Mod 업데이트가 끝난 뒤 자식 목록을 복사합니다. 기본 draw 순회는 부모의 `draw()`와 Mod 그리기가 끝난 뒤 복사합니다. 복사 전에 한 변경은 같은 순회에 반영됩니다.\n- 자식을 순회하는 동안 한 변경은 실제 목록에 즉시 반영되지만 기존 복사본은 바뀌지 않습니다. 추가한 자식은 다음 복사본을 사용하는 순회까지 기다립니다. 복사 후에 분리하거나 부모를 바꾸거나 제거 대상으로 표시한 자식은 건너뜁니다.\n- update와 draw는 각각 복사하므로 update 중의 변경이 같은 프레임의 그리기에 반영될 수 있습니다. 나중에 순회하는 부모로 옮기면 같은 update 또는 draw 순회에서 다시 처리될 수도 있습니다.\n- `removeChild()`와 `removeAllChildren()`은 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않고 노드를 분리합니다. `destroy()`는 노드를 즉시 제거 대상으로 표시하며, 부모의 다음 활성 update 순회가 시작될 때 부모가 해당 노드를 분리하고 하위 트리를 정리합니다.\n- 트리 구조는 메인 스레드에서 변경해야 하며 디버그 빌드에서는 이 조건을 검사합니다. 다른 스레드에서는 `runOnMainThread()`로 변경을 요청하세요. `destroy()`만은 어느 스레드에서나 호출할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    auto child = make_shared<Node>();\n    group->addChild(child);\n    addChild(group);\n}\n",
+                    "keywords": [
+                        "parent",
+                        "attach",
+                        "append",
+                        "hierarchy",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::moveToBack",
+                        "LayoutMod::updateLayout",
+                        "LayoutMod",
+                        "Node",
+                        "Node::insertChild",
+                        "Node::removeChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "runOnMainThread"
+                    ]
+                },
+                {
+                    "name": "addMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": "Args &&... args"
+                        }
+                    ],
+                    "desc": "Creates and attaches a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "attach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::getMod",
+                        "Node::hasMod",
+                        "Node::removeMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "callAfter",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`. Frame timer registration, cancellation, and callbacks run on the main thread; callbacks run before this node's `update()`, after its Mods' `earlyUpdate()`, and may draw or edit the tree.\n- Frame timers count down by `getDeltaTime()` when this node updates. They pause while this node or an ancestor is inactive, continue while invisible, and are unaffected by `resetElapsedTimeCounter()`.\n- A positive delay starts counting with the next update. In every window, time before registration is excluded, including earlier work in `setup()` or a long update, or an idle gap or stall before an event handler or `draw()` registers the timer.\n- With measured updates (`VSYNC` or synchronized `setFps()`), it fires on the first update starting at least `delay` seconds after registration.\n- Fixed-Hz updates count `1 / updateFps` seconds per step. Multiple steps in one frame can fire a timer before its wall-clock delay passes: at 120 Hz updates on a 60 Hz display, `callAfter(1.0 / 120, callback)` registered in the first step can fire in the next step of that frame. Time dropped beyond `setMaxUpdateSteps()` is not counted, delaying the timer by that amount in wall time.\n- Switching to measured updates with `setFps()` or `setIndependentFps()` between updates discards time since the previous update, delaying timers accordingly. This is normally less than a frame, but can be long after an `EVENT_DRIVEN` idle. Switching inside an update retains that update's start as the baseline.\n- Changing only the draw rate discards no update time. Switching between synchronized and independent updates counts as an update mode change even at the same rate; `setFps(VSYNC)` followed by `setIndependentFps(VSYNC, 30)` can discard up to a frame.\n- Entering a fixed update rate restarts with one step, which can count more or less than the elapsed wall time. From a 144 Hz display to fixed 60 Hz updates, that step is about 9.7 ms longer than the preceding 1/144-second gap.\n- Reparenting does not charge a timer twice in one update. Moving a node before it is reached under a parent already traversed can make it miss that update's countdown and fire one delta late; moving itself from its own `update()` does not cause this delay.\n- A callback may register or cancel frame timers on this node; newly registered timers are excluded from the current timer processing pass. A zero or negative delay can still run in the same update if reparenting causes another traversal of this node. A one-shot timer is removed before its callback runs.\n- A zero or negative delay is due at the next timer processing pass, which can be in the same update if registration happens before that pass.",
+                    "details_ja": "- `delay` の単位は秒です。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。フレームタイマーの登録、キャンセル、コールバックはメインスレッドで実行します。コールバックはこのノードの `update()` より前、Mod の `earlyUpdate()` よりあとに呼ばれ、描画やツリーの変更もできます。\n- フレームタイマーは、このノードが更新されるときに `getDeltaTime()` ずつカウントダウンします。このノードまたは祖先が非アクティブの間は停止し、非表示でも動き続け、`resetElapsedTimeCounter()` の影響は受けません。\n- 正の待ち時間は次の update から数え始めます。すべてのウィンドウで登録前の時間を含めません。`setup()` や長い update の前半の処理、イベントハンドラや `draw()` で登録する前の待機や停止も対象外です。\n- 時間を実測する更新（`VSYNC` または同期した `setFps()`）では、登録から `delay` 秒以上経過して始まる最初の update で実行します。\n- 固定 Hz の更新では、1 ステップごとに `1 / updateFps` 秒を数えます。1 フレームに複数ステップあると、実時間の待ち時間が経過する前に実行する場合があります。60 Hz の画面で 120 Hz 更新を行う場合、最初のステップで登録した `callAfter(1.0 / 120, callback)` は同じフレームの次のステップで実行できます。`setMaxUpdateSteps()` を超えて捨てた時間は数えないため、実時間ではその分遅れます。\n- update と update の間で `setFps()` または `setIndependentFps()` により実測する更新へ切り替えると、前回の update からの時間を捨て、タイマーもその分遅れます。通常は 1 フレーム未満ですが、`EVENT_DRIVEN` の待機後は長くなる場合があります。update 内で切り替えた場合は、その update の開始時刻を基準として維持します。\n- 描画レートだけを変えても更新時間は捨てません。同期更新と独立更新の切り替えは、同じレートでも更新モードの変更になります。`setFps(VSYNC)` から `setIndependentFps(VSYNC, 30)` へ切り替えると、最大 1 フレーム分を捨てる場合があります。\n- 固定更新レートに入ると 1 ステップ分で再開するため、経過した実時間より多く数える場合も少なく数える場合もあります。144 Hz の画面から固定 60 Hz 更新へ切り替えると、そのステップは直前の 1/144 秒の間隔より約 9.7 ms 長くなります。\n- 親を変更しても、1 回の update でタイマーを二重にカウントダウンしません。まだ処理されていないノードを、処理済みの親の下へ移すと、その回のカウントダウンを逃して 1 delta 分遅れる場合があります。自分の `update()` 内で自分を移しても、この遅れは発生しません。\n- コールバック内で、このノードのフレームタイマーを登録またはキャンセルできます。新しく登録したタイマーは、その回のタイマー処理には含まれません。待ち時間が 0 以下なら、親の変更により同じ update 内でこのノードが再び処理されたときに実行する場合があります。一度だけ実行するタイマーは、コールバックを呼ぶ前に削除します。\n- 待ち時間が 0 以下なら、次のタイマー処理で実行対象になります。その処理より前に登録した場合は、同じ update 内で実行する場合があります。",
+                    "details_ko": "- `delay`의 단위는 초입니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다. 프레임 타이머 등록, 취소, 콜백은 메인 스레드에서 실행합니다. 콜백은 이 노드의 `update()` 전, Mod의 `earlyUpdate()` 후에 호출되며 그리기나 트리 변경도 할 수 있습니다.\n- 프레임 타이머는 이 노드가 업데이트될 때 `getDeltaTime()`만큼 카운트다운합니다. 이 노드나 조상이 비활성인 동안에는 일시 정지하고, 표시되지 않아도 계속 실행하며, `resetElapsedTimeCounter()`의 영향을 받지 않습니다.\n- 양수 지연은 다음 update부터 셉니다. 모든 윈도우에서 등록 전의 시간을 포함하지 않습니다. `setup()`이나 긴 update의 앞부분 작업, 이벤트 핸들러나 `draw()`에서 등록하기 전의 대기나 정지도 제외합니다.\n- 시간을 실측하는 업데이트(`VSYNC` 또는 동기화된 `setFps()`)에서는 등록 후 `delay`초 이상 지나 시작하는 첫 update에서 실행합니다.\n- 고정 Hz 업데이트에서는 스텝마다 `1 / updateFps`초를 셉니다. 한 프레임에 여러 스텝이 있으면 실제 지연 시간이 지나기 전에 실행할 수 있습니다. 60 Hz 화면에서 120 Hz로 업데이트할 때 첫 스텝에서 등록한 `callAfter(1.0 / 120, callback)`은 같은 프레임의 다음 스텝에서 실행할 수 있습니다. `setMaxUpdateSteps()`를 넘어 버린 시간은 세지 않으므로 실제 시간으로는 그만큼 늦어집니다.\n- update 사이에서 `setFps()` 또는 `setIndependentFps()`로 실측 업데이트로 전환하면 직전 update 이후의 시간을 버리며 타이머도 그만큼 늦어집니다. 보통 한 프레임 미만이지만 `EVENT_DRIVEN` 대기 뒤에는 길어질 수 있습니다. update 안에서 전환하면 해당 update의 시작 시각을 기준으로 유지합니다.\n- 그리기 속도만 바꾸면 업데이트 시간을 버리지 않습니다. 동기 업데이트와 독립 업데이트 사이의 전환은 같은 속도여도 업데이트 모드 변경으로 처리합니다. `setFps(VSYNC)`에서 `setIndependentFps(VSYNC, 30)`으로 전환하면 최대 한 프레임의 시간을 버릴 수 있습니다.\n- 고정 업데이트 속도로 진입하면 한 스텝으로 다시 시작하므로 경과한 실제 시간보다 많거나 적게 셀 수 있습니다. 144 Hz 화면에서 고정 60 Hz 업데이트로 전환하면 해당 스텝은 직전 1/144초 간격보다 약 9.7 ms 깁니다.\n- 부모를 바꾸어도 한 update에서 타이머를 두 번 카운트다운하지 않습니다. 아직 처리되지 않은 노드를 이미 순회한 부모 아래로 옮기면 해당 update의 카운트다운을 놓쳐 한 delta만큼 늦어질 수 있습니다. 자신의 `update()` 안에서 자신을 옮기면 이러한 지연은 발생하지 않습니다.\n- 콜백 안에서 이 노드의 프레임 타이머를 등록하거나 취소할 수 있습니다. 새로 등록한 타이머는 현재 타이머 처리에 포함되지 않습니다. 지연이 0 이하이면 부모 변경으로 같은 update 안에서 이 노드를 다시 순회할 때 실행될 수 있습니다. 일회성 타이머는 콜백을 호출하기 전에 제거합니다.\n- 지연이 0 이하이면 다음 타이머 처리에서 실행 대상이 됩니다. 해당 처리 전에 등록하면 같은 update 안에서 실행될 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    callAfter(2.0, [] {\n        logNotice() << \"Two seconds of update time have passed.\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "timeout",
+                        "schedule",
+                        "later"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::callEvery",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callAfterAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "thread",
+                        "precise",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callEveryAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callAfter",
+                        "runOnMainThread"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEvery",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; the first call is due after one interval. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Keeps the original schedule by advancing due times by whole intervals. If an update arrives several intervals late, it calls the callback once and skips the other due calls; use `callEveryCatchUp()` to call once per due interval.\n- An interval of zero or less makes the callback due on every timer processing pass.\n- See `Node::callAfter` for the shared frame timer rules, including main-thread execution, inactive pauses, timing modes, and runtime rate changes.",
+                    "details_ja": "- `interval` の単位は秒で、最初の呼び出しは 1 間隔後に実行予定となります。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 予定時刻を間隔の整数倍ずつ進め、元の実行周期を保ちます。update が複数の間隔分遅れた場合はコールバックを 1 回だけ呼び、残りの実行予定分は飛ばします。期限が来た間隔ごとに呼ぶには `callEveryCatchUp()` を使用してください。\n- 間隔が 0 以下なら、タイマー処理のたびに実行対象になります。\n- メインスレッドでの実行、非アクティブ時の停止、時間の数え方、実行中のレート変更など、フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초이며 첫 호출은 한 간격 뒤에 실행 예정이 됩니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 예정 시각을 간격의 정수 배만큼 진행하여 원래 실행 주기를 유지합니다. update가 여러 간격만큼 늦으면 콜백을 한 번 호출하고 나머지 예정된 호출은 건너뜁니다. 만기된 간격마다 호출하려면 `callEveryCatchUp()`을 사용하세요.\n- 간격이 0 이하이면 타이머 처리마다 실행 대상이 됩니다.\n- 메인 스레드 실행, 비활성 시 일시 정지, 시간 계산 방식, 실행 중 속도 변경 등 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    callEvery(1.0, [] {\n        logNotice() << \"Tick\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "schedule",
+                        "periodic"
+                    ],
+                    "related": [
+                        "Node::callEveryCatchUp",
+                        "Node::callEveryAsync",
+                        "Node::callAfter",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callEveryAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "clock",
+                        "scheduler",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callEvery"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback, int maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "inherited": "Node",
+                    "details": "- Use `callEveryCatchUp(interval, callback, maxCatchUp)`, with `interval` in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Calls once for each interval due, up to `maxCatchUp` times per update. This argument has no default; any value of zero or less, including `-1`, means no limit. A zero or negative interval instead calls once per timer processing pass.\n- Calls beyond the limit are dropped while the original schedule is preserved. Canceling the timer inside its callback stops the remaining catch-up calls.\n- This can keep a counter or simulation in step after a late update. Without a limit, a long stall in a measured update loop, including an `EVENT_DRIVEN` idle, can cause many calls at once; fixed-Hz updates do not count time dropped by `setMaxUpdateSteps()`.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- `callEveryCatchUp(interval, callback, maxCatchUp)` と呼び、`interval` は秒で指定します。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 期限が来た間隔ごとに、1 回の update で最大 `maxCatchUp` 回呼びます。この引数は省略できず、`-1` を含む 0 以下の値は上限なしを意味します。間隔が 0 以下の場合は、代わりにタイマー処理ごとに 1 回呼びます。\n- 上限を超えた呼び出しは捨て、元の実行周期は保ちます。コールバック内でこのタイマーをキャンセルすると、残りの追いつくための呼び出しは停止します。\n- update が遅れたあとに、カウンタやシミュレーションを予定どおりに進める用途に使えます。上限なしでは、実測する更新ループの長い停止や `EVENT_DRIVEN` の待機後に、多数の呼び出しが一度に発生する場合があります。固定 Hz 更新では `setMaxUpdateSteps()` によって捨てた時間を数えません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `callEveryCatchUp(interval, callback, maxCatchUp)`으로 호출하며 `interval`은 초로 지정합니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 만기된 간격마다 호출하며 한 update에서 최대 `maxCatchUp`회 호출합니다. 이 인자는 생략할 수 없으며 `-1`을 포함한 0 이하의 값은 제한 없음을 의미합니다. 간격이 0 이하이면 대신 타이머 처리마다 한 번 호출합니다.\n- 제한을 넘는 호출은 버리되 원래 실행 주기는 유지합니다. 콜백 안에서 이 타이머를 취소하면 남은 따라잡기 호출을 중단합니다.\n- 늦은 update 뒤에 카운터나 시뮬레이션을 예정대로 진행하는 데 사용할 수 있습니다. 제한이 없으면 실측 업데이트 루프의 긴 정지나 `EVENT_DRIVEN` 대기 뒤에 많은 호출이 한꺼번에 발생할 수 있습니다. 고정 Hz 업데이트에서는 `setMaxUpdateSteps()`로 버린 시간을 세지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "catch up",
+                        "missed",
+                        "late",
+                        "fixed rate"
+                    ],
+                    "related": [
+                        "Node::callEvery",
+                        "Node::cancelTimer",
+                        "setMaxUpdateSteps",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAllAsyncTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all background scheduler timers owned by this node.",
+                    "inherited": "Node",
+                    "details": "- Cancels this node's async timers, for example when changing modes. Descendant timers and frame timers are unaffected; no value is returned.\n- Waits for this node's executing async callback to finish unless called on the scheduler thread. Call without holding any mutex that the callback needs.\n- See `Node::callAfterAsync` for the shared async timer and cleanup rules.",
+                    "details_ja": "- モード変更時などに、このノードの非同期タイマーをすべてキャンセルします。子孫のタイマーやフレームタイマーには影響せず、戻り値はありません。\n- このノードの非同期コールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持せずに呼んでください。\n- 非同期タイマーとクリーンアップに関する共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 모드 변경 시 등에 이 노드의 비동기 타이머를 모두 취소합니다. 자손의 타이머나 프레임 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 이 노드의 비동기 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡지 않은 상태에서 호출하세요.\n- 비동기 타이머와 정리에 관한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAsyncTimer",
+                        "Node::cancelAllTimers",
+                        "Node::callAfterAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "inherited": "Node",
+                    "details": "- Removes this node's `callAfter()`, `callEvery()`, and `callEveryCatchUp()` timers. Descendant timers and async timers are unaffected; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but other canceled callbacks and remaining catch-up calls do not run.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- このノードの `callAfter()`、`callEvery()`、`callEveryCatchUp()` のタイマーを削除します。子孫のタイマーや非同期タイマーには影響せず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、キャンセルしたほかのコールバックや残りの追いつくための呼び出しは実行しません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- 이 노드의 `callAfter()`, `callEvery()`, `callEveryCatchUp()` 타이머를 제거합니다. 자손의 타이머나 비동기 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 취소된 다른 콜백이나 남은 따라잡기 호출은 실행하지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelTimer",
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAsyncTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a background scheduler timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Cancels the async timer with the given ID. The lookup is scheduler-wide rather than restricted to this node; an unknown ID does nothing, and no value is returned.\n- Waits for that timer's executing callback to finish unless called on the scheduler thread. Do not hold a mutex needed by the callback while canceling.\n- See `Node::callAfterAsync` for the shared async timer rules.",
+                    "details_ja": "- 指定した ID の非同期タイマーをキャンセルします。検索はこのノードに限定せず、スケジューラ全体を対象にします。該当する ID がなければ何もせず、戻り値はありません。\n- 対象タイマーのコールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- 非同期タイマー共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 지정한 ID의 비동기 타이머를 취소합니다. 검색은 이 노드로 제한하지 않고 스케줄러 전체를 대상으로 합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 해당 타이머의 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡은 채 취소하지 마세요.\n- 비동기 타이머의 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfterAsync",
+                        "Node::callEveryAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Removes the timer on this node with the ID returned by `callAfter()`, `callEvery()`, or `callEveryCatchUp()`. An unknown ID does nothing; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but subsequent calls, including remaining catch-up calls, stop.\n- See `Node::callAfter` for the shared frame timer rules; async timers require `cancelAsyncTimer()`.",
+                    "details_ja": "- `callAfter()`、`callEvery()`、`callEveryCatchUp()` が返した ID に一致する、このノードのタイマーを削除します。該当する ID がなければ何もせず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、残りの追いつくための呼び出しを含め、その後の呼び出しは停止します。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。非同期タイマーには `cancelAsyncTimer()` を使用してください。",
+                    "details_ko": "- `callAfter()`, `callEvery()`, `callEveryCatchUp()`이 반환한 ID와 일치하는 이 노드의 타이머를 제거합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 남은 따라잡기 호출을 포함한 이후 호출은 중단합니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요. 비동기 타이머에는 `cancelAsyncTimer()`를 사용하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelAllTimers",
+                        "Node::callAfter",
+                        "Node::callEvery",
+                        "Node::callEveryCatchUp",
+                        "Node::cancelAsyncTimer"
+                    ]
+                },
+                {
+                    "name": "cleanup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "inherited": "Node",
+                    "details": "- `destroy()` only marks the node. `cleanup()` runs when the parent is next updated and removes the node. If the parent is inactive or not being updated, it waits until the parent is updated again.\n- Children are cleaned up before their parent.\n- `removeChild()` / `removeAllChildren()` do not call `cleanup()`. They only detach the node.\n- It can run even if `setup()` never ran (for example, an App that ends before its first update), so do not assume that what `setup()` creates is there.\n- Before `cleanup()` runs, the node is marked dead, its async timers are canceled, and it is no longer treated as the hovered, grabbed or selected node.\n- When an App ends, `cleanup()` runs after `App::exit()`, on the child nodes first and then on the App. This order also applies to headless Apps. Audio is disconnected before this, so you can release audio state here. For the whole order, see `App::exit`.\n- At a session end (logout, restart or shutdown), if no App code is running on the main thread, `cleanup()` runs as in a normal ending. If App code is running at that moment, the OS ends the process and neither `App::exit` nor `cleanup()` is called; see `App::exit`.\n- If one child's `cleanup()` throws, the other children and the App are still cleaned up.",
+                    "details_ja": "- `destroy()` は印を付けるだけです。`cleanup()` は、親が次に update されてそのノードを片付けるときに実行されます。親が非アクティブであったり update されていなかったりする場合は、親が再び update されるまで待ちます。\n- 子の cleanup が親より先に実行されます。\n- `removeChild()` / `removeAllChildren()` は `cleanup()` を呼びません。ノードを切り離すだけです。\n- `setup()` が一度も実行されていないノード（例えば、最初の update の前に終わった App）でも呼ばれることがあります。`setup()` で作ったものが存在するとは想定しないでください。\n- `cleanup()` の前に、ノードは dead として扱われ、非同期タイマーはキャンセルされ、hover・grab・選択中のノードとしても扱われなくなります。\n- App が終わるときは、`App::exit()` のあとに、子ノード、App の順に `cleanup()` が呼ばれます。ヘッドレス App でも同じ順番です。その前にオーディオは切り離されているため、オーディオ関係の後片付けをここで行えます。全体の順番は `App::exit` を参照してください。\n- セッション終了（ログアウト、再起動、シャットダウン）のとき、メインスレッドで App のコードが実行中でなければ、通常の終了と同じように `cleanup()` が呼ばれます。実行中だった場合は OS がプロセスを終了させ、`App::exit` も `cleanup()` も呼ばれません。`App::exit` を参照してください。\n- ある子ノードの `cleanup()` が例外を投げても、ほかの子ノードと App の後片付けは行われます。",
+                    "details_ko": "- `destroy()`는 표시만 합니다. `cleanup()`은 부모가 다음에 update되면서 그 노드를 정리할 때 실행됩니다. 부모가 비활성이거나 update되지 않고 있으면 부모가 다시 update될 때까지 기다립니다.\n- 자식의 cleanup이 부모보다 먼저 실행됩니다.\n- `removeChild()` / `removeAllChildren()`은 `cleanup()`을 호출하지 않습니다. 노드를 떼어내기만 합니다.\n- `setup()`이 한 번도 실행되지 않은 노드(예: 처음 update되기 전에 끝난 App)에서도 호출될 수 있습니다. `setup()`에서 만든 것이 있다고 가정하지 마세요.\n- `cleanup()` 전에 노드는 dead로 표시되고, 비동기 타이머가 취소되며, hover·grab·선택 중인 노드로도 더 이상 다뤄지지 않습니다.\n- App이 끝날 때는 `App::exit()` 다음에 자식 노드, App 순서로 `cleanup()`이 호출됩니다. 헤드리스 App에서도 같은 순서로 실행합니다. 그전에 오디오가 분리되므로, 여기서 오디오 관련 정리를 할 수 있습니다. 전체 순서는 `App::exit`를 참조하세요.\n- 세션 종료(로그아웃, 재시작, 시스템 종료) 때 메인 스레드에서 App 코드가 실행 중이 아니면 일반 종료와 같이 `cleanup()`이 호출됩니다. 실행 중이었다면 OS가 프로세스를 종료하며 `App::exit`도 `cleanup()`도 호출되지 않습니다. `App::exit`를 참조하세요.\n- 어떤 자식 노드의 `cleanup()`이 예외를 던져도 다른 자식 노드와 App의 정리는 진행됩니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid cleanup() override;\nvector<Vec2> trail;\n\n// Ball.cpp\nvoid Ball::cleanup() {\n    trail.clear();   // setup() may never have run, so do not assume members are filled\n}\n",
+                    "keywords": [
+                        "shutdown",
+                        "destroy",
+                        "teardown",
+                        "sweep",
+                        "children first",
+                        "onCleanupStart",
+                        "release"
+                    ],
+                    "related": [
+                        "Node::destroy",
+                        "Node::removeChild",
+                        "App::exit",
+                        "Node::setup",
+                        "Node::cancelAllAsyncTimers"
+                    ]
+                },
+                {
+                    "name": "destroy",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "inherited": "Node",
+                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "keywords": [
+                        "delete",
+                        "remove",
+                        "kill",
+                        "free",
+                        "dispose"
+                    ],
+                    "related": [
+                        "Node::isDead",
+                        "getNodeCount",
+                        "Node::addChild",
+                        "Node::cleanup",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "disableClear",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Keeps the previous frame for trails or feedback.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto layer = make_shared<LayerNode>();\n    layer->disableClear();\n    addChild(layer);\n}\n"
+                },
+                {
+                    "name": "disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "keywords": [
+                        "input",
+                        "hit test"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::onMousePress",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "draw",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Draws the rectangle node's custom content.",
+                    "inherited": "RectNode",
+                    "details": "- The default implementation draws nothing; override `void draw()` in a RectNode subclass and use local coordinates or the protected rectangle drawing helpers.\n- See `Node::draw` for the drawing lifecycle and style handling, and `RectNode` for size and clipping.",
+                    "details_ja": "- 標準の実装は何も描画しません。RectNode の派生クラスで `void draw()` をオーバーライドし、ローカル座標や protected の矩形描画ヘルパーを使って描画してください。\n- 描画の流れとスタイルの扱いは `Node::draw`、サイズとクリッピングは `RectNode` を参照してください。",
+                    "details_ko": "- 기본 구현은 아무것도 그리지 않습니다. RectNode 파생 클래스에서 `void draw()`를 재정의하고 로컬 좌표나 protected 사각형 그리기 도우미를 사용하세요.\n- 그리기 과정과 스타일 처리는 `Node::draw`, 크기와 클리핑은 `RectNode`를 참조하세요.",
+                    "snippet": "class Panel : public RectNode {\npublic:\n    void draw() override {\n        setColor(0.2f, 0.4f, 0.8f);\n        drawRectFill();\n    }\n};\n",
+                    "related": [
+                        "Node::draw",
+                        "RectNode::drawRectFill",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "enableClear",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Clears the layer each frame; enabled by default.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto layer = make_shared<LayerNode>();\n    layer->enableClear();\n    addChild(layer);\n}\n"
+                },
+                {
+                    "name": "enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "interactive",
+                        "clickable",
+                        "mouse",
+                        "input"
+                    ],
+                    "related": [
+                        "isOverlayHovered",
+                        "getMousePos",
+                        "Node::disableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node *",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "inherited": "Node",
+                    "details": "- `findByInstanceId(uint64_t id)` checks this node first, then searches descendants depth-first in child-list order. It returns `Node*`, or `nullptr` if no match exists.\n- Searches the current tree without filtering inactive, invisible, or dead nodes that are still attached.\n- The returned raw pointer does not keep the node alive. Retain a shared pointer if the node must survive later tree changes; see `Node` for ownership.",
+                    "details_ja": "- `findByInstanceId(uint64_t id)` はこのノード自身を最初に調べ、その後、子リスト順に子孫を深さ優先で検索します。`Node*` を返し、見つからなければ `nullptr` を返します。\n- 現在のツリーを検索し、無効、非表示、削除予約済みでも、まだ接続されているノードは除外しません。\n- 返された生ポインタはノードを保持しません。その後のツリー変更をまたいでノードを保持する場合は共有ポインタを保持してください。所有権は `Node` を参照してください。",
+                    "details_ko": "- `findByInstanceId(uint64_t id)`는 이 노드 자신을 먼저 확인한 뒤 자식 목록 순서대로 자손을 깊이 우선 검색합니다. `Node*`를 반환하며 찾지 못하면 `nullptr`을 반환합니다.\n- 현재 트리를 검색하며 비활성, 비표시, 제거 대상 상태라도 아직 연결된 노드는 제외하지 않습니다.\n- 반환된 원시 포인터는 노드를 유지하지 않습니다. 이후 트리 변경에도 노드를 유지해야 한다면 공유 포인터를 보관하세요. 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "instance id",
+                        "search",
+                        "subtree"
+                    ],
+                    "related": [
+                        "Node::getInstanceId",
+                        "getRootNode",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "const Ray & globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "inherited": "Node",
+                    "details": "- `findHitNode(const Ray& globalRay)` searches this node and its descendants and returns a `Node::HitResult`; use `result.hit()` to check for a hit.\n- The first hit in reverse draw order wins, rather than the hit with the smallest distance; see `Node::hitTest` for hit-testing rules.\n- The supplied ray is used throughout the search, regardless of each node's camera context.\n- The starting node's inverse local transform is applied in addition to its inverse global transform; an identity-transformed root avoids this extra transform.",
+                    "details_ja": "- `findHitNode(const Ray& globalRay)` は、このノードと子孫を検索し、`Node::HitResult` を返します。ヒットの有無は `result.hit()` で確認します。\n- 距離が最小のヒットではなく、描画の逆順で最初に見つかったヒットを返します。ヒット判定の規則については `Node::hitTest` を参照してください。\n- 各ノードのカメラ情報にかかわらず、検索全体で引数のレイを使います。\n- 検索を始めるノードには、グローバル変換の逆行列に加えてローカル変換の逆行列も適用されます。変換が単位行列のルートから検索すると、この追加の変換を避けられます。",
+                    "details_ko": "- `findHitNode(const Ray& globalRay)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 히트 여부는 `result.hit()`으로 확인합니다.\n- 거리가 가장 짧은 히트가 아니라 그리기 역순으로 처음 발견한 히트를 반환합니다. 히트 검사 규칙은 `Node::hitTest`를 참조하세요.\n- 각 노드의 카메라 정보와 관계없이 검색 전체에서 전달한 레이를 사용합니다.\n- 검색을 시작하는 노드에는 전역 변환의 역행렬에 더해 로컬 변환의 역행렬도 적용합니다. 변환이 단위 행렬인 루트에서 검색하면 이 추가 변환을 피할 수 있습니다.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "hit test",
+                        "ray"
+                    ],
+                    "related": [
+                        "Node::findHitNodeFromScreen",
+                        "Ray",
+                        "Node::HitResult",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "float screenX, float screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "inherited": "Node",
+                    "details": "- `findHitNodeFromScreen(float screenX, float screenY)` searches this node and its descendants and returns a `Node::HitResult`; screen coordinates have their origin at the top left.\n- Each node uses the camera context recorded when it was drawn; a node without its own context inherits its parent's context.\n- The search uses `Ray::fromScreenPoint2D(screenX, screenY)` if there is no camera context, either viewport dimension is nonpositive, or the near or mid-depth unprojected point has a homogeneous `w` with magnitude below `1e-7`.\n- See `Node::hitTest` for hit-testing rules and `Node::findHitNode` for the starting node's extra inverse local transform.",
+                    "details_ja": "- `findHitNodeFromScreen(float screenX, float screenY)` は、このノードと子孫を検索し、`Node::HitResult` を返します。画面座標の原点は左上です。\n- 各ノードは、描画時に記録されたカメラ情報を使います。自身のカメラ情報がないノードは、親の情報を引き継ぎます。\n- カメラ情報がない場合、ビューポートの幅か高さが 0 以下の場合、または逆投影した近クリップ面か中間深度の点の同次座標 `w` の絶対値が `1e-7` 未満の場合は、`Ray::fromScreenPoint2D(screenX, screenY)` を使います。\n- ヒット判定の規則については `Node::hitTest`、検索を始めるノードに追加で適用されるローカル変換の逆行列については `Node::findHitNode` を参照してください。",
+                    "details_ko": "- `findHitNodeFromScreen(float screenX, float screenY)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 화면 좌표의 원점은 왼쪽 위입니다.\n- 각 노드는 그릴 때 기록한 카메라 정보를 사용합니다. 자체 카메라 정보가 없는 노드는 부모의 정보를 상속합니다.\n- 카메라 정보가 없거나, 뷰포트의 너비나 높이가 0 이하이거나, 역투영한 근평면 또는 중간 깊이 점의 동차 좌표 `w`의 절댓값이 `1e-7` 미만이면 `Ray::fromScreenPoint2D(screenX, screenY)`를 사용합니다.\n- 히트 검사 규칙은 `Node::hitTest`를, 검색을 시작하는 노드에 추가로 적용하는 로컬 변환의 역행렬은 `Node::findHitNode`를 참조하세요.",
+                    "keywords": [
+                        "pick",
+                        "hit test",
+                        "camera"
+                    ],
+                    "related": [
+                        "Node::findHitNode",
+                        "Node::HitResult",
+                        "Node::hitTest",
+                        "Node::getCameraContext"
+                    ]
+                },
+                {
+                    "name": "getActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's active flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isActive() instead. Will be removed in v1.0.0",
+                        "replacement": "isActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isActive()`; use `isActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isActive()` と同じ値を返します。新しいコードでは `isActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isActive()`와 같은 값을 반환합니다. 새 코드에서는 `isActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isActive",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "getBottom",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local bottom edge.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored height as a `float`; the node's position and transforms are not included.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- 保存された高さを `float` で返します。ノードの位置や変換は含みません。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 높이를 `float`로 반환합니다. 노드의 위치와 변환은 포함하지 않습니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode::getTop",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<const CameraContext>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a `shared_ptr<const CameraContext>`; it is initially `nullptr` until a context is recorded during drawing or assigned with `setCameraContext()`.\n- For an active node, drawing records the current camera context before `beginDraw()`, even when the node is invisible. If no current context exists, the stored context is retained.\n- Returns only this node's stored context, without searching its parents; inherited context selection for picking is handled by `Node::resolvePickRay`.",
+                    "details_ja": "- `shared_ptr<const CameraContext>` を返します。描画中にコンテキストが記録されるか、`setCameraContext()` で設定されるまでは `nullptr` です。\n- アクティブなノードでは、非表示でも `beginDraw()` の前に現在のカメラコンテキストが記録されます。現在のコンテキストがない場合は、保存済みのコンテキストを保持します。\n- 親を検索せず、このノードに保存されたコンテキストだけを返します。ヒットテストで親から引き継ぐコンテキストの選択は `Node::resolvePickRay` が行います。",
+                    "details_ko": "- `shared_ptr<const CameraContext>`를 반환합니다. 그리기 중 컨텍스트가 기록되거나 `setCameraContext()`로 설정되기 전까지는 `nullptr`입니다.\n- 활성 노드는 보이지 않는 상태에서도 `beginDraw()` 전에 현재 카메라 컨텍스트를 기록합니다. 현재 컨텍스트가 없으면 저장된 컨텍스트를 유지합니다.\n- 부모를 검색하지 않고 이 노드에 저장된 컨텍스트만 반환합니다. 히트 테스트에서 부모로부터 상속할 컨텍스트의 선택은 `Node::resolvePickRay`가 처리합니다."
+                },
+                {
+                    "name": "getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "size_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "inherited": "Node",
+                    "details": "- Returns the current child-list size as `size_t`; descendants below those children are not counted.\n- Children marked dead are counted until removed. See `Node::addChild` for removal timing.",
+                    "details_ja": "- 現在の子リストの要素数を `size_t` で返します。子より下の子孫は数えません。\n- 削除予約済みの子も、リストから外されるまでは数えます。削除のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 자식 목록의 크기를 `size_t`로 반환합니다. 자식 아래의 자손은 세지 않습니다.\n- 제거 대상으로 표시된 자식도 목록에서 분리될 때까지 셉니다. 제거 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "children",
+                        "number"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "inherited": "Node",
+                    "details": "- Returns a zero-based `int` index in the current parent list, or `-1` if there is no parent or the node is absent from that list.\n- The index reflects the live list and can change after insertion, removal, or reordering; see `Node::addChild` for traversal timing.",
+                    "details_ja": "- 現在の親の子リスト内での、0 から始まる `int` のインデックスを返します。親がない場合や、そのリストにこのノードがない場合は `-1` を返します。\n- インデックスは実際のリストを反映し、挿入、取り外し、並べ替えで変わる場合があります。走査への反映時点は `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 부모의 자식 목록에서 0부터 시작하는 `int` 인덱스를 반환합니다. 부모가 없거나 해당 목록에 이 노드가 없으면 `-1`을 반환합니다.\n- 인덱스는 실제 목록을 반영하며 삽입, 분리, 순서 변경으로 바뀔 수 있습니다. 순회에 반영되는 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "sibling",
+                        "order",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::indexOfChild",
+                        "Node::getParent",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildren",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Ptr>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "inherited": "Node",
+                    "details": "- Returns `vector<Node::Ptr>` in child-list order, which is also the default drawing order. The result is a snapshot, not a live view.\n- The vector is copied, but the nodes are shared. Iterating the result remains valid while the tree changes, and its shared pointers keep those nodes alive; editing the vector does not edit the tree.\n- Children marked dead remain in the result until removed from the live list. See `Node::addChild` for removal and traversal timing.",
+                    "details_ja": "- 子リスト順の `vector<Node::Ptr>` を返します。この順番は標準の描画順でもあります。結果は取得時点のコピーで、実際のリストに追従しません。\n- ベクターはコピーしますが、ノードは共有します。ツリーを変更しても取得結果の走査は有効で、その共有ポインタがノードを保持します。取得したベクターを編集してもツリーは変わりません。\n- 削除予約済みの子も、実際のリストから外されるまでは結果に含まれます。削除と走査のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록 순서의 `vector<Node::Ptr>`를 반환합니다. 이 순서는 기본 그리기 순서이기도 합니다. 결과는 조회 시점의 복사본이며 실제 목록의 변경을 따라가지 않습니다.\n- 벡터는 복사하지만 노드는 공유합니다. 트리를 변경해도 조회 결과의 순회는 유효하며 공유 포인터가 노드를 유지합니다. 반환된 벡터를 편집해도 트리는 바뀌지 않습니다.\n- 제거 대상으로 표시된 자식도 실제 목록에서 분리될 때까지 결과에 포함됩니다. 제거와 순회 시점은 `Node::addChild`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    group->addChild(make_shared<Node>());\n    addChild(group);\n    for (auto child : group->getChildren()) {\n        group->removeChild(child);\n    }\n}\n",
+                    "keywords": [
+                        "list",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildCount",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "std::string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `string` containing the unqualified type name, followed by the instance name in parentheses when present, such as `RectNode` or `RectNode (play)`.\n- The label is nonempty and intended for trees, inspectors, and logs. Use `getTypeName()` for the namespace-qualified type name.",
+                    "details_ja": "- 名前空間を除いた型名を含む、新しい `string` を返します。インスタンス名があれば括弧付きで追加し、`RectNode` や `RectNode (play)` のようになります。\n- ラベルは空にならず、ツリー、インスペクタ、ログでの表示に使えます。名前空間付きの型名には `getTypeName()` を使ってください。",
+                    "details_ko": "- 네임스페이스를 제외한 타입 이름을 담은 새 `string`을 반환합니다. 인스턴스 이름이 있으면 괄호 안에 추가하여 `RectNode` 또는 `RectNode (play)`와 같은 형태가 됩니다.\n- 라벨은 비어 있지 않으며 트리, 인스펙터, 로그 표시에 사용할 수 있습니다. 네임스페이스를 포함한 타입 이름은 `getTypeName()`을 사용하세요.",
+                    "keywords": [
+                        "label",
+                        "tree",
+                        "inspector"
+                    ],
+                    "related": [
+                        "Node::getTypeName",
+                        "Node::getName",
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` calculated from the stored quaternion, with pitch in X, yaw in Y, and roll in Z.\n- See `Node::setRot` for the Euler convention, angle ranges, and conversion behavior near gimbal lock.",
+                    "details_ja": "- 保存されているクォータニオンから計算した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約、角度の範囲、ジンバルロック付近での変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 쿼터니언에서 계산한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약, 각도 범위, 짐벌 락 부근의 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setEuler",
+                        "Node::getEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` with each component of `getEuler()` converted to degrees; X is pitch, Y is yaw, and Z is roll.\n- See `Node::setRot` for the Euler convention and quaternion conversion behavior.",
+                    "details_ja": "- `getEuler()` の各成分を度に変換した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約とクォータニオンからの変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler()`의 각 성분을 도 단위로 변환한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약과 쿼터니언 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setEulerDeg",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getFbo",
+                    "signatures": [
+                        {
+                            "ret": "Fbo &",
+                            "params": ""
+                        },
+                        {
+                            "ret": "const Fbo &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the owned Fbo.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto layer = make_shared<LayerNode>();\n    Fbo& canvas = layer->getFbo();\n    (void)canvas;\n    addChild(layer);\n}\n"
+                },
+                {
+                    "name": "getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when necessary.\n- The reference belongs to this node; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global coordinate spaces and how parent transforms are included.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、必要なときに再計算します。\n- 参照先はこのノードが保持しています。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル座標とグローバル座標、および親の変換の扱いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 필요할 때 다시 계산합니다.\n- 참조 대상은 이 노드가 보유합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 좌표와 글로벌 좌표 및 부모 변환의 적용 방식은 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "world",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::getLocalMatrix",
+                        "Node::getGlobalMatrixInverse",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Mat4` by value and calculates the inverse on every call; only the original global matrix is cached.\n- Returns the identity matrix when the absolute determinant is less than `1e-10`, including transforms with an axis scaled to zero; no failure flag is returned.\n- See `Node::localToGlobal` for coordinate spaces; use `getGlobalMatrix().tryInvert(result)` when inversion failure must be detected.",
+                    "details_ja": "- `Mat4` を値で返し、呼び出すたびに逆行列を計算します。キャッシュされるのは元のグローバル行列だけです。\n- 行列式の絶対値が `1e-10` 未満の場合は単位行列を返します。いずれかの軸のスケールがゼロの場合もこれに含まれ、失敗を示すフラグは返しません。\n- 座標系については `Node::localToGlobal` を参照してください。逆行列の計算失敗を検出するには `getGlobalMatrix().tryInvert(result)` を使用してください。",
+                    "details_ko": "- `Mat4`를 값으로 반환하며 호출할 때마다 역행렬을 계산합니다. 원래 글로벌 행렬만 캐시됩니다.\n- 행렬식의 절댓값이 `1e-10` 미만이면 단위 행렬을 반환합니다. 어느 축의 배율이 0인 경우도 포함되며 실패 여부를 나타내는 플래그는 반환하지 않습니다.\n- 좌표계는 `Node::localToGlobal`을 참조하세요. 역행렬 계산 실패를 감지하려면 `getGlobalMatrix().tryInvert(result)`를 사용하세요.",
+                    "keywords": [
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::globalToLocal",
+                        "Node::localToGlobal",
+                        "Mat4::tryInvert"
+                    ]
+                },
+                {
+                    "name": "getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` equivalent to `localToGlobal(Vec3(0, 0, 0))`.\n- See `Node::localToGlobal` for coordinate spaces and the distinction between global positions and projected screen positions.",
+                    "details_ja": "- `localToGlobal(Vec3(0, 0, 0))` と同じ `Vec3` を返します。\n- 座標系、およびグローバル位置と投影後の画面位置の違いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- `localToGlobal(Vec3(0, 0, 0))`과 같은 `Vec3`를 반환합니다.\n- 좌표계 및 글로벌 위치와 투영된 화면 위치의 차이는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::setGlobalPos",
+                        "Node::getPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getHeight",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's height.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored height as a `float`, initially `100.0f`, without applying Node transforms.\n- See `RectNode` for size units.",
+                    "details_ja": "- 保存された高さを、Node の変換を適用せずに `float` で返します。初期値は `100.0f` です。\n- サイズの単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 높이를 Node 변환을 적용하지 않고 `float`로 반환합니다. 초기값은 `100.0f`입니다.\n- 크기의 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setHeight",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "inherited": "Node",
+                    "details": "- Returns a read-only `uint64_t` ID assigned at construction from a process-wide atomic counter starting at zero.\n- IDs are unique within the process, including Windows hot-reload generations, and do not change when a node is renamed or reparented.",
+                    "details_ja": "- 生成時に、0 から始まるプロセス共通のアトミックなカウンターから割り当てられた、読み取り専用の `uint64_t` ID を返します。\n- ID は Windows のホットリロードの世代をまたいでもプロセス内で一意で、ノードの名前や親を変更しても変わりません。",
+                    "details_ko": "- 생성 시 0부터 시작하는 프로세스 공통 원자적 카운터에서 할당한 읽기 전용 `uint64_t` ID를 반환합니다.\n- ID는 Windows 핫 리로드 세대에 걸쳐서도 프로세스 안에서 고유하며 노드의 이름이나 부모를 바꿔도 변하지 않습니다.",
+                    "keywords": [
+                        "instance id",
+                        "unique",
+                        "identity",
+                        "handle"
+                    ],
+                    "related": [
+                        "Node::findByInstanceId"
+                    ]
+                },
+                {
+                    "name": "getLeft",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local left edge.",
+                    "inherited": "RectNode",
+                    "details": "- Always returns `0.0f`, regardless of the node's position or transforms.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- ノードの位置や変換にかかわらず、常に `0.0f` を返します。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 노드의 위치와 변환에 관계없이 항상 `0.0f`를 반환합니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when this node's transform changes; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global matrices, and `Node::setPos`, `Node::setRot`, and `Node::setScale` for the local transform.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、このノードの変換が変わったときに再計算します。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル行列とグローバル行列については `Node::localToGlobal`、ローカル変換については `Node::setPos`、`Node::setRot`、`Node::setScale` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 이 노드의 변환이 바뀌면 다시 계산합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 행렬과 글로벌 행렬은 `Node::localToGlobal`을, 로컬 변환은 `Node::setPos`, `Node::setRot`, `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "transform",
+                        "cached"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::localToGlobal",
+                        "Node::setPos",
+                        "Node::setRot",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `getMod<T>()` returns `T*`, or `nullptr` if this node has no Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- The pointer remains owned by the node. See `Node::addMod` for Mod ownership, lifetime, and main-thread rules.",
+                    "details_ja": "- `getMod<T>()` は `T*` を返し、このノードにその C++ の型で保存された Mod がなければ `nullptr` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- ポインタの所有権はノードに残ります。Mod の所有権、寿命、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `getMod<T>()`는 `T*`를 반환하며 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 없으면 `nullptr`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 소유권, 수명, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "find",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Node::getModByTypeName"
+                    ]
+                },
+                {
+                    "name": "getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod *",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "inherited": "Node",
+                    "details": "- Matches the unqualified dynamic type name exactly, for example `\"LayoutMod\"`, and returns `Mod*` or `nullptr` if absent. Only this node is searched.\n- If multiple types share the same short name, the first match is returned in unspecified iteration order.\n- The pointer remains owned by the node. See `Node::addMod` for Mod lifetime and main-thread rules.",
+                    "details_ja": "- `\"LayoutMod\"` など、名前空間を除いた実際の型名と完全一致する Mod を探し、`Mod*` を返します。見つからなければ `nullptr` を返します。検索対象はこのノードだけです。\n- 同じ短い名前を持つ型が複数ある場合は、未規定の順番で最初に一致したものを返します。\n- ポインタの所有権はノードに残ります。Mod の寿命とメインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `\"LayoutMod\"`처럼 네임스페이스를 제외한 실제 타입 이름과 정확히 일치하는 Mod를 찾아 `Mod*`를 반환합니다. 없으면 `nullptr`를 반환합니다. 이 노드만 검색합니다.\n- 같은 짧은 이름을 가진 타입이 여러 개이면 정해지지 않은 순회 순서에서 처음 일치한 것을 반환합니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 수명과 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "find",
+                        "type name",
+                        "component"
+                    ],
+                    "related": [
+                        "Node::getMods",
+                        "Node::getModTypeNames",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<std::string>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<string>` of unqualified dynamic type names in unspecified order. Returns an empty vector if no Mods are attached; descendants are not searched.\n- Names are not necessarily unique when different namespaces contain types with the same short name.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- 名前空間を除いた実際の型名を、新しい `vector<string>` で返します。順番は未規定です。Mod がなければ空の vector を返し、子孫は検索しません。\n- 異なる名前空間に同じ短い名前の型がある場合、名前は重複することがあります。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 네임스페이스를 제외한 실제 타입 이름을 새 `vector<string>`으로 반환합니다. 순서는 정해져 있지 않습니다. 부착된 Mod가 없으면 빈 vector를 반환하며 자손은 검색하지 않습니다.\n- 서로 다른 네임스페이스에 같은 짧은 이름의 타입이 있으면 이름이 중복될 수 있습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "type names",
+                        "list",
+                        "components"
+                    ]
+                },
+                {
+                    "name": "getMods",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Mod *>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<Mod*>` containing this node's attached Mods in unspecified order; returns an empty vector if none are attached. Descendants are not searched.\n- The vector owns no Mods, and changing it does not change the attachments. See `Node::addMod` for pointer lifetime, ownership, and main-thread rules.",
+                    "details_ja": "- このノードに取り付けた Mod を含む新しい `vector<Mod*>` を返します。順番は未規定で、Mod がなければ空の vector を返します。子孫は検索しません。\n- vector は Mod を所有せず、vector を変更しても取り付け状態は変わりません。ポインタの寿命、所有権、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 이 노드에 부착된 Mod를 담은 새 `vector<Mod*>`를 반환합니다. 순서는 정해져 있지 않으며 부착된 Mod가 없으면 빈 vector를 반환합니다. 자손은 검색하지 않습니다.\n- vector는 Mod를 소유하지 않으며 vector를 변경해도 부착 상태는 바뀌지 않습니다. 포인터의 수명, 소유권, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "list",
+                        "components"
+                    ],
+                    "related": [
+                        "Node::getModTypeNames",
+                        "Node::getModByTypeName",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored name as `const string&`; it is empty by default and does not fall back to the class name.\n- The reference belongs to the node. Copy the string if it must remain independent of later name changes or the node's lifetime.",
+                    "details_ja": "- 保存されている名前を `const string&` で返します。既定では空で、クラス名による補完はしません。\n- 参照先はノードが所有します。後の名前変更やノードの寿命に影響されずに保持する場合は、文字列をコピーしてください。",
+                    "details_ko": "- 저장된 이름을 `const string&`로 반환합니다. 기본값은 빈 문자열이며 클래스 이름으로 대체하지 않습니다.\n- 참조 대상은 노드가 소유합니다. 이후 이름 변경이나 노드의 수명과 무관하게 보관해야 한다면 문자열을 복사하세요.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName",
+                        "Node::getTypeName",
+                        "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "inherited": "Node",
+                    "details": "- Returns `Node::Ptr`, or an empty shared pointer if no parent is assigned or the parent has expired.\n- The child stores its parent weakly, but a nonempty returned shared pointer keeps the parent alive while retained. See `Node` for tree ownership.",
+                    "details_ja": "- `Node::Ptr` を返します。親が設定されていない場合や、親がすでに破棄されている場合は空の共有ポインタを返します。\n- 子が保持する親参照は弱参照ですが、取得した空でない共有ポインタを保持している間は親も保持されます。ツリーの所有権は `Node` を参照してください。",
+                    "details_ko": "- `Node::Ptr`를 반환합니다. 부모가 지정되지 않았거나 이미 소멸했으면 빈 공유 포인터를 반환합니다.\n- 자식은 부모를 약한 참조로 저장하지만 반환된 비어 있지 않은 공유 포인터를 보관하면 부모도 유지됩니다. 트리 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "ancestor",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::getChildIndex",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "getPos",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored position as `const Vec3&`; the initial value is `(0, 0, 0)`.\n- See `Node::setPos` for position units and transform order.",
+                    "details_ja": "- 保存されている位置を `const Vec3&` で返します。初期値は `(0, 0, 0)` です。\n- 位置の単位と変換の順序は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치를 `const Vec3&`로 반환합니다. 초깃값은 `(0, 0, 0)`입니다.\n- 위치의 단위와 변환 순서는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "location",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::setPos",
+                        "Node::getGlobalPos"
+                    ]
+                },
+                {
+                    "name": "getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "const Quaternion &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored rotation as `const Quaternion&`; initially, its components are `w = 1` and `x = y = z = 0`.\n- See `Node::setRot` for the rotation representation and its relationship to Euler angles.",
+                    "details_ja": "- 保存されている回転を `const Quaternion&` で返します。初期状態の成分は `w = 1`、`x = y = z = 0` です。\n- 回転の表現とオイラー角との関係は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 회전을 `const Quaternion&`로 반환합니다. 초기 성분은 `w = 1`, `x = y = z = 0`입니다.\n- 회전 표현과 오일러 각의 관계는 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::setQuaternion",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getRight",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local right edge.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored width as a `float`; the node's position and transforms are not included.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- 保存された幅を `float` で返します。ノードの位置や変換は含みません。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 너비를 `float`로 반환합니다. 노드의 위치와 변환은 포함하지 않습니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode::getLeft",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getRot",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns `getEuler().z` as `float`; the initial value is `0.0f`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getEuler().z` を `float` で返します。初期値は `0.0f` です。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler().z`를 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setRot",
+                        "Node::getRotDeg"
+                    ]
+                },
+                {
+                    "name": "getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns `getRot()` converted from radians to degrees as `float`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getRot()` の値をラジアンから度に変換し、`float` で返します。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getRot()` 값을 라디안에서 도 단위로 변환하여 `float`로 반환합니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setRotDeg",
+                        "Node::getRot",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getScale",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored scale as `const Vec3&`; the initial value is `(1, 1, 1)`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- 保存されているスケールを `const Vec3&` で返します。初期値は `(1, 1, 1)` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- 저장된 배율을 `const Vec3&`로 반환합니다. 초깃값은 `(1, 1, 1)`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::setScale",
+                        "Node::getScaleX"
+                    ]
+                },
+                {
+                    "name": "getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the X scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- X 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- X축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Y 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Y축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Z 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Z축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getSize",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's size as a Vec2.",
+                    "inherited": "RectNode",
+                    "details": "- Returns a `Vec2` value with width in `x` and height in `y`, initially `(100, 100)`, without applying Node transforms.\n- See `RectNode` for size units.",
+                    "details_ja": "- 幅を `x`、高さを `y` に持つ `Vec2` の値を、Node の変換を適用せずに返します。初期値は `(100, 100)` です。\n- サイズの単位は `RectNode` を参照してください。",
+                    "details_ko": "- 너비가 `x`, 높이가 `y`인 `Vec2` 값을 Node 변환을 적용하지 않고 반환합니다. 초기값은 `(100, 100)`입니다.\n- 크기의 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "dimensions",
+                        "width height",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setSize",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getTop",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local top edge.",
+                    "inherited": "RectNode",
+                    "details": "- Always returns `0.0f`, regardless of the node's position or transforms.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- ノードの位置や変換にかかわらず、常に `0.0f` を返します。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 노드의 위치와 변환에 관계없이 항상 `0.0f`를 반환합니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "inherited": "Node",
+                    "details": "- Uses RTTI to return the dynamic, most-derived type name as `const string&`, including its namespace, such as `trussc::RectNode`. RTTI must be enabled.\n- Names are cached per type. GCC and Clang names are demangled when possible; on other compilers, a leading `class`, `struct`, or `enum` keyword is removed.\n- The reference points into the type-name cache rather than the node's instance name. Use `getDisplayName()` for a short label that also includes the optional instance name.",
+                    "details_ja": "- RTTI を使い、実行時の最派生型の名前を `const string&` で返します。`trussc::RectNode` のように名前空間を含みます。RTTI を有効にする必要があります。\n- 名前は型ごとにキャッシュします。GCC と Clang では可能な場合に名前をデマングルし、ほかのコンパイラでは先頭の `class`、`struct`、`enum` キーワードを取り除きます。\n- 参照先はノードのインスタンス名ではなく、型名のキャッシュです。任意のインスタンス名も含む短いラベルには `getDisplayName()` を使ってください。",
+                    "details_ko": "- RTTI를 사용하여 실행 시점의 최종 파생 타입 이름을 `const string&`로 반환합니다. `trussc::RectNode`처럼 네임스페이스를 포함합니다. RTTI를 활성화해야 합니다.\n- 이름은 타입별로 캐시합니다. GCC와 Clang에서는 가능한 경우 이름을 디맹글링하며 다른 컴파일러에서는 앞의 `class`, `struct`, `enum` 키워드를 제거합니다.\n- 참조 대상은 노드의 인스턴스 이름이 아니라 타입 이름 캐시입니다. 선택적인 인스턴스 이름도 포함하는 짧은 라벨은 `getDisplayName()`을 사용하세요.",
+                    "keywords": [
+                        "class name",
+                        "rtti",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::getDisplayName",
+                        "typeName"
+                    ]
+                },
+                {
+                    "name": "getVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "isVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isVisible()`; use `isVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isVisible()` と同じ値を返します。新しいコードでは `isVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isVisible()`와 같은 값을 반환합니다. 새 코드에서는 `isVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "getWidth",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's width.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored width as a `float`, initially `100.0f`, without applying Node transforms.\n- See `RectNode` for size units.",
+                    "details_ja": "- 保存された幅を、Node の変換を適用せずに `float` で返します。初期値は `100.0f` です。\n- サイズの単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 너비를 Node 변환을 적용하지 않고 `float`로 반환합니다. 초기값은 `100.0f`입니다.\n- 크기의 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setWidth",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の X 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 X 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::getZ",
+                        "Node::setX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Y 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Y 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getZ",
+                        "Node::setY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Z 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Z 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getY",
+                        "Node::setZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float globalX, float globalY, float & localX, float & localY",
+                            "deprecated": {
+                                "reason": "Use globalToLocal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "inherited": "Node",
+                    "details": "- `globalToLocal(const Vec3& global)` returns a `Vec3` calculated with `getGlobalMatrixInverse()`.\n- See `Node::localToGlobal` for coordinate spaces and camera projection; this conversion does not unproject a screen position through a camera.\n- The deprecated overload `globalToLocal(float globalX, float globalY, float& localX, float& localY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.\n- If inversion falls back to the identity matrix, the input position is returned unchanged; see `Node::getGlobalMatrixInverse`.",
+                    "details_ja": "- `globalToLocal(const Vec3& global)` は、`getGlobalMatrixInverse()` で計算した `Vec3` を返します。\n- 座標系とカメラ投影については `Node::localToGlobal` を参照してください。この変換は画面位置をカメラで逆投影しません。\n- 非推奨の `globalToLocal(float globalX, float globalY, float& localX, float& localY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。\n- 逆行列の計算で単位行列にフォールバックした場合は、入力位置をそのまま返します。`Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `globalToLocal(const Vec3& global)`은 `getGlobalMatrixInverse()`로 계산한 `Vec3`를 반환합니다.\n- 좌표계와 카메라 투영은 `Node::localToGlobal`을 참조하세요. 이 변환은 화면 위치를 카메라로 역투영하지 않습니다.\n- 사용이 권장되지 않는 `globalToLocal(float globalX, float globalY, float& localX, float& localY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.\n- 역행렬 계산이 단위 행렬로 대체되면 입력 위치를 그대로 반환합니다. `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 local = node->globalToLocal(Vec3(120, 80, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "global to local",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "hasMod",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Reports whether this node has a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `hasMod<T>()` returns `true` only when this node has a Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- `hasMod<T>()` は、このノードにその C++ の型で保存された Mod がある場合だけ `true` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `hasMod<T>()`는 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 있을 때만 `true`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "query",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::getMod",
+                        "Node::removeMod"
+                    ]
+                },
+                {
+                    "name": "hasName",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "inherited": "Node",
+                    "details": "- Returns `!getName().empty()`. It is `false` initially and after `setName(\"\")`; a whitespace-only name still returns `true`.",
+                    "details_ja": "- `!getName().empty()` を返します。初期状態と `setName(\"\")` の後は `false` です。空白だけの名前でも `true` を返します。",
+                    "details_ko": "- `!getName().empty()`를 반환합니다. 초기 상태와 `setName(\"\")` 이후에는 `false`입니다. 공백만 있는 이름도 `true`를 반환합니다.",
+                    "keywords": [
+                        "named",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "hitTest",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "const Ray & localRay, float & outDistance"
+                        },
+                        {
+                            "ret": "bool",
+                            "params": "Vec2 local"
+                        }
+                    ],
+                    "desc": "Tests whether a local point or ray hits the rectangle.",
+                    "inherited": "RectNode",
+                    "details": "- `hitTest(Vec2 local)` returns whether `0 <= local.x <= width` and `0 <= local.y <= height`; edges are included. Both overloads return `false` when events are disabled.\n- `hitTest(const Ray& localRay, float& outDistance)` intersects the local `z = 0` plane and tests the intersection against the same bounds. It rejects rays with `abs(direction.z) < 1e-6f` or an intersection behind the origin.\n- On a ray hit, returns `true` and writes the ray parameter `t` to `outDistance`; on failure, returns `false` and leaves `outDistance` unchanged.\n- The tree's picking path calls the ray overload; overriding only the `Vec2` overload does not change that path. See `Node::hitTest` for the shared hit-testing rules and `RectNode` for clipping.",
+                    "details_ja": "- `hitTest(Vec2 local)` は `0 <= local.x <= width` かつ `0 <= local.y <= height` かを返し、辺も含みます。どちらの形式もイベントが無効なら `false` を返します。\n- `hitTest(const Ray& localRay, float& outDistance)` はローカルの `z = 0` 平面との交点を求め、同じ範囲内かを判定します。`abs(direction.z) < 1e-6f` のレイと、交点が始点より後ろにあるレイは除外します。\n- レイが当たった場合は `true` を返し、レイのパラメータ `t` を `outDistance` に書き込みます。失敗した場合は `false` を返し、`outDistance` を変更しません。\n- ツリーのヒット候補検索はレイ版を呼び出すため、`Vec2` 版だけをオーバーライドしてもその検索は変わりません。共通のヒットテスト規則は `Node::hitTest`、クリッピングは `RectNode` を参照してください。",
+                    "details_ko": "- `hitTest(Vec2 local)`은 `0 <= local.x <= width`이고 `0 <= local.y <= height`인지 반환하며 경계도 포함합니다. 두 형식 모두 이벤트가 비활성화되어 있으면 `false`를 반환합니다.\n- `hitTest(const Ray& localRay, float& outDistance)`는 로컬 `z = 0` 평면과의 교점을 구하고 같은 범위 안에 있는지 검사합니다. `abs(direction.z) < 1e-6f`인 레이와 교점이 시작점 뒤에 있는 레이는 제외합니다.\n- 레이가 닿으면 `true`를 반환하고 레이 매개변수 `t`를 `outDistance`에 기록합니다. 실패하면 `false`를 반환하고 `outDistance`를 변경하지 않습니다.\n- 트리의 히트 후보 검색은 레이 형식을 호출하므로 `Vec2` 형식만 재정의해도 해당 검색은 바뀌지 않습니다. 공통 히트 테스트 규칙은 `Node::hitTest`, 클리핑은 `RectNode`를 참조하세요.",
+                    "snippet": "class Panel : public RectNode {\npublic:\n    bool hitTest(const Ray& localRay, float& outDistance) override {\n        return RectNode::hitTest(localRay, outDistance);\n    }\n};\n",
+                    "keywords": [
+                        "hit test",
+                        "pick",
+                        "ray",
+                        "intersect"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::hitTest",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "indexOfChild",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": "const Node * child"
+                        }
+                    ],
+                    "desc": "Returns a child's position in this node's child list.",
+                    "inherited": "Node",
+                    "details": "- `indexOfChild(const Node* child)` searches direct children by pointer identity and returns a zero-based `int` index. For a shared pointer, pass `child.get()`.\n- Returns `-1` for null or a node outside the current child list; descendants are not searched.",
+                    "details_ja": "- `indexOfChild(const Node* child)` は直接の子のポインタを比較し、0 から始まる `int` のインデックスを返します。共有ポインタの場合は `child.get()` を渡してください。\n- null または現在の子リストにないノードには `-1` を返します。子孫までは検索しません。",
+                    "details_ko": "- `indexOfChild(const Node* child)`는 직접 자식의 포인터를 비교하고 0부터 시작하는 `int` 인덱스를 반환합니다. 공유 포인터는 `child.get()`으로 전달하세요.\n- null이거나 현재 자식 목록에 없는 노드이면 `-1`을 반환합니다. 자손까지 검색하지는 않습니다.",
+                    "keywords": [
+                        "find child",
+                        "position",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::getChildIndex",
+                        "Node::getChildren"
+                    ]
+                },
+                {
+                    "name": "insertChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "size_t index, Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "inherited": "Node",
+                    "details": "- Call `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` with a zero-based index. An index at or beyond the current child count appends the child.\n- An existing parent removes the child before the index is applied. When moving a child within the same parent, the index therefore refers to the list after removal.\n- Insertion calls `onChildAdded`. Reparenting, position preservation, ignored arguments, traversal timing, and main-thread requirements follow `Node::addChild`.",
+                    "details_ja": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` に、0 から始まるインデックスを指定します。インデックスが現在の子の数以上なら末尾に追加します。\n- 既存の親から子を外した後にインデックスを適用します。同じ親の中で移動する場合も、インデックスは子を外した後のリストに対する位置です。\n- 挿入すると `onChildAdded` を呼びます。親の変更、位置の保持、無視する引数、走査への反映時点、メインスレッドの要件は `Node::addChild` と共通です。",
+                    "details_ko": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)`에 0부터 시작하는 인덱스를 지정합니다. 인덱스가 현재 자식 수 이상이면 끝에 추가합니다.\n- 기존 부모에서 자식을 분리한 뒤 인덱스를 적용합니다. 같은 부모 안에서 이동할 때도 인덱스는 자식을 분리한 뒤의 목록을 기준으로 합니다.\n- 삽입하면 `onChildAdded`를 호출합니다. 부모 변경, 위치 보존, 무시하는 인수, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`와 같습니다.",
+                    "keywords": [
+                        "index",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeChild"
+                    ]
+                },
+                {
+                    "name": "isActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check whether an ancestor is inactive.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、祖先が非アクティブかどうかは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 조상이 비활성인지 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enabled",
+                        "update",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive",
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "isClipping",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether rectangle clipping is enabled.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the clipping flag as a `bool`; the default is `false`.\n- See `RectNode` for the drawing and hit-testing effects of clipping.",
+                    "details_ja": "- クリッピングの設定を `bool` で返します。初期値は `false` です。\n- クリッピングが描画とヒットテストに与える影響は `RectNode` を参照してください。",
+                    "details_ko": "- 클리핑 설정을 `bool`로 반환합니다. 초기값은 `false`입니다.\n- 클리핑이 그리기와 히트 테스트에 미치는 영향은 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "clip",
+                        "scissor",
+                        "mask",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setClipping",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "isDead",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "inherited": "Node",
+                    "details": "- Returns `false` initially and `true` after `destroy()` or framework subtree cleanup marks the node dead. There is no API to clear the flag.\n- Reads an atomic flag and can be called from any thread. A `true` result does not mean that removal or memory release has finished; see `Node::destroy`.",
+                    "details_ja": "- 初期値は `false` です。`destroy()` またはフレームワークのサブツリーのクリーンアップによって削除予約状態になると `true` を返します。フラグを解除する API はありません。\n- アトミックなフラグを読み取るため、任意のスレッドから呼び出せます。`true` でも取り外しやメモリ解放の完了を意味しません。`Node::destroy` を参照してください。",
+                    "details_ko": "- 초기에는 `false`를 반환하며 `destroy()` 또는 프레임워크의 하위 트리 정리로 제거 대상이 되면 `true`를 반환합니다. 플래그를 해제하는 API는 없습니다.\n- 원자적 플래그를 읽으므로 어느 스레드에서나 호출할 수 있습니다. `true`가 분리나 메모리 해제의 완료를 뜻하지는 않습니다. `Node::destroy`를 참조하세요.",
+                    "keywords": [
+                        "destroyed",
+                        "removed",
+                        "killed",
+                        "marked",
+                        "alive"
+                    ],
+                    "related": [
+                        "Node::destroy"
+                    ]
+                },
+                {
+                    "name": "isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "inherited": "Node",
+                    "details": "- `isEventsEnabled()` returns a `bool`; the initial value is `false`, and `enableEvents()` and `disableEvents()` change it.\n- This reads only this node's flag; see `Node::hitTest` and `Node::onMousePress` for when that flag affects input.",
+                    "details_ja": "- `isEventsEnabled()` は `bool` を返します。初期値は `false` で、`enableEvents()` と `disableEvents()` で変更できます。\n- このノード自身のフラグだけを返します。フラグが入力に影響する条件については `Node::hitTest` と `Node::onMousePress` を参照してください。",
+                    "details_ko": "- `isEventsEnabled()`는 `bool`을 반환합니다. 초기값은 `false`이며 `enableEvents()`와 `disableEvents()`로 변경합니다.\n- 이 노드 자체의 플래그만 반환합니다. 플래그가 입력에 영향을 주는 조건은 `Node::hitTest`와 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "input"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::disableEvents",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "inherited": "Node",
+                    "details": "- Returns a cached `bool` in O(1) time without running a hit test; the framework updates the hovered node after tree updates.\n- Only the frontmost hit node is hovered; its ancestors are not automatically hovered. When an overlay reports that it is hovered, the tree has no hovered node.\n- See `Node::hitTest` for hit testing and `Node::onMousePress` for input handling.",
+                    "details_ja": "- ヒットテストを実行せず、キャッシュされた状態を O(1) で `bool` として返します。ホバーノードはツリーの更新後にフレームワークが更新します。\n- ヒットした最前面のノードだけがホバー状態になり、その祖先は自動的にはホバー状態になりません。オーバーレイがホバー状態を報告している間、ツリーにはホバーノードがありません。\n- ヒットテストについては `Node::hitTest`、入力処理については `Node::onMousePress` を参照してください。",
+                    "details_ko": "- 히트 테스트를 실행하지 않고 캐시된 상태를 O(1) 시간에 `bool`로 반환합니다. 프레임워크는 트리 업데이트 후 호버된 노드를 갱신합니다.\n- 히트한 맨 앞의 노드만 호버 상태가 되며 상위 노드는 자동으로 호버 상태가 되지 않습니다. 오버레이가 호버 상태를 보고하는 동안 트리에는 호버된 노드가 없습니다.\n- 히트 테스트는 `Node::hitTest`를, 입력 처리는 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "hover",
+                        "mouse over",
+                        "pointer",
+                        "hit"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check this node's active state or any ancestor's flags.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、このノードのアクティブ状態や祖先のフラグは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 이 노드의 활성 상태나 조상의 플래그는 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "shown",
+                        "draw",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & local"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float localX, float localY, float & globalX, float & globalY",
+                            "deprecated": {
+                                "reason": "Use localToGlobal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "inherited": "Node",
+                    "details": "- `localToGlobal(const Vec3& local)` returns a `Vec3` calculated with this node's global matrix.\n- Local coordinates describe positions relative to this node. The local matrix maps them into the parent's space; the global matrix includes this node and all ancestors.\n- The global matrix is the parent's global matrix multiplied by this node's local matrix, or just the local matrix when there is no parent. Both matrices are cached and recalculated when needed.\n- These conversions use only the node hierarchy's transforms. They do not include camera view or projection matrices, or extra drawing transforms applied outside the hierarchy; global coordinates are not necessarily screen coordinates.\n- For projected screen positions, use `CameraContext::worldToScreen()` with the node's camera context. For camera-aware picking from a screen position, use `Node::findHitNodeFromScreen`.\n- The deprecated overload `localToGlobal(float localX, float localY, float& globalX, float& globalY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.",
+                    "details_ja": "- `localToGlobal(const Vec3& local)` は、このノードのグローバル行列で計算した `Vec3` を返します。\n- ローカル座標は、このノードを基準とする位置です。ローカル行列はその位置を親の座標系に変換し、グローバル行列はこのノードとすべての祖先の変換を含みます。\n- グローバル行列は、親のグローバル行列にこのノードのローカル行列を掛けたものです。親がない場合はローカル行列と同じです。どちらの行列もキャッシュされ、必要なときに再計算されます。\n- これらの変換はノード階層の変換だけを使用します。カメラのビュー行列や投影行列、および階層の外で追加した描画変換は含まれないため、グローバル座標が画面座標と一致するとは限りません。\n- 投影後の画面位置には、ノードのカメラコンテキストで `CameraContext::worldToScreen()` を使用してください。画面位置からカメラを考慮したヒットテストを行うには `Node::findHitNodeFromScreen` を使用してください。\n- 非推奨の `localToGlobal(float localX, float localY, float& globalX, float& globalY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。",
+                    "details_ko": "- `localToGlobal(const Vec3& local)`은 이 노드의 글로벌 행렬로 계산한 `Vec3`를 반환합니다.\n- 로컬 좌표는 이 노드를 기준으로 하는 위치입니다. 로컬 행렬은 이 위치를 부모 좌표계로 변환하며, 글로벌 행렬은 이 노드와 모든 상위 노드의 변환을 포함합니다.\n- 글로벌 행렬은 부모의 글로벌 행렬에 이 노드의 로컬 행렬을 곱한 값입니다. 부모가 없으면 로컬 행렬과 같습니다. 두 행렬 모두 캐시되며 필요할 때 다시 계산됩니다.\n- 이 변환은 노드 계층의 변환만 사용합니다. 카메라의 뷰 행렬이나 투영 행렬 및 계층 외부에서 추가한 그리기 변환은 포함하지 않으므로 글로벌 좌표가 화면 좌표와 항상 같지는 않습니다.\n- 투영된 화면 위치에는 노드의 카메라 컨텍스트로 `CameraContext::worldToScreen()`을 사용하세요. 화면 위치에서 카메라를 고려한 히트 테스트를 수행하려면 `Node::findHitNodeFromScreen`을 사용하세요.\n- 사용이 권장되지 않는 `localToGlobal(float localX, float localY, float& globalX, float& globalY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 global = node->localToGlobal(Vec3(10, 20, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "local to global",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::globalToLocal",
+                        "Node::getGlobalMatrix",
+                        "Node::getLocalMatrix",
+                        "Node::getCameraContext",
+                        "CameraContext",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the beginning of its parent's child list, so the default traversal draws it before its siblings. This places it behind them in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already first. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの先頭に移動し、標準の走査では兄弟より先に描画します。通常の 2D 描画では兄弟の奥に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに先頭の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 처음으로 이동하므로 기본 순회에서는 형제들보다 먼저 그립니다. 일반적인 2D 그리기에서는 형제들 뒤에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 처음이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "send to back",
+                        "bottom",
+                        "lower",
+                        "z order",
+                        "behind"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the end of its parent's child list, so the default traversal draws it after its siblings. This places it in front in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already last. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの末尾に移動し、標準の走査では兄弟の後に描画します。通常の 2D 描画では手前に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに末尾の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 끝으로 이동하므로 기본 순회에서는 형제들 다음에 그립니다. 일반적인 2D 그리기에서는 앞에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 마지막이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "bring to front",
+                        "top",
+                        "raise",
+                        "z order",
+                        "above"
+                    ],
+                    "related": [
+                        "Node::moveToBack",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildAdded(Node::Ptr child)` in a Node subclass to react to `addChild()` and `insertChild()`. The default implementation does nothing.\n- Runs synchronously after insertion, parent assignment, and any requested position adjustment. The callback can query the updated list or make further tree changes; it does not mean that the child's `setup()` has run.\n- See `Node::addChild` for reparenting, traversal timing, and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildAdded(Node::Ptr child)` をオーバーライドすると、`addChild()` と `insertChild()` による追加に対応できます。既定の実装は何もしません。\n- 挿入、親参照の設定、指定された位置調整が終わった後に同期的に呼びます。コールバック内で更新後のリストを取得したり、さらにツリーを変更したりできます。子の `setup()` が実行済みであることは意味しません。\n- 親の変更、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildAdded(Node::Ptr child)`를 오버라이드하면 `addChild()`와 `insertChild()`에 의한 추가에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 삽입, 부모 참조 설정, 요청한 위치 조정이 끝난 뒤 동기적으로 호출합니다. 콜백에서 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다. 자식의 `setup()`이 실행되었다는 뜻은 아닙니다.\n- 부모 변경, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildAdded(Node::Ptr child) override {\n        logNotice() << \"Added \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child added",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::onChildRemoved",
+                        "Node::insertChild"
+                    ]
+                },
+                {
+                    "name": "onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildRemoved(Node::Ptr child)` in a Node subclass to react to explicit removal, reparenting, or deferred removal of a dead child. The default implementation does nothing.\n- Runs synchronously after the child leaves the live list, and the argument keeps that child alive during the call. The callback can query the updated list or make further tree changes.\n- With `removeChild()` and `removeAllChildren()`, the child's parent pointer is already cleared. During deferred removal after `destroy()`, subtree cleanup has finished but the parent pointer is cleared only after this callback returns.\n- See `Node::addChild` for removal and traversal timing and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildRemoved(Node::Ptr child)` をオーバーライドすると、明示的な取り外し、親の変更、削除予約済みの子の遅延取り外しに対応できます。既定の実装は何もしません。\n- 子が実際のリストから外された後に同期的に呼び、引数の共有ポインタが呼び出し中の子を保持します。更新後のリストを取得したり、さらにツリーを変更したりできます。\n- `removeChild()` と `removeAllChildren()` では、子の親参照はすでに解除されています。`destroy()` 後の遅延取り外しでは、サブツリーのクリーンアップは完了していますが、親参照の解除はこのコールバックから戻った後です。\n- 取り外しと走査のタイミング、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildRemoved(Node::Ptr child)`를 오버라이드하면 명시적인 분리, 부모 변경, 제거 대상 자식의 지연 분리에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 자식이 실제 목록에서 분리된 뒤 동기적으로 호출하며 인수의 공유 포인터가 호출 중에 자식을 유지합니다. 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다.\n- `removeChild()`와 `removeAllChildren()`에서는 자식의 부모 참조가 이미 해제되어 있습니다. `destroy()` 이후의 지연 분리에서는 하위 트리 정리가 끝났지만 부모 참조는 이 콜백이 반환된 뒤 해제합니다.\n- 분리와 순회 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildRemoved(Node::Ptr child) override {\n        logNotice() << \"Removed \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child removed",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::onChildAdded",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "inherited": "Node",
+                    "details": "- Immediately clears the child list, then processes the former children in their previous order. Each child's parent pointer is cleared immediately before its `onChildRemoved` callback.\n- The list is cleared before any callback runs. Children added by callbacks are not part of this removal batch; an empty list requires no work.\n- Each detached child's own subtree and local transforms remain unchanged. This call neither marks nodes dead nor calls `cleanup()`; see `Node::addChild` for ownership effects, traversal timing, and main-thread requirements.",
+                    "details_ja": "- 子リストを即座に空にしてから、元の子を以前の順番で処理します。各子の親参照は、その子に対する `onChildRemoved` の直前に解除します。\n- コールバックを呼ぶ前にリストを空にします。コールバックが追加した子は今回の取り外し対象に含まれません。リストが空なら何もしません。\n- 外した子自身のサブツリーとローカル変換は変わりません。削除予約や `cleanup()` の呼び出しは行いません。所有権への影響、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록을 즉시 비운 다음 이전 자식들을 원래 순서대로 처리합니다. 각 자식의 부모 참조는 해당 자식의 `onChildRemoved` 콜백 직전에 해제합니다.\n- 콜백을 호출하기 전에 목록을 비웁니다. 콜백이 추가한 자식은 이번 분리 대상에 포함되지 않습니다. 목록이 비어 있으면 아무 작업도 하지 않습니다.\n- 분리한 자식 자체의 하위 트리와 로컬 변환은 바뀌지 않습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 소유권에 미치는 영향, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "clear",
+                        "remove all",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::addChild",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "inherited": "Node",
+                    "details": "- `removeChild(Ptr child)` immediately removes a direct child and clears its parent pointer before calling `onChildRemoved`. A null pointer or a node outside the child list is ignored; no status is returned.\n- Local transforms remain unchanged, so detaching can change global coordinates. This call does not mark the child dead or call `cleanup()`; shared pointers held elsewhere can keep the child and its subtree alive.\n- See `Node::addChild` for traversal timing, the distinction from `destroy()`, and main-thread requirements.",
+                    "details_ja": "- `removeChild(Ptr child)` は直接の子を即座にリストから外し、親参照を解除してから `onChildRemoved` を呼びます。null または子リストにないノードは無視し、結果を示す値は返しません。\n- ローカル変換は変わらないため、外すことでグローバル座標が変わる場合があります。削除予約や `cleanup()` の呼び出しは行いません。ほかに共有ポインタがあれば、子とそのサブツリーは保持されます。\n- 走査への反映時点、`destroy()` との違い、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- `removeChild(Ptr child)`는 직접 자식을 목록에서 즉시 분리하고 부모 참조를 해제한 뒤 `onChildRemoved`를 호출합니다. null이거나 자식 목록에 없는 노드는 무시하며 상태 값을 반환하지 않습니다.\n- 로컬 변환은 바뀌지 않으므로 분리하면 전역 좌표가 바뀔 수 있습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 다른 공유 포인터가 있으면 자식과 하위 트리는 유지됩니다.\n- 순회에 반영되는 시점, `destroy()`와의 차이, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "detach",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeMod",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Removes the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `removeMod<T>()` removes the Mod stored under that exact C++ type. If absent, it does nothing; no value is returned.\n- During Mod update, draw, or event iteration, removal immediately excludes the Mod from lookups but defers `onDestroy()` and destruction until the outermost iteration finishes. A Mod can remove itself with `Mod::removeSelf()`.\n- See `Node::addMod` for the shared Mod ownership, destruction, and main-thread rules.",
+                    "details_ja": "- `removeMod<T>()` は、その C++ の型で保存された Mod を取り外します。該当する Mod がなければ何もせず、戻り値はありません。\n- Mod の更新、描画、イベントの処理中に取り外すと、検索からは直ちに除外しますが、`onDestroy()` と破棄は一番外側の処理が終わるまで延期します。Mod は `Mod::removeSelf()` で自分自身を取り外せます。\n- Mod の所有権、破棄、メインスレッドに関する共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `removeMod<T>()`는 정확히 해당 C++ 타입으로 저장된 Mod를 제거합니다. 해당 Mod가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- Mod의 업데이트, 그리기, 이벤트 순회 중 제거하면 검색에서는 즉시 제외하지만 `onDestroy()`와 소멸은 가장 바깥쪽 순회가 끝날 때까지 미룹니다. Mod는 `Mod::removeSelf()`로 자신을 제거할 수 있습니다.\n- Mod의 소유권, 소멸, 메인 스레드에 관한 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "detach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "setActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "inherited": "Node",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enable",
+                        "disable",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::isActive",
+                        "Node::onActiveChanged"
+                    ]
+                },
+                {
+                    "name": "setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "std::shared_ptr<const CameraContext> ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `shared_ptr<const CameraContext>` for a manually managed node; pass `nullptr` to clear the stored context.\n- Changes only this node's stored context for picking; it does not change the active rendering camera or assign contexts to children.\n- Normal tree drawing records the current camera context automatically and replaces this value when a current context exists; see `Node::getCameraContext`.",
+                    "details_ja": "- 手動管理するノード用に `shared_ptr<const CameraContext>` を受け取ります。保存されたコンテキストを解除するには `nullptr` を渡してください。\n- ヒットテストに使うこのノードの保存済みコンテキストだけを変更します。描画中のカメラは変更せず、子にもコンテキストを設定しません。\n- 通常のツリー描画では現在のカメラコンテキストが自動的に記録され、現在のコンテキストがあればこの値を置き換えます。`Node::getCameraContext` を参照してください。",
+                    "details_ko": "- 수동으로 관리하는 노드에 사용할 `shared_ptr<const CameraContext>`를 받습니다. 저장된 컨텍스트를 해제하려면 `nullptr`를 전달하세요.\n- 히트 테스트에 사용하는 이 노드의 저장된 컨텍스트만 변경합니다. 현재 렌더링 카메라를 변경하거나 자식에 컨텍스트를 설정하지 않습니다.\n- 일반적인 트리 그리기는 현재 카메라 컨텍스트를 자동으로 기록하며 현재 컨텍스트가 있으면 이 값을 대체합니다. `Node::getCameraContext`를 참조하세요."
+                },
+                {
+                    "name": "setClearColor",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Color & color"
+                        }
+                    ],
+                    "desc": "Sets the color used to clear the layer before its children draw.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto layer = make_shared<LayerNode>();\n    layer->setClearColor(Color(0, 0, 0, 0));\n    addChild(layer);\n}\n"
+                },
+                {
+                    "name": "setClipping",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool enabled"
+                        }
+                    ],
+                    "desc": "Enables or disables rectangle clipping.",
+                    "inherited": "RectNode",
+                    "details": "- `setClipping(bool enabled)` stores the flag, which defaults to `false`; it does not immediately change the current scissor.\n- See `RectNode` for what clipping restricts, coordinate units, nested clipping, picking, and transform limitations.\n- Keep the flag unchanged between this node's `beginDraw()` and `endDraw()` so that scissor pushes and pops remain paired.",
+                    "details_ja": "- `setClipping(bool enabled)` は設定を保存します。初期値は `false` で、呼び出した時点では現在のシザーを変更しません。\n- 制限される描画、座標の単位、入れ子のクリッピング、ヒット候補の検索、変換に関する制限は `RectNode` を参照してください。\n- シザーの保存と復元が対応するよう、このノードの `beginDraw()` から `endDraw()` までの間は設定を変更しないでください。",
+                    "details_ko": "- `setClipping(bool enabled)`는 설정을 저장합니다. 초기값은 `false`이며 호출 즉시 현재 시저를 변경하지 않습니다.\n- 제한되는 그리기, 좌표 단위, 중첩 클리핑, 히트 후보 검색, 변환의 제한은 `RectNode`를 참조하세요.\n- 시저 저장과 복원이 짝을 이루도록 이 노드의 `beginDraw()`와 `endDraw()` 사이에서는 설정을 변경하지 마세요.",
+                    "snippet": "void tcApp::setup() {\n    auto panel = make_shared<RectNode>();\n    panel->setRect(20, 20, 240, 160);\n    panel->setClipping(true);\n    addChild(panel);\n}\n",
+                    "keywords": [
+                        "clip",
+                        "scissor",
+                        "mask",
+                        "crop",
+                        "bounds"
+                    ],
+                    "related": [
+                        "setScissor",
+                        "ScrollContainer",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setEuler",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & euler"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float pitch, float yaw, float roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Uses `Y * X * Z` (yaw → pitch → roll), the same Euler convention as Unity and `Quaternion::fromEuler`. Euler gimbal lock occurs only when looking straight up or down (pitch = ±`TAU / 4`). This differs from the `X * Y * Z` composition of the three-angle and `Vec3` `rotate()` overloads.\n- Accepts `setEuler(const Vec3& euler)` or `setEuler(float pitch, float yaw, float roll)`, with pitch in X, yaw in Y, and roll in Z. Converts the angles to a quaternion and replaces the current orientation.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- Unity および `Quaternion::fromEuler` と同じ `Y * X * Z`（yaw → pitch → roll）のオイラー角規約を使います。オイラー角のジンバルロックは、真上または真下を向く場合（pitch = ±`TAU / 4`）だけで生じます。3 つの角度または `Vec3` を渡す `rotate()` の `X * Y * Z` の合成とは異なります。\n- `setEuler(const Vec3& euler)` または `setEuler(float pitch, float yaw, float roll)` を使います。X が pitch、Y が yaw、Z が roll です。角度をクォータニオンに変換して現在の姿勢を置き換えます。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- Unity 및 `Quaternion::fromEuler`와 같은 `Y * X * Z`(yaw → pitch → roll) 오일러 각 규약을 사용합니다. 오일러 각의 짐벌 락은 바로 위나 아래를 바라볼 때(pitch = ±`TAU / 4`)만 발생합니다. 각도 3개 또는 `Vec3`를 전달하는 `rotate()`의 `X * Y * Z` 합성과 다릅니다.\n- `setEuler(const Vec3& euler)` 또는 `setEuler(float pitch, float yaw, float roll)`를 사용합니다. X는 pitch, Y는 yaw, Z는 roll입니다. 각도를 쿼터니언으로 변환하여 현재 방향을 교체합니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getEuler",
+                        "Node::setEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` containing pitch in X, yaw in Y, and roll in Z, all in degrees. Converts each component to radians and calls `setEuler()`; for example, `setEulerDeg(Vec3(15, 30, 45))`.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- X に pitch、Y に yaw、Z に roll を度で指定した `Vec3` を受け取ります。各成分をラジアンに変換して `setEuler()` を呼び出します。使用例は `setEulerDeg(Vec3(15, 30, 45))` です。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- X에 pitch, Y에 yaw, Z에 roll을 도 단위로 지정한 `Vec3`를 받습니다. 각 성분을 라디안으로 변환한 뒤 `setEuler()`를 호출합니다. 사용 예는 `setEulerDeg(Vec3(15, 30, 45))`입니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getEulerDeg",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` or `setGlobalPos(float x, float y, float z = 0.0f)` and returns no value.\n- Converts the requested position into the parent's local space and passes it to `setPos()`; without a parent, it passes the position directly to `setPos()`.\n- See `Node::localToGlobal` for coordinate spaces and `Node::getGlobalMatrixInverse` for the fallback used when the parent's matrix cannot be inverted.",
+                    "details_ja": "- `Vec3` または `setGlobalPos(float x, float y, float z = 0.0f)` を受け取り、戻り値はありません。\n- 指定位置を親のローカル座標に変換して `setPos()` に渡します。親がない場合は、指定位置をそのまま `setPos()` に渡します。\n- 座標系については `Node::localToGlobal`、親の逆行列を計算できない場合の代替動作については `Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `Vec3` 또는 `setGlobalPos(float x, float y, float z = 0.0f)`를 받으며 반환값은 없습니다.\n- 지정한 위치를 부모의 로컬 좌표로 변환하여 `setPos()`에 전달합니다. 부모가 없으면 지정한 위치를 그대로 `setPos()`에 전달합니다.\n- 좌표계는 `Node::localToGlobal`을, 부모의 역행렬을 계산할 수 없을 때의 대체 동작은 `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto parent = make_shared<Node>();\n    parent->setPos(100, 50);\n    auto child = make_shared<Node>();\n    parent->addChild(child);\n    addChild(parent);\n    child->setGlobalPos(300, 200);\n}\n",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalPos",
+                        "Node::setPos",
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "setHeight",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float h"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's height.",
+                    "inherited": "RectNode",
+                    "details": "- `setHeight(float h)` stores the height without clamping and leaves the width unchanged.\n- Calls `onSizeChanged()` immediately after storing a different height; an equal value does not trigger the callback.\n- See `RectNode` for size units and bounds.",
+                    "details_ja": "- `setHeight(float h)` は高さを範囲制限せずに保存し、幅は変更しません。\n- 異なる高さを保存した直後に `onSizeChanged()` を呼び出します。同じ値では呼び出しません。\n- サイズの単位と境界は `RectNode` を参照してください。",
+                    "details_ko": "- `setHeight(float h)`는 높이를 범위 제한 없이 저장하며 너비는 변경하지 않습니다.\n- 다른 높이를 저장한 직후 `onSizeChanged()`를 호출합니다. 같은 값이면 호출하지 않습니다.\n- 크기의 단위와 경계는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "resize",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::getHeight",
+                        "RectNode::onSizeChanged",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setIsActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active",
+                            "deprecated": {
+                                "reason": "Use setActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the active state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setActive() instead. Will be removed in v1.0.0",
+                        "replacement": "setActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setActive(active)` with identical behavior; use `setActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setActive(active)` を呼び、動作は同じです。新しいコードでは `setActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setActive(active)`를 호출하며 동작은 같습니다. 새 코드에서는 `setActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "setIsVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible",
+                            "deprecated": {
+                                "reason": "Use setVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the visible state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "setVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setVisible(visible)` with identical behavior; use `setVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setVisible(visible)` を呼び、動作は同じです。新しいコードでは `setVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setVisible(visible)`를 호출하며 동작은 같습니다. 새 코드에서는 `setVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible"
+                    ]
+                },
+                {
+                    "name": "setName",
+                    "signatures": [
+                        {
+                            "ret": "Node &",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- `setName(const string& name)` copies the string and returns `Node&` for chaining. An empty string clears the name, making `hasName()` return `false`.\n- Names need not be unique and do not change the instance ID or C++ type name.",
+                    "details_ja": "- `setName(const string& name)` は文字列をコピーし、メソッドチェーン用に `Node&` を返します。空文字列を渡すと名前が空になり、`hasName()` は `false` を返します。\n- 名前は重複しても構いません。インスタンス ID や C++ の型名は変わりません。",
+                    "details_ko": "- `setName(const string& name)`는 문자열을 복사하고 메서드 연결을 위해 `Node&`를 반환합니다. 빈 문자열을 전달하면 이름이 지워지고 `hasName()`은 `false`를 반환합니다.\n- 이름은 중복될 수 있으며 인스턴스 ID나 C++ 타입 이름을 바꾸지 않습니다.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::hasName",
+                        "Node::getName",
+                        "Node::getDisplayName",
+                        "Node::getInstanceId"
+                    ]
+                },
+                {
+                    "name": "setOpacity",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float opacity"
+                        }
+                    ],
+                    "desc": "Sets group opacity, clamped to 0–1; the default is 1.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto layer = make_shared<LayerNode>();\n    layer->setOpacity(0.5f);\n    addChild(layer);\n}\n"
+                },
+                {
+                    "name": "setPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & pos"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setPos(const Vec3& pos)` or `setPos(float x, float y, float z = 0.0f)`. Calling the two-argument form sets Z to zero rather than preserving it.\n- Position is expressed in the parent's coordinate units, without unit conversion; the initial value is `(0, 0, 0)`. See `Node::localToGlobal` for local and global coordinates.\n- The local matrix is `T * R * S`, where T is translation, R is quaternion rotation, and S is scale. A point is therefore scaled first, rotated second, and translated last, regardless of setter call order.\n- After moving a parent, you do not need to update its children's cached matrices manually: the next `getGlobalMatrix()` call recalculates the child's matrix using the parent's current matrix. If any position component differs by exact comparison, the node's local and global matrix caches and all descendants' global matrix caches are invalidated. Matrices are recalculated when requested; `onLocalMatrixChanged()` is called immediately, followed by the `localMatrixChanged` event. Setting the same value does nothing.",
+                    "details_ja": "- `setPos(const Vec3& pos)` または `setPos(float x, float y, float z = 0.0f)` を使います。引数を 2 つだけ渡すと、Z は保持されずゼロになります。\n- 位置は親の座標系の単位で指定し、単位の変換は行いません。初期値は `(0, 0, 0)` です。ローカル座標とグローバル座標については `Node::localToGlobal` を参照してください。\n- ローカル行列は `T * R * S` で、T は平行移動、R はクォータニオンによる回転、S はスケールです。このため、セッターを呼ぶ順序に関係なく、点にはスケール、回転、平行移動の順に適用されます。\n- 親を動かした後に、子のキャッシュ済み行列を手動で更新する必要はありません。次の `getGlobalMatrix()` 呼び出しで、親の現在の行列を使って子の行列を再計算します。位置のいずれかの成分が完全一致の比較で異なる場合、このノードのローカル行列とグローバル行列、およびすべての子孫のグローバル行列のキャッシュを無効にします。行列は取得時に再計算され、`onLocalMatrixChanged()` と `localMatrixChanged` イベントはこの順に即座に呼ばれます。同じ値を設定しても何も行いません。",
+                    "details_ko": "- `setPos(const Vec3& pos)` 또는 `setPos(float x, float y, float z = 0.0f)`를 사용합니다. 인수를 두 개만 전달하면 Z를 유지하지 않고 0으로 설정합니다.\n- 위치는 부모 좌표계의 단위로 지정하며 단위 변환은 수행하지 않습니다. 초깃값은 `(0, 0, 0)`입니다. 로컬 좌표와 전역 좌표는 `Node::localToGlobal`을 참조하세요.\n- 로컬 행렬은 `T * R * S`이며 T는 평행 이동, R은 쿼터니언 회전, S는 배율입니다. 따라서 세터 호출 순서와 관계없이 점에는 배율, 회전, 평행 이동 순서로 적용됩니다.\n- 부모를 이동한 뒤 자식의 캐시된 행렬을 수동으로 업데이트할 필요는 없습니다. 다음 `getGlobalMatrix()` 호출에서 부모의 현재 행렬을 사용해 자식의 행렬을 다시 계산합니다. 위치 성분 중 하나라도 정확한 값 비교에서 다르면 이 노드의 로컬 및 전역 행렬 캐시와 모든 자손의 전역 행렬 캐시를 무효화합니다. 행렬은 요청할 때 다시 계산하며, `onLocalMatrixChanged()`와 `localMatrixChanged` 이벤트는 이 순서로 즉시 호출됩니다. 같은 값을 설정하면 아무 작업도 수행하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100.0f, 80.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "translate",
+                        "place",
+                        "move parent",
+                        "child matrix",
+                        "cached global matrix",
+                        "automatic update",
+                        "getGlobalMatrix"
+                    ],
+                    "related": [
+                        "Node::getPos",
+                        "Node::setGlobalPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Quaternion & q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "inherited": "Node",
+                    "details": "- Copies the supplied `Quaternion` to replace the current orientation, without normalization or validation. Supply a unit quaternion for a rotation.\n- See `Node::setRot` for the rotation representation, matrix invalidation, and change notifications.",
+                    "details_ja": "- 渡された `Quaternion` をコピーして現在の姿勢を置き換えます。正規化や検証は行いません。回転には単位クォータニオンを渡してください。\n- 回転の表現、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 전달된 `Quaternion`을 복사하여 현재 방향을 교체하며 정규화나 검증은 수행하지 않습니다. 회전에는 단위 쿼터니언을 전달하세요.\n- 회전 표현, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::getQuaternion",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setRect",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float w, float h"
+                        }
+                    ],
+                    "desc": "Sets the node's position and rectangle size.",
+                    "inherited": "RectNode",
+                    "details": "- `setRect(float x, float y, float w, float h)` calls `setPos(x, y)` first and `setSize(w, h)` second.\n- The position is relative to the parent and its `z` component becomes `0`; the size remains local to the rectangle. See `Node::setPos` and `RectNode` for coordinates and units.\n- The size call uses the virtual two-argument `setSize` overload, including any derived override.",
+                    "details_ja": "- `setRect(float x, float y, float w, float h)` は、先に `setPos(x, y)`、次に `setSize(w, h)` を呼び出します。\n- 位置は親に対する座標で、`z` 成分は `0` になります。サイズは矩形のローカル座標で指定します。座標と単位は `Node::setPos` と `RectNode` を参照してください。\n- サイズの設定には仮想関数の 2 引数版 `setSize` を使うため、派生クラスでのオーバーライドも呼び出されます。",
+                    "details_ko": "- `setRect(float x, float y, float w, float h)`는 먼저 `setPos(x, y)`를 호출하고 이어서 `setSize(w, h)`를 호출합니다.\n- 위치는 부모 기준 좌표이며 `z` 성분은 `0`이 됩니다. 크기는 사각형의 로컬 좌표로 지정합니다. 좌표와 단위는 `Node::setPos`와 `RectNode`를 참조하세요.\n- 크기 설정은 가상 함수인 두 인자 `setSize` 형식을 사용하므로 파생 클래스의 재정의도 호출됩니다.",
+                    "snippet": "void tcApp::setup() {\n    auto panel = make_shared<RectNode>();\n    panel->setRect(20, 30, 240, 160);\n    addChild(panel);\n}\n",
+                    "keywords": [
+                        "position size",
+                        "bounds",
+                        "frame"
+                    ],
+                    "related": [
+                        "Node::setPos",
+                        "RectNode::setSize",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setRot",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "inherited": "Node",
+                    "details": "- `setRot(float radians)` replaces the entire orientation with a Z-axis rotation for 2D use; it does not preserve existing X or Y rotations. One full turn is `TAU` radians.\n- Rotation is stored as a quaternion, initially the identity rotation. Euler accessors use X for pitch, Y for yaw, and Z for roll, in radians unless the name ends in `Deg`.\n- Euler rotation uses `Ry * Rx * Rz`, so a point is rotated around Z first, X second, and Y last.\n- Euler getters calculate angles from the quaternion rather than returning the original inputs or preserving full turns. Pitch is within `[-TAU / 4, TAU / 4]`, and yaw and roll are within `[-TAU / 2, TAU / 2]`.\n- When the quaternion components satisfy `abs(2 * (w * x - y * z)) >= 0.9999f`, Euler conversion sets pitch to the corresponding signed `TAU / 4` and roll to zero.\n- A change in the stored quaternion components uses the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setRot(float radians)` は姿勢全体を 2D 用の Z 軸回転で置き換えます。既存の X 軸や Y 軸の回転は保持しません。1 回転は `TAU` ラジアンです。\n- 回転はクォータニオンで保存し、初期値は回転なしです。オイラー角のアクセサーでは X が pitch、Y が yaw、Z が roll で、名前が `Deg` で終わるもの以外はラジアンを使います。\n- オイラー角による回転は `Ry * Rx * Rz` で、点には Z 軸、X 軸、Y 軸の順に回転を適用します。\n- オイラー角のゲッターはクォータニオンから角度を計算するため、元の入力値や回転数は保持しません。pitch の範囲は `[-TAU / 4, TAU / 4]`、yaw と roll の範囲は `[-TAU / 2, TAU / 2]` です。\n- クォータニオンの成分が `abs(2 * (w * x - y * z)) >= 0.9999f` を満たす場合、オイラー角への変換では pitch を対応する符号の `TAU / 4` にし、roll をゼロにします。\n- 保存されるクォータニオンの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setRot(float radians)`는 전체 방향을 2D용 Z축 회전으로 교체하며 기존 X축 및 Y축 회전을 유지하지 않습니다. 한 바퀴는 `TAU` 라디안입니다.\n- 회전은 쿼터니언으로 저장하며 초깃값은 회전이 없는 상태입니다. 오일러 각 접근자에서는 X가 pitch, Y가 yaw, Z가 roll이며 이름이 `Deg`로 끝나지 않으면 라디안을 사용합니다.\n- 오일러 각 회전은 `Ry * Rx * Rz`이며 점에는 Z축, X축, Y축 순서로 회전을 적용합니다.\n- 오일러 각 게터는 쿼터니언에서 각도를 계산하므로 원래 입력값이나 회전 횟수를 유지하지 않습니다. pitch 범위는 `[-TAU / 4, TAU / 4]`이며 yaw와 roll 범위는 `[-TAU / 2, TAU / 2]`입니다.\n- 쿼터니언 성분이 `abs(2 * (w * x - y * z)) >= 0.9999f`를 만족하면 오일러 각 변환은 pitch를 해당 부호의 `TAU / 4`로 설정하고 roll을 0으로 설정합니다.\n- 저장되는 쿼터니언 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setRot(TAU / 4);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getRot",
+                        "Node::setRotDeg",
+                        "Node::setEuler",
+                        "Node::setQuaternion",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` angle in degrees, converts it to radians, and calls `setRot()`. One full turn is `360.0f` degrees.\n- See `Node::setRot` for orientation replacement, matrix invalidation, and change notifications.",
+                    "details_ja": "- 度で表した `float` の角度を受け取り、ラジアンに変換して `setRot()` を呼び出します。1 回転は `360.0f` 度です。\n- 姿勢の置き換え、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 도 단위의 `float` 각도를 받아 라디안으로 변환한 뒤 `setRot()`를 호출합니다. 한 바퀴는 `360.0f`도입니다.\n- 방향 교체, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getRotDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setScale",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & s"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float uniform"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float sx, float sy, float sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setScale(const Vec3& s)`, `setScale(float uniform)`, or `setScale(float sx, float sy, float sz = 1.0f)`. The uniform form sets all three axes; the two-argument form sets Z to one rather than preserving it.\n- Scale factors are dimensionless and initially `(1, 1, 1)`. Values are stored without validation or clamping; a negative factor mirrors that axis, and zero collapses it.\n- Changed scale components use the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setScale(const Vec3& s)`、`setScale(float uniform)`、`setScale(float sx, float sy, float sz = 1.0f)` を使います。倍率を 1 つ渡す形式は全 3 軸を設定し、引数を 2 つ渡す形式は Z を保持せず 1 に設定します。\n- スケールは単位のない倍率で、初期値は `(1, 1, 1)` です。値の検証や範囲制限は行いません。負の倍率はその軸を反転し、ゼロはその軸をつぶします。\n- スケールの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setScale(const Vec3& s)`, `setScale(float uniform)`, `setScale(float sx, float sy, float sz = 1.0f)`를 사용합니다. 배율 하나를 전달하면 세 축 모두에 적용하며 인수를 두 개 전달하면 Z를 유지하지 않고 1로 설정합니다.\n- 배율은 단위가 없으며 초깃값은 `(1, 1, 1)`입니다. 값을 검증하거나 범위를 제한하지 않습니다. 음수는 해당 축을 반전시키고 0은 해당 축을 압축하여 없앱니다.\n- 배율 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setScale(2.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "resize",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only X, preserving the Y and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、X だけを変更します。Y と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 X만 변경하며 Y와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Y, preserving the X and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Y だけを変更します。X と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Y만 변경하며 X와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Z, preserving the X and Y factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Z だけを変更します。X と Y の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Z만 변경하며 X와 Y 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setSize",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float w, float h"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float size"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const Vec2 & s"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's dimensions.",
+                    "inherited": "RectNode",
+                    "details": "- Accepts `(float w, float h)`, a single `float` for both dimensions, or a `const Vec2&` with width in `x` and height in `y`; values are stored without clamping.\n- The base two-argument implementation stores both dimensions before calling `onSizeChanged()` once if either differs; equal dimensions do not trigger the callback.\n- The float overloads are virtual, and the single-float and Vec2 implementations forward to the two-argument overload. See `RectNode` for size units and bounds.",
+                    "details_ja": "- `(float w, float h)`、両方の寸法に使う単一の `float`、または幅を `x`、高さを `y` に持つ `const Vec2&` を受け取ります。値は範囲制限せずに保存します。\n- 基底の 2 引数版は、どちらかの寸法が異なる場合、両方を保存してから `onSizeChanged()` を 1 回呼び出します。両方とも同じ場合は呼び出しません。\n- `float` を受け取る各形式は仮想関数で、単一の `float` 版と Vec2 版の実装は 2 引数版を呼び出します。サイズの単位と境界は `RectNode` を参照してください。",
+                    "details_ko": "- `(float w, float h)`, 두 크기에 모두 사용할 단일 `float`, 또는 너비가 `x`, 높이가 `y`인 `const Vec2&`를 받습니다. 값은 범위 제한 없이 저장합니다.\n- 기본 두 인자 구현은 어느 한 크기라도 다르면 두 크기를 모두 저장한 뒤 `onSizeChanged()`를 한 번 호출합니다. 두 값이 모두 같으면 호출하지 않습니다.\n- `float`를 받는 각 형식은 가상 함수이며 단일 `float` 형식과 Vec2 형식의 구현은 두 인자 형식을 호출합니다. 크기의 단위와 경계는 `RectNode`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto panel = make_shared<RectNode>();\n    panel->setSize(240, 160);\n    addChild(panel);\n}\n",
+                    "keywords": [
+                        "dimensions",
+                        "width height",
+                        "resize",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::getSize",
+                        "RectNode::onSizeChanged",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "inherited": "Node",
+                    "details": "- The flag defaults to `true`. When its value changes, the setter stores it and immediately calls `onVisibleChanged(visible)` on this node; setting the same value does nothing.\n- See `Node::setActive` for how visibility affects descendants, drawing, events, and timers.\n- This API is available in C++ only.",
+                    "details_ja": "- フラグの既定値は `true` です。値が変わると、新しい値を保存してから、このノードの `onVisibleChanged(visible)` を直ちに呼びます。同じ値を設定しても何もしません。\n- 表示状態が子孫、描画、イベント、タイマーに与える影響は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 플래그의 기본값은 `true`입니다. 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onVisibleChanged(visible)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않습니다.\n- 표시 상태가 자손, 그리기, 이벤트, 타이머에 미치는 영향은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "show",
+                        "hide",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible",
+                        "Node::setActive",
+                        "Node::onVisibleChanged"
+                    ]
+                },
+                {
+                    "name": "setWidth",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float w"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's width.",
+                    "inherited": "RectNode",
+                    "details": "- `setWidth(float w)` stores the width without clamping and leaves the height unchanged.\n- Calls `onSizeChanged()` immediately after storing a different width; an equal value does not trigger the callback.\n- See `RectNode` for size units and bounds.",
+                    "details_ja": "- `setWidth(float w)` は幅を範囲制限せずに保存し、高さは変更しません。\n- 異なる幅を保存した直後に `onSizeChanged()` を呼び出します。同じ値では呼び出しません。\n- サイズの単位と境界は `RectNode` を参照してください。",
+                    "details_ko": "- `setWidth(float w)`는 너비를 범위 제한 없이 저장하며 높이는 변경하지 않습니다.\n- 다른 너비를 저장한 직후 `onSizeChanged()`를 호출합니다. 같은 값이면 호출하지 않습니다.\n- 크기의 단위와 경계는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "resize",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::getWidth",
+                        "RectNode::onSizeChanged",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's X component, preserving Y and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の X 成分だけを変更します。Y と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 X 성분만 변경하며 Y와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Y component, preserving X and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Y 成分だけを変更します。X と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Y 성분만 변경하며 X와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Z component, preserving X and Y.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Z 成分だけを変更します。X と Y は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Z 성분만 변경하며 X와 Y는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "inherited": "Node",
+                    "details": "- It runs inside `addChild()` / `insertChild()` when the new parent is already set up in the running App's tree. A node never runs it more than once, even if it is removed and added again.\n- **Configure a node before `addChild()`, or in its constructor.** Values you set after `addChild()` returns are not there yet when `setup()` runs.\n- A subtree built while it is not in the tree is set up as a whole when it is attached: parents before children, in child order, and each node's Mods right after the node.\n- The App is set up on its first update or draw after it becomes a window's root (`runApp()`, `Window::setApp()`, `runHeadlessApp()`). Children added to it before that are set up right after its `setup()`; children it adds inside `setup()` are set up at once.\n- **Do not call `addChild()` in the constructor.** `weak_from_this()` is still empty at that point, so the call stops on an assert. Put `addChild`, `addMod` and `callEvery` in `setup()`, and limit the constructor to setting plain values.\n- For an App, the data path root is already set before `setup()`, and `audioOut()` / `audioIn()` are connected only after `setup()` returns. For the whole App flow, see `App`.\n- An inactive node (`setActive(false)`) is also set up when it joins.\n- Every node that gets `update()` has been set up. A child added inside a parent's `update()` is set up inside `addChild()`, and is first updated in the next frame, because the parent walks a copy of its child list.",
+                    "details_ja": "- 新しい親が実行中の App のツリーで setup 済みなら、`addChild()` / `insertChild()` の中で実行されます。ノードを外して再び追加しても、1 つのノードにつき一度しか呼ばれません。\n- **ノードの設定は `addChild()` の前か、コンストラクタで行ってください。** `addChild()` が戻った後に設定した値は、`setup()` の実行時にはまだ入っていません。\n- ツリーの外で組み立てたサブツリーは、追加したときにまとめて setup します。親が子より先、子は並び順で、各ノードの Mod はそのノードの直後です。\n- App は、ウィンドウのルートになった後（`runApp()`、`Window::setApp()`、`runHeadlessApp()`）の最初の update か draw で setup します。それより前に App に追加した子は、App の `setup()` の直後に setup します。App が `setup()` の中で追加した子は、その場で setup します。\n- **コンストラクタでは `addChild()` を呼ばないでください。** コンストラクタの時点では `weak_from_this()` がまだ空のため、assert で停止します。`addChild` / `addMod` / `callEvery` は `setup()` に書き、コンストラクタでは単純な値の初期化だけを行ってください。\n- App の場合、`setup()` の前に data path のルートは設定済みです。`audioOut()` / `audioIn()` が接続されるのは `setup()` が戻った後です。App 全体の流れについては `App` を参照してください。\n- 非アクティブなノード（`setActive(false)`）も、ツリーに加わったときに setup します。\n- `update()` が呼ばれるノードは、すべて setup 済みです。親の `update()` の中で追加した子は `addChild()` の中で setup し、最初の update は次のフレームです。親は子のリストのコピーを順に処理しているためです。",
+                    "details_ko": "- 새 부모가 실행 중인 App의 트리에서 이미 setup되었다면 `addChild()` / `insertChild()` 안에서 실행됩니다. 노드를 분리했다가 다시 추가해도 노드마다 한 번만 호출됩니다.\n- **노드 설정은 `addChild()` 전이나 생성자에서 하세요.** `addChild()`가 반환된 뒤에 설정한 값은 `setup()`이 실행될 때 아직 들어 있지 않습니다.\n- 트리 밖에서 만든 하위 트리는 추가할 때 한꺼번에 setup합니다. 부모가 자식보다 먼저, 자식은 목록 순서대로, 각 노드의 Mod는 그 노드 바로 다음입니다.\n- App은 윈도우의 루트가 된 뒤(`runApp()`, `Window::setApp()`, `runHeadlessApp()`) 처음 update 또는 draw될 때 setup합니다. 그 전에 App에 추가한 자식은 App의 `setup()` 직후에 setup합니다. App이 `setup()` 안에서 추가한 자식은 그 자리에서 setup합니다.\n- **생성자에서는 `addChild()`를 호출하지 마세요.** 생성자 시점에는 `weak_from_this()`가 아직 비어 있으므로 assert로 멈춥니다. `addChild` / `addMod` / `callEvery`는 `setup()`에 작성하고, 생성자에서는 단순한 값 초기화만 하세요.\n- App의 경우 `setup()` 전에 data path 루트가 이미 설정되어 있습니다. `audioOut()` / `audioIn()`이 연결되는 것은 `setup()`이 반환된 뒤입니다. App 전체 흐름은 `App`을 참고하세요.\n- 비활성 노드(`setActive(false)`)도 트리에 들어갈 때 setup합니다.\n- `update()`가 호출되는 노드는 모두 setup된 상태입니다. 부모의 `update()` 안에서 추가한 자식은 `addChild()` 안에서 setup하며, 처음 update되는 것은 다음 프레임입니다. 부모가 자식 목록의 복사본을 순서대로 처리하기 때문입니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nfloat radius = 10;\nvoid setup() override;\nRectNode::Ptr label;\n\n// Ball.cpp\nvoid Ball::setup() {\n    label = make_shared<RectNode>();\n    label->setSize(radius * 2, radius * 2);\n    addChild(label);   // safe here; asserts in the constructor\n}\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    auto ball = make_shared<Ball>();\n    ball->radius = 30;   // configure before addChild\n    addChild(ball);      // Ball::setup() runs here\n}\n",
+                    "keywords": [
+                        "init",
+                        "start",
+                        "load",
+                        "first frame",
+                        "constructor",
+                        "initialize",
+                        "once",
+                        "addChild",
+                        "weak_from_this",
+                        "join tree"
+                    ],
+                    "related": [
+                        "Node::update",
+                        "Node::draw",
+                        "Node::cleanup",
+                        "Node::addChild",
+                        "Node::addMod",
+                        "Mod::setup",
+                        "Node::setActive",
+                        "App"
+                    ]
+                },
+                {
+                    "name": "update",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "inherited": "Node",
+                    "details": "- A parent runs before its children. The order for each node is: skip it if it is inactive, remove destroyed children, `setup()` (first time only), the mods' `earlyUpdate()`, timers (`callAfter` / `callEvery`), `update()`, the mods' `update()`, and then each child in list order.\n- `setActive(false)` stops `update()` for the node and everything under it. `setVisible(false)` only hides the node.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- Updates and draws are not 1:1. With independent or fixed-Hz update (see `setIndependentFps`), there can be zero or several updates per drawn frame.\n- Changes to the tree made inside `update()` take effect from the next frame, because children are walked from a copy of the list.\n- In a windowed app, `BeforeApp` `events().update` listeners run before the App's update tree. After each main update, the matrix and style stack depth is restored.\n- `runHeadlessApp` uses the same update tree and timing scope as windowed Apps: children, Mods, node timers and removal of destroyed children run on each fixed step. Drawing and hover updates are window-only.",
+                    "details_ja": "- 親が子より先に実行されます。ノードごとの処理順は、非アクティブならスキップ、destroy された子の片付け、`setup()`（初回のみ）、mod の `earlyUpdate()`、タイマー（`callAfter` / `callEvery`）、`update()`、mod の `update()`、最後に各子をリスト順に、という流れです。\n- `setActive(false)` にすると、そのノードと下にあるすべてのノードの `update()` が止まります。`setVisible(false)` は見えなくするだけです。\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update と draw は 1:1 ではありません。独立 fps や固定 Hz の update（`setIndependentFps` を参照）では、描画 1 フレームの間に update が 0 回のことも、複数回のこともあります。\n- `update()` の中でツリーを変更しても、反映されるのは次のフレームからです。子はリストのコピーを使って順に処理されるためです。\n- ウィンドウのあるアプリでは、`BeforeApp` の `events().update` リスナーが App の update ツリーより先に呼ばれます。メインの update が終わるたびに、matrix と style のスタックの深さは元に戻されます。\n- `runHeadlessApp` はウィンドウのある App と同じ update ツリーと時間スコープを使います。固定ステップごとに子ノード、Mod、ノードタイマー、destroy された子の片付けを処理します。描画と hover の更新はウィンドウのある App だけで行います。",
+                    "details_ko": "- 부모가 자식보다 먼저 실행됩니다. 노드별 처리 순서는 비활성이면 건너뛰기, destroy된 자식 정리, `setup()`(처음만), mod의 `earlyUpdate()`, 타이머(`callAfter` / `callEvery`), `update()`, mod의 `update()`, 마지막으로 각 자식을 목록 순서대로 처리하는 흐름입니다.\n- `setActive(false)`로 하면 그 노드와 아래의 모든 노드의 `update()`가 멈춥니다. `setVisible(false)`는 숨기기만 합니다.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update와 draw는 1:1이 아닙니다. 독립 fps나 고정 Hz update(`setIndependentFps` 참고)에서는 그리는 1 프레임 동안 update가 0번일 수도, 여러 번일 수도 있습니다.\n- `update()` 안에서 트리를 바꿔도 반영되는 것은 다음 프레임부터입니다. 자식은 목록의 복사본으로 순서대로 처리되기 때문입니다.\n- 윈도우가 있는 앱에서는 `BeforeApp`의 `events().update` 리스너가 App의 update 트리보다 먼저 호출됩니다. 메인 update가 끝날 때마다 matrix와 style 스택 깊이는 원래대로 돌아갑니다.\n- `runHeadlessApp`은 창이 있는 App과 같은 update 트리와 시간 범위를 사용합니다. 고정 단계마다 자식 노드, Mod, 노드 타이머와 destroy된 자식 정리를 실행합니다. 그리기와 hover 갱신은 창이 있는 App에서만 실행합니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid update() override;\nfloat angle = 0;\n\n// Ball.cpp\nvoid Ball::update() {\n    angle += getDeltaTime() * TAU * 0.25f;   // quarter turn per second\n    setRot(angle);\n}\n",
+                    "keywords": [
+                        "tick",
+                        "step",
+                        "frame",
+                        "per frame",
+                        "update order",
+                        "parent before children",
+                        "inactive",
+                        "timers",
+                        "mods"
+                    ],
+                    "related": [
+                        "Node::setup",
+                        "Node::draw",
+                        "Node::setActive",
+                        "Node::setVisible",
+                        "CoreEvents::update",
+                        "getDeltaTime",
+                        "getFrameCount",
+                        "setIndependentFps"
+                    ]
+                }
+            ],
+            "nested": [
+                {
+                    "name": "LayerNode::HitResult",
+                    "short": "HitResult",
+                    "kind": "type",
+                    "desc": "Stores the result of a node hit search.",
+                    "desc_ja": "ノードのヒット検索結果を保持する。",
+                    "desc_ko": "노드 히트 검색 결과를 저장한다.",
+                    "details": "- `Node::findHitNode()` and `Node::findHitNodeFromScreen()` return this structure; call `result.hit()` before using its hit data.\n- `node` holds the hit node, `distance` is the parameter along the normalized local ray, and `localPoint` is the hit position in that node's coordinates.\n- A search with no hit returns a null `node`, zero `distance`, and a zero `localPoint`; a local declaration without braces does not initialize `distance`, so use `Node::HitResult result{};` when creating an empty result.",
+                    "details_ja": "- `Node::findHitNode()` と `Node::findHitNodeFromScreen()` が返す構造体です。ヒット情報を使う前に `result.hit()` を確認してください。\n- `node` はヒットしたノード、`distance` は正規化されたローカルのレイに沿ったパラメータ、`localPoint` はそのノードの座標でのヒット位置です。\n- 検索でヒットしなかった場合、`node` は null、`distance` は 0、`localPoint` はゼロベクトルです。波括弧なしのローカル変数宣言では `distance` が初期化されないため、空の結果を作る場合は `Node::HitResult result{};` としてください。",
+                    "details_ko": "- `Node::findHitNode()`와 `Node::findHitNodeFromScreen()`이 반환하는 구조체입니다. 히트 정보를 사용하기 전에 `result.hit()`을 확인하세요.\n- `node`는 히트한 노드이고, `distance`는 정규화한 로컬 레이를 따른 매개변수이며, `localPoint`는 해당 노드 좌표의 히트 위치입니다.\n- 검색에서 히트하지 않으면 `node`는 null, `distance`는 0, `localPoint`는 영벡터입니다. 중괄호 없는 지역 변수 선언은 `distance`를 초기화하지 않으므로 빈 결과를 만들 때는 `Node::HitResult result{};`를 사용하세요.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "collision",
+                        "test",
+                        "select"
+                    ],
+                    "related": [
+                        "Ray",
+                        "Node",
+                        "Node::findHitNode",
+                        "Node::findHitNodeFromScreen",
+                        "Node::HitResult::hit"
+                    ]
                 }
             ]
         },
@@ -40469,9 +43446,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Appends a vertex color.",
-                    "details": "- Accepts a `Color` or `r, g, b, a` components in the 0–1 range; `a` defaults to `1.0f`, and values are stored without clamping.\n- Appends to the color array independently of the vertex array and returns this mesh as `Mesh&` for chaining.",
-                    "details_ja": "- `Color` または 0〜1 の範囲の `r, g, b, a` 成分を受け取ります。`a` の既定値は `1.0f` で、値は範囲に制限せず保存します。\n- 頂点配列とは独立した色配列の末尾に追加し、呼び出しを連結できるように自身を `Mesh&` で返します。",
-                    "details_ko": "- `Color` 또는 0~1 범위의 `r, g, b, a` 성분을 받습니다. `a`의 기본값은 `1.0f`이며 값을 범위로 제한하지 않고 저장합니다.\n- 정점 배열과 독립된 색상 배열의 끝에 추가하고, 호출을 연결할 수 있도록 자신을 `Mesh&`로 반환합니다.",
+                    "details": "- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- Accepts a `Color` or `r, g, b, a` components in the 0–1 range; `a` defaults to `1.0f`, and values are stored without clamping.\n- Appends to the color array independently of the vertex array and returns this mesh as `Mesh&` for chaining.",
+                    "details_ja": "- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- `Color` または 0〜1 の範囲の `r, g, b, a` 成分を受け取ります。`a` の既定値は `1.0f` で、値は範囲に制限せず保存します。\n- 頂点配列とは独立した色配列の末尾に追加し、呼び出しを連結できるように自身を `Mesh&` で返します。",
+                    "details_ko": "- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- `Color` 또는 0~1 범위의 `r, g, b, a` 성분을 받습니다. `a`의 기본값은 `1.0f`이며 값을 범위로 제한하지 않고 저장합니다.\n- 정점 배열과 독립된 색상 배열의 끝에 추가하고, 호출을 연결할 수 있도록 자신을 `Mesh&`로 반환합니다.",
                     "snippet": "Mesh mesh;\nvoid tcApp::setup() {\n    mesh.setMode(PrimitiveMode::Points);\n    mesh.addVertex(100, 100);\n    mesh.addColor(1.0f, 0.4f, 0.0f);\n}\n",
                     "keywords": [
                         "vertex color",
@@ -40707,9 +43684,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Appends another mesh's data.",
-                    "details": "- Copies the vertices, normals, colors, texture coordinates, and tangents from `const Mesh& other` to the ends of the corresponding arrays and returns this mesh as `Mesh&`.\n- Adds the original destination vertex count to each copied index; it does not generate indices for unindexed vertices or change the destination primitive mode.\n- Copies attribute arrays as supplied without filling missing values. If `other` has no vertices, none of its data is appended.",
-                    "details_ja": "- `const Mesh& other` の頂点、法線、色、テクスチャ座標、接線を対応する配列の末尾へコピーし、自身を `Mesh&` で返します。\n- コピーする各インデックスには追加前の追加先の頂点数を加えます。インデックスのない頂点にインデックスを生成したり、追加先のプリミティブモードを変更したりはしません。\n- 属性配列は不足分を補わずにそのままコピーします。`other` に頂点がない場合は、どのデータも追加しません。",
-                    "details_ko": "- `const Mesh& other`의 정점, 법선, 색상, 텍스처 좌표, 접선을 대응하는 배열의 끝에 복사하고 자신을 `Mesh&`로 반환합니다.\n- 복사하는 각 인덱스에 추가 전 대상 메시의 정점 수를 더합니다. 인덱스가 없는 정점의 인덱스를 생성하거나 대상 메시의 프리미티브 모드를 변경하지 않습니다.\n- 부족한 값을 채우지 않고 속성 배열을 그대로 복사합니다. `other`에 정점이 없으면 어떤 데이터도 추가하지 않습니다."
+                    "details": "- Copies the vertices, normals, colors, texture coordinates, and tangents from `const Mesh& other` to the ends of the corresponding arrays and returns this mesh as `Mesh&`.\n- Adds the original destination vertex count to each copied index; it does not generate indices for unindexed vertices or change the destination primitive mode.\n- Before copying supplied colors, pads gaps in the destination color array with white to align them with the appended vertices. Missing colors at draw time count as white for material drawing. Other attribute arrays are copied without padding. If `other` has no vertices, none of its data is appended.",
+                    "details_ja": "- `const Mesh& other` の頂点、法線、色、テクスチャ座標、接線を対応する配列の末尾へコピーし、自身を `Mesh&` で返します。\n- コピーする各インデックスには追加前の追加先の頂点数を加えます。インデックスのない頂点にインデックスを生成したり、追加先のプリミティブモードを変更したりはしません。\n- 色が指定されている場合は、追加する頂点に対応するように、コピー前に追加先の色配列の不足分を白で補います。マテリアルを使う描画では、描画時に不足する色も白として扱います。他の属性配列は不足分を補わずにコピーします。`other` に頂点がない場合は、どのデータも追加しません。",
+                    "details_ko": "- `const Mesh& other`의 정점, 법선, 색상, 텍스처 좌표, 접선을 대응하는 배열의 끝에 복사하고 자신을 `Mesh&`로 반환합니다.\n- 복사하는 각 인덱스에 추가 전 대상 메시의 정점 수를 더합니다. 인덱스가 없는 정점의 인덱스를 생성하거나 대상 메시의 프리미티브 모드를 변경하지 않습니다.\n- 색상이 지정되어 있으면 추가하는 정점에 대응하도록 복사 전에 대상 색상 배열의 부족한 부분을 흰색으로 채웁니다. 재질을 사용하는 그리기에서는 그리기 시 부족한 색상도 흰색으로 처리합니다. 다른 속성 배열은 부족한 값을 채우지 않고 복사합니다. `other`에 정점이 없으면 어떤 데이터도 추가하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    Mesh colored = createBox(100);\n    colored.addColors(std::vector<Color>(colored.getNumVertices(), Color(0.2f, 0.6f, 0.2f)));\n    colored.append(createBox(50));\n}\n"
                 },
                 {
                     "name": "clear",
@@ -40835,9 +43813,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh.",
-                    "details": "- With no arguments, uses `drawGpuPoints()` for `PrimitiveMode::Points`; otherwise uses `drawGpuPbr()` when a material is active and the mesh has at least one normal per vertex, or `drawNoLighting()` when those conditions are not met.\n- The `const Texture&` and `const Image&` overloads use `drawNoLightingWithTexture()` regardless of the active material or primitive mode.\n- All overloads return without drawing when the vertex array is empty.\n- GPU paths retain mesh-owned buffers and reuse unchanged uploads. Mesh editing functions and non-const array getters mark the data changed; the next corresponding GPU draw rebuilds its buffers. Later writes through a reference retained across draws require `markGpuDirty()`.\n- Clearing CPU arrays does not immediately release GPU buffers. After clearing all vertices, direct calls to `drawGpuPbr()` or `drawGpuPoints()` can still draw previously uploaded data.\n- GPU PBR and point draws capture their state when called and execute later in layer submission order, sharing the render target's depth buffer with 2D drawing.",
-                    "details_ja": "- 引数なしでは、`PrimitiveMode::Points` に `drawGpuPoints()` を使います。それ以外では、マテリアルが設定され、各頂点に少なくとも 1 個の法線がある場合に `drawGpuPbr()` を使い、条件を満たさない場合は `drawNoLighting()` を使います。\n- `const Texture&` と `const Image&` のオーバーロードは、設定中のマテリアルやプリミティブモードにかかわらず `drawNoLightingWithTexture()` を使います。\n- すべてのオーバーロードは、頂点配列が空の場合は描画せずに戻ります。\n- GPU 描画ではメッシュが所有するバッファを保持し、変更のないアップロード済みデータを再利用します。メッシュの編集関数と非 const の配列取得関数はデータを変更済みにし、次の対応する GPU 描画でバッファを作り直します。描画をまたいで保持した参照から後で書き込む場合は、`markGpuDirty()` が必要です。\n- CPU 側の配列を空にしても GPU バッファはすぐには解放しません。全頂点を削除したあとに `drawGpuPbr()` や `drawGpuPoints()` を直接呼ぶと、以前アップロードしたデータが描画される場合があります。\n- GPU PBR 描画と点の描画は呼び出し時の状態を記録し、あとでレイヤーへの登録順に実行します。2D 描画と描画先の深度バッファを共有します。",
-                    "details_ko": "- 인수가 없으면 `PrimitiveMode::Points`에 `drawGpuPoints()`를 사용합니다. 그 외에는 머티리얼이 설정되어 있고 정점마다 법선이 하나 이상 있으면 `drawGpuPbr()`를 사용하며, 조건을 만족하지 않으면 `drawNoLighting()`을 사용합니다.\n- `const Texture&`와 `const Image&` 오버로드는 설정된 머티리얼이나 프리미티브 모드에 관계없이 `drawNoLightingWithTexture()`를 사용합니다.\n- 모든 오버로드는 정점 배열이 비어 있으면 그리지 않고 반환합니다.\n- GPU 그리기는 메시가 소유한 버퍼를 유지하고 변경되지 않은 업로드 데이터를 재사용합니다. 메시 편집 함수와 비 const 배열 접근 함수는 데이터를 변경된 것으로 표시하며, 다음 해당 GPU 그리기에서 버퍼를 다시 만듭니다. 그리기를 거쳐 유지한 참조로 나중에 값을 변경하면 `markGpuDirty()`가 필요합니다.\n- CPU 배열을 비워도 GPU 버퍼는 즉시 해제되지 않습니다. 모든 정점을 삭제한 후 `drawGpuPbr()`나 `drawGpuPoints()`를 직접 호출하면 이전에 업로드한 데이터가 그려질 수 있습니다.\n- GPU PBR 그리기와 점 그리기는 호출 시점의 상태를 기록하고 나중에 레이어 제출 순서대로 실행합니다. 2D 그리기와 그리기 대상의 깊이 버퍼를 공유합니다.",
+                    "details": "- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- With no arguments, uses `drawGpuPoints()` for `PrimitiveMode::Points`; otherwise uses `drawGpuPbr()` when a material is active and the mesh has at least one normal per vertex, or `drawNoLighting()` when those conditions are not met.\n- The `const Texture&` and `const Image&` overloads use `drawNoLightingWithTexture()` regardless of the active material or primitive mode.\n- All overloads return without drawing when the vertex array is empty.\n- GPU paths retain mesh-owned buffers and reuse unchanged uploads. Mesh editing functions and non-const array getters mark the data changed; the next corresponding GPU draw rebuilds its buffers. Later writes through a reference retained across draws require `markGpuDirty()`.\n- Clearing CPU arrays does not immediately release GPU buffers. After clearing all vertices, direct calls to `drawGpuPbr()` or `drawGpuPoints()` can still draw previously uploaded data.\n- GPU PBR and point draws capture their state when called and execute later in layer submission order, sharing the render target's depth buffer with 2D drawing.",
+                    "details_ja": "- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- 引数なしでは、`PrimitiveMode::Points` に `drawGpuPoints()` を使います。それ以外では、マテリアルが設定され、各頂点に少なくとも 1 個の法線がある場合に `drawGpuPbr()` を使い、条件を満たさない場合は `drawNoLighting()` を使います。\n- `const Texture&` と `const Image&` のオーバーロードは、設定中のマテリアルやプリミティブモードにかかわらず `drawNoLightingWithTexture()` を使います。\n- すべてのオーバーロードは、頂点配列が空の場合は描画せずに戻ります。\n- GPU 描画ではメッシュが所有するバッファを保持し、変更のないアップロード済みデータを再利用します。メッシュの編集関数と非 const の配列取得関数はデータを変更済みにし、次の対応する GPU 描画でバッファを作り直します。描画をまたいで保持した参照から後で書き込む場合は、`markGpuDirty()` が必要です。\n- CPU 側の配列を空にしても GPU バッファはすぐには解放しません。全頂点を削除したあとに `drawGpuPbr()` や `drawGpuPoints()` を直接呼ぶと、以前アップロードしたデータが描画される場合があります。\n- GPU PBR 描画と点の描画は呼び出し時の状態を記録し、あとでレイヤーへの登録順に実行します。2D 描画と描画先の深度バッファを共有します。",
+                    "details_ko": "- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- 인수가 없으면 `PrimitiveMode::Points`에 `drawGpuPoints()`를 사용합니다. 그 외에는 머티리얼이 설정되어 있고 정점마다 법선이 하나 이상 있으면 `drawGpuPbr()`를 사용하며, 조건을 만족하지 않으면 `drawNoLighting()`을 사용합니다.\n- `const Texture&`와 `const Image&` 오버로드는 설정된 머티리얼이나 프리미티브 모드에 관계없이 `drawNoLightingWithTexture()`를 사용합니다.\n- 모든 오버로드는 정점 배열이 비어 있으면 그리지 않고 반환합니다.\n- GPU 그리기는 메시가 소유한 버퍼를 유지하고 변경되지 않은 업로드 데이터를 재사용합니다. 메시 편집 함수와 비 const 배열 접근 함수는 데이터를 변경된 것으로 표시하며, 다음 해당 GPU 그리기에서 버퍼를 다시 만듭니다. 그리기를 거쳐 유지한 참조로 나중에 값을 변경하면 `markGpuDirty()`가 필요합니다.\n- CPU 배열을 비워도 GPU 버퍼는 즉시 해제되지 않습니다. 모든 정점을 삭제한 후 `drawGpuPbr()`나 `drawGpuPoints()`를 직접 호출하면 이전에 업로드한 데이터가 그려질 수 있습니다.\n- GPU PBR 그리기와 점 그리기는 호출 시점의 상태를 기록하고 나중에 레이어 제출 순서대로 실행합니다. 2D 그리기와 그리기 대상의 깊이 버퍼를 공유합니다.",
                     "snippet": "void tcApp::draw() {\n    Mesh mesh = createPlane(200, 200);\n    mesh.draw();\n}\n",
                     "keywords": [
                         "render",
@@ -40971,9 +43949,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh with CPU-calculated lighting.",
-                    "details": "- Calculates lighting on the CPU for each submitted vertex using the active lights and material; set a material with `setMaterial()` before calling for non-Points modes, as a missing material is not checked.\n- Transforms positions with the current model matrix and normals with its inverse transpose, then renormalizes and calls `calculateLighting()`. Non-uniform scale and shear keep normals perpendicular to the surface; mirrors keep them pointing outward. A degenerate transform that maps a normal to zero leaves it unchanged.\n- When every vertex has a color, that color replaces the material's base color for lighting and supplies the output alpha; otherwise the active material supplies the base color.\n- Expands strip, fan, and loop modes to triangle or line lists and skips an entire primitive if any referenced vertex or normal is missing; incomplete trailing primitives are ignored.\n- Points mode calls `drawNoLighting()` instead and does not calculate lighting.",
-                    "details_ja": "- 設定中のライトとマテリアルを使い、送信する各頂点のライティングを CPU で計算します。Points 以外のモードで呼び出す前に `setMaterial()` でマテリアルを設定してください。未設定かどうかは確認しません。\n- 現在のモデル行列で位置を、その逆転置行列で法線を変換し、法線を再正規化して `calculateLighting()` を呼びます。非一様スケールやせん断でも法線は面に垂直で、鏡映でも外向きを保ちます。縮退した変換で法線がゼロになる場合は元の法線を保持します。\n- 全頂点に色がある場合は、その色をマテリアルのベースカラーの代わりに使ってライティングを計算し、出力のアルファにも使います。それ以外では設定中のマテリアルのベースカラーを使います。\n- ストリップ、ファン、ループのモードを三角形または線のリストに展開します。参照先の頂点または法線が 1 個でもない場合はプリミティブ全体を飛ばし、末尾の不完全なプリミティブは無視します。\n- Points モードでは代わりに `drawNoLighting()` を呼び、ライティングは計算しません。",
-                    "details_ko": "- 설정된 조명과 머티리얼을 사용하여 제출하는 정점마다 CPU에서 조명을 계산합니다. Points 이외의 모드에서 호출하기 전에 `setMaterial()`로 머티리얼을 설정해야 합니다. 머티리얼이 없는지 확인하지 않습니다.\n- 현재 모델 행렬로 위치를, 그 역전치 행렬로 법선을 변환하고 법선을 다시 정규화한 다음 `calculateLighting()`을 호출합니다. 비균일 스케일과 전단에서도 법선은 표면에 수직이며, 반사 변환에서도 바깥 방향을 유지합니다. 퇴화한 변환이 법선을 0으로 만들면 원래 법선을 유지합니다.\n- 모든 정점에 색상이 있으면 해당 색상을 머티리얼의 기본 색상 대신 사용하여 조명을 계산하고 출력 알파에도 사용합니다. 그렇지 않으면 설정된 머티리얼의 기본 색상을 사용합니다.\n- 스트립, 팬, 루프 모드를 삼각형 또는 선 목록으로 펼칩니다. 참조하는 정점이나 법선이 하나라도 없으면 프리미티브 전체를 건너뛰고, 끝의 불완전한 프리미티브는 무시합니다.\n- Points 모드에서는 대신 `drawNoLighting()`을 호출하고 조명을 계산하지 않습니다.",
+                    "details": "- Calculates lighting on the CPU for each submitted vertex using the active lights and material; set a material with `setMaterial()` before calling for non-Points modes, as a missing material is not checked.\n- Transforms positions with the current model matrix and normals with its inverse transpose, then renormalizes and calls `calculateLighting()`. Non-uniform scale and shear keep normals perpendicular to the surface; mirrors keep them pointing outward. A degenerate transform that maps a normal to zero leaves it unchanged.\n- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- Expands strip, fan, and loop modes to triangle or line lists and skips an entire primitive if any referenced vertex or normal is missing; incomplete trailing primitives are ignored.\n- Points mode calls `drawNoLighting()` instead and does not calculate lighting.",
+                    "details_ja": "- 設定中のライトとマテリアルを使い、送信する各頂点のライティングを CPU で計算します。Points 以外のモードで呼び出す前に `setMaterial()` でマテリアルを設定してください。未設定かどうかは確認しません。\n- 現在のモデル行列で位置を、その逆転置行列で法線を変換し、法線を再正規化して `calculateLighting()` を呼びます。非一様スケールやせん断でも法線は面に垂直で、鏡映でも外向きを保ちます。縮退した変換で法線がゼロになる場合は元の法線を保持します。\n- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- ストリップ、ファン、ループのモードを三角形または線のリストに展開します。参照先の頂点または法線が 1 個でもない場合はプリミティブ全体を飛ばし、末尾の不完全なプリミティブは無視します。\n- Points モードでは代わりに `drawNoLighting()` を呼び、ライティングは計算しません。",
+                    "details_ko": "- 설정된 조명과 머티리얼을 사용하여 제출하는 정점마다 CPU에서 조명을 계산합니다. Points 이외의 모드에서 호출하기 전에 `setMaterial()`로 머티리얼을 설정해야 합니다. 머티리얼이 없는지 확인하지 않습니다.\n- 현재 모델 행렬로 위치를, 그 역전치 행렬로 법선을 변환하고 법선을 다시 정규화한 다음 `calculateLighting()`을 호출합니다. 비균일 스케일과 전단에서도 법선은 표면에 수직이며, 반사 변환에서도 바깥 방향을 유지합니다. 퇴화한 변환이 법선을 0으로 만들면 원래 법선을 유지합니다.\n- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- 스트립, 팬, 루프 모드를 삼각형 또는 선 목록으로 펼칩니다. 참조하는 정점이나 법선이 하나라도 없으면 프리미티브 전체를 건너뛰고, 끝의 불완전한 프리미티브는 무시합니다.\n- Points 모드에서는 대신 `drawNoLighting()`을 호출하고 조명을 계산하지 않습니다.",
                     "snippet": "void tcApp::draw() {\n    Material material;\n    Mesh mesh = createPlane(200, 200);\n    setMaterial(material);\n    mesh.drawWithLighting();\n    clearMaterial();\n}\n",
                     "keywords": [
                         "lit",
@@ -41654,9 +44632,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Uploads mesh data to the GPU vertex and index buffers.",
-                    "details": "- `uploadToGpu() const` prepares buffers for PBR rendering or a custom GPU pipeline. `drawGpuPbr()` calls it automatically; call it explicitly before accessing the buffers for a custom rendering pipeline.\n- Uploads each vertex as 12 consecutive floats: position XYZ, normal XYZ, UV, and tangent XYZW, totaling 48 bytes. Missing normals use `(0, 1, 0)`, missing UVs use `(0, 0)`, and missing tangents use `(0, 0, 0, 0)`; vertex colors are not included.\n- Uploads an index list converted for the primitive mode; see `Mesh::getGpuIndexBuffer` for topology and draw-count rules.\n- Returns immediately when the vertex buffer exists and its recorded revision matches `getDataRevision()`, so repeated calls without changes avoid packing and uploading. Mesh data mutators and non-const data getters advance the revision, including clearing and rebuilding the same number of vertices.\n- If a mutable data reference is retained across uploads, call `markGpuDirty()` after later writes through that reference; obtaining the reference advances the revision, but subsequent writes do not. PBR and point uploads track their uploaded revisions separately.\n- An empty vertex array returns without clearing existing buffers or counts. An out-of-range source index logs a warning once and releases all mesh GPU buffers; an empty converted index list also releases them.\n- When an upload is needed, it packs data on the CPU and recreates the vertex and index buffers, also releasing any point buffer. Buffer getters only return stored handles and do not upload or refresh data.\n- The mesh owns all three GPU buffers; do not destroy returned handles. Reacquire handles after an upload that recreates or releases buffers. Copying does not share buffers, moving transfers them, and assignment or destruction releases the previous buffers with deferred GPU destruction.",
-                    "details_ja": "- `uploadToGpu() const` は、PBR 描画や独自の GPU パイプライン用のバッファを準備します。`drawGpuPbr()` が自動で呼び出します。独自の描画パイプラインでバッファにアクセスする場合は、先に明示的に呼び出してください。\n- 各頂点を、位置 XYZ、法線 XYZ、UV、接線 XYZW の順に連続する 12 個の float、合計 48 バイトでアップロードします。不足する法線には `(0, 1, 0)`、UV には `(0, 0)`、接線には `(0, 0, 0, 0)` を使用し、頂点色は含めません。\n- プリミティブモードに応じて変換したインデックスリストをアップロードします。接続形式と描画数の扱いは `Mesh::getGpuIndexBuffer` を参照してください。\n- 頂点バッファが存在し、記録済みのリビジョンが `getDataRevision()` と一致する場合は即座に戻るため、変更のない繰り返し呼び出しではデータの詰め直しとアップロードを省略します。メッシュのデータ変更関数と非 const のデータゲッターはリビジョンを進め、クリア後に同じ数の頂点を追加し直した場合も同様です。\n- 変更可能なデータ参照をアップロード後も保持する場合、その参照を通じた後の書き込み後に `markGpuDirty()` を呼び出してください。参照の取得時にはリビジョンが進みますが、その後の書き込みでは進みません。PBR 用と点群用のアップロードは、アップロード済みのリビジョンを別々に記録します。\n- 頂点配列が空の場合、既存のバッファや個数をクリアせずに戻ります。元のインデックスに範囲外の値がある場合は警告を一度だけ記録し、メッシュの全 GPU バッファを解放します。変換後のインデックスリストが空の場合も全バッファを解放します。\n- アップロードが必要な場合、CPU 上でデータを詰めて頂点・インデックスバッファを作り直し、点群バッファも解放します。バッファゲッターは保存済みのハンドルを返すだけで、データのアップロードや更新は行いません。\n- 3 種類の GPU バッファはすべてメッシュが所有するため、取得したハンドルを破棄しないでください。バッファを再作成または解放するアップロードの後は、ハンドルを取得し直してください。コピーではバッファを共有せず、ムーブでは所有権を移し、代入やデストラクターでは以前のバッファを遅延破棄によって解放します。",
-                    "details_ko": "- `uploadToGpu() const`는 PBR 렌더링이나 사용자 정의 GPU 파이프라인용 버퍼를 준비합니다. `drawGpuPbr()`이 자동으로 호출합니다. 사용자 정의 렌더링 파이프라인에서 버퍼에 접근하려면 먼저 명시적으로 호출하세요.\n- 각 정점을 위치 XYZ, 법선 XYZ, UV, 접선 XYZW 순서의 연속된 float 12개, 총 48바이트로 업로드합니다. 누락된 법선에는 `(0, 1, 0)`, UV에는 `(0, 0)`, 접선에는 `(0, 0, 0, 0)`을 사용하며 정점 색상은 포함하지 않습니다.\n- 프리미티브 모드에 맞게 변환한 인덱스 리스트를 업로드합니다. 연결 형식과 그리기 개수 규칙은 `Mesh::getGpuIndexBuffer`를 참고하세요.\n- 정점 버퍼가 존재하고 기록된 리비전이 `getDataRevision()`과 일치하면 즉시 반환하므로, 변경 없이 반복 호출하면 데이터 패킹과 업로드를 생략합니다. 메시 데이터 변경 함수와 non-const 데이터 getter는 리비전을 증가시키며, 데이터를 비우고 같은 수의 정점을 다시 추가하는 경우도 포함합니다.\n- 수정 가능한 데이터 참조를 업로드 이후에도 보관한다면, 나중에 그 참조로 값을 쓴 후 `markGpuDirty()`를 호출하세요. 참조를 얻을 때는 리비전이 증가하지만 이후의 쓰기에서는 증가하지 않습니다. PBR 업로드와 포인트 업로드는 업로드된 리비전을 별도로 기록합니다.\n- 정점 배열이 비어 있으면 기존 버퍼나 개수를 초기화하지 않고 반환합니다. 원본 인덱스에 범위를 벗어난 값이 있으면 경고를 한 번 기록하고 메시의 모든 GPU 버퍼를 해제합니다. 변환된 인덱스 리스트가 비어 있어도 모든 버퍼를 해제합니다.\n- 업로드가 필요하면 CPU에서 데이터를 패킹하고 정점 및 인덱스 버퍼를 다시 생성하며, 포인트 버퍼도 해제합니다. 버퍼 getter는 저장된 핸들만 반환하며 데이터를 업로드하거나 갱신하지 않습니다.\n- 세 종류의 GPU 버퍼는 모두 메시가 소유하므로 반환된 핸들을 파괴하지 마세요. 버퍼를 다시 생성하거나 해제하는 업로드 후에는 핸들을 다시 얻으세요. 복사 시 버퍼를 공유하지 않고, 이동 시 소유권을 이전하며, 대입이나 소멸 시 이전 버퍼를 지연 파괴로 해제합니다.",
+                    "details": "- `uploadToGpu() const` prepares buffers for PBR rendering or a custom GPU pipeline. `drawGpuPbr()` calls it automatically; call it explicitly before accessing the buffers for a custom rendering pipeline.\n- Uploads each vertex as 16 consecutive floats: position XYZ, normal XYZ, UV, tangent XYZW, and color RGBA, totaling 64 bytes. Missing normals use `(0, 1, 0)`, missing UVs use `(0, 0)`, missing tangents use `(0, 0, 0, 0)`, and missing colors use white `(1, 1, 1, 1)`.\n- Uploads an index list converted for the primitive mode; see `Mesh::getGpuIndexBuffer` for topology and draw-count rules.\n- Returns immediately when the vertex buffer exists and its recorded revision matches `getDataRevision()`, so repeated calls without changes avoid packing and uploading. Mesh data mutators and non-const data getters advance the revision, including clearing and rebuilding the same number of vertices.\n- If a mutable data reference is retained across uploads, call `markGpuDirty()` after later writes through that reference; obtaining the reference advances the revision, but subsequent writes do not. PBR and point uploads track their uploaded revisions separately.\n- An empty vertex array returns without clearing existing buffers or counts. An out-of-range source index logs a warning once and releases all mesh GPU buffers; an empty converted index list also releases them.\n- When an upload is needed, it packs data on the CPU and recreates the vertex and index buffers, also releasing any point buffer. Buffer getters only return stored handles and do not upload or refresh data.\n- The mesh owns all three GPU buffers; do not destroy returned handles. Reacquire handles after an upload that recreates or releases buffers. Copying does not share buffers, moving transfers them, and assignment or destruction releases the previous buffers with deferred GPU destruction.",
+                    "details_ja": "- `uploadToGpu() const` は、PBR 描画や独自の GPU パイプライン用のバッファを準備します。`drawGpuPbr()` が自動で呼び出します。独自の描画パイプラインでバッファにアクセスする場合は、先に明示的に呼び出してください。\n- 各頂点を、位置 XYZ、法線 XYZ、UV、接線 XYZW、色 RGBA の順に連続する 16 個の float、合計 64 バイトでアップロードします。不足する法線には `(0, 1, 0)`、UV には `(0, 0)`、接線には `(0, 0, 0, 0)`、色には白 `(1, 1, 1, 1)` を使用します。\n- プリミティブモードに応じて変換したインデックスリストをアップロードします。接続形式と描画数の扱いは `Mesh::getGpuIndexBuffer` を参照してください。\n- 頂点バッファが存在し、記録済みのリビジョンが `getDataRevision()` と一致する場合は即座に戻るため、変更のない繰り返し呼び出しではデータの詰め直しとアップロードを省略します。メッシュのデータ変更関数と非 const のデータゲッターはリビジョンを進め、クリア後に同じ数の頂点を追加し直した場合も同様です。\n- 変更可能なデータ参照をアップロード後も保持する場合、その参照を通じた後の書き込み後に `markGpuDirty()` を呼び出してください。参照の取得時にはリビジョンが進みますが、その後の書き込みでは進みません。PBR 用と点群用のアップロードは、アップロード済みのリビジョンを別々に記録します。\n- 頂点配列が空の場合、既存のバッファや個数をクリアせずに戻ります。元のインデックスに範囲外の値がある場合は警告を一度だけ記録し、メッシュの全 GPU バッファを解放します。変換後のインデックスリストが空の場合も全バッファを解放します。\n- アップロードが必要な場合、CPU 上でデータを詰めて頂点・インデックスバッファを作り直し、点群バッファも解放します。バッファゲッターは保存済みのハンドルを返すだけで、データのアップロードや更新は行いません。\n- 3 種類の GPU バッファはすべてメッシュが所有するため、取得したハンドルを破棄しないでください。バッファを再作成または解放するアップロードの後は、ハンドルを取得し直してください。コピーではバッファを共有せず、ムーブでは所有権を移し、代入やデストラクターでは以前のバッファを遅延破棄によって解放します。",
+                    "details_ko": "- `uploadToGpu() const`는 PBR 렌더링이나 사용자 정의 GPU 파이프라인용 버퍼를 준비합니다. `drawGpuPbr()`이 자동으로 호출합니다. 사용자 정의 렌더링 파이프라인에서 버퍼에 접근하려면 먼저 명시적으로 호출하세요.\n- 각 정점을 위치 XYZ, 법선 XYZ, UV, 접선 XYZW, 색상 RGBA 순서의 연속된 float 16개, 총 64바이트로 업로드합니다. 누락된 법선에는 `(0, 1, 0)`, UV에는 `(0, 0)`, 접선에는 `(0, 0, 0, 0)`, 색상에는 흰색 `(1, 1, 1, 1)`을 사용합니다.\n- 프리미티브 모드에 맞게 변환한 인덱스 리스트를 업로드합니다. 연결 형식과 그리기 개수 규칙은 `Mesh::getGpuIndexBuffer`를 참고하세요.\n- 정점 버퍼가 존재하고 기록된 리비전이 `getDataRevision()`과 일치하면 즉시 반환하므로, 변경 없이 반복 호출하면 데이터 패킹과 업로드를 생략합니다. 메시 데이터 변경 함수와 non-const 데이터 getter는 리비전을 증가시키며, 데이터를 비우고 같은 수의 정점을 다시 추가하는 경우도 포함합니다.\n- 수정 가능한 데이터 참조를 업로드 이후에도 보관한다면, 나중에 그 참조로 값을 쓴 후 `markGpuDirty()`를 호출하세요. 참조를 얻을 때는 리비전이 증가하지만 이후의 쓰기에서는 증가하지 않습니다. PBR 업로드와 포인트 업로드는 업로드된 리비전을 별도로 기록합니다.\n- 정점 배열이 비어 있으면 기존 버퍼나 개수를 초기화하지 않고 반환합니다. 원본 인덱스에 범위를 벗어난 값이 있으면 경고를 한 번 기록하고 메시의 모든 GPU 버퍼를 해제합니다. 변환된 인덱스 리스트가 비어 있어도 모든 버퍼를 해제합니다.\n- 업로드가 필요하면 CPU에서 데이터를 패킹하고 정점 및 인덱스 버퍼를 다시 생성하며, 포인트 버퍼도 해제합니다. 버퍼 getter는 저장된 핸들만 반환하며 데이터를 업로드하거나 갱신하지 않습니다.\n- 세 종류의 GPU 버퍼는 모두 메시가 소유하므로 반환된 핸들을 파괴하지 마세요. 버퍼를 다시 생성하거나 해제하는 업로드 후에는 핸들을 다시 얻으세요. 복사 시 버퍼를 공유하지 않고, 이동 시 소유권을 이전하며, 대입이나 소멸 시 이전 버퍼를 지연 파괴로 해제합니다.",
                     "keywords": [
                         "sync",
                         "gpu",
@@ -47346,6 +50324,13 @@ const TrussCAPI = {
                     "desc_ko": "호출 그래프 에지를 samples 내림차순, caller 이름, callee 이름 순으로 정렬합니다."
                 },
                 {
+                    "name": "frames",
+                    "type": "uint64_t",
+                    "desc": "Number of app frames that started in the requested time span; the same for every selected thread. Milliseconds per frame = seconds * 1000 / frames when frames > 0.",
+                    "desc_ja": "リクエストした期間内に開始したアプリのフレーム数です。選択スレッドによらず同じです。frames > 0 の場合、1 フレームのミリ秒数は seconds * 1000 / frames です。",
+                    "desc_ko": "요청한 기간 안에 시작한 앱 프레임 수입니다. 선택한 스레드와 무관합니다. frames > 0이면 프레임당 밀리초는 seconds * 1000 / frames입니다."
+                },
+                {
                     "name": "functions",
                     "type": "std::vector<ProfileFunction>",
                     "desc": "Function rows; recursive frames count once toward total per sample.\n\nFunctions are ordered by self descending, then total descending. Nodes and classes are ordered by samples descending.",
@@ -47407,6 +50392,13 @@ const TrussCAPI = {
                     "desc": "Accepted samples with no active scope; usually small because OS waits are Idle.",
                     "desc_ja": "有効なスコープがないサンプル数です。OS 待機は Idle になるため、通常は小さい値です。",
                     "desc_ko": "활성 스코프가 없는 샘플 수를 집계합니다. OS 대기는 Idle로 분류하므로 일반적으로 작은 값입니다."
+                },
+                {
+                    "name": "waitSamples",
+                    "type": "uint64_t",
+                    "desc": "Selected-thread samples containing a recognized OS wait anywhere in the stack, counted once per sample. Divide function samples by samples - waitSamples for shares excluding waits (guard a zero denominator).",
+                    "desc_ja": "選択スレッドのスタック内に既知の OS 待機関数を含むサンプル数です。各サンプルを 1 回数えます。待機を除く割合は関数のサンプル数を samples - waitSamples で割ります（分母 0 に注意）。",
+                    "desc_ko": "선택한 스레드의 스택 어디에든 알려진 OS 대기 함수가 있는 샘플을 한 번씩 셉니다. 대기를 제외한 비율은 함수 샘플 수를 samples - waitSamples로 나눕니다(분모 0 처리 필요)."
                 }
             ]
         },
@@ -47485,6 +50477,13 @@ const TrussCAPI = {
                     "desc_ko": "피호출자 함수 시작 키를 대응하는 ProfileFunction의 address와 동일하게 제공합니다."
                 },
                 {
+                    "name": "calleeShort",
+                    "type": "std::string",
+                    "desc": "Short display name of the callee, using ProfileFunction::shortName rules.",
+                    "desc_ja": "ProfileFunction::shortName と同じ規則による呼び出し先の短縮表示名です。",
+                    "desc_ko": "ProfileFunction::shortName 규칙을 적용한 피호출자의 짧은 표시 이름입니다."
+                },
+                {
                     "name": "caller",
                     "type": "std::string",
                     "desc": "Caller name, identical to its ProfileFunction name.",
@@ -47497,6 +50496,13 @@ const TrussCAPI = {
                     "desc": "Caller function-start key, identical to its ProfileFunction address.",
                     "desc_ja": "呼び出し元の関数開始キーです。対応する ProfileFunction の address と同じです。",
                     "desc_ko": "호출자 함수 시작 키를 대응하는 ProfileFunction의 address와 동일하게 제공합니다."
+                },
+                {
+                    "name": "callerShort",
+                    "type": "std::string",
+                    "desc": "Short display name of the caller, using ProfileFunction::shortName rules.",
+                    "desc_ja": "ProfileFunction::shortName と同じ規則による呼び出し元の短縮表示名です。",
+                    "desc_ko": "ProfileFunction::shortName 규칙을 적용한 호출자의 짧은 표시 이름입니다."
                 },
                 {
                     "name": "samples",
@@ -47545,6 +50551,13 @@ const TrussCAPI = {
                     "desc_ko": "함수 시작 위치의 디맹글된 심볼 이름 또는 모듈 기본 이름과 함수 시작 오프셋을 사용합니다. 스텁에는 [stub] 접두사를 표시합니다."
                 },
                 {
+                    "name": "own",
+                    "type": "uint64_t",
+                    "desc": "Non-wait samples whose nearest app-code frame, walking leaf to root and skipping main/_start/CRT entries, is this function. Includes its self work and non-app callees until another app frame; zero for non-app functions. App code belongs to the executable or a hot-reload guest and excludes TrussC, addons and library prefixes.",
+                    "desc_ja": "待機関数を含まないサンプルのうち、末端からルートへ main/_start/CRT を除いて探した最寄りのアプリ関数がこの関数である数です。自身と次のアプリ関数までの非アプリ呼び出し先の処理を含み、非アプリ関数では 0 です。アプリコードは実行ファイルまたはホットリロードゲストに属し、TrussC・アドオン・ライブラリ接頭辞を除きます。",
+                    "desc_ko": "대기 함수가 없는 샘플에서 리프부터 루트로 main/_start/CRT 진입점을 건너뛰며 찾은 가장 가까운 앱 함수가 이 함수인 샘플 수입니다. 자체 작업과 다른 앱 프레임까지의 비앱 호출 작업을 포함하며 비앱 함수는 0입니다. 앱 코드는 실행 파일 또는 핫 리로드 게스트에 속하고 TrussC, 애드온, 라이브러리 접두사를 제외합니다."
+                },
+                {
                     "name": "self",
                     "type": "uint64_t",
                     "desc": "Samples whose leaf instruction belongs to this function.",
@@ -47552,11 +50565,25 @@ const TrussCAPI = {
                     "desc_ko": "최하위 명령어가 이 함수에 속하는 샘플 수를 집계합니다."
                 },
                 {
+                    "name": "shortName",
+                    "type": "std::string",
+                    "desc": "Display name with standard-library inline namespaces and ABI tags removed, templates shortened to <…> and nonempty parameter lists to (…). Plain symbols and addresses are unchanged.",
+                    "desc_ja": "標準ライブラリのインライン名前空間と ABI タグを除去し、テンプレートを <…>、空でない引数リストを (…) に短縮した表示名です。通常のシンボルとアドレスは変更しません。",
+                    "desc_ko": "표준 라이브러리 인라인 네임스페이스와 ABI 태그를 제거하고 템플릿을 <…>, 비어 있지 않은 매개변수를 (…)로 줄인 표시 이름입니다. 일반 심볼과 주소는 그대로 유지합니다."
+                },
+                {
                     "name": "total",
                     "type": "uint64_t",
                     "desc": "Samples containing this function anywhere in the captured stack, counted once per sample.",
                     "desc_ja": "取得したスタックのいずれかにこの関数を含むサンプル数です。サンプルごとに 1 回数えます。",
                     "desc_ko": "수집한 스택에 이 함수가 포함된 샘플 수를 샘플마다 한 번 집계합니다."
+                },
+                {
+                    "name": "wait",
+                    "type": "bool",
+                    "desc": "True when the function name identifies a recognized OS wait, or when the function only runs below one (such as an unnamed syscall trampoline).",
+                    "desc_ja": "関数名が既知の OS 待機関数を示す場合、またはその関数が待機関数の下でしか実行されない場合（名前のないシステムコールの中継関数など）に true です。",
+                    "desc_ko": "함수 이름이 알려진 OS 대기 함수를 나타내거나, 함수가 그런 대기 함수 아래에서만 실행되면(이름 없는 시스템 호출 중계 함수 등) true입니다."
                 }
             ]
         },
@@ -67270,6 +70297,19 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "lifetimeToken",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<void>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a per-object token for borrowed observers.",
+                    "details": "Store the token weakly, as below; a shared pointer keeps it alive. It expires on destruction or a move from the source, but survives clear and reallocation. ScreenRecorder uses the inherited HasTexture token for Fbo recording.\n\n```cpp\nstd::weak_ptr<void> token = image.getTexture().lifetimeToken();\n```",
+                    "details_ja": "以下のように弱参照で保持してください。shared pointer を保持するとトークンが生存し続けます。破棄または移動元になった時点で失効し、clear と再確保では維持します。ScreenRecorder は Fbo の録画に継承した HasTexture のトークンを使います。\n\n```cpp\nstd::weak_ptr<void> token = image.getTexture().lifetimeToken();\n```",
+                    "details_ko": "아래처럼 약한 참조로 보관합니다. shared pointer로 보관하면 토큰이 계속 유지됩니다. 파괴하거나 이동의 소스가 되면 만료되며 clear와 재할당 시에는 유지합니다. ScreenRecorder는 Fbo 녹화에 상속한 HasTexture 토큰을 사용합니다.\n\n```cpp\nstd::weak_ptr<void> token = image.getTexture().lifetimeToken();\n```"
+                },
+                {
                     "name": "loadCubemapData",
                     "signatures": [
                         {
@@ -67488,6 +70528,2919 @@ const TrussCAPI = {
                     "desc": "",
                     "desc_ja": "",
                     "desc_ko": ""
+                }
+            ]
+        },
+        {
+            "name": "TextureNode",
+            "desc": "Displays a borrowed HasTexture or Texture inside a RectNode.",
+            "keywords": [],
+            "desc_ja": "借用した HasTexture または Texture を RectNode 内に表示します。",
+            "desc_ko": "빌린 HasTexture 또는 Texture를 RectNode 안에 표시합니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "details": "The source remains owned by the app. Destruction or a move from the source makes the node warn once and draw nothing. Keep the source as an app member as shown below. getTexture() is resolved on every draw, including Fbo version changes. The node destructor never accesses the source.\n\n```cpp\nmonitor = std::make_shared<TextureNode>(image);\nmonitor->setRect(20, 20, 320, 180);\naddChild(monitor);\n```",
+            "details_ja": "参照元の所有権はアプリに残ります。参照元を破棄またはムーブすると、一度警告して描画を省略します。以下のように参照元をアプリのメンバーとして保持してください。描画のたびに getTexture() を取得し、Fbo のバージョン変更にも追従します。ノードのデストラクターは参照元にアクセスしません。\n\n```cpp\nmonitor = std::make_shared<TextureNode>(image);\nmonitor->setRect(20, 20, 320, 180);\naddChild(monitor);\n```",
+            "details_ko": "소스의 소유권은 앱에 남습니다. 소스를 파괴하거나 이동하면 한 번 경고하고 그리기를 생략합니다. 아래처럼 소스를 앱 멤버로 유지합니다. 그릴 때마다 getTexture()를 조회하므로 Fbo 버전 변경도 반영합니다. 노드 소멸자는 소스에 접근하지 않습니다.\n\n```cpp\nmonitor = std::make_shared<TextureNode>(image);\nmonitor->setRect(20, 20, 320, 180);\naddChild(monitor);\n```",
+            "snippet": "// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    monitor->setRect(20, 20, 320, 180);\n    addChild(monitor);\n}\n",
+            "constructor": {
+                "signatures": [
+                    "const HasTexture & source",
+                    "const Texture & source"
+                ],
+                "snippet": "// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    monitor->setRect(20, 20, 320, 180);\n    addChild(monitor);\n}\n"
+            },
+            "properties": [
+                {
+                    "name": "localMatrixChanged",
+                    "type": "Event<void>",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                },
+                {
+                    "name": "mouseDragged",
+                    "type": "Event<MouseDragEventArgs>",
+                    "desc": "An event notified when this node receives a mouse drag.",
+                    "desc_ja": "このノードがマウスのドラッグを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 드래그를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "mousePressed",
+                    "type": "Event<MouseEventArgs>",
+                    "desc": "An event notified when this node receives a mouse press.",
+                    "desc_ja": "このノードがマウスのプレスを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 누름을 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "mouseReleased",
+                    "type": "Event<MouseEventArgs>",
+                    "desc": "An event notified when this node receives a mouse release.",
+                    "desc_ja": "このノードがマウスのリリースを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 버튼 놓기를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "mouseScrolled",
+                    "type": "Event<ScrollEventArgs>",
+                    "desc": "An event notified when this node receives mouse scrolling.",
+                    "desc_ja": "このノードがマウスのスクロールを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 스크롤을 받으면 통지되는 이벤트이다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "addChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "inherited": "Node",
+                    "details": "- `addChild(Ptr child, bool keepGlobalPosition = false)` immediately appends the child to this node's list. The default traversal draws children in list order, so later children appear in front in ordinary 2D drawing.\n- An existing parent first removes the child and receives `onChildRemoved`; the new parent then receives `onChildAdded`. Adding an existing child to the same parent moves it to the end and calls both callbacks.\n- By default, the child's local position, rotation, and scale remain unchanged. With `keepGlobalPosition = true`, the previous global origin is converted to the new parent's local space, but only local X and Y are replaced; local Z, rotation, and scale remain unchanged, so the full global transform is not preserved.\n- A null child or this node itself is ignored, and no status is returned. Ancestor cycles are not checked; do not add an ancestor as a child. See `Node` for shared ownership.\n- If this node is already set up in the running App's tree, the child and its subtree are set up before `addChild()` returns, after `onChildAdded`. Configure the child before calling `addChild()`; see `Node::setup`.\n- Each update traversal copies the child list after the parent's timers, `update()`, and Mod updates; the default draw traversal copies it after the parent's `draw()` and Mod drawing. Changes made before that copy affect the same traversal.\n- Changes made while visiting children immediately affect the live list but leave the existing copy unchanged. Added children wait for a later copy; children that were removed, moved to another parent, or destroyed since the copy are skipped.\n- Update and draw take separate copies, so an update change can affect drawing in the same frame. Reparenting under a parent visited later can also cause another visit in the same update or draw traversal.\n- `removeChild()` and `removeAllChildren()` detach nodes without marking them dead or calling `cleanup()`. `destroy()` marks a node dead immediately; its parent removes it and cleans up its subtree when the parent's next active update traversal begins.\n- Perform structural changes on the main thread; debug builds assert this requirement. Use `runOnMainThread()` to request changes from another thread; `destroy()` alone can be called from any thread.",
+                    "details_ja": "- `addChild(Ptr child, bool keepGlobalPosition = false)` は、このノードの子リストの末尾に子を即座に追加します。標準の走査ではリスト順に描画するため、通常の 2D 描画では後ろの子ほど手前に表示されます。\n- 既存の親がある場合は、まずその親から子を外して `onChildRemoved` を呼び、その後、新しい親の `onChildAdded` を呼びます。同じ親に既存の子を追加すると末尾へ移動し、両方のコールバックを呼びます。\n- 既定では、子のローカル位置、回転、スケールは変わりません。`keepGlobalPosition = true` では、移動前のグローバル原点を新しい親のローカル座標に変換しますが、置き換えるのはローカル X、Y だけです。ローカル Z、回転、スケールは変わらないため、グローバル変換全体は保持されません。\n- 子が null またはこのノード自身なら何もせず、結果を示す値は返しません。祖先との循環は検査しないため、祖先を子として追加しないでください。共有所有権は `Node` を参照してください。\n- このノードが実行中の App のツリーで setup 済みなら、`onChildAdded` の後、`addChild()` が戻る前に、子とそのサブツリーを setup します。子の設定は `addChild()` の前に行ってください。`Node::setup` を参照してください。\n- update の走査では、親のタイマー、`update()`、Mod の更新が終わった後に子リストをコピーします。標準の draw の走査では、親の `draw()` と Mod の描画が終わった後にコピーします。コピー前の変更は、その走査に反映されます。\n- 子を走査している間の変更は実際のリストには即座に反映されますが、既存のコピーは変わりません。追加した子は次のコピーを使う走査まで待ちます。コピーの後に外した子、親を変更した子、削除予約した子はスキップします。\n- update と draw は別々にコピーするため、update 中の変更が同じフレームの描画に反映される場合があります。後で走査される親へ移すと、同じ update または draw の走査中に再び処理される場合もあります。\n- `removeChild()` と `removeAllChildren()` は、削除予約や `cleanup()` の呼び出しをせずにノードを外します。`destroy()` は即座に削除予約し、親の次の有効な update 走査の開始時に、親がそのノードを外してサブツリーをクリーンアップします。\n- ツリー構造の変更はメインスレッドで行ってください。デバッグビルドではこの条件をアサートします。別スレッドから変更を依頼する場合は `runOnMainThread()` を使ってください。`destroy()` だけは任意のスレッドから呼び出せます。",
+                    "details_ko": "- `addChild(Ptr child, bool keepGlobalPosition = false)`는 이 노드의 자식 목록 끝에 자식을 즉시 추가합니다. 기본 순회는 목록 순서대로 그리므로 일반적인 2D 그리기에서는 뒤쪽 자식이 앞에 표시됩니다.\n- 기존 부모가 있으면 먼저 그 부모에서 자식을 분리하고 `onChildRemoved`를 호출한 다음 새 부모의 `onChildAdded`를 호출합니다. 같은 부모에 기존 자식을 추가하면 끝으로 이동하며 두 콜백을 모두 호출합니다.\n- 기본적으로 자식의 로컬 위치, 회전, 크기 배율은 바뀌지 않습니다. `keepGlobalPosition = true`이면 이전 전역 원점을 새 부모의 로컬 좌표로 변환하지만 로컬 X와 Y만 바꿉니다. 로컬 Z, 회전, 크기 배율은 유지하므로 전역 변환 전체를 보존하지는 않습니다.\n- 자식이 null이거나 이 노드 자신이면 아무 작업도 하지 않으며 상태 값을 반환하지 않습니다. 조상과의 순환은 검사하지 않으므로 조상을 자식으로 추가하지 마세요. 공유 소유권은 `Node`를 참조하세요.\n- 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `onChildAdded` 다음, `addChild()`가 반환되기 전에 자식과 그 하위 트리를 setup합니다. 자식 설정은 `addChild()` 전에 하세요. `Node::setup`을 참조하세요.\n- update 순회는 부모의 타이머, `update()`, Mod 업데이트가 끝난 뒤 자식 목록을 복사합니다. 기본 draw 순회는 부모의 `draw()`와 Mod 그리기가 끝난 뒤 복사합니다. 복사 전에 한 변경은 같은 순회에 반영됩니다.\n- 자식을 순회하는 동안 한 변경은 실제 목록에 즉시 반영되지만 기존 복사본은 바뀌지 않습니다. 추가한 자식은 다음 복사본을 사용하는 순회까지 기다립니다. 복사 후에 분리하거나 부모를 바꾸거나 제거 대상으로 표시한 자식은 건너뜁니다.\n- update와 draw는 각각 복사하므로 update 중의 변경이 같은 프레임의 그리기에 반영될 수 있습니다. 나중에 순회하는 부모로 옮기면 같은 update 또는 draw 순회에서 다시 처리될 수도 있습니다.\n- `removeChild()`와 `removeAllChildren()`은 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않고 노드를 분리합니다. `destroy()`는 노드를 즉시 제거 대상으로 표시하며, 부모의 다음 활성 update 순회가 시작될 때 부모가 해당 노드를 분리하고 하위 트리를 정리합니다.\n- 트리 구조는 메인 스레드에서 변경해야 하며 디버그 빌드에서는 이 조건을 검사합니다. 다른 스레드에서는 `runOnMainThread()`로 변경을 요청하세요. `destroy()`만은 어느 스레드에서나 호출할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    auto child = make_shared<Node>();\n    group->addChild(child);\n    addChild(group);\n}\n",
+                    "keywords": [
+                        "parent",
+                        "attach",
+                        "append",
+                        "hierarchy",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::moveToBack",
+                        "LayoutMod::updateLayout",
+                        "LayoutMod",
+                        "Node",
+                        "Node::insertChild",
+                        "Node::removeChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "runOnMainThread"
+                    ]
+                },
+                {
+                    "name": "addMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": "Args &&... args"
+                        }
+                    ],
+                    "desc": "Creates and attaches a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "attach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::getMod",
+                        "Node::hasMod",
+                        "Node::removeMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "callAfter",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`. Frame timer registration, cancellation, and callbacks run on the main thread; callbacks run before this node's `update()`, after its Mods' `earlyUpdate()`, and may draw or edit the tree.\n- Frame timers count down by `getDeltaTime()` when this node updates. They pause while this node or an ancestor is inactive, continue while invisible, and are unaffected by `resetElapsedTimeCounter()`.\n- A positive delay starts counting with the next update. In every window, time before registration is excluded, including earlier work in `setup()` or a long update, or an idle gap or stall before an event handler or `draw()` registers the timer.\n- With measured updates (`VSYNC` or synchronized `setFps()`), it fires on the first update starting at least `delay` seconds after registration.\n- Fixed-Hz updates count `1 / updateFps` seconds per step. Multiple steps in one frame can fire a timer before its wall-clock delay passes: at 120 Hz updates on a 60 Hz display, `callAfter(1.0 / 120, callback)` registered in the first step can fire in the next step of that frame. Time dropped beyond `setMaxUpdateSteps()` is not counted, delaying the timer by that amount in wall time.\n- Switching to measured updates with `setFps()` or `setIndependentFps()` between updates discards time since the previous update, delaying timers accordingly. This is normally less than a frame, but can be long after an `EVENT_DRIVEN` idle. Switching inside an update retains that update's start as the baseline.\n- Changing only the draw rate discards no update time. Switching between synchronized and independent updates counts as an update mode change even at the same rate; `setFps(VSYNC)` followed by `setIndependentFps(VSYNC, 30)` can discard up to a frame.\n- Entering a fixed update rate restarts with one step, which can count more or less than the elapsed wall time. From a 144 Hz display to fixed 60 Hz updates, that step is about 9.7 ms longer than the preceding 1/144-second gap.\n- Reparenting does not charge a timer twice in one update. Moving a node before it is reached under a parent already traversed can make it miss that update's countdown and fire one delta late; moving itself from its own `update()` does not cause this delay.\n- A callback may register or cancel frame timers on this node; newly registered timers are excluded from the current timer processing pass. A zero or negative delay can still run in the same update if reparenting causes another traversal of this node. A one-shot timer is removed before its callback runs.\n- A zero or negative delay is due at the next timer processing pass, which can be in the same update if registration happens before that pass.",
+                    "details_ja": "- `delay` の単位は秒です。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。フレームタイマーの登録、キャンセル、コールバックはメインスレッドで実行します。コールバックはこのノードの `update()` より前、Mod の `earlyUpdate()` よりあとに呼ばれ、描画やツリーの変更もできます。\n- フレームタイマーは、このノードが更新されるときに `getDeltaTime()` ずつカウントダウンします。このノードまたは祖先が非アクティブの間は停止し、非表示でも動き続け、`resetElapsedTimeCounter()` の影響は受けません。\n- 正の待ち時間は次の update から数え始めます。すべてのウィンドウで登録前の時間を含めません。`setup()` や長い update の前半の処理、イベントハンドラや `draw()` で登録する前の待機や停止も対象外です。\n- 時間を実測する更新（`VSYNC` または同期した `setFps()`）では、登録から `delay` 秒以上経過して始まる最初の update で実行します。\n- 固定 Hz の更新では、1 ステップごとに `1 / updateFps` 秒を数えます。1 フレームに複数ステップあると、実時間の待ち時間が経過する前に実行する場合があります。60 Hz の画面で 120 Hz 更新を行う場合、最初のステップで登録した `callAfter(1.0 / 120, callback)` は同じフレームの次のステップで実行できます。`setMaxUpdateSteps()` を超えて捨てた時間は数えないため、実時間ではその分遅れます。\n- update と update の間で `setFps()` または `setIndependentFps()` により実測する更新へ切り替えると、前回の update からの時間を捨て、タイマーもその分遅れます。通常は 1 フレーム未満ですが、`EVENT_DRIVEN` の待機後は長くなる場合があります。update 内で切り替えた場合は、その update の開始時刻を基準として維持します。\n- 描画レートだけを変えても更新時間は捨てません。同期更新と独立更新の切り替えは、同じレートでも更新モードの変更になります。`setFps(VSYNC)` から `setIndependentFps(VSYNC, 30)` へ切り替えると、最大 1 フレーム分を捨てる場合があります。\n- 固定更新レートに入ると 1 ステップ分で再開するため、経過した実時間より多く数える場合も少なく数える場合もあります。144 Hz の画面から固定 60 Hz 更新へ切り替えると、そのステップは直前の 1/144 秒の間隔より約 9.7 ms 長くなります。\n- 親を変更しても、1 回の update でタイマーを二重にカウントダウンしません。まだ処理されていないノードを、処理済みの親の下へ移すと、その回のカウントダウンを逃して 1 delta 分遅れる場合があります。自分の `update()` 内で自分を移しても、この遅れは発生しません。\n- コールバック内で、このノードのフレームタイマーを登録またはキャンセルできます。新しく登録したタイマーは、その回のタイマー処理には含まれません。待ち時間が 0 以下なら、親の変更により同じ update 内でこのノードが再び処理されたときに実行する場合があります。一度だけ実行するタイマーは、コールバックを呼ぶ前に削除します。\n- 待ち時間が 0 以下なら、次のタイマー処理で実行対象になります。その処理より前に登録した場合は、同じ update 内で実行する場合があります。",
+                    "details_ko": "- `delay`의 단위는 초입니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다. 프레임 타이머 등록, 취소, 콜백은 메인 스레드에서 실행합니다. 콜백은 이 노드의 `update()` 전, Mod의 `earlyUpdate()` 후에 호출되며 그리기나 트리 변경도 할 수 있습니다.\n- 프레임 타이머는 이 노드가 업데이트될 때 `getDeltaTime()`만큼 카운트다운합니다. 이 노드나 조상이 비활성인 동안에는 일시 정지하고, 표시되지 않아도 계속 실행하며, `resetElapsedTimeCounter()`의 영향을 받지 않습니다.\n- 양수 지연은 다음 update부터 셉니다. 모든 윈도우에서 등록 전의 시간을 포함하지 않습니다. `setup()`이나 긴 update의 앞부분 작업, 이벤트 핸들러나 `draw()`에서 등록하기 전의 대기나 정지도 제외합니다.\n- 시간을 실측하는 업데이트(`VSYNC` 또는 동기화된 `setFps()`)에서는 등록 후 `delay`초 이상 지나 시작하는 첫 update에서 실행합니다.\n- 고정 Hz 업데이트에서는 스텝마다 `1 / updateFps`초를 셉니다. 한 프레임에 여러 스텝이 있으면 실제 지연 시간이 지나기 전에 실행할 수 있습니다. 60 Hz 화면에서 120 Hz로 업데이트할 때 첫 스텝에서 등록한 `callAfter(1.0 / 120, callback)`은 같은 프레임의 다음 스텝에서 실행할 수 있습니다. `setMaxUpdateSteps()`를 넘어 버린 시간은 세지 않으므로 실제 시간으로는 그만큼 늦어집니다.\n- update 사이에서 `setFps()` 또는 `setIndependentFps()`로 실측 업데이트로 전환하면 직전 update 이후의 시간을 버리며 타이머도 그만큼 늦어집니다. 보통 한 프레임 미만이지만 `EVENT_DRIVEN` 대기 뒤에는 길어질 수 있습니다. update 안에서 전환하면 해당 update의 시작 시각을 기준으로 유지합니다.\n- 그리기 속도만 바꾸면 업데이트 시간을 버리지 않습니다. 동기 업데이트와 독립 업데이트 사이의 전환은 같은 속도여도 업데이트 모드 변경으로 처리합니다. `setFps(VSYNC)`에서 `setIndependentFps(VSYNC, 30)`으로 전환하면 최대 한 프레임의 시간을 버릴 수 있습니다.\n- 고정 업데이트 속도로 진입하면 한 스텝으로 다시 시작하므로 경과한 실제 시간보다 많거나 적게 셀 수 있습니다. 144 Hz 화면에서 고정 60 Hz 업데이트로 전환하면 해당 스텝은 직전 1/144초 간격보다 약 9.7 ms 깁니다.\n- 부모를 바꾸어도 한 update에서 타이머를 두 번 카운트다운하지 않습니다. 아직 처리되지 않은 노드를 이미 순회한 부모 아래로 옮기면 해당 update의 카운트다운을 놓쳐 한 delta만큼 늦어질 수 있습니다. 자신의 `update()` 안에서 자신을 옮기면 이러한 지연은 발생하지 않습니다.\n- 콜백 안에서 이 노드의 프레임 타이머를 등록하거나 취소할 수 있습니다. 새로 등록한 타이머는 현재 타이머 처리에 포함되지 않습니다. 지연이 0 이하이면 부모 변경으로 같은 update 안에서 이 노드를 다시 순회할 때 실행될 수 있습니다. 일회성 타이머는 콜백을 호출하기 전에 제거합니다.\n- 지연이 0 이하이면 다음 타이머 처리에서 실행 대상이 됩니다. 해당 처리 전에 등록하면 같은 update 안에서 실행될 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    callAfter(2.0, [] {\n        logNotice() << \"Two seconds of update time have passed.\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "timeout",
+                        "schedule",
+                        "later"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::callEvery",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callAfterAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "thread",
+                        "precise",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callEveryAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callAfter",
+                        "runOnMainThread"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEvery",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; the first call is due after one interval. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Keeps the original schedule by advancing due times by whole intervals. If an update arrives several intervals late, it calls the callback once and skips the other due calls; use `callEveryCatchUp()` to call once per due interval.\n- An interval of zero or less makes the callback due on every timer processing pass.\n- See `Node::callAfter` for the shared frame timer rules, including main-thread execution, inactive pauses, timing modes, and runtime rate changes.",
+                    "details_ja": "- `interval` の単位は秒で、最初の呼び出しは 1 間隔後に実行予定となります。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 予定時刻を間隔の整数倍ずつ進め、元の実行周期を保ちます。update が複数の間隔分遅れた場合はコールバックを 1 回だけ呼び、残りの実行予定分は飛ばします。期限が来た間隔ごとに呼ぶには `callEveryCatchUp()` を使用してください。\n- 間隔が 0 以下なら、タイマー処理のたびに実行対象になります。\n- メインスレッドでの実行、非アクティブ時の停止、時間の数え方、実行中のレート変更など、フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초이며 첫 호출은 한 간격 뒤에 실행 예정이 됩니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 예정 시각을 간격의 정수 배만큼 진행하여 원래 실행 주기를 유지합니다. update가 여러 간격만큼 늦으면 콜백을 한 번 호출하고 나머지 예정된 호출은 건너뜁니다. 만기된 간격마다 호출하려면 `callEveryCatchUp()`을 사용하세요.\n- 간격이 0 이하이면 타이머 처리마다 실행 대상이 됩니다.\n- 메인 스레드 실행, 비활성 시 일시 정지, 시간 계산 방식, 실행 중 속도 변경 등 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    callEvery(1.0, [] {\n        logNotice() << \"Tick\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "schedule",
+                        "periodic"
+                    ],
+                    "related": [
+                        "Node::callEveryCatchUp",
+                        "Node::callEveryAsync",
+                        "Node::callAfter",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callEveryAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "clock",
+                        "scheduler",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callEvery"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback, int maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "inherited": "Node",
+                    "details": "- Use `callEveryCatchUp(interval, callback, maxCatchUp)`, with `interval` in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Calls once for each interval due, up to `maxCatchUp` times per update. This argument has no default; any value of zero or less, including `-1`, means no limit. A zero or negative interval instead calls once per timer processing pass.\n- Calls beyond the limit are dropped while the original schedule is preserved. Canceling the timer inside its callback stops the remaining catch-up calls.\n- This can keep a counter or simulation in step after a late update. Without a limit, a long stall in a measured update loop, including an `EVENT_DRIVEN` idle, can cause many calls at once; fixed-Hz updates do not count time dropped by `setMaxUpdateSteps()`.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- `callEveryCatchUp(interval, callback, maxCatchUp)` と呼び、`interval` は秒で指定します。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 期限が来た間隔ごとに、1 回の update で最大 `maxCatchUp` 回呼びます。この引数は省略できず、`-1` を含む 0 以下の値は上限なしを意味します。間隔が 0 以下の場合は、代わりにタイマー処理ごとに 1 回呼びます。\n- 上限を超えた呼び出しは捨て、元の実行周期は保ちます。コールバック内でこのタイマーをキャンセルすると、残りの追いつくための呼び出しは停止します。\n- update が遅れたあとに、カウンタやシミュレーションを予定どおりに進める用途に使えます。上限なしでは、実測する更新ループの長い停止や `EVENT_DRIVEN` の待機後に、多数の呼び出しが一度に発生する場合があります。固定 Hz 更新では `setMaxUpdateSteps()` によって捨てた時間を数えません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `callEveryCatchUp(interval, callback, maxCatchUp)`으로 호출하며 `interval`은 초로 지정합니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 만기된 간격마다 호출하며 한 update에서 최대 `maxCatchUp`회 호출합니다. 이 인자는 생략할 수 없으며 `-1`을 포함한 0 이하의 값은 제한 없음을 의미합니다. 간격이 0 이하이면 대신 타이머 처리마다 한 번 호출합니다.\n- 제한을 넘는 호출은 버리되 원래 실행 주기는 유지합니다. 콜백 안에서 이 타이머를 취소하면 남은 따라잡기 호출을 중단합니다.\n- 늦은 update 뒤에 카운터나 시뮬레이션을 예정대로 진행하는 데 사용할 수 있습니다. 제한이 없으면 실측 업데이트 루프의 긴 정지나 `EVENT_DRIVEN` 대기 뒤에 많은 호출이 한꺼번에 발생할 수 있습니다. 고정 Hz 업데이트에서는 `setMaxUpdateSteps()`로 버린 시간을 세지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "catch up",
+                        "missed",
+                        "late",
+                        "fixed rate"
+                    ],
+                    "related": [
+                        "Node::callEvery",
+                        "Node::cancelTimer",
+                        "setMaxUpdateSteps",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAllAsyncTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all background scheduler timers owned by this node.",
+                    "inherited": "Node",
+                    "details": "- Cancels this node's async timers, for example when changing modes. Descendant timers and frame timers are unaffected; no value is returned.\n- Waits for this node's executing async callback to finish unless called on the scheduler thread. Call without holding any mutex that the callback needs.\n- See `Node::callAfterAsync` for the shared async timer and cleanup rules.",
+                    "details_ja": "- モード変更時などに、このノードの非同期タイマーをすべてキャンセルします。子孫のタイマーやフレームタイマーには影響せず、戻り値はありません。\n- このノードの非同期コールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持せずに呼んでください。\n- 非同期タイマーとクリーンアップに関する共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 모드 변경 시 등에 이 노드의 비동기 타이머를 모두 취소합니다. 자손의 타이머나 프레임 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 이 노드의 비동기 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡지 않은 상태에서 호출하세요.\n- 비동기 타이머와 정리에 관한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAsyncTimer",
+                        "Node::cancelAllTimers",
+                        "Node::callAfterAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "inherited": "Node",
+                    "details": "- Removes this node's `callAfter()`, `callEvery()`, and `callEveryCatchUp()` timers. Descendant timers and async timers are unaffected; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but other canceled callbacks and remaining catch-up calls do not run.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- このノードの `callAfter()`、`callEvery()`、`callEveryCatchUp()` のタイマーを削除します。子孫のタイマーや非同期タイマーには影響せず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、キャンセルしたほかのコールバックや残りの追いつくための呼び出しは実行しません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- 이 노드의 `callAfter()`, `callEvery()`, `callEveryCatchUp()` 타이머를 제거합니다. 자손의 타이머나 비동기 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 취소된 다른 콜백이나 남은 따라잡기 호출은 실행하지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelTimer",
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAsyncTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a background scheduler timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Cancels the async timer with the given ID. The lookup is scheduler-wide rather than restricted to this node; an unknown ID does nothing, and no value is returned.\n- Waits for that timer's executing callback to finish unless called on the scheduler thread. Do not hold a mutex needed by the callback while canceling.\n- See `Node::callAfterAsync` for the shared async timer rules.",
+                    "details_ja": "- 指定した ID の非同期タイマーをキャンセルします。検索はこのノードに限定せず、スケジューラ全体を対象にします。該当する ID がなければ何もせず、戻り値はありません。\n- 対象タイマーのコールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- 非同期タイマー共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 지정한 ID의 비동기 타이머를 취소합니다. 검색은 이 노드로 제한하지 않고 스케줄러 전체를 대상으로 합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 해당 타이머의 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡은 채 취소하지 마세요.\n- 비동기 타이머의 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfterAsync",
+                        "Node::callEveryAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Removes the timer on this node with the ID returned by `callAfter()`, `callEvery()`, or `callEveryCatchUp()`. An unknown ID does nothing; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but subsequent calls, including remaining catch-up calls, stop.\n- See `Node::callAfter` for the shared frame timer rules; async timers require `cancelAsyncTimer()`.",
+                    "details_ja": "- `callAfter()`、`callEvery()`、`callEveryCatchUp()` が返した ID に一致する、このノードのタイマーを削除します。該当する ID がなければ何もせず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、残りの追いつくための呼び出しを含め、その後の呼び出しは停止します。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。非同期タイマーには `cancelAsyncTimer()` を使用してください。",
+                    "details_ko": "- `callAfter()`, `callEvery()`, `callEveryCatchUp()`이 반환한 ID와 일치하는 이 노드의 타이머를 제거합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 남은 따라잡기 호출을 포함한 이후 호출은 중단합니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요. 비동기 타이머에는 `cancelAsyncTimer()`를 사용하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelAllTimers",
+                        "Node::callAfter",
+                        "Node::callEvery",
+                        "Node::callEveryCatchUp",
+                        "Node::cancelAsyncTimer"
+                    ]
+                },
+                {
+                    "name": "cleanup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "inherited": "Node",
+                    "details": "- `destroy()` only marks the node. `cleanup()` runs when the parent is next updated and removes the node. If the parent is inactive or not being updated, it waits until the parent is updated again.\n- Children are cleaned up before their parent.\n- `removeChild()` / `removeAllChildren()` do not call `cleanup()`. They only detach the node.\n- It can run even if `setup()` never ran (for example, an App that ends before its first update), so do not assume that what `setup()` creates is there.\n- Before `cleanup()` runs, the node is marked dead, its async timers are canceled, and it is no longer treated as the hovered, grabbed or selected node.\n- When an App ends, `cleanup()` runs after `App::exit()`, on the child nodes first and then on the App. This order also applies to headless Apps. Audio is disconnected before this, so you can release audio state here. For the whole order, see `App::exit`.\n- At a session end (logout, restart or shutdown), if no App code is running on the main thread, `cleanup()` runs as in a normal ending. If App code is running at that moment, the OS ends the process and neither `App::exit` nor `cleanup()` is called; see `App::exit`.\n- If one child's `cleanup()` throws, the other children and the App are still cleaned up.",
+                    "details_ja": "- `destroy()` は印を付けるだけです。`cleanup()` は、親が次に update されてそのノードを片付けるときに実行されます。親が非アクティブであったり update されていなかったりする場合は、親が再び update されるまで待ちます。\n- 子の cleanup が親より先に実行されます。\n- `removeChild()` / `removeAllChildren()` は `cleanup()` を呼びません。ノードを切り離すだけです。\n- `setup()` が一度も実行されていないノード（例えば、最初の update の前に終わった App）でも呼ばれることがあります。`setup()` で作ったものが存在するとは想定しないでください。\n- `cleanup()` の前に、ノードは dead として扱われ、非同期タイマーはキャンセルされ、hover・grab・選択中のノードとしても扱われなくなります。\n- App が終わるときは、`App::exit()` のあとに、子ノード、App の順に `cleanup()` が呼ばれます。ヘッドレス App でも同じ順番です。その前にオーディオは切り離されているため、オーディオ関係の後片付けをここで行えます。全体の順番は `App::exit` を参照してください。\n- セッション終了（ログアウト、再起動、シャットダウン）のとき、メインスレッドで App のコードが実行中でなければ、通常の終了と同じように `cleanup()` が呼ばれます。実行中だった場合は OS がプロセスを終了させ、`App::exit` も `cleanup()` も呼ばれません。`App::exit` を参照してください。\n- ある子ノードの `cleanup()` が例外を投げても、ほかの子ノードと App の後片付けは行われます。",
+                    "details_ko": "- `destroy()`는 표시만 합니다. `cleanup()`은 부모가 다음에 update되면서 그 노드를 정리할 때 실행됩니다. 부모가 비활성이거나 update되지 않고 있으면 부모가 다시 update될 때까지 기다립니다.\n- 자식의 cleanup이 부모보다 먼저 실행됩니다.\n- `removeChild()` / `removeAllChildren()`은 `cleanup()`을 호출하지 않습니다. 노드를 떼어내기만 합니다.\n- `setup()`이 한 번도 실행되지 않은 노드(예: 처음 update되기 전에 끝난 App)에서도 호출될 수 있습니다. `setup()`에서 만든 것이 있다고 가정하지 마세요.\n- `cleanup()` 전에 노드는 dead로 표시되고, 비동기 타이머가 취소되며, hover·grab·선택 중인 노드로도 더 이상 다뤄지지 않습니다.\n- App이 끝날 때는 `App::exit()` 다음에 자식 노드, App 순서로 `cleanup()`이 호출됩니다. 헤드리스 App에서도 같은 순서로 실행합니다. 그전에 오디오가 분리되므로, 여기서 오디오 관련 정리를 할 수 있습니다. 전체 순서는 `App::exit`를 참조하세요.\n- 세션 종료(로그아웃, 재시작, 시스템 종료) 때 메인 스레드에서 App 코드가 실행 중이 아니면 일반 종료와 같이 `cleanup()`이 호출됩니다. 실행 중이었다면 OS가 프로세스를 종료하며 `App::exit`도 `cleanup()`도 호출되지 않습니다. `App::exit`를 참조하세요.\n- 어떤 자식 노드의 `cleanup()`이 예외를 던져도 다른 자식 노드와 App의 정리는 진행됩니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid cleanup() override;\nvector<Vec2> trail;\n\n// Ball.cpp\nvoid Ball::cleanup() {\n    trail.clear();   // setup() may never have run, so do not assume members are filled\n}\n",
+                    "keywords": [
+                        "shutdown",
+                        "destroy",
+                        "teardown",
+                        "sweep",
+                        "children first",
+                        "onCleanupStart",
+                        "release"
+                    ],
+                    "related": [
+                        "Node::destroy",
+                        "Node::removeChild",
+                        "App::exit",
+                        "Node::setup",
+                        "Node::cancelAllAsyncTimers"
+                    ]
+                },
+                {
+                    "name": "destroy",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "inherited": "Node",
+                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "keywords": [
+                        "delete",
+                        "remove",
+                        "kill",
+                        "free",
+                        "dispose"
+                    ],
+                    "related": [
+                        "Node::isDead",
+                        "getNodeCount",
+                        "Node::addChild",
+                        "Node::cleanup",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "keywords": [
+                        "input",
+                        "hit test"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::onMousePress",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "draw",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Draws the selected texture region using the current fit mode.",
+                    "details": "Called automatically by Node::drawTree. Uses the inherited drawing color and blend mode.",
+                    "details_ja": "Node::drawTree が自動で呼び出します。継承した描画色とブレンドモードを使います。",
+                    "details_ko": "Node::drawTree가 자동으로 호출합니다. 상속한 그리기 색과 혼합 모드를 사용합니다."
+                },
+                {
+                    "name": "enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "interactive",
+                        "clickable",
+                        "mouse",
+                        "input"
+                    ],
+                    "related": [
+                        "isOverlayHovered",
+                        "getMousePos",
+                        "Node::disableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node *",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "inherited": "Node",
+                    "details": "- `findByInstanceId(uint64_t id)` checks this node first, then searches descendants depth-first in child-list order. It returns `Node*`, or `nullptr` if no match exists.\n- Searches the current tree without filtering inactive, invisible, or dead nodes that are still attached.\n- The returned raw pointer does not keep the node alive. Retain a shared pointer if the node must survive later tree changes; see `Node` for ownership.",
+                    "details_ja": "- `findByInstanceId(uint64_t id)` はこのノード自身を最初に調べ、その後、子リスト順に子孫を深さ優先で検索します。`Node*` を返し、見つからなければ `nullptr` を返します。\n- 現在のツリーを検索し、無効、非表示、削除予約済みでも、まだ接続されているノードは除外しません。\n- 返された生ポインタはノードを保持しません。その後のツリー変更をまたいでノードを保持する場合は共有ポインタを保持してください。所有権は `Node` を参照してください。",
+                    "details_ko": "- `findByInstanceId(uint64_t id)`는 이 노드 자신을 먼저 확인한 뒤 자식 목록 순서대로 자손을 깊이 우선 검색합니다. `Node*`를 반환하며 찾지 못하면 `nullptr`을 반환합니다.\n- 현재 트리를 검색하며 비활성, 비표시, 제거 대상 상태라도 아직 연결된 노드는 제외하지 않습니다.\n- 반환된 원시 포인터는 노드를 유지하지 않습니다. 이후 트리 변경에도 노드를 유지해야 한다면 공유 포인터를 보관하세요. 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "instance id",
+                        "search",
+                        "subtree"
+                    ],
+                    "related": [
+                        "Node::getInstanceId",
+                        "getRootNode",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "const Ray & globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "inherited": "Node",
+                    "details": "- `findHitNode(const Ray& globalRay)` searches this node and its descendants and returns a `Node::HitResult`; use `result.hit()` to check for a hit.\n- The first hit in reverse draw order wins, rather than the hit with the smallest distance; see `Node::hitTest` for hit-testing rules.\n- The supplied ray is used throughout the search, regardless of each node's camera context.\n- The starting node's inverse local transform is applied in addition to its inverse global transform; an identity-transformed root avoids this extra transform.",
+                    "details_ja": "- `findHitNode(const Ray& globalRay)` は、このノードと子孫を検索し、`Node::HitResult` を返します。ヒットの有無は `result.hit()` で確認します。\n- 距離が最小のヒットではなく、描画の逆順で最初に見つかったヒットを返します。ヒット判定の規則については `Node::hitTest` を参照してください。\n- 各ノードのカメラ情報にかかわらず、検索全体で引数のレイを使います。\n- 検索を始めるノードには、グローバル変換の逆行列に加えてローカル変換の逆行列も適用されます。変換が単位行列のルートから検索すると、この追加の変換を避けられます。",
+                    "details_ko": "- `findHitNode(const Ray& globalRay)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 히트 여부는 `result.hit()`으로 확인합니다.\n- 거리가 가장 짧은 히트가 아니라 그리기 역순으로 처음 발견한 히트를 반환합니다. 히트 검사 규칙은 `Node::hitTest`를 참조하세요.\n- 각 노드의 카메라 정보와 관계없이 검색 전체에서 전달한 레이를 사용합니다.\n- 검색을 시작하는 노드에는 전역 변환의 역행렬에 더해 로컬 변환의 역행렬도 적용합니다. 변환이 단위 행렬인 루트에서 검색하면 이 추가 변환을 피할 수 있습니다.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "hit test",
+                        "ray"
+                    ],
+                    "related": [
+                        "Node::findHitNodeFromScreen",
+                        "Ray",
+                        "Node::HitResult",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "float screenX, float screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "inherited": "Node",
+                    "details": "- `findHitNodeFromScreen(float screenX, float screenY)` searches this node and its descendants and returns a `Node::HitResult`; screen coordinates have their origin at the top left.\n- Each node uses the camera context recorded when it was drawn; a node without its own context inherits its parent's context.\n- The search uses `Ray::fromScreenPoint2D(screenX, screenY)` if there is no camera context, either viewport dimension is nonpositive, or the near or mid-depth unprojected point has a homogeneous `w` with magnitude below `1e-7`.\n- See `Node::hitTest` for hit-testing rules and `Node::findHitNode` for the starting node's extra inverse local transform.",
+                    "details_ja": "- `findHitNodeFromScreen(float screenX, float screenY)` は、このノードと子孫を検索し、`Node::HitResult` を返します。画面座標の原点は左上です。\n- 各ノードは、描画時に記録されたカメラ情報を使います。自身のカメラ情報がないノードは、親の情報を引き継ぎます。\n- カメラ情報がない場合、ビューポートの幅か高さが 0 以下の場合、または逆投影した近クリップ面か中間深度の点の同次座標 `w` の絶対値が `1e-7` 未満の場合は、`Ray::fromScreenPoint2D(screenX, screenY)` を使います。\n- ヒット判定の規則については `Node::hitTest`、検索を始めるノードに追加で適用されるローカル変換の逆行列については `Node::findHitNode` を参照してください。",
+                    "details_ko": "- `findHitNodeFromScreen(float screenX, float screenY)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 화면 좌표의 원점은 왼쪽 위입니다.\n- 각 노드는 그릴 때 기록한 카메라 정보를 사용합니다. 자체 카메라 정보가 없는 노드는 부모의 정보를 상속합니다.\n- 카메라 정보가 없거나, 뷰포트의 너비나 높이가 0 이하이거나, 역투영한 근평면 또는 중간 깊이 점의 동차 좌표 `w`의 절댓값이 `1e-7` 미만이면 `Ray::fromScreenPoint2D(screenX, screenY)`를 사용합니다.\n- 히트 검사 규칙은 `Node::hitTest`를, 검색을 시작하는 노드에 추가로 적용하는 로컬 변환의 역행렬은 `Node::findHitNode`를 참조하세요.",
+                    "keywords": [
+                        "pick",
+                        "hit test",
+                        "camera"
+                    ],
+                    "related": [
+                        "Node::findHitNode",
+                        "Node::HitResult",
+                        "Node::hitTest",
+                        "Node::getCameraContext"
+                    ]
+                },
+                {
+                    "name": "getActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's active flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isActive() instead. Will be removed in v1.0.0",
+                        "replacement": "isActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isActive()`; use `isActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isActive()` と同じ値を返します。新しいコードでは `isActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isActive()`와 같은 값을 반환합니다. 새 코드에서는 `isActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isActive",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "getBottom",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local bottom edge.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored height as a `float`; the node's position and transforms are not included.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- 保存された高さを `float` で返します。ノードの位置や変換は含みません。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 높이를 `float`로 반환합니다. 노드의 위치와 변환은 포함하지 않습니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode::getTop",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<const CameraContext>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a `shared_ptr<const CameraContext>`; it is initially `nullptr` until a context is recorded during drawing or assigned with `setCameraContext()`.\n- For an active node, drawing records the current camera context before `beginDraw()`, even when the node is invisible. If no current context exists, the stored context is retained.\n- Returns only this node's stored context, without searching its parents; inherited context selection for picking is handled by `Node::resolvePickRay`.",
+                    "details_ja": "- `shared_ptr<const CameraContext>` を返します。描画中にコンテキストが記録されるか、`setCameraContext()` で設定されるまでは `nullptr` です。\n- アクティブなノードでは、非表示でも `beginDraw()` の前に現在のカメラコンテキストが記録されます。現在のコンテキストがない場合は、保存済みのコンテキストを保持します。\n- 親を検索せず、このノードに保存されたコンテキストだけを返します。ヒットテストで親から引き継ぐコンテキストの選択は `Node::resolvePickRay` が行います。",
+                    "details_ko": "- `shared_ptr<const CameraContext>`를 반환합니다. 그리기 중 컨텍스트가 기록되거나 `setCameraContext()`로 설정되기 전까지는 `nullptr`입니다.\n- 활성 노드는 보이지 않는 상태에서도 `beginDraw()` 전에 현재 카메라 컨텍스트를 기록합니다. 현재 컨텍스트가 없으면 저장된 컨텍스트를 유지합니다.\n- 부모를 검색하지 않고 이 노드에 저장된 컨텍스트만 반환합니다. 히트 테스트에서 부모로부터 상속할 컨텍스트의 선택은 `Node::resolvePickRay`가 처리합니다."
+                },
+                {
+                    "name": "getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "size_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "inherited": "Node",
+                    "details": "- Returns the current child-list size as `size_t`; descendants below those children are not counted.\n- Children marked dead are counted until removed. See `Node::addChild` for removal timing.",
+                    "details_ja": "- 現在の子リストの要素数を `size_t` で返します。子より下の子孫は数えません。\n- 削除予約済みの子も、リストから外されるまでは数えます。削除のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 자식 목록의 크기를 `size_t`로 반환합니다. 자식 아래의 자손은 세지 않습니다.\n- 제거 대상으로 표시된 자식도 목록에서 분리될 때까지 셉니다. 제거 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "children",
+                        "number"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "inherited": "Node",
+                    "details": "- Returns a zero-based `int` index in the current parent list, or `-1` if there is no parent or the node is absent from that list.\n- The index reflects the live list and can change after insertion, removal, or reordering; see `Node::addChild` for traversal timing.",
+                    "details_ja": "- 現在の親の子リスト内での、0 から始まる `int` のインデックスを返します。親がない場合や、そのリストにこのノードがない場合は `-1` を返します。\n- インデックスは実際のリストを反映し、挿入、取り外し、並べ替えで変わる場合があります。走査への反映時点は `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 부모의 자식 목록에서 0부터 시작하는 `int` 인덱스를 반환합니다. 부모가 없거나 해당 목록에 이 노드가 없으면 `-1`을 반환합니다.\n- 인덱스는 실제 목록을 반영하며 삽입, 분리, 순서 변경으로 바뀔 수 있습니다. 순회에 반영되는 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "sibling",
+                        "order",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::indexOfChild",
+                        "Node::getParent",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildren",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Ptr>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "inherited": "Node",
+                    "details": "- Returns `vector<Node::Ptr>` in child-list order, which is also the default drawing order. The result is a snapshot, not a live view.\n- The vector is copied, but the nodes are shared. Iterating the result remains valid while the tree changes, and its shared pointers keep those nodes alive; editing the vector does not edit the tree.\n- Children marked dead remain in the result until removed from the live list. See `Node::addChild` for removal and traversal timing.",
+                    "details_ja": "- 子リスト順の `vector<Node::Ptr>` を返します。この順番は標準の描画順でもあります。結果は取得時点のコピーで、実際のリストに追従しません。\n- ベクターはコピーしますが、ノードは共有します。ツリーを変更しても取得結果の走査は有効で、その共有ポインタがノードを保持します。取得したベクターを編集してもツリーは変わりません。\n- 削除予約済みの子も、実際のリストから外されるまでは結果に含まれます。削除と走査のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록 순서의 `vector<Node::Ptr>`를 반환합니다. 이 순서는 기본 그리기 순서이기도 합니다. 결과는 조회 시점의 복사본이며 실제 목록의 변경을 따라가지 않습니다.\n- 벡터는 복사하지만 노드는 공유합니다. 트리를 변경해도 조회 결과의 순회는 유효하며 공유 포인터가 노드를 유지합니다. 반환된 벡터를 편집해도 트리는 바뀌지 않습니다.\n- 제거 대상으로 표시된 자식도 실제 목록에서 분리될 때까지 결과에 포함됩니다. 제거와 순회 시점은 `Node::addChild`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    group->addChild(make_shared<Node>());\n    addChild(group);\n    for (auto child : group->getChildren()) {\n        group->removeChild(child);\n    }\n}\n",
+                    "keywords": [
+                        "list",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildCount",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "std::string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `string` containing the unqualified type name, followed by the instance name in parentheses when present, such as `RectNode` or `RectNode (play)`.\n- The label is nonempty and intended for trees, inspectors, and logs. Use `getTypeName()` for the namespace-qualified type name.",
+                    "details_ja": "- 名前空間を除いた型名を含む、新しい `string` を返します。インスタンス名があれば括弧付きで追加し、`RectNode` や `RectNode (play)` のようになります。\n- ラベルは空にならず、ツリー、インスペクタ、ログでの表示に使えます。名前空間付きの型名には `getTypeName()` を使ってください。",
+                    "details_ko": "- 네임스페이스를 제외한 타입 이름을 담은 새 `string`을 반환합니다. 인스턴스 이름이 있으면 괄호 안에 추가하여 `RectNode` 또는 `RectNode (play)`와 같은 형태가 됩니다.\n- 라벨은 비어 있지 않으며 트리, 인스펙터, 로그 표시에 사용할 수 있습니다. 네임스페이스를 포함한 타입 이름은 `getTypeName()`을 사용하세요.",
+                    "keywords": [
+                        "label",
+                        "tree",
+                        "inspector"
+                    ],
+                    "related": [
+                        "Node::getTypeName",
+                        "Node::getName",
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` calculated from the stored quaternion, with pitch in X, yaw in Y, and roll in Z.\n- See `Node::setRot` for the Euler convention, angle ranges, and conversion behavior near gimbal lock.",
+                    "details_ja": "- 保存されているクォータニオンから計算した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約、角度の範囲、ジンバルロック付近での変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 쿼터니언에서 계산한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약, 각도 범위, 짐벌 락 부근의 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setEuler",
+                        "Node::getEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` with each component of `getEuler()` converted to degrees; X is pitch, Y is yaw, and Z is roll.\n- See `Node::setRot` for the Euler convention and quaternion conversion behavior.",
+                    "details_ja": "- `getEuler()` の各成分を度に変換した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約とクォータニオンからの変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler()`의 각 성분을 도 단위로 변환한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약과 쿼터니언 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setEulerDeg",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getFitMode",
+                    "signatures": [
+                        {
+                            "ret": "FitMode",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the current fit mode.",
+                    "snippet": "// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    auto mode = monitor->getFitMode();\n    (void)mode;\n}\n"
+                },
+                {
+                    "name": "getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when necessary.\n- The reference belongs to this node; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global coordinate spaces and how parent transforms are included.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、必要なときに再計算します。\n- 参照先はこのノードが保持しています。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル座標とグローバル座標、および親の変換の扱いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 필요할 때 다시 계산합니다.\n- 참조 대상은 이 노드가 보유합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 좌표와 글로벌 좌표 및 부모 변환의 적용 방식은 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "world",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::getLocalMatrix",
+                        "Node::getGlobalMatrixInverse",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Mat4` by value and calculates the inverse on every call; only the original global matrix is cached.\n- Returns the identity matrix when the absolute determinant is less than `1e-10`, including transforms with an axis scaled to zero; no failure flag is returned.\n- See `Node::localToGlobal` for coordinate spaces; use `getGlobalMatrix().tryInvert(result)` when inversion failure must be detected.",
+                    "details_ja": "- `Mat4` を値で返し、呼び出すたびに逆行列を計算します。キャッシュされるのは元のグローバル行列だけです。\n- 行列式の絶対値が `1e-10` 未満の場合は単位行列を返します。いずれかの軸のスケールがゼロの場合もこれに含まれ、失敗を示すフラグは返しません。\n- 座標系については `Node::localToGlobal` を参照してください。逆行列の計算失敗を検出するには `getGlobalMatrix().tryInvert(result)` を使用してください。",
+                    "details_ko": "- `Mat4`를 값으로 반환하며 호출할 때마다 역행렬을 계산합니다. 원래 글로벌 행렬만 캐시됩니다.\n- 행렬식의 절댓값이 `1e-10` 미만이면 단위 행렬을 반환합니다. 어느 축의 배율이 0인 경우도 포함되며 실패 여부를 나타내는 플래그는 반환하지 않습니다.\n- 좌표계는 `Node::localToGlobal`을 참조하세요. 역행렬 계산 실패를 감지하려면 `getGlobalMatrix().tryInvert(result)`를 사용하세요.",
+                    "keywords": [
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::globalToLocal",
+                        "Node::localToGlobal",
+                        "Mat4::tryInvert"
+                    ]
+                },
+                {
+                    "name": "getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` equivalent to `localToGlobal(Vec3(0, 0, 0))`.\n- See `Node::localToGlobal` for coordinate spaces and the distinction between global positions and projected screen positions.",
+                    "details_ja": "- `localToGlobal(Vec3(0, 0, 0))` と同じ `Vec3` を返します。\n- 座標系、およびグローバル位置と投影後の画面位置の違いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- `localToGlobal(Vec3(0, 0, 0))`과 같은 `Vec3`를 반환합니다.\n- 좌표계 및 글로벌 위치와 투영된 화면 위치의 차이는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::setGlobalPos",
+                        "Node::getPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getHeight",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's height.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored height as a `float`, initially `100.0f`, without applying Node transforms.\n- See `RectNode` for size units.",
+                    "details_ja": "- 保存された高さを、Node の変換を適用せずに `float` で返します。初期値は `100.0f` です。\n- サイズの単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 높이를 Node 변환을 적용하지 않고 `float`로 반환합니다. 초기값은 `100.0f`입니다.\n- 크기의 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setHeight",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "inherited": "Node",
+                    "details": "- Returns a read-only `uint64_t` ID assigned at construction from a process-wide atomic counter starting at zero.\n- IDs are unique within the process, including Windows hot-reload generations, and do not change when a node is renamed or reparented.",
+                    "details_ja": "- 生成時に、0 から始まるプロセス共通のアトミックなカウンターから割り当てられた、読み取り専用の `uint64_t` ID を返します。\n- ID は Windows のホットリロードの世代をまたいでもプロセス内で一意で、ノードの名前や親を変更しても変わりません。",
+                    "details_ko": "- 생성 시 0부터 시작하는 프로세스 공통 원자적 카운터에서 할당한 읽기 전용 `uint64_t` ID를 반환합니다.\n- ID는 Windows 핫 리로드 세대에 걸쳐서도 프로세스 안에서 고유하며 노드의 이름이나 부모를 바꿔도 변하지 않습니다.",
+                    "keywords": [
+                        "instance id",
+                        "unique",
+                        "identity",
+                        "handle"
+                    ],
+                    "related": [
+                        "Node::findByInstanceId"
+                    ]
+                },
+                {
+                    "name": "getLeft",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local left edge.",
+                    "inherited": "RectNode",
+                    "details": "- Always returns `0.0f`, regardless of the node's position or transforms.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- ノードの位置や変換にかかわらず、常に `0.0f` を返します。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 노드의 위치와 변환에 관계없이 항상 `0.0f`를 반환합니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when this node's transform changes; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global matrices, and `Node::setPos`, `Node::setRot`, and `Node::setScale` for the local transform.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、このノードの変換が変わったときに再計算します。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル行列とグローバル行列については `Node::localToGlobal`、ローカル変換については `Node::setPos`、`Node::setRot`、`Node::setScale` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 이 노드의 변환이 바뀌면 다시 계산합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 행렬과 글로벌 행렬은 `Node::localToGlobal`을, 로컬 변환은 `Node::setPos`, `Node::setRot`, `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "transform",
+                        "cached"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::localToGlobal",
+                        "Node::setPos",
+                        "Node::setRot",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `getMod<T>()` returns `T*`, or `nullptr` if this node has no Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- The pointer remains owned by the node. See `Node::addMod` for Mod ownership, lifetime, and main-thread rules.",
+                    "details_ja": "- `getMod<T>()` は `T*` を返し、このノードにその C++ の型で保存された Mod がなければ `nullptr` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- ポインタの所有権はノードに残ります。Mod の所有権、寿命、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `getMod<T>()`는 `T*`를 반환하며 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 없으면 `nullptr`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 소유권, 수명, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "find",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Node::getModByTypeName"
+                    ]
+                },
+                {
+                    "name": "getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod *",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "inherited": "Node",
+                    "details": "- Matches the unqualified dynamic type name exactly, for example `\"LayoutMod\"`, and returns `Mod*` or `nullptr` if absent. Only this node is searched.\n- If multiple types share the same short name, the first match is returned in unspecified iteration order.\n- The pointer remains owned by the node. See `Node::addMod` for Mod lifetime and main-thread rules.",
+                    "details_ja": "- `\"LayoutMod\"` など、名前空間を除いた実際の型名と完全一致する Mod を探し、`Mod*` を返します。見つからなければ `nullptr` を返します。検索対象はこのノードだけです。\n- 同じ短い名前を持つ型が複数ある場合は、未規定の順番で最初に一致したものを返します。\n- ポインタの所有権はノードに残ります。Mod の寿命とメインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `\"LayoutMod\"`처럼 네임스페이스를 제외한 실제 타입 이름과 정확히 일치하는 Mod를 찾아 `Mod*`를 반환합니다. 없으면 `nullptr`를 반환합니다. 이 노드만 검색합니다.\n- 같은 짧은 이름을 가진 타입이 여러 개이면 정해지지 않은 순회 순서에서 처음 일치한 것을 반환합니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 수명과 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "find",
+                        "type name",
+                        "component"
+                    ],
+                    "related": [
+                        "Node::getMods",
+                        "Node::getModTypeNames",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<std::string>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<string>` of unqualified dynamic type names in unspecified order. Returns an empty vector if no Mods are attached; descendants are not searched.\n- Names are not necessarily unique when different namespaces contain types with the same short name.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- 名前空間を除いた実際の型名を、新しい `vector<string>` で返します。順番は未規定です。Mod がなければ空の vector を返し、子孫は検索しません。\n- 異なる名前空間に同じ短い名前の型がある場合、名前は重複することがあります。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 네임스페이스를 제외한 실제 타입 이름을 새 `vector<string>`으로 반환합니다. 순서는 정해져 있지 않습니다. 부착된 Mod가 없으면 빈 vector를 반환하며 자손은 검색하지 않습니다.\n- 서로 다른 네임스페이스에 같은 짧은 이름의 타입이 있으면 이름이 중복될 수 있습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "type names",
+                        "list",
+                        "components"
+                    ]
+                },
+                {
+                    "name": "getMods",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Mod *>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<Mod*>` containing this node's attached Mods in unspecified order; returns an empty vector if none are attached. Descendants are not searched.\n- The vector owns no Mods, and changing it does not change the attachments. See `Node::addMod` for pointer lifetime, ownership, and main-thread rules.",
+                    "details_ja": "- このノードに取り付けた Mod を含む新しい `vector<Mod*>` を返します。順番は未規定で、Mod がなければ空の vector を返します。子孫は検索しません。\n- vector は Mod を所有せず、vector を変更しても取り付け状態は変わりません。ポインタの寿命、所有権、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 이 노드에 부착된 Mod를 담은 새 `vector<Mod*>`를 반환합니다. 순서는 정해져 있지 않으며 부착된 Mod가 없으면 빈 vector를 반환합니다. 자손은 검색하지 않습니다.\n- vector는 Mod를 소유하지 않으며 vector를 변경해도 부착 상태는 바뀌지 않습니다. 포인터의 수명, 소유권, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "list",
+                        "components"
+                    ],
+                    "related": [
+                        "Node::getModTypeNames",
+                        "Node::getModByTypeName",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored name as `const string&`; it is empty by default and does not fall back to the class name.\n- The reference belongs to the node. Copy the string if it must remain independent of later name changes or the node's lifetime.",
+                    "details_ja": "- 保存されている名前を `const string&` で返します。既定では空で、クラス名による補完はしません。\n- 参照先はノードが所有します。後の名前変更やノードの寿命に影響されずに保持する場合は、文字列をコピーしてください。",
+                    "details_ko": "- 저장된 이름을 `const string&`로 반환합니다. 기본값은 빈 문자열이며 클래스 이름으로 대체하지 않습니다.\n- 참조 대상은 노드가 소유합니다. 이후 이름 변경이나 노드의 수명과 무관하게 보관해야 한다면 문자열을 복사하세요.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName",
+                        "Node::getTypeName",
+                        "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "inherited": "Node",
+                    "details": "- Returns `Node::Ptr`, or an empty shared pointer if no parent is assigned or the parent has expired.\n- The child stores its parent weakly, but a nonempty returned shared pointer keeps the parent alive while retained. See `Node` for tree ownership.",
+                    "details_ja": "- `Node::Ptr` を返します。親が設定されていない場合や、親がすでに破棄されている場合は空の共有ポインタを返します。\n- 子が保持する親参照は弱参照ですが、取得した空でない共有ポインタを保持している間は親も保持されます。ツリーの所有権は `Node` を参照してください。",
+                    "details_ko": "- `Node::Ptr`를 반환합니다. 부모가 지정되지 않았거나 이미 소멸했으면 빈 공유 포인터를 반환합니다.\n- 자식은 부모를 약한 참조로 저장하지만 반환된 비어 있지 않은 공유 포인터를 보관하면 부모도 유지됩니다. 트리 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "ancestor",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::getChildIndex",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "getPos",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored position as `const Vec3&`; the initial value is `(0, 0, 0)`.\n- See `Node::setPos` for position units and transform order.",
+                    "details_ja": "- 保存されている位置を `const Vec3&` で返します。初期値は `(0, 0, 0)` です。\n- 位置の単位と変換の順序は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치를 `const Vec3&`로 반환합니다. 초깃값은 `(0, 0, 0)`입니다.\n- 위치의 단위와 변환 순서는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "location",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::setPos",
+                        "Node::getGlobalPos"
+                    ]
+                },
+                {
+                    "name": "getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "const Quaternion &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored rotation as `const Quaternion&`; initially, its components are `w = 1` and `x = y = z = 0`.\n- See `Node::setRot` for the rotation representation and its relationship to Euler angles.",
+                    "details_ja": "- 保存されている回転を `const Quaternion&` で返します。初期状態の成分は `w = 1`、`x = y = z = 0` です。\n- 回転の表現とオイラー角との関係は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 회전을 `const Quaternion&`로 반환합니다. 초기 성분은 `w = 1`, `x = y = z = 0`입니다.\n- 회전 표현과 오일러 각의 관계는 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::setQuaternion",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getRight",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local right edge.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored width as a `float`; the node's position and transforms are not included.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- 保存された幅を `float` で返します。ノードの位置や変換は含みません。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 너비를 `float`로 반환합니다. 노드의 위치와 변환은 포함하지 않습니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode::getLeft",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getRot",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns `getEuler().z` as `float`; the initial value is `0.0f`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getEuler().z` を `float` で返します。初期値は `0.0f` です。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler().z`를 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setRot",
+                        "Node::getRotDeg"
+                    ]
+                },
+                {
+                    "name": "getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns `getRot()` converted from radians to degrees as `float`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getRot()` の値をラジアンから度に変換し、`float` で返します。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getRot()` 값을 라디안에서 도 단위로 변환하여 `float`로 반환합니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setRotDeg",
+                        "Node::getRot",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getScale",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored scale as `const Vec3&`; the initial value is `(1, 1, 1)`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- 保存されているスケールを `const Vec3&` で返します。初期値は `(1, 1, 1)` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- 저장된 배율을 `const Vec3&`로 반환합니다. 초깃값은 `(1, 1, 1)`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::setScale",
+                        "Node::getScaleX"
+                    ]
+                },
+                {
+                    "name": "getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the X scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- X 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- X축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Y 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Y축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Z 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Z축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getSize",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's size as a Vec2.",
+                    "inherited": "RectNode",
+                    "details": "- Returns a `Vec2` value with width in `x` and height in `y`, initially `(100, 100)`, without applying Node transforms.\n- See `RectNode` for size units.",
+                    "details_ja": "- 幅を `x`、高さを `y` に持つ `Vec2` の値を、Node の変換を適用せずに返します。初期値は `(100, 100)` です。\n- サイズの単位は `RectNode` を参照してください。",
+                    "details_ko": "- 너비가 `x`, 높이가 `y`인 `Vec2` 값을 Node 변환을 적용하지 않고 반환합니다. 초기값은 `(100, 100)`입니다.\n- 크기의 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "dimensions",
+                        "width height",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setSize",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getTop",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local top edge.",
+                    "inherited": "RectNode",
+                    "details": "- Always returns `0.0f`, regardless of the node's position or transforms.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- ノードの位置や変換にかかわらず、常に `0.0f` を返します。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 노드의 위치와 변환에 관계없이 항상 `0.0f`를 반환합니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "inherited": "Node",
+                    "details": "- Uses RTTI to return the dynamic, most-derived type name as `const string&`, including its namespace, such as `trussc::RectNode`. RTTI must be enabled.\n- Names are cached per type. GCC and Clang names are demangled when possible; on other compilers, a leading `class`, `struct`, or `enum` keyword is removed.\n- The reference points into the type-name cache rather than the node's instance name. Use `getDisplayName()` for a short label that also includes the optional instance name.",
+                    "details_ja": "- RTTI を使い、実行時の最派生型の名前を `const string&` で返します。`trussc::RectNode` のように名前空間を含みます。RTTI を有効にする必要があります。\n- 名前は型ごとにキャッシュします。GCC と Clang では可能な場合に名前をデマングルし、ほかのコンパイラでは先頭の `class`、`struct`、`enum` キーワードを取り除きます。\n- 参照先はノードのインスタンス名ではなく、型名のキャッシュです。任意のインスタンス名も含む短いラベルには `getDisplayName()` を使ってください。",
+                    "details_ko": "- RTTI를 사용하여 실행 시점의 최종 파생 타입 이름을 `const string&`로 반환합니다. `trussc::RectNode`처럼 네임스페이스를 포함합니다. RTTI를 활성화해야 합니다.\n- 이름은 타입별로 캐시합니다. GCC와 Clang에서는 가능한 경우 이름을 디맹글링하며 다른 컴파일러에서는 앞의 `class`, `struct`, `enum` 키워드를 제거합니다.\n- 참조 대상은 노드의 인스턴스 이름이 아니라 타입 이름 캐시입니다. 선택적인 인스턴스 이름도 포함하는 짧은 라벨은 `getDisplayName()`을 사용하세요.",
+                    "keywords": [
+                        "class name",
+                        "rtti",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::getDisplayName",
+                        "typeName"
+                    ]
+                },
+                {
+                    "name": "getVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "isVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isVisible()`; use `isVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isVisible()` と同じ値を返します。新しいコードでは `isVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isVisible()`와 같은 값을 반환합니다. 새 코드에서는 `isVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "getWidth",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's width.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored width as a `float`, initially `100.0f`, without applying Node transforms.\n- See `RectNode` for size units.",
+                    "details_ja": "- 保存された幅を、Node の変換を適用せずに `float` で返します。初期値は `100.0f` です。\n- サイズの単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 너비를 Node 변환을 적용하지 않고 `float`로 반환합니다. 초기값은 `100.0f`입니다.\n- 크기의 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setWidth",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の X 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 X 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::getZ",
+                        "Node::setX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Y 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Y 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getZ",
+                        "Node::setY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Z 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Z 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getY",
+                        "Node::setZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float globalX, float globalY, float & localX, float & localY",
+                            "deprecated": {
+                                "reason": "Use globalToLocal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "inherited": "Node",
+                    "details": "- `globalToLocal(const Vec3& global)` returns a `Vec3` calculated with `getGlobalMatrixInverse()`.\n- See `Node::localToGlobal` for coordinate spaces and camera projection; this conversion does not unproject a screen position through a camera.\n- The deprecated overload `globalToLocal(float globalX, float globalY, float& localX, float& localY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.\n- If inversion falls back to the identity matrix, the input position is returned unchanged; see `Node::getGlobalMatrixInverse`.",
+                    "details_ja": "- `globalToLocal(const Vec3& global)` は、`getGlobalMatrixInverse()` で計算した `Vec3` を返します。\n- 座標系とカメラ投影については `Node::localToGlobal` を参照してください。この変換は画面位置をカメラで逆投影しません。\n- 非推奨の `globalToLocal(float globalX, float globalY, float& localX, float& localY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。\n- 逆行列の計算で単位行列にフォールバックした場合は、入力位置をそのまま返します。`Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `globalToLocal(const Vec3& global)`은 `getGlobalMatrixInverse()`로 계산한 `Vec3`를 반환합니다.\n- 좌표계와 카메라 투영은 `Node::localToGlobal`을 참조하세요. 이 변환은 화면 위치를 카메라로 역투영하지 않습니다.\n- 사용이 권장되지 않는 `globalToLocal(float globalX, float globalY, float& localX, float& localY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.\n- 역행렬 계산이 단위 행렬로 대체되면 입력 위치를 그대로 반환합니다. `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 local = node->globalToLocal(Vec3(120, 80, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "global to local",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "hasMod",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Reports whether this node has a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `hasMod<T>()` returns `true` only when this node has a Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- `hasMod<T>()` は、このノードにその C++ の型で保存された Mod がある場合だけ `true` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `hasMod<T>()`는 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 있을 때만 `true`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "query",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::getMod",
+                        "Node::removeMod"
+                    ]
+                },
+                {
+                    "name": "hasName",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "inherited": "Node",
+                    "details": "- Returns `!getName().empty()`. It is `false` initially and after `setName(\"\")`; a whitespace-only name still returns `true`.",
+                    "details_ja": "- `!getName().empty()` を返します。初期状態と `setName(\"\")` の後は `false` です。空白だけの名前でも `true` を返します。",
+                    "details_ko": "- `!getName().empty()`를 반환합니다. 초기 상태와 `setName(\"\")` 이후에는 `false`입니다. 공백만 있는 이름도 `true`를 반환합니다.",
+                    "keywords": [
+                        "named",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "hitTest",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "const Ray & localRay, float & outDistance"
+                        },
+                        {
+                            "ret": "bool",
+                            "params": "Vec2 local"
+                        }
+                    ],
+                    "desc": "Tests whether a local point or ray hits the rectangle.",
+                    "inherited": "RectNode",
+                    "details": "- `hitTest(Vec2 local)` returns whether `0 <= local.x <= width` and `0 <= local.y <= height`; edges are included. Both overloads return `false` when events are disabled.\n- `hitTest(const Ray& localRay, float& outDistance)` intersects the local `z = 0` plane and tests the intersection against the same bounds. It rejects rays with `abs(direction.z) < 1e-6f` or an intersection behind the origin.\n- On a ray hit, returns `true` and writes the ray parameter `t` to `outDistance`; on failure, returns `false` and leaves `outDistance` unchanged.\n- The tree's picking path calls the ray overload; overriding only the `Vec2` overload does not change that path. See `Node::hitTest` for the shared hit-testing rules and `RectNode` for clipping.",
+                    "details_ja": "- `hitTest(Vec2 local)` は `0 <= local.x <= width` かつ `0 <= local.y <= height` かを返し、辺も含みます。どちらの形式もイベントが無効なら `false` を返します。\n- `hitTest(const Ray& localRay, float& outDistance)` はローカルの `z = 0` 平面との交点を求め、同じ範囲内かを判定します。`abs(direction.z) < 1e-6f` のレイと、交点が始点より後ろにあるレイは除外します。\n- レイが当たった場合は `true` を返し、レイのパラメータ `t` を `outDistance` に書き込みます。失敗した場合は `false` を返し、`outDistance` を変更しません。\n- ツリーのヒット候補検索はレイ版を呼び出すため、`Vec2` 版だけをオーバーライドしてもその検索は変わりません。共通のヒットテスト規則は `Node::hitTest`、クリッピングは `RectNode` を参照してください。",
+                    "details_ko": "- `hitTest(Vec2 local)`은 `0 <= local.x <= width`이고 `0 <= local.y <= height`인지 반환하며 경계도 포함합니다. 두 형식 모두 이벤트가 비활성화되어 있으면 `false`를 반환합니다.\n- `hitTest(const Ray& localRay, float& outDistance)`는 로컬 `z = 0` 평면과의 교점을 구하고 같은 범위 안에 있는지 검사합니다. `abs(direction.z) < 1e-6f`인 레이와 교점이 시작점 뒤에 있는 레이는 제외합니다.\n- 레이가 닿으면 `true`를 반환하고 레이 매개변수 `t`를 `outDistance`에 기록합니다. 실패하면 `false`를 반환하고 `outDistance`를 변경하지 않습니다.\n- 트리의 히트 후보 검색은 레이 형식을 호출하므로 `Vec2` 형식만 재정의해도 해당 검색은 바뀌지 않습니다. 공통 히트 테스트 규칙은 `Node::hitTest`, 클리핑은 `RectNode`를 참조하세요.",
+                    "snippet": "class Panel : public RectNode {\npublic:\n    bool hitTest(const Ray& localRay, float& outDistance) override {\n        return RectNode::hitTest(localRay, outDistance);\n    }\n};\n",
+                    "keywords": [
+                        "hit test",
+                        "pick",
+                        "ray",
+                        "intersect"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::hitTest",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "indexOfChild",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": "const Node * child"
+                        }
+                    ],
+                    "desc": "Returns a child's position in this node's child list.",
+                    "inherited": "Node",
+                    "details": "- `indexOfChild(const Node* child)` searches direct children by pointer identity and returns a zero-based `int` index. For a shared pointer, pass `child.get()`.\n- Returns `-1` for null or a node outside the current child list; descendants are not searched.",
+                    "details_ja": "- `indexOfChild(const Node* child)` は直接の子のポインタを比較し、0 から始まる `int` のインデックスを返します。共有ポインタの場合は `child.get()` を渡してください。\n- null または現在の子リストにないノードには `-1` を返します。子孫までは検索しません。",
+                    "details_ko": "- `indexOfChild(const Node* child)`는 직접 자식의 포인터를 비교하고 0부터 시작하는 `int` 인덱스를 반환합니다. 공유 포인터는 `child.get()`으로 전달하세요.\n- null이거나 현재 자식 목록에 없는 노드이면 `-1`을 반환합니다. 자손까지 검색하지는 않습니다.",
+                    "keywords": [
+                        "find child",
+                        "position",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::getChildIndex",
+                        "Node::getChildren"
+                    ]
+                },
+                {
+                    "name": "insertChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "size_t index, Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "inherited": "Node",
+                    "details": "- Call `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` with a zero-based index. An index at or beyond the current child count appends the child.\n- An existing parent removes the child before the index is applied. When moving a child within the same parent, the index therefore refers to the list after removal.\n- Insertion calls `onChildAdded`. Reparenting, position preservation, ignored arguments, traversal timing, and main-thread requirements follow `Node::addChild`.",
+                    "details_ja": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` に、0 から始まるインデックスを指定します。インデックスが現在の子の数以上なら末尾に追加します。\n- 既存の親から子を外した後にインデックスを適用します。同じ親の中で移動する場合も、インデックスは子を外した後のリストに対する位置です。\n- 挿入すると `onChildAdded` を呼びます。親の変更、位置の保持、無視する引数、走査への反映時点、メインスレッドの要件は `Node::addChild` と共通です。",
+                    "details_ko": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)`에 0부터 시작하는 인덱스를 지정합니다. 인덱스가 현재 자식 수 이상이면 끝에 추가합니다.\n- 기존 부모에서 자식을 분리한 뒤 인덱스를 적용합니다. 같은 부모 안에서 이동할 때도 인덱스는 자식을 분리한 뒤의 목록을 기준으로 합니다.\n- 삽입하면 `onChildAdded`를 호출합니다. 부모 변경, 위치 보존, 무시하는 인수, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`와 같습니다.",
+                    "keywords": [
+                        "index",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeChild"
+                    ]
+                },
+                {
+                    "name": "isActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check whether an ancestor is inactive.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、祖先が非アクティブかどうかは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 조상이 비활성인지 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enabled",
+                        "update",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive",
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "isClipping",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether rectangle clipping is enabled.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the clipping flag as a `bool`; the default is `false`.\n- See `RectNode` for the drawing and hit-testing effects of clipping.",
+                    "details_ja": "- クリッピングの設定を `bool` で返します。初期値は `false` です。\n- クリッピングが描画とヒットテストに与える影響は `RectNode` を参照してください。",
+                    "details_ko": "- 클리핑 설정을 `bool`로 반환합니다. 초기값은 `false`입니다.\n- 클리핑이 그리기와 히트 테스트에 미치는 영향은 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "clip",
+                        "scissor",
+                        "mask",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setClipping",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "isDead",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "inherited": "Node",
+                    "details": "- Returns `false` initially and `true` after `destroy()` or framework subtree cleanup marks the node dead. There is no API to clear the flag.\n- Reads an atomic flag and can be called from any thread. A `true` result does not mean that removal or memory release has finished; see `Node::destroy`.",
+                    "details_ja": "- 初期値は `false` です。`destroy()` またはフレームワークのサブツリーのクリーンアップによって削除予約状態になると `true` を返します。フラグを解除する API はありません。\n- アトミックなフラグを読み取るため、任意のスレッドから呼び出せます。`true` でも取り外しやメモリ解放の完了を意味しません。`Node::destroy` を参照してください。",
+                    "details_ko": "- 초기에는 `false`를 반환하며 `destroy()` 또는 프레임워크의 하위 트리 정리로 제거 대상이 되면 `true`를 반환합니다. 플래그를 해제하는 API는 없습니다.\n- 원자적 플래그를 읽으므로 어느 스레드에서나 호출할 수 있습니다. `true`가 분리나 메모리 해제의 완료를 뜻하지는 않습니다. `Node::destroy`를 참조하세요.",
+                    "keywords": [
+                        "destroyed",
+                        "removed",
+                        "killed",
+                        "marked",
+                        "alive"
+                    ],
+                    "related": [
+                        "Node::destroy"
+                    ]
+                },
+                {
+                    "name": "isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "inherited": "Node",
+                    "details": "- `isEventsEnabled()` returns a `bool`; the initial value is `false`, and `enableEvents()` and `disableEvents()` change it.\n- This reads only this node's flag; see `Node::hitTest` and `Node::onMousePress` for when that flag affects input.",
+                    "details_ja": "- `isEventsEnabled()` は `bool` を返します。初期値は `false` で、`enableEvents()` と `disableEvents()` で変更できます。\n- このノード自身のフラグだけを返します。フラグが入力に影響する条件については `Node::hitTest` と `Node::onMousePress` を参照してください。",
+                    "details_ko": "- `isEventsEnabled()`는 `bool`을 반환합니다. 초기값은 `false`이며 `enableEvents()`와 `disableEvents()`로 변경합니다.\n- 이 노드 자체의 플래그만 반환합니다. 플래그가 입력에 영향을 주는 조건은 `Node::hitTest`와 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "input"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::disableEvents",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "inherited": "Node",
+                    "details": "- Returns a cached `bool` in O(1) time without running a hit test; the framework updates the hovered node after tree updates.\n- Only the frontmost hit node is hovered; its ancestors are not automatically hovered. When an overlay reports that it is hovered, the tree has no hovered node.\n- See `Node::hitTest` for hit testing and `Node::onMousePress` for input handling.",
+                    "details_ja": "- ヒットテストを実行せず、キャッシュされた状態を O(1) で `bool` として返します。ホバーノードはツリーの更新後にフレームワークが更新します。\n- ヒットした最前面のノードだけがホバー状態になり、その祖先は自動的にはホバー状態になりません。オーバーレイがホバー状態を報告している間、ツリーにはホバーノードがありません。\n- ヒットテストについては `Node::hitTest`、入力処理については `Node::onMousePress` を参照してください。",
+                    "details_ko": "- 히트 테스트를 실행하지 않고 캐시된 상태를 O(1) 시간에 `bool`로 반환합니다. 프레임워크는 트리 업데이트 후 호버된 노드를 갱신합니다.\n- 히트한 맨 앞의 노드만 호버 상태가 되며 상위 노드는 자동으로 호버 상태가 되지 않습니다. 오버레이가 호버 상태를 보고하는 동안 트리에는 호버된 노드가 없습니다.\n- 히트 테스트는 `Node::hitTest`를, 입력 처리는 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "hover",
+                        "mouse over",
+                        "pointer",
+                        "hit"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check this node's active state or any ancestor's flags.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、このノードのアクティブ状態や祖先のフラグは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 이 노드의 활성 상태나 조상의 플래그는 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "shown",
+                        "draw",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & local"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float localX, float localY, float & globalX, float & globalY",
+                            "deprecated": {
+                                "reason": "Use localToGlobal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "inherited": "Node",
+                    "details": "- `localToGlobal(const Vec3& local)` returns a `Vec3` calculated with this node's global matrix.\n- Local coordinates describe positions relative to this node. The local matrix maps them into the parent's space; the global matrix includes this node and all ancestors.\n- The global matrix is the parent's global matrix multiplied by this node's local matrix, or just the local matrix when there is no parent. Both matrices are cached and recalculated when needed.\n- These conversions use only the node hierarchy's transforms. They do not include camera view or projection matrices, or extra drawing transforms applied outside the hierarchy; global coordinates are not necessarily screen coordinates.\n- For projected screen positions, use `CameraContext::worldToScreen()` with the node's camera context. For camera-aware picking from a screen position, use `Node::findHitNodeFromScreen`.\n- The deprecated overload `localToGlobal(float localX, float localY, float& globalX, float& globalY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.",
+                    "details_ja": "- `localToGlobal(const Vec3& local)` は、このノードのグローバル行列で計算した `Vec3` を返します。\n- ローカル座標は、このノードを基準とする位置です。ローカル行列はその位置を親の座標系に変換し、グローバル行列はこのノードとすべての祖先の変換を含みます。\n- グローバル行列は、親のグローバル行列にこのノードのローカル行列を掛けたものです。親がない場合はローカル行列と同じです。どちらの行列もキャッシュされ、必要なときに再計算されます。\n- これらの変換はノード階層の変換だけを使用します。カメラのビュー行列や投影行列、および階層の外で追加した描画変換は含まれないため、グローバル座標が画面座標と一致するとは限りません。\n- 投影後の画面位置には、ノードのカメラコンテキストで `CameraContext::worldToScreen()` を使用してください。画面位置からカメラを考慮したヒットテストを行うには `Node::findHitNodeFromScreen` を使用してください。\n- 非推奨の `localToGlobal(float localX, float localY, float& globalX, float& globalY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。",
+                    "details_ko": "- `localToGlobal(const Vec3& local)`은 이 노드의 글로벌 행렬로 계산한 `Vec3`를 반환합니다.\n- 로컬 좌표는 이 노드를 기준으로 하는 위치입니다. 로컬 행렬은 이 위치를 부모 좌표계로 변환하며, 글로벌 행렬은 이 노드와 모든 상위 노드의 변환을 포함합니다.\n- 글로벌 행렬은 부모의 글로벌 행렬에 이 노드의 로컬 행렬을 곱한 값입니다. 부모가 없으면 로컬 행렬과 같습니다. 두 행렬 모두 캐시되며 필요할 때 다시 계산됩니다.\n- 이 변환은 노드 계층의 변환만 사용합니다. 카메라의 뷰 행렬이나 투영 행렬 및 계층 외부에서 추가한 그리기 변환은 포함하지 않으므로 글로벌 좌표가 화면 좌표와 항상 같지는 않습니다.\n- 투영된 화면 위치에는 노드의 카메라 컨텍스트로 `CameraContext::worldToScreen()`을 사용하세요. 화면 위치에서 카메라를 고려한 히트 테스트를 수행하려면 `Node::findHitNodeFromScreen`을 사용하세요.\n- 사용이 권장되지 않는 `localToGlobal(float localX, float localY, float& globalX, float& globalY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 global = node->localToGlobal(Vec3(10, 20, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "local to global",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::globalToLocal",
+                        "Node::getGlobalMatrix",
+                        "Node::getLocalMatrix",
+                        "Node::getCameraContext",
+                        "CameraContext",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "localToTexture",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "const Vec2 & local, Vec2 & texturePoint"
+                        }
+                    ],
+                    "desc": "Maps a node-local point to top-left-origin texture pixels.",
+                    "details": "Inverts the same mapping used for drawing, including crop and fit. Returns false in transparent margins, outside the node, for invalid extents or if the source is unavailable; the output stays unchanged. Check the return value as below. Right and bottom edges are excluded. Coordinates are pixels, not normalized UV.\n\n```cpp\nVec2 pixel;\nif (!monitor->localToTexture(Vec2(30, 30), pixel)) return;\nlogNotice() << pixel.x;\n```",
+                    "details_ja": "切り抜きと配置を含め、描画と同じ変換を逆にたどります。透明な余白、ノードの外側、不正な大きさ、参照元が利用できない場合は false を返し、出力を変更しません。以下のように戻り値を確認してください。右端と下端は含みません。正規化した UV ではなくピクセル座標です。\n\n```cpp\nVec2 pixel;\nif (!monitor->localToTexture(Vec2(30, 30), pixel)) return;\nlogNotice() << pixel.x;\n```",
+                    "details_ko": "잘라내기와 배치를 포함하여 그리기에 쓰는 동일한 변환을 역으로 적용합니다. 투명한 여백, 노드 밖, 잘못된 크기 또는 소스를 사용할 수 없는 경우 false를 반환하고 출력을 유지합니다. 아래처럼 반환값을 확인합니다. 오른쪽과 아래쪽 경계는 포함하지 않습니다. 정규화 UV가 아닌 픽셀 좌표입니다.\n\n```cpp\nVec2 pixel;\nif (!monitor->localToTexture(Vec2(30, 30), pixel)) return;\nlogNotice() << pixel.x;\n```",
+                    "snippet": "// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    Vec2 pixel;\n    if (!monitor->localToTexture(Vec2(30, 30), pixel)) return;\n    logNotice() << pixel.x;\n}\n"
+                },
+                {
+                    "name": "moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the beginning of its parent's child list, so the default traversal draws it before its siblings. This places it behind them in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already first. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの先頭に移動し、標準の走査では兄弟より先に描画します。通常の 2D 描画では兄弟の奥に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに先頭の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 처음으로 이동하므로 기본 순회에서는 형제들보다 먼저 그립니다. 일반적인 2D 그리기에서는 형제들 뒤에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 처음이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "send to back",
+                        "bottom",
+                        "lower",
+                        "z order",
+                        "behind"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the end of its parent's child list, so the default traversal draws it after its siblings. This places it in front in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already last. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの末尾に移動し、標準の走査では兄弟の後に描画します。通常の 2D 描画では手前に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに末尾の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 끝으로 이동하므로 기본 순회에서는 형제들 다음에 그립니다. 일반적인 2D 그리기에서는 앞에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 마지막이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "bring to front",
+                        "top",
+                        "raise",
+                        "z order",
+                        "above"
+                    ],
+                    "related": [
+                        "Node::moveToBack",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildAdded(Node::Ptr child)` in a Node subclass to react to `addChild()` and `insertChild()`. The default implementation does nothing.\n- Runs synchronously after insertion, parent assignment, and any requested position adjustment. The callback can query the updated list or make further tree changes; it does not mean that the child's `setup()` has run.\n- See `Node::addChild` for reparenting, traversal timing, and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildAdded(Node::Ptr child)` をオーバーライドすると、`addChild()` と `insertChild()` による追加に対応できます。既定の実装は何もしません。\n- 挿入、親参照の設定、指定された位置調整が終わった後に同期的に呼びます。コールバック内で更新後のリストを取得したり、さらにツリーを変更したりできます。子の `setup()` が実行済みであることは意味しません。\n- 親の変更、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildAdded(Node::Ptr child)`를 오버라이드하면 `addChild()`와 `insertChild()`에 의한 추가에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 삽입, 부모 참조 설정, 요청한 위치 조정이 끝난 뒤 동기적으로 호출합니다. 콜백에서 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다. 자식의 `setup()`이 실행되었다는 뜻은 아닙니다.\n- 부모 변경, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildAdded(Node::Ptr child) override {\n        logNotice() << \"Added \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child added",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::onChildRemoved",
+                        "Node::insertChild"
+                    ]
+                },
+                {
+                    "name": "onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildRemoved(Node::Ptr child)` in a Node subclass to react to explicit removal, reparenting, or deferred removal of a dead child. The default implementation does nothing.\n- Runs synchronously after the child leaves the live list, and the argument keeps that child alive during the call. The callback can query the updated list or make further tree changes.\n- With `removeChild()` and `removeAllChildren()`, the child's parent pointer is already cleared. During deferred removal after `destroy()`, subtree cleanup has finished but the parent pointer is cleared only after this callback returns.\n- See `Node::addChild` for removal and traversal timing and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildRemoved(Node::Ptr child)` をオーバーライドすると、明示的な取り外し、親の変更、削除予約済みの子の遅延取り外しに対応できます。既定の実装は何もしません。\n- 子が実際のリストから外された後に同期的に呼び、引数の共有ポインタが呼び出し中の子を保持します。更新後のリストを取得したり、さらにツリーを変更したりできます。\n- `removeChild()` と `removeAllChildren()` では、子の親参照はすでに解除されています。`destroy()` 後の遅延取り外しでは、サブツリーのクリーンアップは完了していますが、親参照の解除はこのコールバックから戻った後です。\n- 取り外しと走査のタイミング、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildRemoved(Node::Ptr child)`를 오버라이드하면 명시적인 분리, 부모 변경, 제거 대상 자식의 지연 분리에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 자식이 실제 목록에서 분리된 뒤 동기적으로 호출하며 인수의 공유 포인터가 호출 중에 자식을 유지합니다. 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다.\n- `removeChild()`와 `removeAllChildren()`에서는 자식의 부모 참조가 이미 해제되어 있습니다. `destroy()` 이후의 지연 분리에서는 하위 트리 정리가 끝났지만 부모 참조는 이 콜백이 반환된 뒤 해제합니다.\n- 분리와 순회 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildRemoved(Node::Ptr child) override {\n        logNotice() << \"Removed \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child removed",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::onChildAdded",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "inherited": "Node",
+                    "details": "- Immediately clears the child list, then processes the former children in their previous order. Each child's parent pointer is cleared immediately before its `onChildRemoved` callback.\n- The list is cleared before any callback runs. Children added by callbacks are not part of this removal batch; an empty list requires no work.\n- Each detached child's own subtree and local transforms remain unchanged. This call neither marks nodes dead nor calls `cleanup()`; see `Node::addChild` for ownership effects, traversal timing, and main-thread requirements.",
+                    "details_ja": "- 子リストを即座に空にしてから、元の子を以前の順番で処理します。各子の親参照は、その子に対する `onChildRemoved` の直前に解除します。\n- コールバックを呼ぶ前にリストを空にします。コールバックが追加した子は今回の取り外し対象に含まれません。リストが空なら何もしません。\n- 外した子自身のサブツリーとローカル変換は変わりません。削除予約や `cleanup()` の呼び出しは行いません。所有権への影響、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록을 즉시 비운 다음 이전 자식들을 원래 순서대로 처리합니다. 각 자식의 부모 참조는 해당 자식의 `onChildRemoved` 콜백 직전에 해제합니다.\n- 콜백을 호출하기 전에 목록을 비웁니다. 콜백이 추가한 자식은 이번 분리 대상에 포함되지 않습니다. 목록이 비어 있으면 아무 작업도 하지 않습니다.\n- 분리한 자식 자체의 하위 트리와 로컬 변환은 바뀌지 않습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 소유권에 미치는 영향, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "clear",
+                        "remove all",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::addChild",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "inherited": "Node",
+                    "details": "- `removeChild(Ptr child)` immediately removes a direct child and clears its parent pointer before calling `onChildRemoved`. A null pointer or a node outside the child list is ignored; no status is returned.\n- Local transforms remain unchanged, so detaching can change global coordinates. This call does not mark the child dead or call `cleanup()`; shared pointers held elsewhere can keep the child and its subtree alive.\n- See `Node::addChild` for traversal timing, the distinction from `destroy()`, and main-thread requirements.",
+                    "details_ja": "- `removeChild(Ptr child)` は直接の子を即座にリストから外し、親参照を解除してから `onChildRemoved` を呼びます。null または子リストにないノードは無視し、結果を示す値は返しません。\n- ローカル変換は変わらないため、外すことでグローバル座標が変わる場合があります。削除予約や `cleanup()` の呼び出しは行いません。ほかに共有ポインタがあれば、子とそのサブツリーは保持されます。\n- 走査への反映時点、`destroy()` との違い、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- `removeChild(Ptr child)`는 직접 자식을 목록에서 즉시 분리하고 부모 참조를 해제한 뒤 `onChildRemoved`를 호출합니다. null이거나 자식 목록에 없는 노드는 무시하며 상태 값을 반환하지 않습니다.\n- 로컬 변환은 바뀌지 않으므로 분리하면 전역 좌표가 바뀔 수 있습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 다른 공유 포인터가 있으면 자식과 하위 트리는 유지됩니다.\n- 순회에 반영되는 시점, `destroy()`와의 차이, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "detach",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeMod",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Removes the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `removeMod<T>()` removes the Mod stored under that exact C++ type. If absent, it does nothing; no value is returned.\n- During Mod update, draw, or event iteration, removal immediately excludes the Mod from lookups but defers `onDestroy()` and destruction until the outermost iteration finishes. A Mod can remove itself with `Mod::removeSelf()`.\n- See `Node::addMod` for the shared Mod ownership, destruction, and main-thread rules.",
+                    "details_ja": "- `removeMod<T>()` は、その C++ の型で保存された Mod を取り外します。該当する Mod がなければ何もせず、戻り値はありません。\n- Mod の更新、描画、イベントの処理中に取り外すと、検索からは直ちに除外しますが、`onDestroy()` と破棄は一番外側の処理が終わるまで延期します。Mod は `Mod::removeSelf()` で自分自身を取り外せます。\n- Mod の所有権、破棄、メインスレッドに関する共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `removeMod<T>()`는 정확히 해당 C++ 타입으로 저장된 Mod를 제거합니다. 해당 Mod가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- Mod의 업데이트, 그리기, 이벤트 순회 중 제거하면 검색에서는 즉시 제외하지만 `onDestroy()`와 소멸은 가장 바깥쪽 순회가 끝날 때까지 미룹니다. Mod는 `Mod::removeSelf()`로 자신을 제거할 수 있습니다.\n- Mod의 소유권, 소멸, 메인 스레드에 관한 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "detach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "resetSubsection",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Uses the whole current texture as the source region again.",
+                    "snippet": "// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    monitor->resetSubsection();\n}\n"
+                },
+                {
+                    "name": "setActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "inherited": "Node",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enable",
+                        "disable",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::isActive",
+                        "Node::onActiveChanged"
+                    ]
+                },
+                {
+                    "name": "setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "std::shared_ptr<const CameraContext> ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `shared_ptr<const CameraContext>` for a manually managed node; pass `nullptr` to clear the stored context.\n- Changes only this node's stored context for picking; it does not change the active rendering camera or assign contexts to children.\n- Normal tree drawing records the current camera context automatically and replaces this value when a current context exists; see `Node::getCameraContext`.",
+                    "details_ja": "- 手動管理するノード用に `shared_ptr<const CameraContext>` を受け取ります。保存されたコンテキストを解除するには `nullptr` を渡してください。\n- ヒットテストに使うこのノードの保存済みコンテキストだけを変更します。描画中のカメラは変更せず、子にもコンテキストを設定しません。\n- 通常のツリー描画では現在のカメラコンテキストが自動的に記録され、現在のコンテキストがあればこの値を置き換えます。`Node::getCameraContext` を参照してください。",
+                    "details_ko": "- 수동으로 관리하는 노드에 사용할 `shared_ptr<const CameraContext>`를 받습니다. 저장된 컨텍스트를 해제하려면 `nullptr`를 전달하세요.\n- 히트 테스트에 사용하는 이 노드의 저장된 컨텍스트만 변경합니다. 현재 렌더링 카메라를 변경하거나 자식에 컨텍스트를 설정하지 않습니다.\n- 일반적인 트리 그리기는 현재 카메라 컨텍스트를 자동으로 기록하며 현재 컨텍스트가 있으면 이 값을 대체합니다. `Node::getCameraContext`를 참조하세요."
+                },
+                {
+                    "name": "setClipping",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool enabled"
+                        }
+                    ],
+                    "desc": "Enables or disables rectangle clipping.",
+                    "inherited": "RectNode",
+                    "details": "- `setClipping(bool enabled)` stores the flag, which defaults to `false`; it does not immediately change the current scissor.\n- See `RectNode` for what clipping restricts, coordinate units, nested clipping, picking, and transform limitations.\n- Keep the flag unchanged between this node's `beginDraw()` and `endDraw()` so that scissor pushes and pops remain paired.",
+                    "details_ja": "- `setClipping(bool enabled)` は設定を保存します。初期値は `false` で、呼び出した時点では現在のシザーを変更しません。\n- 制限される描画、座標の単位、入れ子のクリッピング、ヒット候補の検索、変換に関する制限は `RectNode` を参照してください。\n- シザーの保存と復元が対応するよう、このノードの `beginDraw()` から `endDraw()` までの間は設定を変更しないでください。",
+                    "details_ko": "- `setClipping(bool enabled)`는 설정을 저장합니다. 초기값은 `false`이며 호출 즉시 현재 시저를 변경하지 않습니다.\n- 제한되는 그리기, 좌표 단위, 중첩 클리핑, 히트 후보 검색, 변환의 제한은 `RectNode`를 참조하세요.\n- 시저 저장과 복원이 짝을 이루도록 이 노드의 `beginDraw()`와 `endDraw()` 사이에서는 설정을 변경하지 마세요.",
+                    "snippet": "void tcApp::setup() {\n    auto panel = make_shared<RectNode>();\n    panel->setRect(20, 20, 240, 160);\n    panel->setClipping(true);\n    addChild(panel);\n}\n",
+                    "keywords": [
+                        "clip",
+                        "scissor",
+                        "mask",
+                        "crop",
+                        "bounds"
+                    ],
+                    "related": [
+                        "setScissor",
+                        "ScrollContainer",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setEuler",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & euler"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float pitch, float yaw, float roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Uses `Y * X * Z` (yaw → pitch → roll), the same Euler convention as Unity and `Quaternion::fromEuler`. Euler gimbal lock occurs only when looking straight up or down (pitch = ±`TAU / 4`). This differs from the `X * Y * Z` composition of the three-angle and `Vec3` `rotate()` overloads.\n- Accepts `setEuler(const Vec3& euler)` or `setEuler(float pitch, float yaw, float roll)`, with pitch in X, yaw in Y, and roll in Z. Converts the angles to a quaternion and replaces the current orientation.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- Unity および `Quaternion::fromEuler` と同じ `Y * X * Z`（yaw → pitch → roll）のオイラー角規約を使います。オイラー角のジンバルロックは、真上または真下を向く場合（pitch = ±`TAU / 4`）だけで生じます。3 つの角度または `Vec3` を渡す `rotate()` の `X * Y * Z` の合成とは異なります。\n- `setEuler(const Vec3& euler)` または `setEuler(float pitch, float yaw, float roll)` を使います。X が pitch、Y が yaw、Z が roll です。角度をクォータニオンに変換して現在の姿勢を置き換えます。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- Unity 및 `Quaternion::fromEuler`와 같은 `Y * X * Z`(yaw → pitch → roll) 오일러 각 규약을 사용합니다. 오일러 각의 짐벌 락은 바로 위나 아래를 바라볼 때(pitch = ±`TAU / 4`)만 발생합니다. 각도 3개 또는 `Vec3`를 전달하는 `rotate()`의 `X * Y * Z` 합성과 다릅니다.\n- `setEuler(const Vec3& euler)` 또는 `setEuler(float pitch, float yaw, float roll)`를 사용합니다. X는 pitch, Y는 yaw, Z는 roll입니다. 각도를 쿼터니언으로 변환하여 현재 방향을 교체합니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getEuler",
+                        "Node::setEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` containing pitch in X, yaw in Y, and roll in Z, all in degrees. Converts each component to radians and calls `setEuler()`; for example, `setEulerDeg(Vec3(15, 30, 45))`.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- X に pitch、Y に yaw、Z に roll を度で指定した `Vec3` を受け取ります。各成分をラジアンに変換して `setEuler()` を呼び出します。使用例は `setEulerDeg(Vec3(15, 30, 45))` です。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- X에 pitch, Y에 yaw, Z에 roll을 도 단위로 지정한 `Vec3`를 받습니다. 각 성분을 라디안으로 변환한 뒤 `setEuler()`를 호출합니다. 사용 예는 `setEulerDeg(Vec3(15, 30, 45))`입니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getEulerDeg",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setFitMode",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "FitMode mode"
+                        }
+                    ],
+                    "desc": "Sets how the selected source region fits the node rect.",
+                    "details": "Applies after setSubsection; the destination comes from the node size. See FitMode for placement rules.\n\n```cpp\nmonitor->setFitMode(FitMode::Fill);\n```",
+                    "details_ja": "setSubsection の後に適用し、描画先はノードのサイズから決まります。配置規則は FitMode を参照してください。\n\n```cpp\nmonitor->setFitMode(FitMode::Fill);\n```",
+                    "details_ko": "setSubsection 이후에 적용하며 대상은 노드 크기로 결정합니다. 배치 규칙은 FitMode를 참조합니다.\n\n```cpp\nmonitor->setFitMode(FitMode::Fill);\n```",
+                    "snippet": "// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    monitor->setFitMode(FitMode::Fill);\n}\n"
+                },
+                {
+                    "name": "setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` or `setGlobalPos(float x, float y, float z = 0.0f)` and returns no value.\n- Converts the requested position into the parent's local space and passes it to `setPos()`; without a parent, it passes the position directly to `setPos()`.\n- See `Node::localToGlobal` for coordinate spaces and `Node::getGlobalMatrixInverse` for the fallback used when the parent's matrix cannot be inverted.",
+                    "details_ja": "- `Vec3` または `setGlobalPos(float x, float y, float z = 0.0f)` を受け取り、戻り値はありません。\n- 指定位置を親のローカル座標に変換して `setPos()` に渡します。親がない場合は、指定位置をそのまま `setPos()` に渡します。\n- 座標系については `Node::localToGlobal`、親の逆行列を計算できない場合の代替動作については `Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `Vec3` 또는 `setGlobalPos(float x, float y, float z = 0.0f)`를 받으며 반환값은 없습니다.\n- 지정한 위치를 부모의 로컬 좌표로 변환하여 `setPos()`에 전달합니다. 부모가 없으면 지정한 위치를 그대로 `setPos()`에 전달합니다.\n- 좌표계는 `Node::localToGlobal`을, 부모의 역행렬을 계산할 수 없을 때의 대체 동작은 `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto parent = make_shared<Node>();\n    parent->setPos(100, 50);\n    auto child = make_shared<Node>();\n    parent->addChild(child);\n    addChild(parent);\n    child->setGlobalPos(300, 200);\n}\n",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalPos",
+                        "Node::setPos",
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "setHeight",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float h"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's height.",
+                    "inherited": "RectNode",
+                    "details": "- `setHeight(float h)` stores the height without clamping and leaves the width unchanged.\n- Calls `onSizeChanged()` immediately after storing a different height; an equal value does not trigger the callback.\n- See `RectNode` for size units and bounds.",
+                    "details_ja": "- `setHeight(float h)` は高さを範囲制限せずに保存し、幅は変更しません。\n- 異なる高さを保存した直後に `onSizeChanged()` を呼び出します。同じ値では呼び出しません。\n- サイズの単位と境界は `RectNode` を参照してください。",
+                    "details_ko": "- `setHeight(float h)`는 높이를 범위 제한 없이 저장하며 너비는 변경하지 않습니다.\n- 다른 높이를 저장한 직후 `onSizeChanged()`를 호출합니다. 같은 값이면 호출하지 않습니다.\n- 크기의 단위와 경계는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "resize",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::getHeight",
+                        "RectNode::onSizeChanged",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setIsActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active",
+                            "deprecated": {
+                                "reason": "Use setActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the active state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setActive() instead. Will be removed in v1.0.0",
+                        "replacement": "setActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setActive(active)` with identical behavior; use `setActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setActive(active)` を呼び、動作は同じです。新しいコードでは `setActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setActive(active)`를 호출하며 동작은 같습니다. 새 코드에서는 `setActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "setIsVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible",
+                            "deprecated": {
+                                "reason": "Use setVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the visible state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "setVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setVisible(visible)` with identical behavior; use `setVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setVisible(visible)` を呼び、動作は同じです。新しいコードでは `setVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setVisible(visible)`를 호출하며 동작은 같습니다. 새 코드에서는 `setVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible"
+                    ]
+                },
+                {
+                    "name": "setName",
+                    "signatures": [
+                        {
+                            "ret": "Node &",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- `setName(const string& name)` copies the string and returns `Node&` for chaining. An empty string clears the name, making `hasName()` return `false`.\n- Names need not be unique and do not change the instance ID or C++ type name.",
+                    "details_ja": "- `setName(const string& name)` は文字列をコピーし、メソッドチェーン用に `Node&` を返します。空文字列を渡すと名前が空になり、`hasName()` は `false` を返します。\n- 名前は重複しても構いません。インスタンス ID や C++ の型名は変わりません。",
+                    "details_ko": "- `setName(const string& name)`는 문자열을 복사하고 메서드 연결을 위해 `Node&`를 반환합니다. 빈 문자열을 전달하면 이름이 지워지고 `hasName()`은 `false`를 반환합니다.\n- 이름은 중복될 수 있으며 인스턴스 ID나 C++ 타입 이름을 바꾸지 않습니다.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::hasName",
+                        "Node::getName",
+                        "Node::getDisplayName",
+                        "Node::getInstanceId"
+                    ]
+                },
+                {
+                    "name": "setPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & pos"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setPos(const Vec3& pos)` or `setPos(float x, float y, float z = 0.0f)`. Calling the two-argument form sets Z to zero rather than preserving it.\n- Position is expressed in the parent's coordinate units, without unit conversion; the initial value is `(0, 0, 0)`. See `Node::localToGlobal` for local and global coordinates.\n- The local matrix is `T * R * S`, where T is translation, R is quaternion rotation, and S is scale. A point is therefore scaled first, rotated second, and translated last, regardless of setter call order.\n- After moving a parent, you do not need to update its children's cached matrices manually: the next `getGlobalMatrix()` call recalculates the child's matrix using the parent's current matrix. If any position component differs by exact comparison, the node's local and global matrix caches and all descendants' global matrix caches are invalidated. Matrices are recalculated when requested; `onLocalMatrixChanged()` is called immediately, followed by the `localMatrixChanged` event. Setting the same value does nothing.",
+                    "details_ja": "- `setPos(const Vec3& pos)` または `setPos(float x, float y, float z = 0.0f)` を使います。引数を 2 つだけ渡すと、Z は保持されずゼロになります。\n- 位置は親の座標系の単位で指定し、単位の変換は行いません。初期値は `(0, 0, 0)` です。ローカル座標とグローバル座標については `Node::localToGlobal` を参照してください。\n- ローカル行列は `T * R * S` で、T は平行移動、R はクォータニオンによる回転、S はスケールです。このため、セッターを呼ぶ順序に関係なく、点にはスケール、回転、平行移動の順に適用されます。\n- 親を動かした後に、子のキャッシュ済み行列を手動で更新する必要はありません。次の `getGlobalMatrix()` 呼び出しで、親の現在の行列を使って子の行列を再計算します。位置のいずれかの成分が完全一致の比較で異なる場合、このノードのローカル行列とグローバル行列、およびすべての子孫のグローバル行列のキャッシュを無効にします。行列は取得時に再計算され、`onLocalMatrixChanged()` と `localMatrixChanged` イベントはこの順に即座に呼ばれます。同じ値を設定しても何も行いません。",
+                    "details_ko": "- `setPos(const Vec3& pos)` 또는 `setPos(float x, float y, float z = 0.0f)`를 사용합니다. 인수를 두 개만 전달하면 Z를 유지하지 않고 0으로 설정합니다.\n- 위치는 부모 좌표계의 단위로 지정하며 단위 변환은 수행하지 않습니다. 초깃값은 `(0, 0, 0)`입니다. 로컬 좌표와 전역 좌표는 `Node::localToGlobal`을 참조하세요.\n- 로컬 행렬은 `T * R * S`이며 T는 평행 이동, R은 쿼터니언 회전, S는 배율입니다. 따라서 세터 호출 순서와 관계없이 점에는 배율, 회전, 평행 이동 순서로 적용됩니다.\n- 부모를 이동한 뒤 자식의 캐시된 행렬을 수동으로 업데이트할 필요는 없습니다. 다음 `getGlobalMatrix()` 호출에서 부모의 현재 행렬을 사용해 자식의 행렬을 다시 계산합니다. 위치 성분 중 하나라도 정확한 값 비교에서 다르면 이 노드의 로컬 및 전역 행렬 캐시와 모든 자손의 전역 행렬 캐시를 무효화합니다. 행렬은 요청할 때 다시 계산하며, `onLocalMatrixChanged()`와 `localMatrixChanged` 이벤트는 이 순서로 즉시 호출됩니다. 같은 값을 설정하면 아무 작업도 수행하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100.0f, 80.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "translate",
+                        "place",
+                        "move parent",
+                        "child matrix",
+                        "cached global matrix",
+                        "automatic update",
+                        "getGlobalMatrix"
+                    ],
+                    "related": [
+                        "Node::getPos",
+                        "Node::setGlobalPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Quaternion & q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "inherited": "Node",
+                    "details": "- Copies the supplied `Quaternion` to replace the current orientation, without normalization or validation. Supply a unit quaternion for a rotation.\n- See `Node::setRot` for the rotation representation, matrix invalidation, and change notifications.",
+                    "details_ja": "- 渡された `Quaternion` をコピーして現在の姿勢を置き換えます。正規化や検証は行いません。回転には単位クォータニオンを渡してください。\n- 回転の表現、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 전달된 `Quaternion`을 복사하여 현재 방향을 교체하며 정규화나 검증은 수행하지 않습니다. 회전에는 단위 쿼터니언을 전달하세요.\n- 회전 표현, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::getQuaternion",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setRect",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float w, float h"
+                        }
+                    ],
+                    "desc": "Sets the node's position and rectangle size.",
+                    "inherited": "RectNode",
+                    "details": "- `setRect(float x, float y, float w, float h)` calls `setPos(x, y)` first and `setSize(w, h)` second.\n- The position is relative to the parent and its `z` component becomes `0`; the size remains local to the rectangle. See `Node::setPos` and `RectNode` for coordinates and units.\n- The size call uses the virtual two-argument `setSize` overload, including any derived override.",
+                    "details_ja": "- `setRect(float x, float y, float w, float h)` は、先に `setPos(x, y)`、次に `setSize(w, h)` を呼び出します。\n- 位置は親に対する座標で、`z` 成分は `0` になります。サイズは矩形のローカル座標で指定します。座標と単位は `Node::setPos` と `RectNode` を参照してください。\n- サイズの設定には仮想関数の 2 引数版 `setSize` を使うため、派生クラスでのオーバーライドも呼び出されます。",
+                    "details_ko": "- `setRect(float x, float y, float w, float h)`는 먼저 `setPos(x, y)`를 호출하고 이어서 `setSize(w, h)`를 호출합니다.\n- 위치는 부모 기준 좌표이며 `z` 성분은 `0`이 됩니다. 크기는 사각형의 로컬 좌표로 지정합니다. 좌표와 단위는 `Node::setPos`와 `RectNode`를 참조하세요.\n- 크기 설정은 가상 함수인 두 인자 `setSize` 형식을 사용하므로 파생 클래스의 재정의도 호출됩니다.",
+                    "snippet": "void tcApp::setup() {\n    auto panel = make_shared<RectNode>();\n    panel->setRect(20, 30, 240, 160);\n    addChild(panel);\n}\n",
+                    "keywords": [
+                        "position size",
+                        "bounds",
+                        "frame"
+                    ],
+                    "related": [
+                        "Node::setPos",
+                        "RectNode::setSize",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setRot",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "inherited": "Node",
+                    "details": "- `setRot(float radians)` replaces the entire orientation with a Z-axis rotation for 2D use; it does not preserve existing X or Y rotations. One full turn is `TAU` radians.\n- Rotation is stored as a quaternion, initially the identity rotation. Euler accessors use X for pitch, Y for yaw, and Z for roll, in radians unless the name ends in `Deg`.\n- Euler rotation uses `Ry * Rx * Rz`, so a point is rotated around Z first, X second, and Y last.\n- Euler getters calculate angles from the quaternion rather than returning the original inputs or preserving full turns. Pitch is within `[-TAU / 4, TAU / 4]`, and yaw and roll are within `[-TAU / 2, TAU / 2]`.\n- When the quaternion components satisfy `abs(2 * (w * x - y * z)) >= 0.9999f`, Euler conversion sets pitch to the corresponding signed `TAU / 4` and roll to zero.\n- A change in the stored quaternion components uses the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setRot(float radians)` は姿勢全体を 2D 用の Z 軸回転で置き換えます。既存の X 軸や Y 軸の回転は保持しません。1 回転は `TAU` ラジアンです。\n- 回転はクォータニオンで保存し、初期値は回転なしです。オイラー角のアクセサーでは X が pitch、Y が yaw、Z が roll で、名前が `Deg` で終わるもの以外はラジアンを使います。\n- オイラー角による回転は `Ry * Rx * Rz` で、点には Z 軸、X 軸、Y 軸の順に回転を適用します。\n- オイラー角のゲッターはクォータニオンから角度を計算するため、元の入力値や回転数は保持しません。pitch の範囲は `[-TAU / 4, TAU / 4]`、yaw と roll の範囲は `[-TAU / 2, TAU / 2]` です。\n- クォータニオンの成分が `abs(2 * (w * x - y * z)) >= 0.9999f` を満たす場合、オイラー角への変換では pitch を対応する符号の `TAU / 4` にし、roll をゼロにします。\n- 保存されるクォータニオンの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setRot(float radians)`는 전체 방향을 2D용 Z축 회전으로 교체하며 기존 X축 및 Y축 회전을 유지하지 않습니다. 한 바퀴는 `TAU` 라디안입니다.\n- 회전은 쿼터니언으로 저장하며 초깃값은 회전이 없는 상태입니다. 오일러 각 접근자에서는 X가 pitch, Y가 yaw, Z가 roll이며 이름이 `Deg`로 끝나지 않으면 라디안을 사용합니다.\n- 오일러 각 회전은 `Ry * Rx * Rz`이며 점에는 Z축, X축, Y축 순서로 회전을 적용합니다.\n- 오일러 각 게터는 쿼터니언에서 각도를 계산하므로 원래 입력값이나 회전 횟수를 유지하지 않습니다. pitch 범위는 `[-TAU / 4, TAU / 4]`이며 yaw와 roll 범위는 `[-TAU / 2, TAU / 2]`입니다.\n- 쿼터니언 성분이 `abs(2 * (w * x - y * z)) >= 0.9999f`를 만족하면 오일러 각 변환은 pitch를 해당 부호의 `TAU / 4`로 설정하고 roll을 0으로 설정합니다.\n- 저장되는 쿼터니언 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setRot(TAU / 4);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getRot",
+                        "Node::setRotDeg",
+                        "Node::setEuler",
+                        "Node::setQuaternion",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` angle in degrees, converts it to radians, and calls `setRot()`. One full turn is `360.0f` degrees.\n- See `Node::setRot` for orientation replacement, matrix invalidation, and change notifications.",
+                    "details_ja": "- 度で表した `float` の角度を受け取り、ラジアンに変換して `setRot()` を呼び出します。1 回転は `360.0f` 度です。\n- 姿勢の置き換え、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 도 단위의 `float` 각도를 받아 라디안으로 변환한 뒤 `setRot()`를 호출합니다. 한 바퀴는 `360.0f`도입니다.\n- 방향 교체, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getRotDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setScale",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & s"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float uniform"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float sx, float sy, float sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setScale(const Vec3& s)`, `setScale(float uniform)`, or `setScale(float sx, float sy, float sz = 1.0f)`. The uniform form sets all three axes; the two-argument form sets Z to one rather than preserving it.\n- Scale factors are dimensionless and initially `(1, 1, 1)`. Values are stored without validation or clamping; a negative factor mirrors that axis, and zero collapses it.\n- Changed scale components use the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setScale(const Vec3& s)`、`setScale(float uniform)`、`setScale(float sx, float sy, float sz = 1.0f)` を使います。倍率を 1 つ渡す形式は全 3 軸を設定し、引数を 2 つ渡す形式は Z を保持せず 1 に設定します。\n- スケールは単位のない倍率で、初期値は `(1, 1, 1)` です。値の検証や範囲制限は行いません。負の倍率はその軸を反転し、ゼロはその軸をつぶします。\n- スケールの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setScale(const Vec3& s)`, `setScale(float uniform)`, `setScale(float sx, float sy, float sz = 1.0f)`를 사용합니다. 배율 하나를 전달하면 세 축 모두에 적용하며 인수를 두 개 전달하면 Z를 유지하지 않고 1로 설정합니다.\n- 배율은 단위가 없으며 초깃값은 `(1, 1, 1)`입니다. 값을 검증하거나 범위를 제한하지 않습니다. 음수는 해당 축을 반전시키고 0은 해당 축을 압축하여 없앱니다.\n- 배율 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setScale(2.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "resize",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only X, preserving the Y and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、X だけを変更します。Y と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 X만 변경하며 Y와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Y, preserving the X and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Y だけを変更します。X と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Y만 변경하며 X와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Z, preserving the X and Y factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Z だけを変更します。X と Y の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Z만 변경하며 X와 Y 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setSize",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float w, float h"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float size"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const Vec2 & s"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's dimensions.",
+                    "inherited": "RectNode",
+                    "details": "- Accepts `(float w, float h)`, a single `float` for both dimensions, or a `const Vec2&` with width in `x` and height in `y`; values are stored without clamping.\n- The base two-argument implementation stores both dimensions before calling `onSizeChanged()` once if either differs; equal dimensions do not trigger the callback.\n- The float overloads are virtual, and the single-float and Vec2 implementations forward to the two-argument overload. See `RectNode` for size units and bounds.",
+                    "details_ja": "- `(float w, float h)`、両方の寸法に使う単一の `float`、または幅を `x`、高さを `y` に持つ `const Vec2&` を受け取ります。値は範囲制限せずに保存します。\n- 基底の 2 引数版は、どちらかの寸法が異なる場合、両方を保存してから `onSizeChanged()` を 1 回呼び出します。両方とも同じ場合は呼び出しません。\n- `float` を受け取る各形式は仮想関数で、単一の `float` 版と Vec2 版の実装は 2 引数版を呼び出します。サイズの単位と境界は `RectNode` を参照してください。",
+                    "details_ko": "- `(float w, float h)`, 두 크기에 모두 사용할 단일 `float`, 또는 너비가 `x`, 높이가 `y`인 `const Vec2&`를 받습니다. 값은 범위 제한 없이 저장합니다.\n- 기본 두 인자 구현은 어느 한 크기라도 다르면 두 크기를 모두 저장한 뒤 `onSizeChanged()`를 한 번 호출합니다. 두 값이 모두 같으면 호출하지 않습니다.\n- `float`를 받는 각 형식은 가상 함수이며 단일 `float` 형식과 Vec2 형식의 구현은 두 인자 형식을 호출합니다. 크기의 단위와 경계는 `RectNode`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto panel = make_shared<RectNode>();\n    panel->setSize(240, 160);\n    addChild(panel);\n}\n",
+                    "keywords": [
+                        "dimensions",
+                        "width height",
+                        "resize",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::getSize",
+                        "RectNode::onSizeChanged",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setSource",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const HasTexture & source"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const Texture & source"
+                        }
+                    ],
+                    "desc": "Changes the borrowed HasTexture or Texture displayed by the node.",
+                    "details": "Uses the same borrowed pointer and lifetime token as construction. Keep each source alive as an app member. Switching sources resets the expired-source warning, so a new source that later expires warns once again. Fit mode, node rect and subsection are preserved; reset the subsection if it does not fit the new texture.\n\n```cpp\n// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    Fbo fbo;\n    Texture texture;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    fbo.allocate(640, 360);\n    texture.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    monitor->setRect(20, 20, 320, 180);\n    addChild(monitor);\n    monitor->setSource(fbo);\n    monitor->setSource(texture);\n    monitor->setSource(image);\n}\n```",
+                    "details_ja": "コンストラクターと同じ借用ポインターと寿命トークンを使います。各参照元をアプリのメンバーとして保持してください。切り替えると失効警告をリセットし、新しい参照元が後で失効した場合も一度警告します。配置方法、ノードの矩形、切り抜き領域は保持します。新しいテクスチャに切り抜き領域が収まらない場合はリセットしてください。\n\n```cpp\n// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    Fbo fbo;\n    Texture texture;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    fbo.allocate(640, 360);\n    texture.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    monitor->setRect(20, 20, 320, 180);\n    addChild(monitor);\n    monitor->setSource(fbo);\n    monitor->setSource(texture);\n    monitor->setSource(image);\n}\n```",
+                    "details_ko": "생성자와 동일한 빌린 포인터와 수명 토큰을 사용합니다. 각 소스를 앱 멤버로 유지합니다. 소스를 바꾸면 만료 경고를 초기화하므로 새 소스가 나중에 만료될 때도 한 번 경고합니다. 배치 모드, 노드 사각형과 잘라내기 영역은 유지합니다. 잘라내기 영역이 새 텍스처 범위를 벗어나면 초기화합니다.\n\n```cpp\n// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    Fbo fbo;\n    Texture texture;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    fbo.allocate(640, 360);\n    texture.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    monitor->setRect(20, 20, 320, 180);\n    addChild(monitor);\n    monitor->setSource(fbo);\n    monitor->setSource(texture);\n    monitor->setSource(image);\n}\n```",
+                    "snippet": "// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    Fbo fbo;\n    Texture texture;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    fbo.allocate(640, 360);\n    texture.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    monitor->setRect(20, 20, 320, 180);\n    addChild(monitor);\n    monitor->setSource(fbo);\n    monitor->setSource(texture);\n    monitor->setSource(image);\n}\n"
+                },
+                {
+                    "name": "setSubsection",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Rect & source"
+                        }
+                    ],
+                    "desc": "Selects a source rect in texture pixels before fitting.",
+                    "details": "A nonpositive, nonfinite or out-of-bounds source rect draws nothing and rejects mapping. Select a positive rect within the current texture, as below. The subsection and fit mode compose into one source-to-destination mapping.\n\n```cpp\nmonitor->setSubsection(Rect(0, 0, image.getWidth(), image.getHeight()));\nmonitor->setFitMode(FitMode::Fit);\n```",
+                    "details_ja": "正の大きさでない矩形、非有限値、テクスチャ範囲外の矩形は描画せず、座標変換も失敗します。以下のように現在のテクスチャ内の正の大きさの矩形を指定してください。切り抜きと配置は一つの参照元から描画先への変換として合成します。\n\n```cpp\nmonitor->setSubsection(Rect(0, 0, image.getWidth(), image.getHeight()));\nmonitor->setFitMode(FitMode::Fit);\n```",
+                    "details_ko": "크기가 양수가 아니거나 유한하지 않은 값 또는 텍스처 범위 밖의 사각형은 그리지 않으며 좌표 변환도 실패합니다. 아래처럼 현재 텍스처 안에서 양수 크기의 사각형을 선택합니다. 잘라내기와 배치는 하나의 소스에서 대상까지의 변환으로 결합합니다.\n\n```cpp\nmonitor->setSubsection(Rect(0, 0, image.getWidth(), image.getHeight()));\nmonitor->setFitMode(FitMode::Fit);\n```",
+                    "snippet": "// tcApp.h\n#include <TrussC.h>\nusing namespace tc;\nclass tcApp : public App {\n    Image image;\n    std::shared_ptr<TextureNode> monitor;\n    void setup() override;\n};\n// tcApp.cpp\n#include \"tcApp.h\"\nvoid tcApp::setup() {\n    image.allocate(640, 360);\n    monitor = std::make_shared<TextureNode>(image);\n    monitor->setSubsection(Rect(0, 0, image.getWidth(), image.getHeight()));\n    monitor->setFitMode(FitMode::Fit);\n}\n"
+                },
+                {
+                    "name": "setVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "inherited": "Node",
+                    "details": "- The flag defaults to `true`. When its value changes, the setter stores it and immediately calls `onVisibleChanged(visible)` on this node; setting the same value does nothing.\n- See `Node::setActive` for how visibility affects descendants, drawing, events, and timers.\n- This API is available in C++ only.",
+                    "details_ja": "- フラグの既定値は `true` です。値が変わると、新しい値を保存してから、このノードの `onVisibleChanged(visible)` を直ちに呼びます。同じ値を設定しても何もしません。\n- 表示状態が子孫、描画、イベント、タイマーに与える影響は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 플래그의 기본값은 `true`입니다. 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onVisibleChanged(visible)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않습니다.\n- 표시 상태가 자손, 그리기, 이벤트, 타이머에 미치는 영향은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "show",
+                        "hide",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible",
+                        "Node::setActive",
+                        "Node::onVisibleChanged"
+                    ]
+                },
+                {
+                    "name": "setWidth",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float w"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's width.",
+                    "inherited": "RectNode",
+                    "details": "- `setWidth(float w)` stores the width without clamping and leaves the height unchanged.\n- Calls `onSizeChanged()` immediately after storing a different width; an equal value does not trigger the callback.\n- See `RectNode` for size units and bounds.",
+                    "details_ja": "- `setWidth(float w)` は幅を範囲制限せずに保存し、高さは変更しません。\n- 異なる幅を保存した直後に `onSizeChanged()` を呼び出します。同じ値では呼び出しません。\n- サイズの単位と境界は `RectNode` を参照してください。",
+                    "details_ko": "- `setWidth(float w)`는 너비를 범위 제한 없이 저장하며 높이는 변경하지 않습니다.\n- 다른 너비를 저장한 직후 `onSizeChanged()`를 호출합니다. 같은 값이면 호출하지 않습니다.\n- 크기의 단위와 경계는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "resize",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::getWidth",
+                        "RectNode::onSizeChanged",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's X component, preserving Y and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の X 成分だけを変更します。Y と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 X 성분만 변경하며 Y와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Y component, preserving X and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Y 成分だけを変更します。X と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Y 성분만 변경하며 X와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Z component, preserving X and Y.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Z 成分だけを変更します。X と Y は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Z 성분만 변경하며 X와 Y는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "inherited": "Node",
+                    "details": "- It runs inside `addChild()` / `insertChild()` when the new parent is already set up in the running App's tree. A node never runs it more than once, even if it is removed and added again.\n- **Configure a node before `addChild()`, or in its constructor.** Values you set after `addChild()` returns are not there yet when `setup()` runs.\n- A subtree built while it is not in the tree is set up as a whole when it is attached: parents before children, in child order, and each node's Mods right after the node.\n- The App is set up on its first update or draw after it becomes a window's root (`runApp()`, `Window::setApp()`, `runHeadlessApp()`). Children added to it before that are set up right after its `setup()`; children it adds inside `setup()` are set up at once.\n- **Do not call `addChild()` in the constructor.** `weak_from_this()` is still empty at that point, so the call stops on an assert. Put `addChild`, `addMod` and `callEvery` in `setup()`, and limit the constructor to setting plain values.\n- For an App, the data path root is already set before `setup()`, and `audioOut()` / `audioIn()` are connected only after `setup()` returns. For the whole App flow, see `App`.\n- An inactive node (`setActive(false)`) is also set up when it joins.\n- Every node that gets `update()` has been set up. A child added inside a parent's `update()` is set up inside `addChild()`, and is first updated in the next frame, because the parent walks a copy of its child list.",
+                    "details_ja": "- 新しい親が実行中の App のツリーで setup 済みなら、`addChild()` / `insertChild()` の中で実行されます。ノードを外して再び追加しても、1 つのノードにつき一度しか呼ばれません。\n- **ノードの設定は `addChild()` の前か、コンストラクタで行ってください。** `addChild()` が戻った後に設定した値は、`setup()` の実行時にはまだ入っていません。\n- ツリーの外で組み立てたサブツリーは、追加したときにまとめて setup します。親が子より先、子は並び順で、各ノードの Mod はそのノードの直後です。\n- App は、ウィンドウのルートになった後（`runApp()`、`Window::setApp()`、`runHeadlessApp()`）の最初の update か draw で setup します。それより前に App に追加した子は、App の `setup()` の直後に setup します。App が `setup()` の中で追加した子は、その場で setup します。\n- **コンストラクタでは `addChild()` を呼ばないでください。** コンストラクタの時点では `weak_from_this()` がまだ空のため、assert で停止します。`addChild` / `addMod` / `callEvery` は `setup()` に書き、コンストラクタでは単純な値の初期化だけを行ってください。\n- App の場合、`setup()` の前に data path のルートは設定済みです。`audioOut()` / `audioIn()` が接続されるのは `setup()` が戻った後です。App 全体の流れについては `App` を参照してください。\n- 非アクティブなノード（`setActive(false)`）も、ツリーに加わったときに setup します。\n- `update()` が呼ばれるノードは、すべて setup 済みです。親の `update()` の中で追加した子は `addChild()` の中で setup し、最初の update は次のフレームです。親は子のリストのコピーを順に処理しているためです。",
+                    "details_ko": "- 새 부모가 실행 중인 App의 트리에서 이미 setup되었다면 `addChild()` / `insertChild()` 안에서 실행됩니다. 노드를 분리했다가 다시 추가해도 노드마다 한 번만 호출됩니다.\n- **노드 설정은 `addChild()` 전이나 생성자에서 하세요.** `addChild()`가 반환된 뒤에 설정한 값은 `setup()`이 실행될 때 아직 들어 있지 않습니다.\n- 트리 밖에서 만든 하위 트리는 추가할 때 한꺼번에 setup합니다. 부모가 자식보다 먼저, 자식은 목록 순서대로, 각 노드의 Mod는 그 노드 바로 다음입니다.\n- App은 윈도우의 루트가 된 뒤(`runApp()`, `Window::setApp()`, `runHeadlessApp()`) 처음 update 또는 draw될 때 setup합니다. 그 전에 App에 추가한 자식은 App의 `setup()` 직후에 setup합니다. App이 `setup()` 안에서 추가한 자식은 그 자리에서 setup합니다.\n- **생성자에서는 `addChild()`를 호출하지 마세요.** 생성자 시점에는 `weak_from_this()`가 아직 비어 있으므로 assert로 멈춥니다. `addChild` / `addMod` / `callEvery`는 `setup()`에 작성하고, 생성자에서는 단순한 값 초기화만 하세요.\n- App의 경우 `setup()` 전에 data path 루트가 이미 설정되어 있습니다. `audioOut()` / `audioIn()`이 연결되는 것은 `setup()`이 반환된 뒤입니다. App 전체 흐름은 `App`을 참고하세요.\n- 비활성 노드(`setActive(false)`)도 트리에 들어갈 때 setup합니다.\n- `update()`가 호출되는 노드는 모두 setup된 상태입니다. 부모의 `update()` 안에서 추가한 자식은 `addChild()` 안에서 setup하며, 처음 update되는 것은 다음 프레임입니다. 부모가 자식 목록의 복사본을 순서대로 처리하기 때문입니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nfloat radius = 10;\nvoid setup() override;\nRectNode::Ptr label;\n\n// Ball.cpp\nvoid Ball::setup() {\n    label = make_shared<RectNode>();\n    label->setSize(radius * 2, radius * 2);\n    addChild(label);   // safe here; asserts in the constructor\n}\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    auto ball = make_shared<Ball>();\n    ball->radius = 30;   // configure before addChild\n    addChild(ball);      // Ball::setup() runs here\n}\n",
+                    "keywords": [
+                        "init",
+                        "start",
+                        "load",
+                        "first frame",
+                        "constructor",
+                        "initialize",
+                        "once",
+                        "addChild",
+                        "weak_from_this",
+                        "join tree"
+                    ],
+                    "related": [
+                        "Node::update",
+                        "Node::draw",
+                        "Node::cleanup",
+                        "Node::addChild",
+                        "Node::addMod",
+                        "Mod::setup",
+                        "Node::setActive",
+                        "App"
+                    ]
+                },
+                {
+                    "name": "update",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "inherited": "Node",
+                    "details": "- A parent runs before its children. The order for each node is: skip it if it is inactive, remove destroyed children, `setup()` (first time only), the mods' `earlyUpdate()`, timers (`callAfter` / `callEvery`), `update()`, the mods' `update()`, and then each child in list order.\n- `setActive(false)` stops `update()` for the node and everything under it. `setVisible(false)` only hides the node.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- Updates and draws are not 1:1. With independent or fixed-Hz update (see `setIndependentFps`), there can be zero or several updates per drawn frame.\n- Changes to the tree made inside `update()` take effect from the next frame, because children are walked from a copy of the list.\n- In a windowed app, `BeforeApp` `events().update` listeners run before the App's update tree. After each main update, the matrix and style stack depth is restored.\n- `runHeadlessApp` uses the same update tree and timing scope as windowed Apps: children, Mods, node timers and removal of destroyed children run on each fixed step. Drawing and hover updates are window-only.",
+                    "details_ja": "- 親が子より先に実行されます。ノードごとの処理順は、非アクティブならスキップ、destroy された子の片付け、`setup()`（初回のみ）、mod の `earlyUpdate()`、タイマー（`callAfter` / `callEvery`）、`update()`、mod の `update()`、最後に各子をリスト順に、という流れです。\n- `setActive(false)` にすると、そのノードと下にあるすべてのノードの `update()` が止まります。`setVisible(false)` は見えなくするだけです。\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update と draw は 1:1 ではありません。独立 fps や固定 Hz の update（`setIndependentFps` を参照）では、描画 1 フレームの間に update が 0 回のことも、複数回のこともあります。\n- `update()` の中でツリーを変更しても、反映されるのは次のフレームからです。子はリストのコピーを使って順に処理されるためです。\n- ウィンドウのあるアプリでは、`BeforeApp` の `events().update` リスナーが App の update ツリーより先に呼ばれます。メインの update が終わるたびに、matrix と style のスタックの深さは元に戻されます。\n- `runHeadlessApp` はウィンドウのある App と同じ update ツリーと時間スコープを使います。固定ステップごとに子ノード、Mod、ノードタイマー、destroy された子の片付けを処理します。描画と hover の更新はウィンドウのある App だけで行います。",
+                    "details_ko": "- 부모가 자식보다 먼저 실행됩니다. 노드별 처리 순서는 비활성이면 건너뛰기, destroy된 자식 정리, `setup()`(처음만), mod의 `earlyUpdate()`, 타이머(`callAfter` / `callEvery`), `update()`, mod의 `update()`, 마지막으로 각 자식을 목록 순서대로 처리하는 흐름입니다.\n- `setActive(false)`로 하면 그 노드와 아래의 모든 노드의 `update()`가 멈춥니다. `setVisible(false)`는 숨기기만 합니다.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update와 draw는 1:1이 아닙니다. 독립 fps나 고정 Hz update(`setIndependentFps` 참고)에서는 그리는 1 프레임 동안 update가 0번일 수도, 여러 번일 수도 있습니다.\n- `update()` 안에서 트리를 바꿔도 반영되는 것은 다음 프레임부터입니다. 자식은 목록의 복사본으로 순서대로 처리되기 때문입니다.\n- 윈도우가 있는 앱에서는 `BeforeApp`의 `events().update` 리스너가 App의 update 트리보다 먼저 호출됩니다. 메인 update가 끝날 때마다 matrix와 style 스택 깊이는 원래대로 돌아갑니다.\n- `runHeadlessApp`은 창이 있는 App과 같은 update 트리와 시간 범위를 사용합니다. 고정 단계마다 자식 노드, Mod, 노드 타이머와 destroy된 자식 정리를 실행합니다. 그리기와 hover 갱신은 창이 있는 App에서만 실행합니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid update() override;\nfloat angle = 0;\n\n// Ball.cpp\nvoid Ball::update() {\n    angle += getDeltaTime() * TAU * 0.25f;   // quarter turn per second\n    setRot(angle);\n}\n",
+                    "keywords": [
+                        "tick",
+                        "step",
+                        "frame",
+                        "per frame",
+                        "update order",
+                        "parent before children",
+                        "inactive",
+                        "timers",
+                        "mods"
+                    ],
+                    "related": [
+                        "Node::setup",
+                        "Node::draw",
+                        "Node::setActive",
+                        "Node::setVisible",
+                        "CoreEvents::update",
+                        "getDeltaTime",
+                        "getFrameCount",
+                        "setIndependentFps"
+                    ]
+                }
+            ],
+            "nested": [
+                {
+                    "name": "TextureNode::HitResult",
+                    "short": "HitResult",
+                    "kind": "type",
+                    "desc": "Stores the result of a node hit search.",
+                    "desc_ja": "ノードのヒット検索結果を保持する。",
+                    "desc_ko": "노드 히트 검색 결과를 저장한다.",
+                    "details": "- `Node::findHitNode()` and `Node::findHitNodeFromScreen()` return this structure; call `result.hit()` before using its hit data.\n- `node` holds the hit node, `distance` is the parameter along the normalized local ray, and `localPoint` is the hit position in that node's coordinates.\n- A search with no hit returns a null `node`, zero `distance`, and a zero `localPoint`; a local declaration without braces does not initialize `distance`, so use `Node::HitResult result{};` when creating an empty result.",
+                    "details_ja": "- `Node::findHitNode()` と `Node::findHitNodeFromScreen()` が返す構造体です。ヒット情報を使う前に `result.hit()` を確認してください。\n- `node` はヒットしたノード、`distance` は正規化されたローカルのレイに沿ったパラメータ、`localPoint` はそのノードの座標でのヒット位置です。\n- 検索でヒットしなかった場合、`node` は null、`distance` は 0、`localPoint` はゼロベクトルです。波括弧なしのローカル変数宣言では `distance` が初期化されないため、空の結果を作る場合は `Node::HitResult result{};` としてください。",
+                    "details_ko": "- `Node::findHitNode()`와 `Node::findHitNodeFromScreen()`이 반환하는 구조체입니다. 히트 정보를 사용하기 전에 `result.hit()`을 확인하세요.\n- `node`는 히트한 노드이고, `distance`는 정규화한 로컬 레이를 따른 매개변수이며, `localPoint`는 해당 노드 좌표의 히트 위치입니다.\n- 검색에서 히트하지 않으면 `node`는 null, `distance`는 0, `localPoint`는 영벡터입니다. 중괄호 없는 지역 변수 선언은 `distance`를 초기화하지 않으므로 빈 결과를 만들 때는 `Node::HitResult result{};`를 사용하세요.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "collision",
+                        "test",
+                        "select"
+                    ],
+                    "related": [
+                        "Ray",
+                        "Node",
+                        "Node::findHitNode",
+                        "Node::findHitNodeFromScreen",
+                        "Node::HitResult::hit"
+                    ]
                 }
             ]
         },
@@ -70595,6 +76548,15 @@ const TrussCAPI = {
                     "desc": "Multiplies values according to their operand types.",
                     "desc_ja": "オペランドの型に応じた乗算を行う。",
                     "desc_ko": "피연산자 타입에 따라 곱셈을 수행한다."
+                },
+                {
+                    "symbol": "<<",
+                    "signature": "std::ostream << Vec2 → std::ostream &",
+                    "cpp": "std::ostream & operator<<(std::ostream &, const Vec2 &)",
+                    "free": true,
+                    "desc": "Write math and color components to an output stream.",
+                    "desc_ja": "数学型と色の成分を出力ストリームに書き込みます。",
+                    "desc_ko": "수학 타입과 색상 성분을 출력 스트림에 씁니다."
                 }
             ]
         },
@@ -72052,6 +78014,27 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "lifetimeToken",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<void>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a per-object token for borrowed observers.",
+                    "inherited": "HasTexture",
+                    "details": "Store the token weakly, as below; a shared pointer keeps it alive. It expires on destruction or a move from the source, but survives clear and reallocation. ScreenRecorder uses the inherited HasTexture token for Fbo recording.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ja": "以下のように弱参照で保持してください。shared pointer を保持するとトークンが生存し続けます。破棄または移動元になった時点で失効し、clear と再確保では維持します。ScreenRecorder は Fbo の録画に継承した HasTexture のトークンを使います。\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ko": "아래처럼 약한 참조로 보관합니다. shared pointer로 보관하면 토큰이 계속 유지됩니다. 파괴하거나 이동의 소스가 되면 만료되며 clear와 재할당 시에는 유지합니다. ScreenRecorder는 Fbo 녹화에 상속한 HasTexture 토큰을 사용합니다.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "web"
+                    ]
+                },
+                {
                     "name": "listDevices",
                     "signatures": [
                         {
@@ -72609,6 +78592,36 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "extractAudioData",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<uint8_t>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Extracts the source audio bytes.",
+                    "details": "- Reads the audio track synchronously and returns its original encoded bytes in a new `vector<uint8_t>`. It does not decode compressed audio to PCM. Recognized AAC formats get ADTS headers.\n- Reads the whole track into memory on each call. Call it once and keep the result.\n- Returns an empty vector when nothing is loaded, the video has no audio, or extraction cannot start. Check `empty()` as in the snippet.\n- On Linux and Windows, a read that fails partway returns the bytes read so far. No API reports whether extraction completed.\n- Web logs an unsupported-operation warning and returns an empty vector. Android returns an empty vector.\n- Replaces `getAudioData()`, which is deprecated and will be removed in v1.0.0.",
+                    "details_ja": "- 音声トラックを同期的に読み取り、元のエンコード形式のバイト列を新しい `vector<uint8_t>` で返します。圧縮音声を PCM にデコードはしません。AAC と認識した形式には ADTS ヘッダを付けます。\n- 呼び出すたびに音声トラック全体をメモリに読み込みます。一度だけ呼んで、結果を保持してください。\n- 何も読み込んでいない場合、音声がない場合、抽出を開始できない場合は空の vector を返します。スニペットのように `empty()` で確認してください。\n- Linux と Windows では、途中で読み取りに失敗すると、それまでに読み取ったバイト列を返します。抽出が最後まで終わったかを知る API はありません。\n- Web では未対応の警告を出力し、空の vector を返します。Android では空の vector を返します。\n- 非推奨の `getAudioData()` の代わりです。`getAudioData()` は v1.0.0 で削除されます。",
+                    "details_ko": "- 오디오 트랙을 동기적으로 읽고 원래 인코딩 형식의 바이트를 새 `vector<uint8_t>`로 반환합니다. 압축 오디오를 PCM으로 디코딩하지 않습니다. AAC로 인식한 형식에는 ADTS 헤더를 추가합니다.\n- 호출할 때마다 전체 트랙을 메모리에 읽어 들입니다. 한 번만 호출하고 결과를 보관하세요.\n- 아무것도 로드하지 않았거나 오디오가 없거나 추출을 시작할 수 없으면 빈 vector를 반환합니다. 스니펫처럼 `empty()`로 확인하세요.\n- Linux와 Windows에서는 읽기 도중 실패하면 그때까지 읽은 바이트를 반환합니다. 추출이 끝까지 완료되었는지 알려 주는 API는 없습니다.\n- Web에서는 지원하지 않는 작업이라는 경고를 출력하고 빈 vector를 반환합니다. Android에서는 빈 vector를 반환합니다.\n- 사용 중단된 `getAudioData()`를 대체합니다. `getAudioData()`는 v1.0.0에서 제거됩니다.",
+                    "snippet": "void tcApp::setup() {\n    player.load(\"movie.mp4\");\n    auto audioBytes = player.extractAudioData();\n    if (audioBytes.empty()) {\n        logWarning(\"Video\") << \"No audio extracted\";\n    }\n}\n",
+                    "keywords": [
+                        "samples",
+                        "pcm",
+                        "buffer",
+                        "getAudioData"
+                    ],
+                    "related": [
+                        "VideoPlayerBase::hasAudio",
+                        "VideoPlayerBase::getAudioData"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios"
+                    ]
+                },
+                {
                     "name": "firstFrame",
                     "signatures": [
                         {
@@ -72686,23 +78699,30 @@ const TrussCAPI = {
                     "signatures": [
                         {
                             "ret": "std::vector<uint8_t>",
-                            "params": ""
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use extractAudioData(). Will be removed in v1.0.0"
+                            }
                         }
                     ],
-                    "desc": "Extracts the source audio bytes.",
-                    "details": "- Reads the audio track synchronously and returns its original encoded bytes in a new `vector<uint8_t>`; it does not decode compressed audio to PCM. Recognized AAC formats receive ADTS headers.\n- Reads the whole track into memory on each call. Returns an empty vector when unloaded, without audio, or unable to start extraction; Linux and Windows may return bytes already read if reading later fails.\n- Web logs an unsupported-operation warning and returns an empty vector.",
-                    "details_ja": "- 音声トラックを同期的に読み取り、元のエンコード形式のバイト列を新しい `vector<uint8_t>` で返します。圧縮音声を PCM にデコードする処理ではありません。AAC と認識した形式には ADTS ヘッダを付けます。\n- 呼び出すたびに音声トラック全体をメモリに読み込みます。未ロード時、音声がない場合、抽出を開始できない場合は空のベクタを返します。Linux と Windows では、途中で読み取りに失敗すると、それまでに読み取ったバイト列を返す場合があります。\n- Web では未対応の操作であることを示す警告を出力し、空のベクタを返します。",
-                    "details_ko": "- 오디오 트랙을 동기적으로 읽고 원래 인코딩 형식의 바이트를 새 `vector<uint8_t>`로 반환합니다. 압축 오디오를 PCM으로 디코딩하지 않습니다. AAC로 인식한 형식에는 ADTS 헤더를 추가합니다.\n- 호출할 때마다 전체 트랙을 메모리에 읽어 들입니다. 로드되지 않았거나 오디오가 없거나 추출을 시작할 수 없으면 빈 벡터를 반환합니다. Linux와 Windows는 읽기 도중 실패하면 그때까지 읽은 바이트를 반환할 수 있습니다.\n- Web에서는 지원하지 않는 작업이라는 경고를 출력하고 빈 벡터를 반환합니다.",
-                    "keywords": [
-                        "samples",
-                        "pcm",
-                        "buffer"
+                    "desc": "Deprecated: use extractAudioData().",
+                    "deprecated": {
+                        "reason": "Use extractAudioData(). Will be removed in v1.0.0",
+                        "replacement": "extractAudioData"
+                    },
+                    "inherited": "VideoPlayerBase",
+                    "details": "- Deprecated; will be removed in v1.0.0. It calls `extractAudioData()` and returns its result, so it behaves the same.\n- `VideoPlayer` and `HapPlayer` inherit it. Call `extractAudioData()` instead, and override `extractAudioData()` in a custom player:\n```cpp\nauto audioBytes = player.extractAudioData();\n```",
+                    "details_ja": "- 非推奨で、v1.0.0 で削除されます。`extractAudioData()` を呼んでその結果を返すので、動作は同じです。\n- `VideoPlayer` と `HapPlayer` に継承されます。代わりに `extractAudioData()` を呼んでください。自作のプレイヤーでは `extractAudioData()` をオーバーライドしてください。\n```cpp\nauto audioBytes = player.extractAudioData();\n```",
+                    "details_ko": "- 사용 중단되었으며 v1.0.0에서 제거됩니다. `extractAudioData()`를 호출하여 그 결과를 반환하므로 동작은 같습니다.\n- `VideoPlayer`와 `HapPlayer`가 상속합니다. 대신 `extractAudioData()`를 호출하세요. 직접 만든 플레이어에서는 `extractAudioData()`를 오버라이드하세요.\n```cpp\nauto audioBytes = player.extractAudioData();\n```",
+                    "related": [
+                        "VideoPlayerBase::extractAudioData"
                     ],
                     "platforms": [
                         "macos",
                         "windows",
                         "linux",
-                        "ios"
+                        "ios",
+                        "web"
                     ]
                 },
                 {
@@ -73862,6 +79882,27 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "lifetimeToken",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<void>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a per-object token for borrowed observers.",
+                    "inherited": "HasTexture",
+                    "details": "Store the token weakly, as below; a shared pointer keeps it alive. It expires on destruction or a move from the source, but survives clear and reallocation. ScreenRecorder uses the inherited HasTexture token for Fbo recording.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ja": "以下のように弱参照で保持してください。shared pointer を保持するとトークンが生存し続けます。破棄または移動元になった時点で失効し、clear と再確保では維持します。ScreenRecorder は Fbo の録画に継承した HasTexture のトークンを使います。\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ko": "아래처럼 약한 참조로 보관합니다. shared pointer로 보관하면 토큰이 계속 유지됩니다. 파괴하거나 이동의 소스가 되면 만료되며 clear와 재할당 시에는 유지합니다. ScreenRecorder는 Fbo 녹화에 상속한 HasTexture 토큰을 사용합니다.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "web"
+                    ]
+                },
+                {
                     "name": "load",
                     "signatures": [
                         {
@@ -74896,6 +80937,24 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "extractAudioData",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<uint8_t>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Return audio bytes in their original format.",
+                    "details": "- Returns a new `vector<uint8_t>` with the audio data, not decoded. Supported extraction paths add ADTS headers to AAC packets.\n- The base implementation returns an empty vector. `VideoPlayer` overrides it and reads the whole audio track synchronously on each call; see `VideoPlayer::extractAudioData`.\n- An empty vector means no audio, or reading could not start. A read that fails partway can leave the bytes read so far in the result. No API reports whether extraction completed.\n- See `VideoPlayerBase::hasAudio` for shared audio support and Web behavior.",
+                    "details_ja": "- デコードしていない音声データを、新しい `vector<uint8_t>` で返します。対応する抽出経路では AAC パケットに ADTS ヘッダーを付けます。\n- 基底クラスの実装は空の vector を返します。`VideoPlayer` はこれをオーバーライドし、呼び出すたびに音声トラック全体を同期的に読み取ります。`VideoPlayer::extractAudioData` を参照してください。\n- 空の vector は、音声がないか、読み取りを開始できなかったことを示します。途中で読み取りに失敗すると、それまでに読み取ったバイト列が結果に残る場合があります。抽出が最後まで終わったかを知る API はありません。\n- 音声の共通の対応状況と Web の動作は `VideoPlayerBase::hasAudio` を参照してください。",
+                    "details_ko": "- 디코딩하지 않은 오디오 데이터를 새 `vector<uint8_t>`로 반환합니다. 지원되는 추출 경로에서는 AAC 패킷에 ADTS 헤더를 추가합니다.\n- 기반 클래스의 구현은 빈 vector를 반환합니다. `VideoPlayer`는 이를 오버라이드하여 호출할 때마다 전체 오디오 트랙을 동기적으로 읽습니다. `VideoPlayer::extractAudioData`를 참조하세요.\n- 빈 vector는 오디오가 없거나 읽기를 시작할 수 없었음을 뜻합니다. 도중에 읽기가 실패하면 그때까지 읽은 바이트가 결과에 남을 수 있습니다. 추출이 끝까지 완료되었는지 알려 주는 API는 없습니다.\n- 공통 오디오 지원과 Web 동작은 `VideoPlayerBase::hasAudio`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    player.load(\"movie.mp4\");\n    auto audioBytes = player.extractAudioData();\n    if (audioBytes.empty()) {\n        logWarning(\"Video\") << \"No audio extracted\";\n    }\n}\n",
+                    "related": [
+                        "VideoPlayer::extractAudioData",
+                        "VideoPlayerBase::getAudioData"
+                    ]
+                },
+                {
                     "name": "firstFrame",
                     "signatures": [
                         {
@@ -74945,13 +81004,23 @@ const TrussCAPI = {
                     "signatures": [
                         {
                             "ret": "std::vector<uint8_t>",
-                            "params": ""
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use extractAudioData(). Will be removed in v1.0.0"
+                            }
                         }
                     ],
-                    "desc": "Return audio bytes in their original format.",
-                    "details": "- Return an owned `vector<uint8_t>` containing audio data without decoding it; supported extraction paths add ADTS headers to AAC packets.\n- Native `VideoPlayer` extraction reads the audio track synchronously on each call and can allocate memory for the entire track.\n- The base implementation returns an empty vector; extraction also returns empty when no audio is available or reading cannot start, while a later read failure can leave already collected bytes in the result.\n- See `VideoPlayerBase::hasAudio` for shared audio support and Web behavior.",
-                    "details_ja": "- デコードせずに音声データを格納した、呼び出し側が所有する `vector<uint8_t>` を返します。対応する抽出経路では AAC パケットに ADTS ヘッダーを付けます。\n- ネイティブの `VideoPlayer` は呼び出すたびに音声トラックを同期的に読み取り、トラック全体を保持するメモリを確保する場合があります。\n- 基底実装は空の vector を返します。音声がない場合や読み取りを開始できない場合も空になりますが、途中の読み取り失敗では取得済みのバイト列が結果に残る場合があります。\n- 音声の共通の対応状況と Web の動作は `VideoPlayerBase::hasAudio` を参照してください。",
-                    "details_ko": "- 디코드하지 않은 오디오 데이터를 담아 호출자가 소유하는 `vector<uint8_t>`를 반환합니다. 지원되는 추출 경로에서는 AAC 패킷에 ADTS 헤더를 추가합니다.\n- 네이티브 `VideoPlayer`는 호출할 때마다 오디오 트랙을 동기적으로 읽으며, 전체 트랙을 담을 메모리를 할당할 수 있습니다.\n- 기반 구현은 빈 vector를 반환합니다. 오디오가 없거나 읽기를 시작할 수 없어도 빈 값을 반환하지만, 도중에 읽기가 실패하면 이미 수집한 바이트가 결과에 남을 수 있습니다.\n- 공통 오디오 지원과 Web 동작은 `VideoPlayerBase::hasAudio`를 참조합니다."
+                    "desc": "Deprecated: use extractAudioData().",
+                    "deprecated": {
+                        "reason": "Use extractAudioData(). Will be removed in v1.0.0",
+                        "replacement": "extractAudioData"
+                    },
+                    "details": "- Deprecated; will be removed in v1.0.0. It calls `extractAudioData()` and returns its result, so it behaves the same.\n- `VideoPlayer` and `HapPlayer` inherit it. Call `extractAudioData()` instead, and override `extractAudioData()` in a custom player:\n```cpp\nauto audioBytes = player.extractAudioData();\n```",
+                    "details_ja": "- 非推奨で、v1.0.0 で削除されます。`extractAudioData()` を呼んでその結果を返すので、動作は同じです。\n- `VideoPlayer` と `HapPlayer` に継承されます。代わりに `extractAudioData()` を呼んでください。自作のプレイヤーでは `extractAudioData()` をオーバーライドしてください。\n```cpp\nauto audioBytes = player.extractAudioData();\n```",
+                    "details_ko": "- 사용 중단되었으며 v1.0.0에서 제거됩니다. `extractAudioData()`를 호출하여 그 결과를 반환하므로 동작은 같습니다.\n- `VideoPlayer`와 `HapPlayer`가 상속합니다. 대신 `extractAudioData()`를 호출하세요. 직접 만든 플레이어에서는 `extractAudioData()`를 오버라이드하세요.\n```cpp\nauto audioBytes = player.extractAudioData();\n```",
+                    "related": [
+                        "VideoPlayerBase::extractAudioData"
+                    ]
                 },
                 {
                     "name": "getAudioSampleRate",
@@ -75531,6 +81600,20 @@ const TrussCAPI = {
                     "details": "- The base implementation returns `false`; Linux `VideoPlayer` checks whether a hardware decoder device is selected.\n- On macOS, iOS, Windows, and Web, `VideoPlayer` returns `true` whenever its backend handle exists; this does not verify whether the current codec is actually decoded on the GPU.\n- This is a status query, not a preference setting; use `VideoPlayer::setUseHwAccel` before loading to control the Linux preference.",
                     "details_ja": "- 基底実装は `false` を返します。Linux の `VideoPlayer` はハードウェアデコード用のデバイスが選択されているか確認します。\n- macOS、iOS、Windows、Web の `VideoPlayer` はバックエンドのハンドルがあれば `true` を返します。現在のコーデックが実際に GPU でデコードされているかは確認しません。\n- 使用状況を取得する関数です。Linux の使用設定を変更する場合は、ロード前に `VideoPlayer::setUseHwAccel` を呼びます。",
                     "details_ko": "- 기반 구현은 `false`를 반환합니다. Linux의 `VideoPlayer`는 하드웨어 디코더 장치가 선택되어 있는지 확인합니다.\n- macOS, iOS, Windows, Web의 `VideoPlayer`는 백엔드 핸들이 있으면 `true`를 반환합니다. 현재 코덱이 실제로 GPU에서 디코드되는지는 확인하지 않습니다.\n- 사용 상태를 조회하는 함수입니다. Linux의 사용 설정을 변경하려면 로드 전에 `VideoPlayer::setUseHwAccel`을 호출합니다."
+                },
+                {
+                    "name": "lifetimeToken",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<void>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a per-object token for borrowed observers.",
+                    "inherited": "HasTexture",
+                    "details": "Store the token weakly, as below; a shared pointer keeps it alive. It expires on destruction or a move from the source, but survives clear and reallocation. ScreenRecorder uses the inherited HasTexture token for Fbo recording.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ja": "以下のように弱参照で保持してください。shared pointer を保持するとトークンが生存し続けます。破棄または移動元になった時点で失効し、clear と再確保では維持します。ScreenRecorder は Fbo の録画に継承した HasTexture のトークンを使います。\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```",
+                    "details_ko": "아래처럼 약한 참조로 보관합니다. shared pointer로 보관하면 토큰이 계속 유지됩니다. 파괴하거나 이동의 소스가 되면 만료되며 clear와 재할당 시에는 유지합니다. ScreenRecorder는 Fbo 녹화에 상속한 HasTexture 토큰을 사용합니다.\n\n```cpp\nstd::weak_ptr<void> token = image.lifetimeToken();\n```"
                 },
                 {
                     "name": "load",
@@ -76527,6 +82610,2837 @@ const TrussCAPI = {
                         "linux",
                         "android",
                         "ios"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "ViewportNode",
+            "desc": "Uses its rectangle as a small screen for its children.",
+            "keywords": [],
+            "desc_ja": "矩形を子の描画用の小さな画面にします。",
+            "desc_ko": "사각형을 자식을 그리는 작은 화면으로 사용합니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "details": "Children start at the viewport origin with a fresh screen projection. Nested viewports use the current viewport as their base. Rotation and scale do not resize or rotate the viewport; set its rectangle instead.\n```cpp\n// tcApp.cpp: setup()\nauto viewport = make_shared<ViewportNode>();\nviewport->setRect(20, 20, 400, 300);\n```",
+            "details_ja": "子は新しい画面投影でビューポートの原点から描画します。入れ子では現在のビューポートを基準にします。回転とスケールはビューポートに適用しません。矩形を設定してください。\n```cpp\n// tcApp.cpp: setup()\nauto viewport = make_shared<ViewportNode>();\nviewport->setRect(20, 20, 400, 300);\n```",
+            "details_ko": "자식은 새 화면 투영으로 뷰포트 원점부터 그립니다. 중첩된 뷰포트는 현재 뷰포트를 기준으로 합니다. 회전과 스케일은 뷰포트에 적용되지 않습니다. 사각형을 설정하세요.\n```cpp\n// tcApp.cpp: setup()\nauto viewport = make_shared<ViewportNode>();\nviewport->setRect(20, 20, 400, 300);\n```",
+            "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto viewport = make_shared<ViewportNode>();\n    viewport->setRect(20, 20, 400, 300);\n    addChild(viewport);\n}\n",
+            "properties": [
+                {
+                    "name": "localMatrixChanged",
+                    "type": "Event<void>",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                },
+                {
+                    "name": "mouseDragged",
+                    "type": "Event<MouseDragEventArgs>",
+                    "desc": "An event notified when this node receives a mouse drag.",
+                    "desc_ja": "このノードがマウスのドラッグを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 드래그를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "mousePressed",
+                    "type": "Event<MouseEventArgs>",
+                    "desc": "An event notified when this node receives a mouse press.",
+                    "desc_ja": "このノードがマウスのプレスを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 누름을 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "mouseReleased",
+                    "type": "Event<MouseEventArgs>",
+                    "desc": "An event notified when this node receives a mouse release.",
+                    "desc_ja": "このノードがマウスのリリースを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 버튼 놓기를 받으면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "mouseScrolled",
+                    "type": "Event<ScrollEventArgs>",
+                    "desc": "An event notified when this node receives mouse scrolling.",
+                    "desc_ja": "このノードがマウスのスクロールを受け取ったときに通知されるイベント。",
+                    "desc_ko": "이 노드가 마우스 스크롤을 받으면 통지되는 이벤트이다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "addChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "inherited": "Node",
+                    "details": "- `addChild(Ptr child, bool keepGlobalPosition = false)` immediately appends the child to this node's list. The default traversal draws children in list order, so later children appear in front in ordinary 2D drawing.\n- An existing parent first removes the child and receives `onChildRemoved`; the new parent then receives `onChildAdded`. Adding an existing child to the same parent moves it to the end and calls both callbacks.\n- By default, the child's local position, rotation, and scale remain unchanged. With `keepGlobalPosition = true`, the previous global origin is converted to the new parent's local space, but only local X and Y are replaced; local Z, rotation, and scale remain unchanged, so the full global transform is not preserved.\n- A null child or this node itself is ignored, and no status is returned. Ancestor cycles are not checked; do not add an ancestor as a child. See `Node` for shared ownership.\n- If this node is already set up in the running App's tree, the child and its subtree are set up before `addChild()` returns, after `onChildAdded`. Configure the child before calling `addChild()`; see `Node::setup`.\n- Each update traversal copies the child list after the parent's timers, `update()`, and Mod updates; the default draw traversal copies it after the parent's `draw()` and Mod drawing. Changes made before that copy affect the same traversal.\n- Changes made while visiting children immediately affect the live list but leave the existing copy unchanged. Added children wait for a later copy; children that were removed, moved to another parent, or destroyed since the copy are skipped.\n- Update and draw take separate copies, so an update change can affect drawing in the same frame. Reparenting under a parent visited later can also cause another visit in the same update or draw traversal.\n- `removeChild()` and `removeAllChildren()` detach nodes without marking them dead or calling `cleanup()`. `destroy()` marks a node dead immediately; its parent removes it and cleans up its subtree when the parent's next active update traversal begins.\n- Perform structural changes on the main thread; debug builds assert this requirement. Use `runOnMainThread()` to request changes from another thread; `destroy()` alone can be called from any thread.",
+                    "details_ja": "- `addChild(Ptr child, bool keepGlobalPosition = false)` は、このノードの子リストの末尾に子を即座に追加します。標準の走査ではリスト順に描画するため、通常の 2D 描画では後ろの子ほど手前に表示されます。\n- 既存の親がある場合は、まずその親から子を外して `onChildRemoved` を呼び、その後、新しい親の `onChildAdded` を呼びます。同じ親に既存の子を追加すると末尾へ移動し、両方のコールバックを呼びます。\n- 既定では、子のローカル位置、回転、スケールは変わりません。`keepGlobalPosition = true` では、移動前のグローバル原点を新しい親のローカル座標に変換しますが、置き換えるのはローカル X、Y だけです。ローカル Z、回転、スケールは変わらないため、グローバル変換全体は保持されません。\n- 子が null またはこのノード自身なら何もせず、結果を示す値は返しません。祖先との循環は検査しないため、祖先を子として追加しないでください。共有所有権は `Node` を参照してください。\n- このノードが実行中の App のツリーで setup 済みなら、`onChildAdded` の後、`addChild()` が戻る前に、子とそのサブツリーを setup します。子の設定は `addChild()` の前に行ってください。`Node::setup` を参照してください。\n- update の走査では、親のタイマー、`update()`、Mod の更新が終わった後に子リストをコピーします。標準の draw の走査では、親の `draw()` と Mod の描画が終わった後にコピーします。コピー前の変更は、その走査に反映されます。\n- 子を走査している間の変更は実際のリストには即座に反映されますが、既存のコピーは変わりません。追加した子は次のコピーを使う走査まで待ちます。コピーの後に外した子、親を変更した子、削除予約した子はスキップします。\n- update と draw は別々にコピーするため、update 中の変更が同じフレームの描画に反映される場合があります。後で走査される親へ移すと、同じ update または draw の走査中に再び処理される場合もあります。\n- `removeChild()` と `removeAllChildren()` は、削除予約や `cleanup()` の呼び出しをせずにノードを外します。`destroy()` は即座に削除予約し、親の次の有効な update 走査の開始時に、親がそのノードを外してサブツリーをクリーンアップします。\n- ツリー構造の変更はメインスレッドで行ってください。デバッグビルドではこの条件をアサートします。別スレッドから変更を依頼する場合は `runOnMainThread()` を使ってください。`destroy()` だけは任意のスレッドから呼び出せます。",
+                    "details_ko": "- `addChild(Ptr child, bool keepGlobalPosition = false)`는 이 노드의 자식 목록 끝에 자식을 즉시 추가합니다. 기본 순회는 목록 순서대로 그리므로 일반적인 2D 그리기에서는 뒤쪽 자식이 앞에 표시됩니다.\n- 기존 부모가 있으면 먼저 그 부모에서 자식을 분리하고 `onChildRemoved`를 호출한 다음 새 부모의 `onChildAdded`를 호출합니다. 같은 부모에 기존 자식을 추가하면 끝으로 이동하며 두 콜백을 모두 호출합니다.\n- 기본적으로 자식의 로컬 위치, 회전, 크기 배율은 바뀌지 않습니다. `keepGlobalPosition = true`이면 이전 전역 원점을 새 부모의 로컬 좌표로 변환하지만 로컬 X와 Y만 바꿉니다. 로컬 Z, 회전, 크기 배율은 유지하므로 전역 변환 전체를 보존하지는 않습니다.\n- 자식이 null이거나 이 노드 자신이면 아무 작업도 하지 않으며 상태 값을 반환하지 않습니다. 조상과의 순환은 검사하지 않으므로 조상을 자식으로 추가하지 마세요. 공유 소유권은 `Node`를 참조하세요.\n- 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `onChildAdded` 다음, `addChild()`가 반환되기 전에 자식과 그 하위 트리를 setup합니다. 자식 설정은 `addChild()` 전에 하세요. `Node::setup`을 참조하세요.\n- update 순회는 부모의 타이머, `update()`, Mod 업데이트가 끝난 뒤 자식 목록을 복사합니다. 기본 draw 순회는 부모의 `draw()`와 Mod 그리기가 끝난 뒤 복사합니다. 복사 전에 한 변경은 같은 순회에 반영됩니다.\n- 자식을 순회하는 동안 한 변경은 실제 목록에 즉시 반영되지만 기존 복사본은 바뀌지 않습니다. 추가한 자식은 다음 복사본을 사용하는 순회까지 기다립니다. 복사 후에 분리하거나 부모를 바꾸거나 제거 대상으로 표시한 자식은 건너뜁니다.\n- update와 draw는 각각 복사하므로 update 중의 변경이 같은 프레임의 그리기에 반영될 수 있습니다. 나중에 순회하는 부모로 옮기면 같은 update 또는 draw 순회에서 다시 처리될 수도 있습니다.\n- `removeChild()`와 `removeAllChildren()`은 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않고 노드를 분리합니다. `destroy()`는 노드를 즉시 제거 대상으로 표시하며, 부모의 다음 활성 update 순회가 시작될 때 부모가 해당 노드를 분리하고 하위 트리를 정리합니다.\n- 트리 구조는 메인 스레드에서 변경해야 하며 디버그 빌드에서는 이 조건을 검사합니다. 다른 스레드에서는 `runOnMainThread()`로 변경을 요청하세요. `destroy()`만은 어느 스레드에서나 호출할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    auto child = make_shared<Node>();\n    group->addChild(child);\n    addChild(group);\n}\n",
+                    "keywords": [
+                        "parent",
+                        "attach",
+                        "append",
+                        "hierarchy",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::moveToBack",
+                        "LayoutMod::updateLayout",
+                        "LayoutMod",
+                        "Node",
+                        "Node::insertChild",
+                        "Node::removeChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "runOnMainThread"
+                    ]
+                },
+                {
+                    "name": "addMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": "Args &&... args"
+                        }
+                    ],
+                    "desc": "Creates and attaches a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "attach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::getMod",
+                        "Node::hasMod",
+                        "Node::removeMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "callAfter",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`. Frame timer registration, cancellation, and callbacks run on the main thread; callbacks run before this node's `update()`, after its Mods' `earlyUpdate()`, and may draw or edit the tree.\n- Frame timers count down by `getDeltaTime()` when this node updates. They pause while this node or an ancestor is inactive, continue while invisible, and are unaffected by `resetElapsedTimeCounter()`.\n- A positive delay starts counting with the next update. In every window, time before registration is excluded, including earlier work in `setup()` or a long update, or an idle gap or stall before an event handler or `draw()` registers the timer.\n- With measured updates (`VSYNC` or synchronized `setFps()`), it fires on the first update starting at least `delay` seconds after registration.\n- Fixed-Hz updates count `1 / updateFps` seconds per step. Multiple steps in one frame can fire a timer before its wall-clock delay passes: at 120 Hz updates on a 60 Hz display, `callAfter(1.0 / 120, callback)` registered in the first step can fire in the next step of that frame. Time dropped beyond `setMaxUpdateSteps()` is not counted, delaying the timer by that amount in wall time.\n- Switching to measured updates with `setFps()` or `setIndependentFps()` between updates discards time since the previous update, delaying timers accordingly. This is normally less than a frame, but can be long after an `EVENT_DRIVEN` idle. Switching inside an update retains that update's start as the baseline.\n- Changing only the draw rate discards no update time. Switching between synchronized and independent updates counts as an update mode change even at the same rate; `setFps(VSYNC)` followed by `setIndependentFps(VSYNC, 30)` can discard up to a frame.\n- Entering a fixed update rate restarts with one step, which can count more or less than the elapsed wall time. From a 144 Hz display to fixed 60 Hz updates, that step is about 9.7 ms longer than the preceding 1/144-second gap.\n- Reparenting does not charge a timer twice in one update. Moving a node before it is reached under a parent already traversed can make it miss that update's countdown and fire one delta late; moving itself from its own `update()` does not cause this delay.\n- A callback may register or cancel frame timers on this node; newly registered timers are excluded from the current timer processing pass. A zero or negative delay can still run in the same update if reparenting causes another traversal of this node. A one-shot timer is removed before its callback runs.\n- A zero or negative delay is due at the next timer processing pass, which can be in the same update if registration happens before that pass.",
+                    "details_ja": "- `delay` の単位は秒です。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。フレームタイマーの登録、キャンセル、コールバックはメインスレッドで実行します。コールバックはこのノードの `update()` より前、Mod の `earlyUpdate()` よりあとに呼ばれ、描画やツリーの変更もできます。\n- フレームタイマーは、このノードが更新されるときに `getDeltaTime()` ずつカウントダウンします。このノードまたは祖先が非アクティブの間は停止し、非表示でも動き続け、`resetElapsedTimeCounter()` の影響は受けません。\n- 正の待ち時間は次の update から数え始めます。すべてのウィンドウで登録前の時間を含めません。`setup()` や長い update の前半の処理、イベントハンドラや `draw()` で登録する前の待機や停止も対象外です。\n- 時間を実測する更新（`VSYNC` または同期した `setFps()`）では、登録から `delay` 秒以上経過して始まる最初の update で実行します。\n- 固定 Hz の更新では、1 ステップごとに `1 / updateFps` 秒を数えます。1 フレームに複数ステップあると、実時間の待ち時間が経過する前に実行する場合があります。60 Hz の画面で 120 Hz 更新を行う場合、最初のステップで登録した `callAfter(1.0 / 120, callback)` は同じフレームの次のステップで実行できます。`setMaxUpdateSteps()` を超えて捨てた時間は数えないため、実時間ではその分遅れます。\n- update と update の間で `setFps()` または `setIndependentFps()` により実測する更新へ切り替えると、前回の update からの時間を捨て、タイマーもその分遅れます。通常は 1 フレーム未満ですが、`EVENT_DRIVEN` の待機後は長くなる場合があります。update 内で切り替えた場合は、その update の開始時刻を基準として維持します。\n- 描画レートだけを変えても更新時間は捨てません。同期更新と独立更新の切り替えは、同じレートでも更新モードの変更になります。`setFps(VSYNC)` から `setIndependentFps(VSYNC, 30)` へ切り替えると、最大 1 フレーム分を捨てる場合があります。\n- 固定更新レートに入ると 1 ステップ分で再開するため、経過した実時間より多く数える場合も少なく数える場合もあります。144 Hz の画面から固定 60 Hz 更新へ切り替えると、そのステップは直前の 1/144 秒の間隔より約 9.7 ms 長くなります。\n- 親を変更しても、1 回の update でタイマーを二重にカウントダウンしません。まだ処理されていないノードを、処理済みの親の下へ移すと、その回のカウントダウンを逃して 1 delta 分遅れる場合があります。自分の `update()` 内で自分を移しても、この遅れは発生しません。\n- コールバック内で、このノードのフレームタイマーを登録またはキャンセルできます。新しく登録したタイマーは、その回のタイマー処理には含まれません。待ち時間が 0 以下なら、親の変更により同じ update 内でこのノードが再び処理されたときに実行する場合があります。一度だけ実行するタイマーは、コールバックを呼ぶ前に削除します。\n- 待ち時間が 0 以下なら、次のタイマー処理で実行対象になります。その処理より前に登録した場合は、同じ update 内で実行する場合があります。",
+                    "details_ko": "- `delay`의 단위는 초입니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다. 프레임 타이머 등록, 취소, 콜백은 메인 스레드에서 실행합니다. 콜백은 이 노드의 `update()` 전, Mod의 `earlyUpdate()` 후에 호출되며 그리기나 트리 변경도 할 수 있습니다.\n- 프레임 타이머는 이 노드가 업데이트될 때 `getDeltaTime()`만큼 카운트다운합니다. 이 노드나 조상이 비활성인 동안에는 일시 정지하고, 표시되지 않아도 계속 실행하며, `resetElapsedTimeCounter()`의 영향을 받지 않습니다.\n- 양수 지연은 다음 update부터 셉니다. 모든 윈도우에서 등록 전의 시간을 포함하지 않습니다. `setup()`이나 긴 update의 앞부분 작업, 이벤트 핸들러나 `draw()`에서 등록하기 전의 대기나 정지도 제외합니다.\n- 시간을 실측하는 업데이트(`VSYNC` 또는 동기화된 `setFps()`)에서는 등록 후 `delay`초 이상 지나 시작하는 첫 update에서 실행합니다.\n- 고정 Hz 업데이트에서는 스텝마다 `1 / updateFps`초를 셉니다. 한 프레임에 여러 스텝이 있으면 실제 지연 시간이 지나기 전에 실행할 수 있습니다. 60 Hz 화면에서 120 Hz로 업데이트할 때 첫 스텝에서 등록한 `callAfter(1.0 / 120, callback)`은 같은 프레임의 다음 스텝에서 실행할 수 있습니다. `setMaxUpdateSteps()`를 넘어 버린 시간은 세지 않으므로 실제 시간으로는 그만큼 늦어집니다.\n- update 사이에서 `setFps()` 또는 `setIndependentFps()`로 실측 업데이트로 전환하면 직전 update 이후의 시간을 버리며 타이머도 그만큼 늦어집니다. 보통 한 프레임 미만이지만 `EVENT_DRIVEN` 대기 뒤에는 길어질 수 있습니다. update 안에서 전환하면 해당 update의 시작 시각을 기준으로 유지합니다.\n- 그리기 속도만 바꾸면 업데이트 시간을 버리지 않습니다. 동기 업데이트와 독립 업데이트 사이의 전환은 같은 속도여도 업데이트 모드 변경으로 처리합니다. `setFps(VSYNC)`에서 `setIndependentFps(VSYNC, 30)`으로 전환하면 최대 한 프레임의 시간을 버릴 수 있습니다.\n- 고정 업데이트 속도로 진입하면 한 스텝으로 다시 시작하므로 경과한 실제 시간보다 많거나 적게 셀 수 있습니다. 144 Hz 화면에서 고정 60 Hz 업데이트로 전환하면 해당 스텝은 직전 1/144초 간격보다 약 9.7 ms 깁니다.\n- 부모를 바꾸어도 한 update에서 타이머를 두 번 카운트다운하지 않습니다. 아직 처리되지 않은 노드를 이미 순회한 부모 아래로 옮기면 해당 update의 카운트다운을 놓쳐 한 delta만큼 늦어질 수 있습니다. 자신의 `update()` 안에서 자신을 옮기면 이러한 지연은 발생하지 않습니다.\n- 콜백 안에서 이 노드의 프레임 타이머를 등록하거나 취소할 수 있습니다. 새로 등록한 타이머는 현재 타이머 처리에 포함되지 않습니다. 지연이 0 이하이면 부모 변경으로 같은 update 안에서 이 노드를 다시 순회할 때 실행될 수 있습니다. 일회성 타이머는 콜백을 호출하기 전에 제거합니다.\n- 지연이 0 이하이면 다음 타이머 처리에서 실행 대상이 됩니다. 해당 처리 전에 등록하면 같은 update 안에서 실행될 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    callAfter(2.0, [] {\n        logNotice() << \"Two seconds of update time have passed.\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "timeout",
+                        "schedule",
+                        "later"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::callEvery",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callAfterAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "thread",
+                        "precise",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callEveryAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callAfter",
+                        "runOnMainThread"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEvery",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; the first call is due after one interval. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Keeps the original schedule by advancing due times by whole intervals. If an update arrives several intervals late, it calls the callback once and skips the other due calls; use `callEveryCatchUp()` to call once per due interval.\n- An interval of zero or less makes the callback due on every timer processing pass.\n- See `Node::callAfter` for the shared frame timer rules, including main-thread execution, inactive pauses, timing modes, and runtime rate changes.",
+                    "details_ja": "- `interval` の単位は秒で、最初の呼び出しは 1 間隔後に実行予定となります。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 予定時刻を間隔の整数倍ずつ進め、元の実行周期を保ちます。update が複数の間隔分遅れた場合はコールバックを 1 回だけ呼び、残りの実行予定分は飛ばします。期限が来た間隔ごとに呼ぶには `callEveryCatchUp()` を使用してください。\n- 間隔が 0 以下なら、タイマー処理のたびに実行対象になります。\n- メインスレッドでの実行、非アクティブ時の停止、時間の数え方、実行中のレート変更など、フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초이며 첫 호출은 한 간격 뒤에 실행 예정이 됩니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 예정 시각을 간격의 정수 배만큼 진행하여 원래 실행 주기를 유지합니다. update가 여러 간격만큼 늦으면 콜백을 한 번 호출하고 나머지 예정된 호출은 건너뜁니다. 만기된 간격마다 호출하려면 `callEveryCatchUp()`을 사용하세요.\n- 간격이 0 이하이면 타이머 처리마다 실행 대상이 됩니다.\n- 메인 스레드 실행, 비활성 시 일시 정지, 시간 계산 방식, 실행 중 속도 변경 등 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    callEvery(1.0, [] {\n        logNotice() << \"Tick\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "schedule",
+                        "periodic"
+                    ],
+                    "related": [
+                        "Node::callEveryCatchUp",
+                        "Node::callEveryAsync",
+                        "Node::callAfter",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callEveryAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "clock",
+                        "scheduler",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callEvery"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback, int maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "inherited": "Node",
+                    "details": "- Use `callEveryCatchUp(interval, callback, maxCatchUp)`, with `interval` in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Calls once for each interval due, up to `maxCatchUp` times per update. This argument has no default; any value of zero or less, including `-1`, means no limit. A zero or negative interval instead calls once per timer processing pass.\n- Calls beyond the limit are dropped while the original schedule is preserved. Canceling the timer inside its callback stops the remaining catch-up calls.\n- This can keep a counter or simulation in step after a late update. Without a limit, a long stall in a measured update loop, including an `EVENT_DRIVEN` idle, can cause many calls at once; fixed-Hz updates do not count time dropped by `setMaxUpdateSteps()`.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- `callEveryCatchUp(interval, callback, maxCatchUp)` と呼び、`interval` は秒で指定します。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 期限が来た間隔ごとに、1 回の update で最大 `maxCatchUp` 回呼びます。この引数は省略できず、`-1` を含む 0 以下の値は上限なしを意味します。間隔が 0 以下の場合は、代わりにタイマー処理ごとに 1 回呼びます。\n- 上限を超えた呼び出しは捨て、元の実行周期は保ちます。コールバック内でこのタイマーをキャンセルすると、残りの追いつくための呼び出しは停止します。\n- update が遅れたあとに、カウンタやシミュレーションを予定どおりに進める用途に使えます。上限なしでは、実測する更新ループの長い停止や `EVENT_DRIVEN` の待機後に、多数の呼び出しが一度に発生する場合があります。固定 Hz 更新では `setMaxUpdateSteps()` によって捨てた時間を数えません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `callEveryCatchUp(interval, callback, maxCatchUp)`으로 호출하며 `interval`은 초로 지정합니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 만기된 간격마다 호출하며 한 update에서 최대 `maxCatchUp`회 호출합니다. 이 인자는 생략할 수 없으며 `-1`을 포함한 0 이하의 값은 제한 없음을 의미합니다. 간격이 0 이하이면 대신 타이머 처리마다 한 번 호출합니다.\n- 제한을 넘는 호출은 버리되 원래 실행 주기는 유지합니다. 콜백 안에서 이 타이머를 취소하면 남은 따라잡기 호출을 중단합니다.\n- 늦은 update 뒤에 카운터나 시뮬레이션을 예정대로 진행하는 데 사용할 수 있습니다. 제한이 없으면 실측 업데이트 루프의 긴 정지나 `EVENT_DRIVEN` 대기 뒤에 많은 호출이 한꺼번에 발생할 수 있습니다. 고정 Hz 업데이트에서는 `setMaxUpdateSteps()`로 버린 시간을 세지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "catch up",
+                        "missed",
+                        "late",
+                        "fixed rate"
+                    ],
+                    "related": [
+                        "Node::callEvery",
+                        "Node::cancelTimer",
+                        "setMaxUpdateSteps",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAllAsyncTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all background scheduler timers owned by this node.",
+                    "inherited": "Node",
+                    "details": "- Cancels this node's async timers, for example when changing modes. Descendant timers and frame timers are unaffected; no value is returned.\n- Waits for this node's executing async callback to finish unless called on the scheduler thread. Call without holding any mutex that the callback needs.\n- See `Node::callAfterAsync` for the shared async timer and cleanup rules.",
+                    "details_ja": "- モード変更時などに、このノードの非同期タイマーをすべてキャンセルします。子孫のタイマーやフレームタイマーには影響せず、戻り値はありません。\n- このノードの非同期コールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持せずに呼んでください。\n- 非同期タイマーとクリーンアップに関する共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 모드 변경 시 등에 이 노드의 비동기 타이머를 모두 취소합니다. 자손의 타이머나 프레임 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 이 노드의 비동기 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡지 않은 상태에서 호출하세요.\n- 비동기 타이머와 정리에 관한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAsyncTimer",
+                        "Node::cancelAllTimers",
+                        "Node::callAfterAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "inherited": "Node",
+                    "details": "- Removes this node's `callAfter()`, `callEvery()`, and `callEveryCatchUp()` timers. Descendant timers and async timers are unaffected; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but other canceled callbacks and remaining catch-up calls do not run.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- このノードの `callAfter()`、`callEvery()`、`callEveryCatchUp()` のタイマーを削除します。子孫のタイマーや非同期タイマーには影響せず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、キャンセルしたほかのコールバックや残りの追いつくための呼び出しは実行しません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- 이 노드의 `callAfter()`, `callEvery()`, `callEveryCatchUp()` 타이머를 제거합니다. 자손의 타이머나 비동기 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 취소된 다른 콜백이나 남은 따라잡기 호출은 실행하지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelTimer",
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAsyncTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a background scheduler timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Cancels the async timer with the given ID. The lookup is scheduler-wide rather than restricted to this node; an unknown ID does nothing, and no value is returned.\n- Waits for that timer's executing callback to finish unless called on the scheduler thread. Do not hold a mutex needed by the callback while canceling.\n- See `Node::callAfterAsync` for the shared async timer rules.",
+                    "details_ja": "- 指定した ID の非同期タイマーをキャンセルします。検索はこのノードに限定せず、スケジューラ全体を対象にします。該当する ID がなければ何もせず、戻り値はありません。\n- 対象タイマーのコールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- 非同期タイマー共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 지정한 ID의 비동기 타이머를 취소합니다. 검색은 이 노드로 제한하지 않고 스케줄러 전체를 대상으로 합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 해당 타이머의 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡은 채 취소하지 마세요.\n- 비동기 타이머의 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfterAsync",
+                        "Node::callEveryAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Removes the timer on this node with the ID returned by `callAfter()`, `callEvery()`, or `callEveryCatchUp()`. An unknown ID does nothing; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but subsequent calls, including remaining catch-up calls, stop.\n- See `Node::callAfter` for the shared frame timer rules; async timers require `cancelAsyncTimer()`.",
+                    "details_ja": "- `callAfter()`、`callEvery()`、`callEveryCatchUp()` が返した ID に一致する、このノードのタイマーを削除します。該当する ID がなければ何もせず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、残りの追いつくための呼び出しを含め、その後の呼び出しは停止します。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。非同期タイマーには `cancelAsyncTimer()` を使用してください。",
+                    "details_ko": "- `callAfter()`, `callEvery()`, `callEveryCatchUp()`이 반환한 ID와 일치하는 이 노드의 타이머를 제거합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 남은 따라잡기 호출을 포함한 이후 호출은 중단합니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요. 비동기 타이머에는 `cancelAsyncTimer()`를 사용하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelAllTimers",
+                        "Node::callAfter",
+                        "Node::callEvery",
+                        "Node::callEveryCatchUp",
+                        "Node::cancelAsyncTimer"
+                    ]
+                },
+                {
+                    "name": "cleanup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "inherited": "Node",
+                    "details": "- `destroy()` only marks the node. `cleanup()` runs when the parent is next updated and removes the node. If the parent is inactive or not being updated, it waits until the parent is updated again.\n- Children are cleaned up before their parent.\n- `removeChild()` / `removeAllChildren()` do not call `cleanup()`. They only detach the node.\n- It can run even if `setup()` never ran (for example, an App that ends before its first update), so do not assume that what `setup()` creates is there.\n- Before `cleanup()` runs, the node is marked dead, its async timers are canceled, and it is no longer treated as the hovered, grabbed or selected node.\n- When an App ends, `cleanup()` runs after `App::exit()`, on the child nodes first and then on the App. This order also applies to headless Apps. Audio is disconnected before this, so you can release audio state here. For the whole order, see `App::exit`.\n- At a session end (logout, restart or shutdown), if no App code is running on the main thread, `cleanup()` runs as in a normal ending. If App code is running at that moment, the OS ends the process and neither `App::exit` nor `cleanup()` is called; see `App::exit`.\n- If one child's `cleanup()` throws, the other children and the App are still cleaned up.",
+                    "details_ja": "- `destroy()` は印を付けるだけです。`cleanup()` は、親が次に update されてそのノードを片付けるときに実行されます。親が非アクティブであったり update されていなかったりする場合は、親が再び update されるまで待ちます。\n- 子の cleanup が親より先に実行されます。\n- `removeChild()` / `removeAllChildren()` は `cleanup()` を呼びません。ノードを切り離すだけです。\n- `setup()` が一度も実行されていないノード（例えば、最初の update の前に終わった App）でも呼ばれることがあります。`setup()` で作ったものが存在するとは想定しないでください。\n- `cleanup()` の前に、ノードは dead として扱われ、非同期タイマーはキャンセルされ、hover・grab・選択中のノードとしても扱われなくなります。\n- App が終わるときは、`App::exit()` のあとに、子ノード、App の順に `cleanup()` が呼ばれます。ヘッドレス App でも同じ順番です。その前にオーディオは切り離されているため、オーディオ関係の後片付けをここで行えます。全体の順番は `App::exit` を参照してください。\n- セッション終了（ログアウト、再起動、シャットダウン）のとき、メインスレッドで App のコードが実行中でなければ、通常の終了と同じように `cleanup()` が呼ばれます。実行中だった場合は OS がプロセスを終了させ、`App::exit` も `cleanup()` も呼ばれません。`App::exit` を参照してください。\n- ある子ノードの `cleanup()` が例外を投げても、ほかの子ノードと App の後片付けは行われます。",
+                    "details_ko": "- `destroy()`는 표시만 합니다. `cleanup()`은 부모가 다음에 update되면서 그 노드를 정리할 때 실행됩니다. 부모가 비활성이거나 update되지 않고 있으면 부모가 다시 update될 때까지 기다립니다.\n- 자식의 cleanup이 부모보다 먼저 실행됩니다.\n- `removeChild()` / `removeAllChildren()`은 `cleanup()`을 호출하지 않습니다. 노드를 떼어내기만 합니다.\n- `setup()`이 한 번도 실행되지 않은 노드(예: 처음 update되기 전에 끝난 App)에서도 호출될 수 있습니다. `setup()`에서 만든 것이 있다고 가정하지 마세요.\n- `cleanup()` 전에 노드는 dead로 표시되고, 비동기 타이머가 취소되며, hover·grab·선택 중인 노드로도 더 이상 다뤄지지 않습니다.\n- App이 끝날 때는 `App::exit()` 다음에 자식 노드, App 순서로 `cleanup()`이 호출됩니다. 헤드리스 App에서도 같은 순서로 실행합니다. 그전에 오디오가 분리되므로, 여기서 오디오 관련 정리를 할 수 있습니다. 전체 순서는 `App::exit`를 참조하세요.\n- 세션 종료(로그아웃, 재시작, 시스템 종료) 때 메인 스레드에서 App 코드가 실행 중이 아니면 일반 종료와 같이 `cleanup()`이 호출됩니다. 실행 중이었다면 OS가 프로세스를 종료하며 `App::exit`도 `cleanup()`도 호출되지 않습니다. `App::exit`를 참조하세요.\n- 어떤 자식 노드의 `cleanup()`이 예외를 던져도 다른 자식 노드와 App의 정리는 진행됩니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid cleanup() override;\nvector<Vec2> trail;\n\n// Ball.cpp\nvoid Ball::cleanup() {\n    trail.clear();   // setup() may never have run, so do not assume members are filled\n}\n",
+                    "keywords": [
+                        "shutdown",
+                        "destroy",
+                        "teardown",
+                        "sweep",
+                        "children first",
+                        "onCleanupStart",
+                        "release"
+                    ],
+                    "related": [
+                        "Node::destroy",
+                        "Node::removeChild",
+                        "App::exit",
+                        "Node::setup",
+                        "Node::cancelAllAsyncTimers"
+                    ]
+                },
+                {
+                    "name": "destroy",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "inherited": "Node",
+                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "keywords": [
+                        "delete",
+                        "remove",
+                        "kill",
+                        "free",
+                        "dispose"
+                    ],
+                    "related": [
+                        "Node::isDead",
+                        "getNodeCount",
+                        "Node::addChild",
+                        "Node::cleanup",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "keywords": [
+                        "input",
+                        "hit test"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::onMousePress",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "draw",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Draws the rectangle node's custom content.",
+                    "inherited": "RectNode",
+                    "details": "- The default implementation draws nothing; override `void draw()` in a RectNode subclass and use local coordinates or the protected rectangle drawing helpers.\n- See `Node::draw` for the drawing lifecycle and style handling, and `RectNode` for size and clipping.",
+                    "details_ja": "- 標準の実装は何も描画しません。RectNode の派生クラスで `void draw()` をオーバーライドし、ローカル座標や protected の矩形描画ヘルパーを使って描画してください。\n- 描画の流れとスタイルの扱いは `Node::draw`、サイズとクリッピングは `RectNode` を参照してください。",
+                    "details_ko": "- 기본 구현은 아무것도 그리지 않습니다. RectNode 파생 클래스에서 `void draw()`를 재정의하고 로컬 좌표나 protected 사각형 그리기 도우미를 사용하세요.\n- 그리기 과정과 스타일 처리는 `Node::draw`, 크기와 클리핑은 `RectNode`를 참조하세요.",
+                    "snippet": "class Panel : public RectNode {\npublic:\n    void draw() override {\n        setColor(0.2f, 0.4f, 0.8f);\n        drawRectFill();\n    }\n};\n",
+                    "related": [
+                        "Node::draw",
+                        "RectNode::drawRectFill",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "interactive",
+                        "clickable",
+                        "mouse",
+                        "input"
+                    ],
+                    "related": [
+                        "isOverlayHovered",
+                        "getMousePos",
+                        "Node::disableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node *",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "inherited": "Node",
+                    "details": "- `findByInstanceId(uint64_t id)` checks this node first, then searches descendants depth-first in child-list order. It returns `Node*`, or `nullptr` if no match exists.\n- Searches the current tree without filtering inactive, invisible, or dead nodes that are still attached.\n- The returned raw pointer does not keep the node alive. Retain a shared pointer if the node must survive later tree changes; see `Node` for ownership.",
+                    "details_ja": "- `findByInstanceId(uint64_t id)` はこのノード自身を最初に調べ、その後、子リスト順に子孫を深さ優先で検索します。`Node*` を返し、見つからなければ `nullptr` を返します。\n- 現在のツリーを検索し、無効、非表示、削除予約済みでも、まだ接続されているノードは除外しません。\n- 返された生ポインタはノードを保持しません。その後のツリー変更をまたいでノードを保持する場合は共有ポインタを保持してください。所有権は `Node` を参照してください。",
+                    "details_ko": "- `findByInstanceId(uint64_t id)`는 이 노드 자신을 먼저 확인한 뒤 자식 목록 순서대로 자손을 깊이 우선 검색합니다. `Node*`를 반환하며 찾지 못하면 `nullptr`을 반환합니다.\n- 현재 트리를 검색하며 비활성, 비표시, 제거 대상 상태라도 아직 연결된 노드는 제외하지 않습니다.\n- 반환된 원시 포인터는 노드를 유지하지 않습니다. 이후 트리 변경에도 노드를 유지해야 한다면 공유 포인터를 보관하세요. 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "instance id",
+                        "search",
+                        "subtree"
+                    ],
+                    "related": [
+                        "Node::getInstanceId",
+                        "getRootNode",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "const Ray & globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "inherited": "Node",
+                    "details": "- `findHitNode(const Ray& globalRay)` searches this node and its descendants and returns a `Node::HitResult`; use `result.hit()` to check for a hit.\n- The first hit in reverse draw order wins, rather than the hit with the smallest distance; see `Node::hitTest` for hit-testing rules.\n- The supplied ray is used throughout the search, regardless of each node's camera context.\n- The starting node's inverse local transform is applied in addition to its inverse global transform; an identity-transformed root avoids this extra transform.",
+                    "details_ja": "- `findHitNode(const Ray& globalRay)` は、このノードと子孫を検索し、`Node::HitResult` を返します。ヒットの有無は `result.hit()` で確認します。\n- 距離が最小のヒットではなく、描画の逆順で最初に見つかったヒットを返します。ヒット判定の規則については `Node::hitTest` を参照してください。\n- 各ノードのカメラ情報にかかわらず、検索全体で引数のレイを使います。\n- 検索を始めるノードには、グローバル変換の逆行列に加えてローカル変換の逆行列も適用されます。変換が単位行列のルートから検索すると、この追加の変換を避けられます。",
+                    "details_ko": "- `findHitNode(const Ray& globalRay)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 히트 여부는 `result.hit()`으로 확인합니다.\n- 거리가 가장 짧은 히트가 아니라 그리기 역순으로 처음 발견한 히트를 반환합니다. 히트 검사 규칙은 `Node::hitTest`를 참조하세요.\n- 각 노드의 카메라 정보와 관계없이 검색 전체에서 전달한 레이를 사용합니다.\n- 검색을 시작하는 노드에는 전역 변환의 역행렬에 더해 로컬 변환의 역행렬도 적용합니다. 변환이 단위 행렬인 루트에서 검색하면 이 추가 변환을 피할 수 있습니다.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "hit test",
+                        "ray"
+                    ],
+                    "related": [
+                        "Node::findHitNodeFromScreen",
+                        "Ray",
+                        "Node::HitResult",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "float screenX, float screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "inherited": "Node",
+                    "details": "- `findHitNodeFromScreen(float screenX, float screenY)` searches this node and its descendants and returns a `Node::HitResult`; screen coordinates have their origin at the top left.\n- Each node uses the camera context recorded when it was drawn; a node without its own context inherits its parent's context.\n- The search uses `Ray::fromScreenPoint2D(screenX, screenY)` if there is no camera context, either viewport dimension is nonpositive, or the near or mid-depth unprojected point has a homogeneous `w` with magnitude below `1e-7`.\n- See `Node::hitTest` for hit-testing rules and `Node::findHitNode` for the starting node's extra inverse local transform.",
+                    "details_ja": "- `findHitNodeFromScreen(float screenX, float screenY)` は、このノードと子孫を検索し、`Node::HitResult` を返します。画面座標の原点は左上です。\n- 各ノードは、描画時に記録されたカメラ情報を使います。自身のカメラ情報がないノードは、親の情報を引き継ぎます。\n- カメラ情報がない場合、ビューポートの幅か高さが 0 以下の場合、または逆投影した近クリップ面か中間深度の点の同次座標 `w` の絶対値が `1e-7` 未満の場合は、`Ray::fromScreenPoint2D(screenX, screenY)` を使います。\n- ヒット判定の規則については `Node::hitTest`、検索を始めるノードに追加で適用されるローカル変換の逆行列については `Node::findHitNode` を参照してください。",
+                    "details_ko": "- `findHitNodeFromScreen(float screenX, float screenY)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 화면 좌표의 원점은 왼쪽 위입니다.\n- 각 노드는 그릴 때 기록한 카메라 정보를 사용합니다. 자체 카메라 정보가 없는 노드는 부모의 정보를 상속합니다.\n- 카메라 정보가 없거나, 뷰포트의 너비나 높이가 0 이하이거나, 역투영한 근평면 또는 중간 깊이 점의 동차 좌표 `w`의 절댓값이 `1e-7` 미만이면 `Ray::fromScreenPoint2D(screenX, screenY)`를 사용합니다.\n- 히트 검사 규칙은 `Node::hitTest`를, 검색을 시작하는 노드에 추가로 적용하는 로컬 변환의 역행렬은 `Node::findHitNode`를 참조하세요.",
+                    "keywords": [
+                        "pick",
+                        "hit test",
+                        "camera"
+                    ],
+                    "related": [
+                        "Node::findHitNode",
+                        "Node::HitResult",
+                        "Node::hitTest",
+                        "Node::getCameraContext"
+                    ]
+                },
+                {
+                    "name": "getActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's active flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isActive() instead. Will be removed in v1.0.0",
+                        "replacement": "isActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isActive()`; use `isActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isActive()` と同じ値を返します。新しいコードでは `isActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isActive()`와 같은 값을 반환합니다. 새 코드에서는 `isActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isActive",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "getBottom",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local bottom edge.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored height as a `float`; the node's position and transforms are not included.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- 保存された高さを `float` で返します。ノードの位置や変換は含みません。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 높이를 `float`로 반환합니다. 노드의 위치와 변환은 포함하지 않습니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode::getTop",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<const CameraContext>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a `shared_ptr<const CameraContext>`; it is initially `nullptr` until a context is recorded during drawing or assigned with `setCameraContext()`.\n- For an active node, drawing records the current camera context before `beginDraw()`, even when the node is invisible. If no current context exists, the stored context is retained.\n- Returns only this node's stored context, without searching its parents; inherited context selection for picking is handled by `Node::resolvePickRay`.",
+                    "details_ja": "- `shared_ptr<const CameraContext>` を返します。描画中にコンテキストが記録されるか、`setCameraContext()` で設定されるまでは `nullptr` です。\n- アクティブなノードでは、非表示でも `beginDraw()` の前に現在のカメラコンテキストが記録されます。現在のコンテキストがない場合は、保存済みのコンテキストを保持します。\n- 親を検索せず、このノードに保存されたコンテキストだけを返します。ヒットテストで親から引き継ぐコンテキストの選択は `Node::resolvePickRay` が行います。",
+                    "details_ko": "- `shared_ptr<const CameraContext>`를 반환합니다. 그리기 중 컨텍스트가 기록되거나 `setCameraContext()`로 설정되기 전까지는 `nullptr`입니다.\n- 활성 노드는 보이지 않는 상태에서도 `beginDraw()` 전에 현재 카메라 컨텍스트를 기록합니다. 현재 컨텍스트가 없으면 저장된 컨텍스트를 유지합니다.\n- 부모를 검색하지 않고 이 노드에 저장된 컨텍스트만 반환합니다. 히트 테스트에서 부모로부터 상속할 컨텍스트의 선택은 `Node::resolvePickRay`가 처리합니다."
+                },
+                {
+                    "name": "getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "size_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "inherited": "Node",
+                    "details": "- Returns the current child-list size as `size_t`; descendants below those children are not counted.\n- Children marked dead are counted until removed. See `Node::addChild` for removal timing.",
+                    "details_ja": "- 現在の子リストの要素数を `size_t` で返します。子より下の子孫は数えません。\n- 削除予約済みの子も、リストから外されるまでは数えます。削除のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 자식 목록의 크기를 `size_t`로 반환합니다. 자식 아래의 자손은 세지 않습니다.\n- 제거 대상으로 표시된 자식도 목록에서 분리될 때까지 셉니다. 제거 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "children",
+                        "number"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "inherited": "Node",
+                    "details": "- Returns a zero-based `int` index in the current parent list, or `-1` if there is no parent or the node is absent from that list.\n- The index reflects the live list and can change after insertion, removal, or reordering; see `Node::addChild` for traversal timing.",
+                    "details_ja": "- 現在の親の子リスト内での、0 から始まる `int` のインデックスを返します。親がない場合や、そのリストにこのノードがない場合は `-1` を返します。\n- インデックスは実際のリストを反映し、挿入、取り外し、並べ替えで変わる場合があります。走査への反映時点は `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 부모의 자식 목록에서 0부터 시작하는 `int` 인덱스를 반환합니다. 부모가 없거나 해당 목록에 이 노드가 없으면 `-1`을 반환합니다.\n- 인덱스는 실제 목록을 반영하며 삽입, 분리, 순서 변경으로 바뀔 수 있습니다. 순회에 반영되는 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "sibling",
+                        "order",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::indexOfChild",
+                        "Node::getParent",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildren",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Ptr>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "inherited": "Node",
+                    "details": "- Returns `vector<Node::Ptr>` in child-list order, which is also the default drawing order. The result is a snapshot, not a live view.\n- The vector is copied, but the nodes are shared. Iterating the result remains valid while the tree changes, and its shared pointers keep those nodes alive; editing the vector does not edit the tree.\n- Children marked dead remain in the result until removed from the live list. See `Node::addChild` for removal and traversal timing.",
+                    "details_ja": "- 子リスト順の `vector<Node::Ptr>` を返します。この順番は標準の描画順でもあります。結果は取得時点のコピーで、実際のリストに追従しません。\n- ベクターはコピーしますが、ノードは共有します。ツリーを変更しても取得結果の走査は有効で、その共有ポインタがノードを保持します。取得したベクターを編集してもツリーは変わりません。\n- 削除予約済みの子も、実際のリストから外されるまでは結果に含まれます。削除と走査のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록 순서의 `vector<Node::Ptr>`를 반환합니다. 이 순서는 기본 그리기 순서이기도 합니다. 결과는 조회 시점의 복사본이며 실제 목록의 변경을 따라가지 않습니다.\n- 벡터는 복사하지만 노드는 공유합니다. 트리를 변경해도 조회 결과의 순회는 유효하며 공유 포인터가 노드를 유지합니다. 반환된 벡터를 편집해도 트리는 바뀌지 않습니다.\n- 제거 대상으로 표시된 자식도 실제 목록에서 분리될 때까지 결과에 포함됩니다. 제거와 순회 시점은 `Node::addChild`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    group->addChild(make_shared<Node>());\n    addChild(group);\n    for (auto child : group->getChildren()) {\n        group->removeChild(child);\n    }\n}\n",
+                    "keywords": [
+                        "list",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildCount",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "std::string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `string` containing the unqualified type name, followed by the instance name in parentheses when present, such as `RectNode` or `RectNode (play)`.\n- The label is nonempty and intended for trees, inspectors, and logs. Use `getTypeName()` for the namespace-qualified type name.",
+                    "details_ja": "- 名前空間を除いた型名を含む、新しい `string` を返します。インスタンス名があれば括弧付きで追加し、`RectNode` や `RectNode (play)` のようになります。\n- ラベルは空にならず、ツリー、インスペクタ、ログでの表示に使えます。名前空間付きの型名には `getTypeName()` を使ってください。",
+                    "details_ko": "- 네임스페이스를 제외한 타입 이름을 담은 새 `string`을 반환합니다. 인스턴스 이름이 있으면 괄호 안에 추가하여 `RectNode` 또는 `RectNode (play)`와 같은 형태가 됩니다.\n- 라벨은 비어 있지 않으며 트리, 인스펙터, 로그 표시에 사용할 수 있습니다. 네임스페이스를 포함한 타입 이름은 `getTypeName()`을 사용하세요.",
+                    "keywords": [
+                        "label",
+                        "tree",
+                        "inspector"
+                    ],
+                    "related": [
+                        "Node::getTypeName",
+                        "Node::getName",
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` calculated from the stored quaternion, with pitch in X, yaw in Y, and roll in Z.\n- See `Node::setRot` for the Euler convention, angle ranges, and conversion behavior near gimbal lock.",
+                    "details_ja": "- 保存されているクォータニオンから計算した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約、角度の範囲、ジンバルロック付近での変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 쿼터니언에서 계산한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약, 각도 범위, 짐벌 락 부근의 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setEuler",
+                        "Node::getEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` with each component of `getEuler()` converted to degrees; X is pitch, Y is yaw, and Z is roll.\n- See `Node::setRot` for the Euler convention and quaternion conversion behavior.",
+                    "details_ja": "- `getEuler()` の各成分を度に変換した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約とクォータニオンからの変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler()`의 각 성분을 도 단위로 변환한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약과 쿼터니언 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setEulerDeg",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when necessary.\n- The reference belongs to this node; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global coordinate spaces and how parent transforms are included.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、必要なときに再計算します。\n- 参照先はこのノードが保持しています。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル座標とグローバル座標、および親の変換の扱いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 필요할 때 다시 계산합니다.\n- 참조 대상은 이 노드가 보유합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 좌표와 글로벌 좌표 및 부모 변환의 적용 방식은 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "world",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::getLocalMatrix",
+                        "Node::getGlobalMatrixInverse",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Mat4` by value and calculates the inverse on every call; only the original global matrix is cached.\n- Returns the identity matrix when the absolute determinant is less than `1e-10`, including transforms with an axis scaled to zero; no failure flag is returned.\n- See `Node::localToGlobal` for coordinate spaces; use `getGlobalMatrix().tryInvert(result)` when inversion failure must be detected.",
+                    "details_ja": "- `Mat4` を値で返し、呼び出すたびに逆行列を計算します。キャッシュされるのは元のグローバル行列だけです。\n- 行列式の絶対値が `1e-10` 未満の場合は単位行列を返します。いずれかの軸のスケールがゼロの場合もこれに含まれ、失敗を示すフラグは返しません。\n- 座標系については `Node::localToGlobal` を参照してください。逆行列の計算失敗を検出するには `getGlobalMatrix().tryInvert(result)` を使用してください。",
+                    "details_ko": "- `Mat4`를 값으로 반환하며 호출할 때마다 역행렬을 계산합니다. 원래 글로벌 행렬만 캐시됩니다.\n- 행렬식의 절댓값이 `1e-10` 미만이면 단위 행렬을 반환합니다. 어느 축의 배율이 0인 경우도 포함되며 실패 여부를 나타내는 플래그는 반환하지 않습니다.\n- 좌표계는 `Node::localToGlobal`을 참조하세요. 역행렬 계산 실패를 감지하려면 `getGlobalMatrix().tryInvert(result)`를 사용하세요.",
+                    "keywords": [
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::globalToLocal",
+                        "Node::localToGlobal",
+                        "Mat4::tryInvert"
+                    ]
+                },
+                {
+                    "name": "getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` equivalent to `localToGlobal(Vec3(0, 0, 0))`.\n- See `Node::localToGlobal` for coordinate spaces and the distinction between global positions and projected screen positions.",
+                    "details_ja": "- `localToGlobal(Vec3(0, 0, 0))` と同じ `Vec3` を返します。\n- 座標系、およびグローバル位置と投影後の画面位置の違いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- `localToGlobal(Vec3(0, 0, 0))`과 같은 `Vec3`를 반환합니다.\n- 좌표계 및 글로벌 위치와 투영된 화면 위치의 차이는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::setGlobalPos",
+                        "Node::getPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getHeight",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's height.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored height as a `float`, initially `100.0f`, without applying Node transforms.\n- See `RectNode` for size units.",
+                    "details_ja": "- 保存された高さを、Node の変換を適用せずに `float` で返します。初期値は `100.0f` です。\n- サイズの単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 높이를 Node 변환을 적용하지 않고 `float`로 반환합니다. 초기값은 `100.0f`입니다.\n- 크기의 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setHeight",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "inherited": "Node",
+                    "details": "- Returns a read-only `uint64_t` ID assigned at construction from a process-wide atomic counter starting at zero.\n- IDs are unique within the process, including Windows hot-reload generations, and do not change when a node is renamed or reparented.",
+                    "details_ja": "- 生成時に、0 から始まるプロセス共通のアトミックなカウンターから割り当てられた、読み取り専用の `uint64_t` ID を返します。\n- ID は Windows のホットリロードの世代をまたいでもプロセス内で一意で、ノードの名前や親を変更しても変わりません。",
+                    "details_ko": "- 생성 시 0부터 시작하는 프로세스 공통 원자적 카운터에서 할당한 읽기 전용 `uint64_t` ID를 반환합니다.\n- ID는 Windows 핫 리로드 세대에 걸쳐서도 프로세스 안에서 고유하며 노드의 이름이나 부모를 바꿔도 변하지 않습니다.",
+                    "keywords": [
+                        "instance id",
+                        "unique",
+                        "identity",
+                        "handle"
+                    ],
+                    "related": [
+                        "Node::findByInstanceId"
+                    ]
+                },
+                {
+                    "name": "getLeft",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local left edge.",
+                    "inherited": "RectNode",
+                    "details": "- Always returns `0.0f`, regardless of the node's position or transforms.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- ノードの位置や変換にかかわらず、常に `0.0f` を返します。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 노드의 위치와 변환에 관계없이 항상 `0.0f`를 반환합니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when this node's transform changes; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global matrices, and `Node::setPos`, `Node::setRot`, and `Node::setScale` for the local transform.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、このノードの変換が変わったときに再計算します。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル行列とグローバル行列については `Node::localToGlobal`、ローカル変換については `Node::setPos`、`Node::setRot`、`Node::setScale` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 이 노드의 변환이 바뀌면 다시 계산합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 행렬과 글로벌 행렬은 `Node::localToGlobal`을, 로컬 변환은 `Node::setPos`, `Node::setRot`, `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "transform",
+                        "cached"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::localToGlobal",
+                        "Node::setPos",
+                        "Node::setRot",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `getMod<T>()` returns `T*`, or `nullptr` if this node has no Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- The pointer remains owned by the node. See `Node::addMod` for Mod ownership, lifetime, and main-thread rules.",
+                    "details_ja": "- `getMod<T>()` は `T*` を返し、このノードにその C++ の型で保存された Mod がなければ `nullptr` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- ポインタの所有権はノードに残ります。Mod の所有権、寿命、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `getMod<T>()`는 `T*`를 반환하며 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 없으면 `nullptr`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 소유권, 수명, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "find",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Node::getModByTypeName"
+                    ]
+                },
+                {
+                    "name": "getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod *",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "inherited": "Node",
+                    "details": "- Matches the unqualified dynamic type name exactly, for example `\"LayoutMod\"`, and returns `Mod*` or `nullptr` if absent. Only this node is searched.\n- If multiple types share the same short name, the first match is returned in unspecified iteration order.\n- The pointer remains owned by the node. See `Node::addMod` for Mod lifetime and main-thread rules.",
+                    "details_ja": "- `\"LayoutMod\"` など、名前空間を除いた実際の型名と完全一致する Mod を探し、`Mod*` を返します。見つからなければ `nullptr` を返します。検索対象はこのノードだけです。\n- 同じ短い名前を持つ型が複数ある場合は、未規定の順番で最初に一致したものを返します。\n- ポインタの所有権はノードに残ります。Mod の寿命とメインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `\"LayoutMod\"`처럼 네임스페이스를 제외한 실제 타입 이름과 정확히 일치하는 Mod를 찾아 `Mod*`를 반환합니다. 없으면 `nullptr`를 반환합니다. 이 노드만 검색합니다.\n- 같은 짧은 이름을 가진 타입이 여러 개이면 정해지지 않은 순회 순서에서 처음 일치한 것을 반환합니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 수명과 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "find",
+                        "type name",
+                        "component"
+                    ],
+                    "related": [
+                        "Node::getMods",
+                        "Node::getModTypeNames",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<std::string>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<string>` of unqualified dynamic type names in unspecified order. Returns an empty vector if no Mods are attached; descendants are not searched.\n- Names are not necessarily unique when different namespaces contain types with the same short name.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- 名前空間を除いた実際の型名を、新しい `vector<string>` で返します。順番は未規定です。Mod がなければ空の vector を返し、子孫は検索しません。\n- 異なる名前空間に同じ短い名前の型がある場合、名前は重複することがあります。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 네임스페이스를 제외한 실제 타입 이름을 새 `vector<string>`으로 반환합니다. 순서는 정해져 있지 않습니다. 부착된 Mod가 없으면 빈 vector를 반환하며 자손은 검색하지 않습니다.\n- 서로 다른 네임스페이스에 같은 짧은 이름의 타입이 있으면 이름이 중복될 수 있습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "type names",
+                        "list",
+                        "components"
+                    ]
+                },
+                {
+                    "name": "getMods",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Mod *>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<Mod*>` containing this node's attached Mods in unspecified order; returns an empty vector if none are attached. Descendants are not searched.\n- The vector owns no Mods, and changing it does not change the attachments. See `Node::addMod` for pointer lifetime, ownership, and main-thread rules.",
+                    "details_ja": "- このノードに取り付けた Mod を含む新しい `vector<Mod*>` を返します。順番は未規定で、Mod がなければ空の vector を返します。子孫は検索しません。\n- vector は Mod を所有せず、vector を変更しても取り付け状態は変わりません。ポインタの寿命、所有権、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 이 노드에 부착된 Mod를 담은 새 `vector<Mod*>`를 반환합니다. 순서는 정해져 있지 않으며 부착된 Mod가 없으면 빈 vector를 반환합니다. 자손은 검색하지 않습니다.\n- vector는 Mod를 소유하지 않으며 vector를 변경해도 부착 상태는 바뀌지 않습니다. 포인터의 수명, 소유권, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "list",
+                        "components"
+                    ],
+                    "related": [
+                        "Node::getModTypeNames",
+                        "Node::getModByTypeName",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored name as `const string&`; it is empty by default and does not fall back to the class name.\n- The reference belongs to the node. Copy the string if it must remain independent of later name changes or the node's lifetime.",
+                    "details_ja": "- 保存されている名前を `const string&` で返します。既定では空で、クラス名による補完はしません。\n- 参照先はノードが所有します。後の名前変更やノードの寿命に影響されずに保持する場合は、文字列をコピーしてください。",
+                    "details_ko": "- 저장된 이름을 `const string&`로 반환합니다. 기본값은 빈 문자열이며 클래스 이름으로 대체하지 않습니다.\n- 참조 대상은 노드가 소유합니다. 이후 이름 변경이나 노드의 수명과 무관하게 보관해야 한다면 문자열을 복사하세요.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName",
+                        "Node::getTypeName",
+                        "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
+                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "inherited": "Node",
+                    "details": "- Returns `Node::Ptr`, or an empty shared pointer if no parent is assigned or the parent has expired.\n- The child stores its parent weakly, but a nonempty returned shared pointer keeps the parent alive while retained. See `Node` for tree ownership.",
+                    "details_ja": "- `Node::Ptr` を返します。親が設定されていない場合や、親がすでに破棄されている場合は空の共有ポインタを返します。\n- 子が保持する親参照は弱参照ですが、取得した空でない共有ポインタを保持している間は親も保持されます。ツリーの所有権は `Node` を参照してください。",
+                    "details_ko": "- `Node::Ptr`를 반환합니다. 부모가 지정되지 않았거나 이미 소멸했으면 빈 공유 포인터를 반환합니다.\n- 자식은 부모를 약한 참조로 저장하지만 반환된 비어 있지 않은 공유 포인터를 보관하면 부모도 유지됩니다. 트리 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "ancestor",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::getChildIndex",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "getPos",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored position as `const Vec3&`; the initial value is `(0, 0, 0)`.\n- See `Node::setPos` for position units and transform order.",
+                    "details_ja": "- 保存されている位置を `const Vec3&` で返します。初期値は `(0, 0, 0)` です。\n- 位置の単位と変換の順序は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치를 `const Vec3&`로 반환합니다. 초깃값은 `(0, 0, 0)`입니다.\n- 위치의 단위와 변환 순서는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "location",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::setPos",
+                        "Node::getGlobalPos"
+                    ]
+                },
+                {
+                    "name": "getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "const Quaternion &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored rotation as `const Quaternion&`; initially, its components are `w = 1` and `x = y = z = 0`.\n- See `Node::setRot` for the rotation representation and its relationship to Euler angles.",
+                    "details_ja": "- 保存されている回転を `const Quaternion&` で返します。初期状態の成分は `w = 1`、`x = y = z = 0` です。\n- 回転の表現とオイラー角との関係は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 회전을 `const Quaternion&`로 반환합니다. 초기 성분은 `w = 1`, `x = y = z = 0`입니다.\n- 회전 표현과 오일러 각의 관계는 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::setQuaternion",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getRight",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local right edge.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored width as a `float`; the node's position and transforms are not included.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- 保存された幅を `float` で返します。ノードの位置や変換は含みません。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 너비를 `float`로 반환합니다. 노드의 위치와 변환은 포함하지 않습니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode::getLeft",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getRot",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns `getEuler().z` as `float`; the initial value is `0.0f`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getEuler().z` を `float` で返します。初期値は `0.0f` です。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler().z`를 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setRot",
+                        "Node::getRotDeg"
+                    ]
+                },
+                {
+                    "name": "getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns `getRot()` converted from radians to degrees as `float`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getRot()` の値をラジアンから度に変換し、`float` で返します。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getRot()` 값을 라디안에서 도 단위로 변환하여 `float`로 반환합니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setRotDeg",
+                        "Node::getRot",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getScale",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored scale as `const Vec3&`; the initial value is `(1, 1, 1)`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- 保存されているスケールを `const Vec3&` で返します。初期値は `(1, 1, 1)` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- 저장된 배율을 `const Vec3&`로 반환합니다. 초깃값은 `(1, 1, 1)`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::setScale",
+                        "Node::getScaleX"
+                    ]
+                },
+                {
+                    "name": "getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the X scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- X 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- X축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Y 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Y축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Z 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Z축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getSize",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's size as a Vec2.",
+                    "inherited": "RectNode",
+                    "details": "- Returns a `Vec2` value with width in `x` and height in `y`, initially `(100, 100)`, without applying Node transforms.\n- See `RectNode` for size units.",
+                    "details_ja": "- 幅を `x`、高さを `y` に持つ `Vec2` の値を、Node の変換を適用せずに返します。初期値は `(100, 100)` です。\n- サイズの単位は `RectNode` を参照してください。",
+                    "details_ko": "- 너비가 `x`, 높이가 `y`인 `Vec2` 값을 Node 변환을 적용하지 않고 반환합니다. 초기값은 `(100, 100)`입니다.\n- 크기의 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "dimensions",
+                        "width height",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setSize",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getTop",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's local top edge.",
+                    "inherited": "RectNode",
+                    "details": "- Always returns `0.0f`, regardless of the node's position or transforms.\n- See `RectNode` for rectangle coordinates and units.",
+                    "details_ja": "- ノードの位置や変換にかかわらず、常に `0.0f` を返します。\n- 矩形の座標と単位は `RectNode` を参照してください。",
+                    "details_ko": "- 노드의 위치와 변환에 관계없이 항상 `0.0f`를 반환합니다.\n- 사각형의 좌표와 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "edge",
+                        "bounds",
+                        "local"
+                    ],
+                    "related": [
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "inherited": "Node",
+                    "details": "- Uses RTTI to return the dynamic, most-derived type name as `const string&`, including its namespace, such as `trussc::RectNode`. RTTI must be enabled.\n- Names are cached per type. GCC and Clang names are demangled when possible; on other compilers, a leading `class`, `struct`, or `enum` keyword is removed.\n- The reference points into the type-name cache rather than the node's instance name. Use `getDisplayName()` for a short label that also includes the optional instance name.",
+                    "details_ja": "- RTTI を使い、実行時の最派生型の名前を `const string&` で返します。`trussc::RectNode` のように名前空間を含みます。RTTI を有効にする必要があります。\n- 名前は型ごとにキャッシュします。GCC と Clang では可能な場合に名前をデマングルし、ほかのコンパイラでは先頭の `class`、`struct`、`enum` キーワードを取り除きます。\n- 参照先はノードのインスタンス名ではなく、型名のキャッシュです。任意のインスタンス名も含む短いラベルには `getDisplayName()` を使ってください。",
+                    "details_ko": "- RTTI를 사용하여 실행 시점의 최종 파생 타입 이름을 `const string&`로 반환합니다. `trussc::RectNode`처럼 네임스페이스를 포함합니다. RTTI를 활성화해야 합니다.\n- 이름은 타입별로 캐시합니다. GCC와 Clang에서는 가능한 경우 이름을 디맹글링하며 다른 컴파일러에서는 앞의 `class`, `struct`, `enum` 키워드를 제거합니다.\n- 참조 대상은 노드의 인스턴스 이름이 아니라 타입 이름 캐시입니다. 선택적인 인스턴스 이름도 포함하는 짧은 라벨은 `getDisplayName()`을 사용하세요.",
+                    "keywords": [
+                        "class name",
+                        "rtti",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::getDisplayName",
+                        "typeName"
+                    ]
+                },
+                {
+                    "name": "getVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "isVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isVisible()`; use `isVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isVisible()` と同じ値を返します。新しいコードでは `isVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isVisible()`와 같은 값을 반환합니다. 새 코드에서는 `isVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "getWidth",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the rectangle's width.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the stored width as a `float`, initially `100.0f`, without applying Node transforms.\n- See `RectNode` for size units.",
+                    "details_ja": "- 保存された幅を、Node の変換を適用せずに `float` で返します。初期値は `100.0f` です。\n- サイズの単位は `RectNode` を参照してください。",
+                    "details_ko": "- 저장된 너비를 Node 변환을 적용하지 않고 `float`로 반환합니다. 초기값은 `100.0f`입니다.\n- 크기의 단위는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setWidth",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "getX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の X 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 X 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::getZ",
+                        "Node::setX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Y 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Y 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getZ",
+                        "Node::setY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Z 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Z 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getY",
+                        "Node::setZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float globalX, float globalY, float & localX, float & localY",
+                            "deprecated": {
+                                "reason": "Use globalToLocal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "inherited": "Node",
+                    "details": "- `globalToLocal(const Vec3& global)` returns a `Vec3` calculated with `getGlobalMatrixInverse()`.\n- See `Node::localToGlobal` for coordinate spaces and camera projection; this conversion does not unproject a screen position through a camera.\n- The deprecated overload `globalToLocal(float globalX, float globalY, float& localX, float& localY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.\n- If inversion falls back to the identity matrix, the input position is returned unchanged; see `Node::getGlobalMatrixInverse`.",
+                    "details_ja": "- `globalToLocal(const Vec3& global)` は、`getGlobalMatrixInverse()` で計算した `Vec3` を返します。\n- 座標系とカメラ投影については `Node::localToGlobal` を参照してください。この変換は画面位置をカメラで逆投影しません。\n- 非推奨の `globalToLocal(float globalX, float globalY, float& localX, float& localY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。\n- 逆行列の計算で単位行列にフォールバックした場合は、入力位置をそのまま返します。`Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `globalToLocal(const Vec3& global)`은 `getGlobalMatrixInverse()`로 계산한 `Vec3`를 반환합니다.\n- 좌표계와 카메라 투영은 `Node::localToGlobal`을 참조하세요. 이 변환은 화면 위치를 카메라로 역투영하지 않습니다.\n- 사용이 권장되지 않는 `globalToLocal(float globalX, float globalY, float& localX, float& localY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.\n- 역행렬 계산이 단위 행렬로 대체되면 입력 위치를 그대로 반환합니다. `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 local = node->globalToLocal(Vec3(120, 80, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "global to local",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "hasMod",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Reports whether this node has a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `hasMod<T>()` returns `true` only when this node has a Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- `hasMod<T>()` は、このノードにその C++ の型で保存された Mod がある場合だけ `true` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `hasMod<T>()`는 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 있을 때만 `true`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "query",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::getMod",
+                        "Node::removeMod"
+                    ]
+                },
+                {
+                    "name": "hasName",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "inherited": "Node",
+                    "details": "- Returns `!getName().empty()`. It is `false` initially and after `setName(\"\")`; a whitespace-only name still returns `true`.",
+                    "details_ja": "- `!getName().empty()` を返します。初期状態と `setName(\"\")` の後は `false` です。空白だけの名前でも `true` を返します。",
+                    "details_ko": "- `!getName().empty()`를 반환합니다. 초기 상태와 `setName(\"\")` 이후에는 `false`입니다. 공백만 있는 이름도 `true`를 반환합니다.",
+                    "keywords": [
+                        "named",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "hitTest",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "const Ray & localRay, float & outDistance"
+                        },
+                        {
+                            "ret": "bool",
+                            "params": "Vec2 local"
+                        }
+                    ],
+                    "desc": "Tests whether a local point or ray hits the rectangle.",
+                    "inherited": "RectNode",
+                    "details": "- `hitTest(Vec2 local)` returns whether `0 <= local.x <= width` and `0 <= local.y <= height`; edges are included. Both overloads return `false` when events are disabled.\n- `hitTest(const Ray& localRay, float& outDistance)` intersects the local `z = 0` plane and tests the intersection against the same bounds. It rejects rays with `abs(direction.z) < 1e-6f` or an intersection behind the origin.\n- On a ray hit, returns `true` and writes the ray parameter `t` to `outDistance`; on failure, returns `false` and leaves `outDistance` unchanged.\n- The tree's picking path calls the ray overload; overriding only the `Vec2` overload does not change that path. See `Node::hitTest` for the shared hit-testing rules and `RectNode` for clipping.",
+                    "details_ja": "- `hitTest(Vec2 local)` は `0 <= local.x <= width` かつ `0 <= local.y <= height` かを返し、辺も含みます。どちらの形式もイベントが無効なら `false` を返します。\n- `hitTest(const Ray& localRay, float& outDistance)` はローカルの `z = 0` 平面との交点を求め、同じ範囲内かを判定します。`abs(direction.z) < 1e-6f` のレイと、交点が始点より後ろにあるレイは除外します。\n- レイが当たった場合は `true` を返し、レイのパラメータ `t` を `outDistance` に書き込みます。失敗した場合は `false` を返し、`outDistance` を変更しません。\n- ツリーのヒット候補検索はレイ版を呼び出すため、`Vec2` 版だけをオーバーライドしてもその検索は変わりません。共通のヒットテスト規則は `Node::hitTest`、クリッピングは `RectNode` を参照してください。",
+                    "details_ko": "- `hitTest(Vec2 local)`은 `0 <= local.x <= width`이고 `0 <= local.y <= height`인지 반환하며 경계도 포함합니다. 두 형식 모두 이벤트가 비활성화되어 있으면 `false`를 반환합니다.\n- `hitTest(const Ray& localRay, float& outDistance)`는 로컬 `z = 0` 평면과의 교점을 구하고 같은 범위 안에 있는지 검사합니다. `abs(direction.z) < 1e-6f`인 레이와 교점이 시작점 뒤에 있는 레이는 제외합니다.\n- 레이가 닿으면 `true`를 반환하고 레이 매개변수 `t`를 `outDistance`에 기록합니다. 실패하면 `false`를 반환하고 `outDistance`를 변경하지 않습니다.\n- 트리의 히트 후보 검색은 레이 형식을 호출하므로 `Vec2` 형식만 재정의해도 해당 검색은 바뀌지 않습니다. 공통 히트 테스트 규칙은 `Node::hitTest`, 클리핑은 `RectNode`를 참조하세요.",
+                    "snippet": "class Panel : public RectNode {\npublic:\n    bool hitTest(const Ray& localRay, float& outDistance) override {\n        return RectNode::hitTest(localRay, outDistance);\n    }\n};\n",
+                    "keywords": [
+                        "hit test",
+                        "pick",
+                        "ray",
+                        "intersect"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::hitTest",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "indexOfChild",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": "const Node * child"
+                        }
+                    ],
+                    "desc": "Returns a child's position in this node's child list.",
+                    "inherited": "Node",
+                    "details": "- `indexOfChild(const Node* child)` searches direct children by pointer identity and returns a zero-based `int` index. For a shared pointer, pass `child.get()`.\n- Returns `-1` for null or a node outside the current child list; descendants are not searched.",
+                    "details_ja": "- `indexOfChild(const Node* child)` は直接の子のポインタを比較し、0 から始まる `int` のインデックスを返します。共有ポインタの場合は `child.get()` を渡してください。\n- null または現在の子リストにないノードには `-1` を返します。子孫までは検索しません。",
+                    "details_ko": "- `indexOfChild(const Node* child)`는 직접 자식의 포인터를 비교하고 0부터 시작하는 `int` 인덱스를 반환합니다. 공유 포인터는 `child.get()`으로 전달하세요.\n- null이거나 현재 자식 목록에 없는 노드이면 `-1`을 반환합니다. 자손까지 검색하지는 않습니다.",
+                    "keywords": [
+                        "find child",
+                        "position",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::getChildIndex",
+                        "Node::getChildren"
+                    ]
+                },
+                {
+                    "name": "insertChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "size_t index, Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "inherited": "Node",
+                    "details": "- Call `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` with a zero-based index. An index at or beyond the current child count appends the child.\n- An existing parent removes the child before the index is applied. When moving a child within the same parent, the index therefore refers to the list after removal.\n- Insertion calls `onChildAdded`. Reparenting, position preservation, ignored arguments, traversal timing, and main-thread requirements follow `Node::addChild`.",
+                    "details_ja": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` に、0 から始まるインデックスを指定します。インデックスが現在の子の数以上なら末尾に追加します。\n- 既存の親から子を外した後にインデックスを適用します。同じ親の中で移動する場合も、インデックスは子を外した後のリストに対する位置です。\n- 挿入すると `onChildAdded` を呼びます。親の変更、位置の保持、無視する引数、走査への反映時点、メインスレッドの要件は `Node::addChild` と共通です。",
+                    "details_ko": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)`에 0부터 시작하는 인덱스를 지정합니다. 인덱스가 현재 자식 수 이상이면 끝에 추가합니다.\n- 기존 부모에서 자식을 분리한 뒤 인덱스를 적용합니다. 같은 부모 안에서 이동할 때도 인덱스는 자식을 분리한 뒤의 목록을 기준으로 합니다.\n- 삽입하면 `onChildAdded`를 호출합니다. 부모 변경, 위치 보존, 무시하는 인수, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`와 같습니다.",
+                    "keywords": [
+                        "index",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeChild"
+                    ]
+                },
+                {
+                    "name": "isActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check whether an ancestor is inactive.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、祖先が非アクティブかどうかは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 조상이 비활성인지 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enabled",
+                        "update",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive",
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "isClipping",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether rectangle clipping is enabled.",
+                    "inherited": "RectNode",
+                    "details": "- Returns the clipping flag as a `bool`; the default is `false`.\n- See `RectNode` for the drawing and hit-testing effects of clipping.",
+                    "details_ja": "- クリッピングの設定を `bool` で返します。初期値は `false` です。\n- クリッピングが描画とヒットテストに与える影響は `RectNode` を参照してください。",
+                    "details_ko": "- 클리핑 설정을 `bool`로 반환합니다. 초기값은 `false`입니다.\n- 클리핑이 그리기와 히트 테스트에 미치는 영향은 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "clip",
+                        "scissor",
+                        "mask",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::setClipping",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "isDead",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "inherited": "Node",
+                    "details": "- Returns `false` initially and `true` after `destroy()` or framework subtree cleanup marks the node dead. There is no API to clear the flag.\n- Reads an atomic flag and can be called from any thread. A `true` result does not mean that removal or memory release has finished; see `Node::destroy`.",
+                    "details_ja": "- 初期値は `false` です。`destroy()` またはフレームワークのサブツリーのクリーンアップによって削除予約状態になると `true` を返します。フラグを解除する API はありません。\n- アトミックなフラグを読み取るため、任意のスレッドから呼び出せます。`true` でも取り外しやメモリ解放の完了を意味しません。`Node::destroy` を参照してください。",
+                    "details_ko": "- 초기에는 `false`를 반환하며 `destroy()` 또는 프레임워크의 하위 트리 정리로 제거 대상이 되면 `true`를 반환합니다. 플래그를 해제하는 API는 없습니다.\n- 원자적 플래그를 읽으므로 어느 스레드에서나 호출할 수 있습니다. `true`가 분리나 메모리 해제의 완료를 뜻하지는 않습니다. `Node::destroy`를 참조하세요.",
+                    "keywords": [
+                        "destroyed",
+                        "removed",
+                        "killed",
+                        "marked",
+                        "alive"
+                    ],
+                    "related": [
+                        "Node::destroy"
+                    ]
+                },
+                {
+                    "name": "isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "inherited": "Node",
+                    "details": "- `isEventsEnabled()` returns a `bool`; the initial value is `false`, and `enableEvents()` and `disableEvents()` change it.\n- This reads only this node's flag; see `Node::hitTest` and `Node::onMousePress` for when that flag affects input.",
+                    "details_ja": "- `isEventsEnabled()` は `bool` を返します。初期値は `false` で、`enableEvents()` と `disableEvents()` で変更できます。\n- このノード自身のフラグだけを返します。フラグが入力に影響する条件については `Node::hitTest` と `Node::onMousePress` を参照してください。",
+                    "details_ko": "- `isEventsEnabled()`는 `bool`을 반환합니다. 초기값은 `false`이며 `enableEvents()`와 `disableEvents()`로 변경합니다.\n- 이 노드 자체의 플래그만 반환합니다. 플래그가 입력에 영향을 주는 조건은 `Node::hitTest`와 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "input"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::disableEvents",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "inherited": "Node",
+                    "details": "- Returns a cached `bool` in O(1) time without running a hit test; the framework updates the hovered node after tree updates.\n- Only the frontmost hit node is hovered; its ancestors are not automatically hovered. When an overlay reports that it is hovered, the tree has no hovered node.\n- See `Node::hitTest` for hit testing and `Node::onMousePress` for input handling.",
+                    "details_ja": "- ヒットテストを実行せず、キャッシュされた状態を O(1) で `bool` として返します。ホバーノードはツリーの更新後にフレームワークが更新します。\n- ヒットした最前面のノードだけがホバー状態になり、その祖先は自動的にはホバー状態になりません。オーバーレイがホバー状態を報告している間、ツリーにはホバーノードがありません。\n- ヒットテストについては `Node::hitTest`、入力処理については `Node::onMousePress` を参照してください。",
+                    "details_ko": "- 히트 테스트를 실행하지 않고 캐시된 상태를 O(1) 시간에 `bool`로 반환합니다. 프레임워크는 트리 업데이트 후 호버된 노드를 갱신합니다.\n- 히트한 맨 앞의 노드만 호버 상태가 되며 상위 노드는 자동으로 호버 상태가 되지 않습니다. 오버레이가 호버 상태를 보고하는 동안 트리에는 호버된 노드가 없습니다.\n- 히트 테스트는 `Node::hitTest`를, 입력 처리는 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "hover",
+                        "mouse over",
+                        "pointer",
+                        "hit"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check this node's active state or any ancestor's flags.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、このノードのアクティブ状態や祖先のフラグは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 이 노드의 활성 상태나 조상의 플래그는 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "shown",
+                        "draw",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & local"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float localX, float localY, float & globalX, float & globalY",
+                            "deprecated": {
+                                "reason": "Use localToGlobal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "inherited": "Node",
+                    "details": "- `localToGlobal(const Vec3& local)` returns a `Vec3` calculated with this node's global matrix.\n- Local coordinates describe positions relative to this node. The local matrix maps them into the parent's space; the global matrix includes this node and all ancestors.\n- The global matrix is the parent's global matrix multiplied by this node's local matrix, or just the local matrix when there is no parent. Both matrices are cached and recalculated when needed.\n- These conversions use only the node hierarchy's transforms. They do not include camera view or projection matrices, or extra drawing transforms applied outside the hierarchy; global coordinates are not necessarily screen coordinates.\n- For projected screen positions, use `CameraContext::worldToScreen()` with the node's camera context. For camera-aware picking from a screen position, use `Node::findHitNodeFromScreen`.\n- The deprecated overload `localToGlobal(float localX, float localY, float& globalX, float& globalY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.",
+                    "details_ja": "- `localToGlobal(const Vec3& local)` は、このノードのグローバル行列で計算した `Vec3` を返します。\n- ローカル座標は、このノードを基準とする位置です。ローカル行列はその位置を親の座標系に変換し、グローバル行列はこのノードとすべての祖先の変換を含みます。\n- グローバル行列は、親のグローバル行列にこのノードのローカル行列を掛けたものです。親がない場合はローカル行列と同じです。どちらの行列もキャッシュされ、必要なときに再計算されます。\n- これらの変換はノード階層の変換だけを使用します。カメラのビュー行列や投影行列、および階層の外で追加した描画変換は含まれないため、グローバル座標が画面座標と一致するとは限りません。\n- 投影後の画面位置には、ノードのカメラコンテキストで `CameraContext::worldToScreen()` を使用してください。画面位置からカメラを考慮したヒットテストを行うには `Node::findHitNodeFromScreen` を使用してください。\n- 非推奨の `localToGlobal(float localX, float localY, float& globalX, float& globalY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。",
+                    "details_ko": "- `localToGlobal(const Vec3& local)`은 이 노드의 글로벌 행렬로 계산한 `Vec3`를 반환합니다.\n- 로컬 좌표는 이 노드를 기준으로 하는 위치입니다. 로컬 행렬은 이 위치를 부모 좌표계로 변환하며, 글로벌 행렬은 이 노드와 모든 상위 노드의 변환을 포함합니다.\n- 글로벌 행렬은 부모의 글로벌 행렬에 이 노드의 로컬 행렬을 곱한 값입니다. 부모가 없으면 로컬 행렬과 같습니다. 두 행렬 모두 캐시되며 필요할 때 다시 계산됩니다.\n- 이 변환은 노드 계층의 변환만 사용합니다. 카메라의 뷰 행렬이나 투영 행렬 및 계층 외부에서 추가한 그리기 변환은 포함하지 않으므로 글로벌 좌표가 화면 좌표와 항상 같지는 않습니다.\n- 투영된 화면 위치에는 노드의 카메라 컨텍스트로 `CameraContext::worldToScreen()`을 사용하세요. 화면 위치에서 카메라를 고려한 히트 테스트를 수행하려면 `Node::findHitNodeFromScreen`을 사용하세요.\n- 사용이 권장되지 않는 `localToGlobal(float localX, float localY, float& globalX, float& globalY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 global = node->localToGlobal(Vec3(10, 20, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "local to global",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::globalToLocal",
+                        "Node::getGlobalMatrix",
+                        "Node::getLocalMatrix",
+                        "Node::getCameraContext",
+                        "CameraContext",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the beginning of its parent's child list, so the default traversal draws it before its siblings. This places it behind them in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already first. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの先頭に移動し、標準の走査では兄弟より先に描画します。通常の 2D 描画では兄弟の奥に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに先頭の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 처음으로 이동하므로 기본 순회에서는 형제들보다 먼저 그립니다. 일반적인 2D 그리기에서는 형제들 뒤에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 처음이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "send to back",
+                        "bottom",
+                        "lower",
+                        "z order",
+                        "behind"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the end of its parent's child list, so the default traversal draws it after its siblings. This places it in front in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already last. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの末尾に移動し、標準の走査では兄弟の後に描画します。通常の 2D 描画では手前に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに末尾の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 끝으로 이동하므로 기본 순회에서는 형제들 다음에 그립니다. 일반적인 2D 그리기에서는 앞에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 마지막이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "bring to front",
+                        "top",
+                        "raise",
+                        "z order",
+                        "above"
+                    ],
+                    "related": [
+                        "Node::moveToBack",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildAdded(Node::Ptr child)` in a Node subclass to react to `addChild()` and `insertChild()`. The default implementation does nothing.\n- Runs synchronously after insertion, parent assignment, and any requested position adjustment. The callback can query the updated list or make further tree changes; it does not mean that the child's `setup()` has run.\n- See `Node::addChild` for reparenting, traversal timing, and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildAdded(Node::Ptr child)` をオーバーライドすると、`addChild()` と `insertChild()` による追加に対応できます。既定の実装は何もしません。\n- 挿入、親参照の設定、指定された位置調整が終わった後に同期的に呼びます。コールバック内で更新後のリストを取得したり、さらにツリーを変更したりできます。子の `setup()` が実行済みであることは意味しません。\n- 親の変更、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildAdded(Node::Ptr child)`를 오버라이드하면 `addChild()`와 `insertChild()`에 의한 추가에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 삽입, 부모 참조 설정, 요청한 위치 조정이 끝난 뒤 동기적으로 호출합니다. 콜백에서 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다. 자식의 `setup()`이 실행되었다는 뜻은 아닙니다.\n- 부모 변경, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildAdded(Node::Ptr child) override {\n        logNotice() << \"Added \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child added",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::onChildRemoved",
+                        "Node::insertChild"
+                    ]
+                },
+                {
+                    "name": "onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildRemoved(Node::Ptr child)` in a Node subclass to react to explicit removal, reparenting, or deferred removal of a dead child. The default implementation does nothing.\n- Runs synchronously after the child leaves the live list, and the argument keeps that child alive during the call. The callback can query the updated list or make further tree changes.\n- With `removeChild()` and `removeAllChildren()`, the child's parent pointer is already cleared. During deferred removal after `destroy()`, subtree cleanup has finished but the parent pointer is cleared only after this callback returns.\n- See `Node::addChild` for removal and traversal timing and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildRemoved(Node::Ptr child)` をオーバーライドすると、明示的な取り外し、親の変更、削除予約済みの子の遅延取り外しに対応できます。既定の実装は何もしません。\n- 子が実際のリストから外された後に同期的に呼び、引数の共有ポインタが呼び出し中の子を保持します。更新後のリストを取得したり、さらにツリーを変更したりできます。\n- `removeChild()` と `removeAllChildren()` では、子の親参照はすでに解除されています。`destroy()` 後の遅延取り外しでは、サブツリーのクリーンアップは完了していますが、親参照の解除はこのコールバックから戻った後です。\n- 取り外しと走査のタイミング、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildRemoved(Node::Ptr child)`를 오버라이드하면 명시적인 분리, 부모 변경, 제거 대상 자식의 지연 분리에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 자식이 실제 목록에서 분리된 뒤 동기적으로 호출하며 인수의 공유 포인터가 호출 중에 자식을 유지합니다. 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다.\n- `removeChild()`와 `removeAllChildren()`에서는 자식의 부모 참조가 이미 해제되어 있습니다. `destroy()` 이후의 지연 분리에서는 하위 트리 정리가 끝났지만 부모 참조는 이 콜백이 반환된 뒤 해제합니다.\n- 분리와 순회 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildRemoved(Node::Ptr child) override {\n        logNotice() << \"Removed \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child removed",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::onChildAdded",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "inherited": "Node",
+                    "details": "- Immediately clears the child list, then processes the former children in their previous order. Each child's parent pointer is cleared immediately before its `onChildRemoved` callback.\n- The list is cleared before any callback runs. Children added by callbacks are not part of this removal batch; an empty list requires no work.\n- Each detached child's own subtree and local transforms remain unchanged. This call neither marks nodes dead nor calls `cleanup()`; see `Node::addChild` for ownership effects, traversal timing, and main-thread requirements.",
+                    "details_ja": "- 子リストを即座に空にしてから、元の子を以前の順番で処理します。各子の親参照は、その子に対する `onChildRemoved` の直前に解除します。\n- コールバックを呼ぶ前にリストを空にします。コールバックが追加した子は今回の取り外し対象に含まれません。リストが空なら何もしません。\n- 外した子自身のサブツリーとローカル変換は変わりません。削除予約や `cleanup()` の呼び出しは行いません。所有権への影響、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록을 즉시 비운 다음 이전 자식들을 원래 순서대로 처리합니다. 각 자식의 부모 참조는 해당 자식의 `onChildRemoved` 콜백 직전에 해제합니다.\n- 콜백을 호출하기 전에 목록을 비웁니다. 콜백이 추가한 자식은 이번 분리 대상에 포함되지 않습니다. 목록이 비어 있으면 아무 작업도 하지 않습니다.\n- 분리한 자식 자체의 하위 트리와 로컬 변환은 바뀌지 않습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 소유권에 미치는 영향, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "clear",
+                        "remove all",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::addChild",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "inherited": "Node",
+                    "details": "- `removeChild(Ptr child)` immediately removes a direct child and clears its parent pointer before calling `onChildRemoved`. A null pointer or a node outside the child list is ignored; no status is returned.\n- Local transforms remain unchanged, so detaching can change global coordinates. This call does not mark the child dead or call `cleanup()`; shared pointers held elsewhere can keep the child and its subtree alive.\n- See `Node::addChild` for traversal timing, the distinction from `destroy()`, and main-thread requirements.",
+                    "details_ja": "- `removeChild(Ptr child)` は直接の子を即座にリストから外し、親参照を解除してから `onChildRemoved` を呼びます。null または子リストにないノードは無視し、結果を示す値は返しません。\n- ローカル変換は変わらないため、外すことでグローバル座標が変わる場合があります。削除予約や `cleanup()` の呼び出しは行いません。ほかに共有ポインタがあれば、子とそのサブツリーは保持されます。\n- 走査への反映時点、`destroy()` との違い、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- `removeChild(Ptr child)`는 직접 자식을 목록에서 즉시 분리하고 부모 참조를 해제한 뒤 `onChildRemoved`를 호출합니다. null이거나 자식 목록에 없는 노드는 무시하며 상태 값을 반환하지 않습니다.\n- 로컬 변환은 바뀌지 않으므로 분리하면 전역 좌표가 바뀔 수 있습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 다른 공유 포인터가 있으면 자식과 하위 트리는 유지됩니다.\n- 순회에 반영되는 시점, `destroy()`와의 차이, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "detach",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeMod",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Removes the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `removeMod<T>()` removes the Mod stored under that exact C++ type. If absent, it does nothing; no value is returned.\n- During Mod update, draw, or event iteration, removal immediately excludes the Mod from lookups but defers `onDestroy()` and destruction until the outermost iteration finishes. A Mod can remove itself with `Mod::removeSelf()`.\n- See `Node::addMod` for the shared Mod ownership, destruction, and main-thread rules.",
+                    "details_ja": "- `removeMod<T>()` は、その C++ の型で保存された Mod を取り外します。該当する Mod がなければ何もせず、戻り値はありません。\n- Mod の更新、描画、イベントの処理中に取り外すと、検索からは直ちに除外しますが、`onDestroy()` と破棄は一番外側の処理が終わるまで延期します。Mod は `Mod::removeSelf()` で自分自身を取り外せます。\n- Mod の所有権、破棄、メインスレッドに関する共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `removeMod<T>()`는 정확히 해당 C++ 타입으로 저장된 Mod를 제거합니다. 해당 Mod가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- Mod의 업데이트, 그리기, 이벤트 순회 중 제거하면 검색에서는 즉시 제외하지만 `onDestroy()`와 소멸은 가장 바깥쪽 순회가 끝날 때까지 미룹니다. Mod는 `Mod::removeSelf()`로 자신을 제거할 수 있습니다.\n- Mod의 소유권, 소멸, 메인 스레드에 관한 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "detach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "setActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "inherited": "Node",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enable",
+                        "disable",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::isActive",
+                        "Node::onActiveChanged"
+                    ]
+                },
+                {
+                    "name": "setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "std::shared_ptr<const CameraContext> ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `shared_ptr<const CameraContext>` for a manually managed node; pass `nullptr` to clear the stored context.\n- Changes only this node's stored context for picking; it does not change the active rendering camera or assign contexts to children.\n- Normal tree drawing records the current camera context automatically and replaces this value when a current context exists; see `Node::getCameraContext`.",
+                    "details_ja": "- 手動管理するノード用に `shared_ptr<const CameraContext>` を受け取ります。保存されたコンテキストを解除するには `nullptr` を渡してください。\n- ヒットテストに使うこのノードの保存済みコンテキストだけを変更します。描画中のカメラは変更せず、子にもコンテキストを設定しません。\n- 通常のツリー描画では現在のカメラコンテキストが自動的に記録され、現在のコンテキストがあればこの値を置き換えます。`Node::getCameraContext` を参照してください。",
+                    "details_ko": "- 수동으로 관리하는 노드에 사용할 `shared_ptr<const CameraContext>`를 받습니다. 저장된 컨텍스트를 해제하려면 `nullptr`를 전달하세요.\n- 히트 테스트에 사용하는 이 노드의 저장된 컨텍스트만 변경합니다. 현재 렌더링 카메라를 변경하거나 자식에 컨텍스트를 설정하지 않습니다.\n- 일반적인 트리 그리기는 현재 카메라 컨텍스트를 자동으로 기록하며 현재 컨텍스트가 있으면 이 값을 대체합니다. `Node::getCameraContext`를 참조하세요."
+                },
+                {
+                    "name": "setClipping",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool enabled"
+                        }
+                    ],
+                    "desc": "Enables or disables rectangle clipping.",
+                    "inherited": "RectNode",
+                    "details": "- `setClipping(bool enabled)` stores the flag, which defaults to `false`; it does not immediately change the current scissor.\n- See `RectNode` for what clipping restricts, coordinate units, nested clipping, picking, and transform limitations.\n- Keep the flag unchanged between this node's `beginDraw()` and `endDraw()` so that scissor pushes and pops remain paired.",
+                    "details_ja": "- `setClipping(bool enabled)` は設定を保存します。初期値は `false` で、呼び出した時点では現在のシザーを変更しません。\n- 制限される描画、座標の単位、入れ子のクリッピング、ヒット候補の検索、変換に関する制限は `RectNode` を参照してください。\n- シザーの保存と復元が対応するよう、このノードの `beginDraw()` から `endDraw()` までの間は設定を変更しないでください。",
+                    "details_ko": "- `setClipping(bool enabled)`는 설정을 저장합니다. 초기값은 `false`이며 호출 즉시 현재 시저를 변경하지 않습니다.\n- 제한되는 그리기, 좌표 단위, 중첩 클리핑, 히트 후보 검색, 변환의 제한은 `RectNode`를 참조하세요.\n- 시저 저장과 복원이 짝을 이루도록 이 노드의 `beginDraw()`와 `endDraw()` 사이에서는 설정을 변경하지 마세요.",
+                    "snippet": "void tcApp::setup() {\n    auto panel = make_shared<RectNode>();\n    panel->setRect(20, 20, 240, 160);\n    panel->setClipping(true);\n    addChild(panel);\n}\n",
+                    "keywords": [
+                        "clip",
+                        "scissor",
+                        "mask",
+                        "crop",
+                        "bounds"
+                    ],
+                    "related": [
+                        "setScissor",
+                        "ScrollContainer",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setEuler",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & euler"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float pitch, float yaw, float roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Uses `Y * X * Z` (yaw → pitch → roll), the same Euler convention as Unity and `Quaternion::fromEuler`. Euler gimbal lock occurs only when looking straight up or down (pitch = ±`TAU / 4`). This differs from the `X * Y * Z` composition of the three-angle and `Vec3` `rotate()` overloads.\n- Accepts `setEuler(const Vec3& euler)` or `setEuler(float pitch, float yaw, float roll)`, with pitch in X, yaw in Y, and roll in Z. Converts the angles to a quaternion and replaces the current orientation.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- Unity および `Quaternion::fromEuler` と同じ `Y * X * Z`（yaw → pitch → roll）のオイラー角規約を使います。オイラー角のジンバルロックは、真上または真下を向く場合（pitch = ±`TAU / 4`）だけで生じます。3 つの角度または `Vec3` を渡す `rotate()` の `X * Y * Z` の合成とは異なります。\n- `setEuler(const Vec3& euler)` または `setEuler(float pitch, float yaw, float roll)` を使います。X が pitch、Y が yaw、Z が roll です。角度をクォータニオンに変換して現在の姿勢を置き換えます。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- Unity 및 `Quaternion::fromEuler`와 같은 `Y * X * Z`(yaw → pitch → roll) 오일러 각 규약을 사용합니다. 오일러 각의 짐벌 락은 바로 위나 아래를 바라볼 때(pitch = ±`TAU / 4`)만 발생합니다. 각도 3개 또는 `Vec3`를 전달하는 `rotate()`의 `X * Y * Z` 합성과 다릅니다.\n- `setEuler(const Vec3& euler)` 또는 `setEuler(float pitch, float yaw, float roll)`를 사용합니다. X는 pitch, Y는 yaw, Z는 roll입니다. 각도를 쿼터니언으로 변환하여 현재 방향을 교체합니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getEuler",
+                        "Node::setEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` containing pitch in X, yaw in Y, and roll in Z, all in degrees. Converts each component to radians and calls `setEuler()`; for example, `setEulerDeg(Vec3(15, 30, 45))`.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- X に pitch、Y に yaw、Z に roll を度で指定した `Vec3` を受け取ります。各成分をラジアンに変換して `setEuler()` を呼び出します。使用例は `setEulerDeg(Vec3(15, 30, 45))` です。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- X에 pitch, Y에 yaw, Z에 roll을 도 단위로 지정한 `Vec3`를 받습니다. 각 성분을 라디안으로 변환한 뒤 `setEuler()`를 호출합니다. 사용 예는 `setEulerDeg(Vec3(15, 30, 45))`입니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getEulerDeg",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` or `setGlobalPos(float x, float y, float z = 0.0f)` and returns no value.\n- Converts the requested position into the parent's local space and passes it to `setPos()`; without a parent, it passes the position directly to `setPos()`.\n- See `Node::localToGlobal` for coordinate spaces and `Node::getGlobalMatrixInverse` for the fallback used when the parent's matrix cannot be inverted.",
+                    "details_ja": "- `Vec3` または `setGlobalPos(float x, float y, float z = 0.0f)` を受け取り、戻り値はありません。\n- 指定位置を親のローカル座標に変換して `setPos()` に渡します。親がない場合は、指定位置をそのまま `setPos()` に渡します。\n- 座標系については `Node::localToGlobal`、親の逆行列を計算できない場合の代替動作については `Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `Vec3` 또는 `setGlobalPos(float x, float y, float z = 0.0f)`를 받으며 반환값은 없습니다.\n- 지정한 위치를 부모의 로컬 좌표로 변환하여 `setPos()`에 전달합니다. 부모가 없으면 지정한 위치를 그대로 `setPos()`에 전달합니다.\n- 좌표계는 `Node::localToGlobal`을, 부모의 역행렬을 계산할 수 없을 때의 대체 동작은 `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto parent = make_shared<Node>();\n    parent->setPos(100, 50);\n    auto child = make_shared<Node>();\n    parent->addChild(child);\n    addChild(parent);\n    child->setGlobalPos(300, 200);\n}\n",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalPos",
+                        "Node::setPos",
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "setHeight",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float h"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's height.",
+                    "inherited": "RectNode",
+                    "details": "- `setHeight(float h)` stores the height without clamping and leaves the width unchanged.\n- Calls `onSizeChanged()` immediately after storing a different height; an equal value does not trigger the callback.\n- See `RectNode` for size units and bounds.",
+                    "details_ja": "- `setHeight(float h)` は高さを範囲制限せずに保存し、幅は変更しません。\n- 異なる高さを保存した直後に `onSizeChanged()` を呼び出します。同じ値では呼び出しません。\n- サイズの単位と境界は `RectNode` を参照してください。",
+                    "details_ko": "- `setHeight(float h)`는 높이를 범위 제한 없이 저장하며 너비는 변경하지 않습니다.\n- 다른 높이를 저장한 직후 `onSizeChanged()`를 호출합니다. 같은 값이면 호출하지 않습니다.\n- 크기의 단위와 경계는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "resize",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::getHeight",
+                        "RectNode::onSizeChanged",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setIsActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active",
+                            "deprecated": {
+                                "reason": "Use setActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the active state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setActive() instead. Will be removed in v1.0.0",
+                        "replacement": "setActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setActive(active)` with identical behavior; use `setActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setActive(active)` を呼び、動作は同じです。新しいコードでは `setActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setActive(active)`를 호출하며 동작은 같습니다. 새 코드에서는 `setActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "setIsVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible",
+                            "deprecated": {
+                                "reason": "Use setVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the visible state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "setVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setVisible(visible)` with identical behavior; use `setVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setVisible(visible)` を呼び、動作は同じです。新しいコードでは `setVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setVisible(visible)`를 호출하며 동작은 같습니다. 새 코드에서는 `setVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible"
+                    ]
+                },
+                {
+                    "name": "setName",
+                    "signatures": [
+                        {
+                            "ret": "Node &",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- `setName(const string& name)` copies the string and returns `Node&` for chaining. An empty string clears the name, making `hasName()` return `false`.\n- Names need not be unique and do not change the instance ID or C++ type name.",
+                    "details_ja": "- `setName(const string& name)` は文字列をコピーし、メソッドチェーン用に `Node&` を返します。空文字列を渡すと名前が空になり、`hasName()` は `false` を返します。\n- 名前は重複しても構いません。インスタンス ID や C++ の型名は変わりません。",
+                    "details_ko": "- `setName(const string& name)`는 문자열을 복사하고 메서드 연결을 위해 `Node&`를 반환합니다. 빈 문자열을 전달하면 이름이 지워지고 `hasName()`은 `false`를 반환합니다.\n- 이름은 중복될 수 있으며 인스턴스 ID나 C++ 타입 이름을 바꾸지 않습니다.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::hasName",
+                        "Node::getName",
+                        "Node::getDisplayName",
+                        "Node::getInstanceId"
+                    ]
+                },
+                {
+                    "name": "setPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & pos"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setPos(const Vec3& pos)` or `setPos(float x, float y, float z = 0.0f)`. Calling the two-argument form sets Z to zero rather than preserving it.\n- Position is expressed in the parent's coordinate units, without unit conversion; the initial value is `(0, 0, 0)`. See `Node::localToGlobal` for local and global coordinates.\n- The local matrix is `T * R * S`, where T is translation, R is quaternion rotation, and S is scale. A point is therefore scaled first, rotated second, and translated last, regardless of setter call order.\n- After moving a parent, you do not need to update its children's cached matrices manually: the next `getGlobalMatrix()` call recalculates the child's matrix using the parent's current matrix. If any position component differs by exact comparison, the node's local and global matrix caches and all descendants' global matrix caches are invalidated. Matrices are recalculated when requested; `onLocalMatrixChanged()` is called immediately, followed by the `localMatrixChanged` event. Setting the same value does nothing.",
+                    "details_ja": "- `setPos(const Vec3& pos)` または `setPos(float x, float y, float z = 0.0f)` を使います。引数を 2 つだけ渡すと、Z は保持されずゼロになります。\n- 位置は親の座標系の単位で指定し、単位の変換は行いません。初期値は `(0, 0, 0)` です。ローカル座標とグローバル座標については `Node::localToGlobal` を参照してください。\n- ローカル行列は `T * R * S` で、T は平行移動、R はクォータニオンによる回転、S はスケールです。このため、セッターを呼ぶ順序に関係なく、点にはスケール、回転、平行移動の順に適用されます。\n- 親を動かした後に、子のキャッシュ済み行列を手動で更新する必要はありません。次の `getGlobalMatrix()` 呼び出しで、親の現在の行列を使って子の行列を再計算します。位置のいずれかの成分が完全一致の比較で異なる場合、このノードのローカル行列とグローバル行列、およびすべての子孫のグローバル行列のキャッシュを無効にします。行列は取得時に再計算され、`onLocalMatrixChanged()` と `localMatrixChanged` イベントはこの順に即座に呼ばれます。同じ値を設定しても何も行いません。",
+                    "details_ko": "- `setPos(const Vec3& pos)` 또는 `setPos(float x, float y, float z = 0.0f)`를 사용합니다. 인수를 두 개만 전달하면 Z를 유지하지 않고 0으로 설정합니다.\n- 위치는 부모 좌표계의 단위로 지정하며 단위 변환은 수행하지 않습니다. 초깃값은 `(0, 0, 0)`입니다. 로컬 좌표와 전역 좌표는 `Node::localToGlobal`을 참조하세요.\n- 로컬 행렬은 `T * R * S`이며 T는 평행 이동, R은 쿼터니언 회전, S는 배율입니다. 따라서 세터 호출 순서와 관계없이 점에는 배율, 회전, 평행 이동 순서로 적용됩니다.\n- 부모를 이동한 뒤 자식의 캐시된 행렬을 수동으로 업데이트할 필요는 없습니다. 다음 `getGlobalMatrix()` 호출에서 부모의 현재 행렬을 사용해 자식의 행렬을 다시 계산합니다. 위치 성분 중 하나라도 정확한 값 비교에서 다르면 이 노드의 로컬 및 전역 행렬 캐시와 모든 자손의 전역 행렬 캐시를 무효화합니다. 행렬은 요청할 때 다시 계산하며, `onLocalMatrixChanged()`와 `localMatrixChanged` 이벤트는 이 순서로 즉시 호출됩니다. 같은 값을 설정하면 아무 작업도 수행하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100.0f, 80.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "translate",
+                        "place",
+                        "move parent",
+                        "child matrix",
+                        "cached global matrix",
+                        "automatic update",
+                        "getGlobalMatrix"
+                    ],
+                    "related": [
+                        "Node::getPos",
+                        "Node::setGlobalPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Quaternion & q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "inherited": "Node",
+                    "details": "- Copies the supplied `Quaternion` to replace the current orientation, without normalization or validation. Supply a unit quaternion for a rotation.\n- See `Node::setRot` for the rotation representation, matrix invalidation, and change notifications.",
+                    "details_ja": "- 渡された `Quaternion` をコピーして現在の姿勢を置き換えます。正規化や検証は行いません。回転には単位クォータニオンを渡してください。\n- 回転の表現、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 전달된 `Quaternion`을 복사하여 현재 방향을 교체하며 정규화나 검증은 수행하지 않습니다. 회전에는 단위 쿼터니언을 전달하세요.\n- 회전 표현, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::getQuaternion",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setRect",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float w, float h"
+                        }
+                    ],
+                    "desc": "Sets the node's position and rectangle size.",
+                    "inherited": "RectNode",
+                    "details": "- `setRect(float x, float y, float w, float h)` calls `setPos(x, y)` first and `setSize(w, h)` second.\n- The position is relative to the parent and its `z` component becomes `0`; the size remains local to the rectangle. See `Node::setPos` and `RectNode` for coordinates and units.\n- The size call uses the virtual two-argument `setSize` overload, including any derived override.",
+                    "details_ja": "- `setRect(float x, float y, float w, float h)` は、先に `setPos(x, y)`、次に `setSize(w, h)` を呼び出します。\n- 位置は親に対する座標で、`z` 成分は `0` になります。サイズは矩形のローカル座標で指定します。座標と単位は `Node::setPos` と `RectNode` を参照してください。\n- サイズの設定には仮想関数の 2 引数版 `setSize` を使うため、派生クラスでのオーバーライドも呼び出されます。",
+                    "details_ko": "- `setRect(float x, float y, float w, float h)`는 먼저 `setPos(x, y)`를 호출하고 이어서 `setSize(w, h)`를 호출합니다.\n- 위치는 부모 기준 좌표이며 `z` 성분은 `0`이 됩니다. 크기는 사각형의 로컬 좌표로 지정합니다. 좌표와 단위는 `Node::setPos`와 `RectNode`를 참조하세요.\n- 크기 설정은 가상 함수인 두 인자 `setSize` 형식을 사용하므로 파생 클래스의 재정의도 호출됩니다.",
+                    "snippet": "void tcApp::setup() {\n    auto panel = make_shared<RectNode>();\n    panel->setRect(20, 30, 240, 160);\n    addChild(panel);\n}\n",
+                    "keywords": [
+                        "position size",
+                        "bounds",
+                        "frame"
+                    ],
+                    "related": [
+                        "Node::setPos",
+                        "RectNode::setSize",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setRot",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "inherited": "Node",
+                    "details": "- `setRot(float radians)` replaces the entire orientation with a Z-axis rotation for 2D use; it does not preserve existing X or Y rotations. One full turn is `TAU` radians.\n- Rotation is stored as a quaternion, initially the identity rotation. Euler accessors use X for pitch, Y for yaw, and Z for roll, in radians unless the name ends in `Deg`.\n- Euler rotation uses `Ry * Rx * Rz`, so a point is rotated around Z first, X second, and Y last.\n- Euler getters calculate angles from the quaternion rather than returning the original inputs or preserving full turns. Pitch is within `[-TAU / 4, TAU / 4]`, and yaw and roll are within `[-TAU / 2, TAU / 2]`.\n- When the quaternion components satisfy `abs(2 * (w * x - y * z)) >= 0.9999f`, Euler conversion sets pitch to the corresponding signed `TAU / 4` and roll to zero.\n- A change in the stored quaternion components uses the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setRot(float radians)` は姿勢全体を 2D 用の Z 軸回転で置き換えます。既存の X 軸や Y 軸の回転は保持しません。1 回転は `TAU` ラジアンです。\n- 回転はクォータニオンで保存し、初期値は回転なしです。オイラー角のアクセサーでは X が pitch、Y が yaw、Z が roll で、名前が `Deg` で終わるもの以外はラジアンを使います。\n- オイラー角による回転は `Ry * Rx * Rz` で、点には Z 軸、X 軸、Y 軸の順に回転を適用します。\n- オイラー角のゲッターはクォータニオンから角度を計算するため、元の入力値や回転数は保持しません。pitch の範囲は `[-TAU / 4, TAU / 4]`、yaw と roll の範囲は `[-TAU / 2, TAU / 2]` です。\n- クォータニオンの成分が `abs(2 * (w * x - y * z)) >= 0.9999f` を満たす場合、オイラー角への変換では pitch を対応する符号の `TAU / 4` にし、roll をゼロにします。\n- 保存されるクォータニオンの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setRot(float radians)`는 전체 방향을 2D용 Z축 회전으로 교체하며 기존 X축 및 Y축 회전을 유지하지 않습니다. 한 바퀴는 `TAU` 라디안입니다.\n- 회전은 쿼터니언으로 저장하며 초깃값은 회전이 없는 상태입니다. 오일러 각 접근자에서는 X가 pitch, Y가 yaw, Z가 roll이며 이름이 `Deg`로 끝나지 않으면 라디안을 사용합니다.\n- 오일러 각 회전은 `Ry * Rx * Rz`이며 점에는 Z축, X축, Y축 순서로 회전을 적용합니다.\n- 오일러 각 게터는 쿼터니언에서 각도를 계산하므로 원래 입력값이나 회전 횟수를 유지하지 않습니다. pitch 범위는 `[-TAU / 4, TAU / 4]`이며 yaw와 roll 범위는 `[-TAU / 2, TAU / 2]`입니다.\n- 쿼터니언 성분이 `abs(2 * (w * x - y * z)) >= 0.9999f`를 만족하면 오일러 각 변환은 pitch를 해당 부호의 `TAU / 4`로 설정하고 roll을 0으로 설정합니다.\n- 저장되는 쿼터니언 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setRot(TAU / 4);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getRot",
+                        "Node::setRotDeg",
+                        "Node::setEuler",
+                        "Node::setQuaternion",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` angle in degrees, converts it to radians, and calls `setRot()`. One full turn is `360.0f` degrees.\n- See `Node::setRot` for orientation replacement, matrix invalidation, and change notifications.",
+                    "details_ja": "- 度で表した `float` の角度を受け取り、ラジアンに変換して `setRot()` を呼び出します。1 回転は `360.0f` 度です。\n- 姿勢の置き換え、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 도 단위의 `float` 각도를 받아 라디안으로 변환한 뒤 `setRot()`를 호출합니다. 한 바퀴는 `360.0f`도입니다.\n- 방향 교체, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getRotDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setScale",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & s"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float uniform"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float sx, float sy, float sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setScale(const Vec3& s)`, `setScale(float uniform)`, or `setScale(float sx, float sy, float sz = 1.0f)`. The uniform form sets all three axes; the two-argument form sets Z to one rather than preserving it.\n- Scale factors are dimensionless and initially `(1, 1, 1)`. Values are stored without validation or clamping; a negative factor mirrors that axis, and zero collapses it.\n- Changed scale components use the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setScale(const Vec3& s)`、`setScale(float uniform)`、`setScale(float sx, float sy, float sz = 1.0f)` を使います。倍率を 1 つ渡す形式は全 3 軸を設定し、引数を 2 つ渡す形式は Z を保持せず 1 に設定します。\n- スケールは単位のない倍率で、初期値は `(1, 1, 1)` です。値の検証や範囲制限は行いません。負の倍率はその軸を反転し、ゼロはその軸をつぶします。\n- スケールの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setScale(const Vec3& s)`, `setScale(float uniform)`, `setScale(float sx, float sy, float sz = 1.0f)`를 사용합니다. 배율 하나를 전달하면 세 축 모두에 적용하며 인수를 두 개 전달하면 Z를 유지하지 않고 1로 설정합니다.\n- 배율은 단위가 없으며 초깃값은 `(1, 1, 1)`입니다. 값을 검증하거나 범위를 제한하지 않습니다. 음수는 해당 축을 반전시키고 0은 해당 축을 압축하여 없앱니다.\n- 배율 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setScale(2.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "resize",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only X, preserving the Y and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、X だけを変更します。Y と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 X만 변경하며 Y와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Y, preserving the X and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Y だけを変更します。X と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Y만 변경하며 X와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Z, preserving the X and Y factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Z だけを変更します。X と Y の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Z만 변경하며 X와 Y 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setSize",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float w, float h"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float size"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const Vec2 & s"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's dimensions.",
+                    "inherited": "RectNode",
+                    "details": "- Accepts `(float w, float h)`, a single `float` for both dimensions, or a `const Vec2&` with width in `x` and height in `y`; values are stored without clamping.\n- The base two-argument implementation stores both dimensions before calling `onSizeChanged()` once if either differs; equal dimensions do not trigger the callback.\n- The float overloads are virtual, and the single-float and Vec2 implementations forward to the two-argument overload. See `RectNode` for size units and bounds.",
+                    "details_ja": "- `(float w, float h)`、両方の寸法に使う単一の `float`、または幅を `x`、高さを `y` に持つ `const Vec2&` を受け取ります。値は範囲制限せずに保存します。\n- 基底の 2 引数版は、どちらかの寸法が異なる場合、両方を保存してから `onSizeChanged()` を 1 回呼び出します。両方とも同じ場合は呼び出しません。\n- `float` を受け取る各形式は仮想関数で、単一の `float` 版と Vec2 版の実装は 2 引数版を呼び出します。サイズの単位と境界は `RectNode` を参照してください。",
+                    "details_ko": "- `(float w, float h)`, 두 크기에 모두 사용할 단일 `float`, 또는 너비가 `x`, 높이가 `y`인 `const Vec2&`를 받습니다. 값은 범위 제한 없이 저장합니다.\n- 기본 두 인자 구현은 어느 한 크기라도 다르면 두 크기를 모두 저장한 뒤 `onSizeChanged()`를 한 번 호출합니다. 두 값이 모두 같으면 호출하지 않습니다.\n- `float`를 받는 각 형식은 가상 함수이며 단일 `float` 형식과 Vec2 형식의 구현은 두 인자 형식을 호출합니다. 크기의 단위와 경계는 `RectNode`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto panel = make_shared<RectNode>();\n    panel->setSize(240, 160);\n    addChild(panel);\n}\n",
+                    "keywords": [
+                        "dimensions",
+                        "width height",
+                        "resize",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::getSize",
+                        "RectNode::onSizeChanged",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "inherited": "Node",
+                    "details": "- The flag defaults to `true`. When its value changes, the setter stores it and immediately calls `onVisibleChanged(visible)` on this node; setting the same value does nothing.\n- See `Node::setActive` for how visibility affects descendants, drawing, events, and timers.\n- This API is available in C++ only.",
+                    "details_ja": "- フラグの既定値は `true` です。値が変わると、新しい値を保存してから、このノードの `onVisibleChanged(visible)` を直ちに呼びます。同じ値を設定しても何もしません。\n- 表示状態が子孫、描画、イベント、タイマーに与える影響は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 플래그의 기본값은 `true`입니다. 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onVisibleChanged(visible)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않습니다.\n- 표시 상태가 자손, 그리기, 이벤트, 타이머에 미치는 영향은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "show",
+                        "hide",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible",
+                        "Node::setActive",
+                        "Node::onVisibleChanged"
+                    ]
+                },
+                {
+                    "name": "setWidth",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float w"
+                        }
+                    ],
+                    "desc": "Sets the rectangle's width.",
+                    "inherited": "RectNode",
+                    "details": "- `setWidth(float w)` stores the width without clamping and leaves the height unchanged.\n- Calls `onSizeChanged()` immediately after storing a different width; an equal value does not trigger the callback.\n- See `RectNode` for size units and bounds.",
+                    "details_ja": "- `setWidth(float w)` は幅を範囲制限せずに保存し、高さは変更しません。\n- 異なる幅を保存した直後に `onSizeChanged()` を呼び出します。同じ値では呼び出しません。\n- サイズの単位と境界は `RectNode` を参照してください。",
+                    "details_ko": "- `setWidth(float w)`는 너비를 범위 제한 없이 저장하며 높이는 변경하지 않습니다.\n- 다른 너비를 저장한 직후 `onSizeChanged()`를 호출합니다. 같은 값이면 호출하지 않습니다.\n- 크기의 단위와 경계는 `RectNode`를 참조하세요.",
+                    "keywords": [
+                        "resize",
+                        "dimensions",
+                        "bounds"
+                    ],
+                    "related": [
+                        "RectNode::getWidth",
+                        "RectNode::onSizeChanged",
+                        "RectNode"
+                    ]
+                },
+                {
+                    "name": "setX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's X component, preserving Y and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の X 成分だけを変更します。Y と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 X 성분만 변경하며 Y와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Y component, preserving X and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Y 成分だけを変更します。X と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Y 성분만 변경하며 X와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Z component, preserving X and Y.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Z 成分だけを変更します。X と Y は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Z 성분만 변경하며 X와 Y는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "inherited": "Node",
+                    "details": "- It runs inside `addChild()` / `insertChild()` when the new parent is already set up in the running App's tree. A node never runs it more than once, even if it is removed and added again.\n- **Configure a node before `addChild()`, or in its constructor.** Values you set after `addChild()` returns are not there yet when `setup()` runs.\n- A subtree built while it is not in the tree is set up as a whole when it is attached: parents before children, in child order, and each node's Mods right after the node.\n- The App is set up on its first update or draw after it becomes a window's root (`runApp()`, `Window::setApp()`, `runHeadlessApp()`). Children added to it before that are set up right after its `setup()`; children it adds inside `setup()` are set up at once.\n- **Do not call `addChild()` in the constructor.** `weak_from_this()` is still empty at that point, so the call stops on an assert. Put `addChild`, `addMod` and `callEvery` in `setup()`, and limit the constructor to setting plain values.\n- For an App, the data path root is already set before `setup()`, and `audioOut()` / `audioIn()` are connected only after `setup()` returns. For the whole App flow, see `App`.\n- An inactive node (`setActive(false)`) is also set up when it joins.\n- Every node that gets `update()` has been set up. A child added inside a parent's `update()` is set up inside `addChild()`, and is first updated in the next frame, because the parent walks a copy of its child list.",
+                    "details_ja": "- 新しい親が実行中の App のツリーで setup 済みなら、`addChild()` / `insertChild()` の中で実行されます。ノードを外して再び追加しても、1 つのノードにつき一度しか呼ばれません。\n- **ノードの設定は `addChild()` の前か、コンストラクタで行ってください。** `addChild()` が戻った後に設定した値は、`setup()` の実行時にはまだ入っていません。\n- ツリーの外で組み立てたサブツリーは、追加したときにまとめて setup します。親が子より先、子は並び順で、各ノードの Mod はそのノードの直後です。\n- App は、ウィンドウのルートになった後（`runApp()`、`Window::setApp()`、`runHeadlessApp()`）の最初の update か draw で setup します。それより前に App に追加した子は、App の `setup()` の直後に setup します。App が `setup()` の中で追加した子は、その場で setup します。\n- **コンストラクタでは `addChild()` を呼ばないでください。** コンストラクタの時点では `weak_from_this()` がまだ空のため、assert で停止します。`addChild` / `addMod` / `callEvery` は `setup()` に書き、コンストラクタでは単純な値の初期化だけを行ってください。\n- App の場合、`setup()` の前に data path のルートは設定済みです。`audioOut()` / `audioIn()` が接続されるのは `setup()` が戻った後です。App 全体の流れについては `App` を参照してください。\n- 非アクティブなノード（`setActive(false)`）も、ツリーに加わったときに setup します。\n- `update()` が呼ばれるノードは、すべて setup 済みです。親の `update()` の中で追加した子は `addChild()` の中で setup し、最初の update は次のフレームです。親は子のリストのコピーを順に処理しているためです。",
+                    "details_ko": "- 새 부모가 실행 중인 App의 트리에서 이미 setup되었다면 `addChild()` / `insertChild()` 안에서 실행됩니다. 노드를 분리했다가 다시 추가해도 노드마다 한 번만 호출됩니다.\n- **노드 설정은 `addChild()` 전이나 생성자에서 하세요.** `addChild()`가 반환된 뒤에 설정한 값은 `setup()`이 실행될 때 아직 들어 있지 않습니다.\n- 트리 밖에서 만든 하위 트리는 추가할 때 한꺼번에 setup합니다. 부모가 자식보다 먼저, 자식은 목록 순서대로, 각 노드의 Mod는 그 노드 바로 다음입니다.\n- App은 윈도우의 루트가 된 뒤(`runApp()`, `Window::setApp()`, `runHeadlessApp()`) 처음 update 또는 draw될 때 setup합니다. 그 전에 App에 추가한 자식은 App의 `setup()` 직후에 setup합니다. App이 `setup()` 안에서 추가한 자식은 그 자리에서 setup합니다.\n- **생성자에서는 `addChild()`를 호출하지 마세요.** 생성자 시점에는 `weak_from_this()`가 아직 비어 있으므로 assert로 멈춥니다. `addChild` / `addMod` / `callEvery`는 `setup()`에 작성하고, 생성자에서는 단순한 값 초기화만 하세요.\n- App의 경우 `setup()` 전에 data path 루트가 이미 설정되어 있습니다. `audioOut()` / `audioIn()`이 연결되는 것은 `setup()`이 반환된 뒤입니다. App 전체 흐름은 `App`을 참고하세요.\n- 비활성 노드(`setActive(false)`)도 트리에 들어갈 때 setup합니다.\n- `update()`가 호출되는 노드는 모두 setup된 상태입니다. 부모의 `update()` 안에서 추가한 자식은 `addChild()` 안에서 setup하며, 처음 update되는 것은 다음 프레임입니다. 부모가 자식 목록의 복사본을 순서대로 처리하기 때문입니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nfloat radius = 10;\nvoid setup() override;\nRectNode::Ptr label;\n\n// Ball.cpp\nvoid Ball::setup() {\n    label = make_shared<RectNode>();\n    label->setSize(radius * 2, radius * 2);\n    addChild(label);   // safe here; asserts in the constructor\n}\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    auto ball = make_shared<Ball>();\n    ball->radius = 30;   // configure before addChild\n    addChild(ball);      // Ball::setup() runs here\n}\n",
+                    "keywords": [
+                        "init",
+                        "start",
+                        "load",
+                        "first frame",
+                        "constructor",
+                        "initialize",
+                        "once",
+                        "addChild",
+                        "weak_from_this",
+                        "join tree"
+                    ],
+                    "related": [
+                        "Node::update",
+                        "Node::draw",
+                        "Node::cleanup",
+                        "Node::addChild",
+                        "Node::addMod",
+                        "Mod::setup",
+                        "Node::setActive",
+                        "App"
+                    ]
+                },
+                {
+                    "name": "update",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "inherited": "Node",
+                    "details": "- A parent runs before its children. The order for each node is: skip it if it is inactive, remove destroyed children, `setup()` (first time only), the mods' `earlyUpdate()`, timers (`callAfter` / `callEvery`), `update()`, the mods' `update()`, and then each child in list order.\n- `setActive(false)` stops `update()` for the node and everything under it. `setVisible(false)` only hides the node.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- Updates and draws are not 1:1. With independent or fixed-Hz update (see `setIndependentFps`), there can be zero or several updates per drawn frame.\n- Changes to the tree made inside `update()` take effect from the next frame, because children are walked from a copy of the list.\n- In a windowed app, `BeforeApp` `events().update` listeners run before the App's update tree. After each main update, the matrix and style stack depth is restored.\n- `runHeadlessApp` uses the same update tree and timing scope as windowed Apps: children, Mods, node timers and removal of destroyed children run on each fixed step. Drawing and hover updates are window-only.",
+                    "details_ja": "- 親が子より先に実行されます。ノードごとの処理順は、非アクティブならスキップ、destroy された子の片付け、`setup()`（初回のみ）、mod の `earlyUpdate()`、タイマー（`callAfter` / `callEvery`）、`update()`、mod の `update()`、最後に各子をリスト順に、という流れです。\n- `setActive(false)` にすると、そのノードと下にあるすべてのノードの `update()` が止まります。`setVisible(false)` は見えなくするだけです。\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update と draw は 1:1 ではありません。独立 fps や固定 Hz の update（`setIndependentFps` を参照）では、描画 1 フレームの間に update が 0 回のことも、複数回のこともあります。\n- `update()` の中でツリーを変更しても、反映されるのは次のフレームからです。子はリストのコピーを使って順に処理されるためです。\n- ウィンドウのあるアプリでは、`BeforeApp` の `events().update` リスナーが App の update ツリーより先に呼ばれます。メインの update が終わるたびに、matrix と style のスタックの深さは元に戻されます。\n- `runHeadlessApp` はウィンドウのある App と同じ update ツリーと時間スコープを使います。固定ステップごとに子ノード、Mod、ノードタイマー、destroy された子の片付けを処理します。描画と hover の更新はウィンドウのある App だけで行います。",
+                    "details_ko": "- 부모가 자식보다 먼저 실행됩니다. 노드별 처리 순서는 비활성이면 건너뛰기, destroy된 자식 정리, `setup()`(처음만), mod의 `earlyUpdate()`, 타이머(`callAfter` / `callEvery`), `update()`, mod의 `update()`, 마지막으로 각 자식을 목록 순서대로 처리하는 흐름입니다.\n- `setActive(false)`로 하면 그 노드와 아래의 모든 노드의 `update()`가 멈춥니다. `setVisible(false)`는 숨기기만 합니다.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update와 draw는 1:1이 아닙니다. 독립 fps나 고정 Hz update(`setIndependentFps` 참고)에서는 그리는 1 프레임 동안 update가 0번일 수도, 여러 번일 수도 있습니다.\n- `update()` 안에서 트리를 바꿔도 반영되는 것은 다음 프레임부터입니다. 자식은 목록의 복사본으로 순서대로 처리되기 때문입니다.\n- 윈도우가 있는 앱에서는 `BeforeApp`의 `events().update` 리스너가 App의 update 트리보다 먼저 호출됩니다. 메인 update가 끝날 때마다 matrix와 style 스택 깊이는 원래대로 돌아갑니다.\n- `runHeadlessApp`은 창이 있는 App과 같은 update 트리와 시간 범위를 사용합니다. 고정 단계마다 자식 노드, Mod, 노드 타이머와 destroy된 자식 정리를 실행합니다. 그리기와 hover 갱신은 창이 있는 App에서만 실행합니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid update() override;\nfloat angle = 0;\n\n// Ball.cpp\nvoid Ball::update() {\n    angle += getDeltaTime() * TAU * 0.25f;   // quarter turn per second\n    setRot(angle);\n}\n",
+                    "keywords": [
+                        "tick",
+                        "step",
+                        "frame",
+                        "per frame",
+                        "update order",
+                        "parent before children",
+                        "inactive",
+                        "timers",
+                        "mods"
+                    ],
+                    "related": [
+                        "Node::setup",
+                        "Node::draw",
+                        "Node::setActive",
+                        "Node::setVisible",
+                        "CoreEvents::update",
+                        "getDeltaTime",
+                        "getFrameCount",
+                        "setIndependentFps"
+                    ]
+                }
+            ],
+            "nested": [
+                {
+                    "name": "ViewportNode::HitResult",
+                    "short": "HitResult",
+                    "kind": "type",
+                    "desc": "Stores the result of a node hit search.",
+                    "desc_ja": "ノードのヒット検索結果を保持する。",
+                    "desc_ko": "노드 히트 검색 결과를 저장한다.",
+                    "details": "- `Node::findHitNode()` and `Node::findHitNodeFromScreen()` return this structure; call `result.hit()` before using its hit data.\n- `node` holds the hit node, `distance` is the parameter along the normalized local ray, and `localPoint` is the hit position in that node's coordinates.\n- A search with no hit returns a null `node`, zero `distance`, and a zero `localPoint`; a local declaration without braces does not initialize `distance`, so use `Node::HitResult result{};` when creating an empty result.",
+                    "details_ja": "- `Node::findHitNode()` と `Node::findHitNodeFromScreen()` が返す構造体です。ヒット情報を使う前に `result.hit()` を確認してください。\n- `node` はヒットしたノード、`distance` は正規化されたローカルのレイに沿ったパラメータ、`localPoint` はそのノードの座標でのヒット位置です。\n- 検索でヒットしなかった場合、`node` は null、`distance` は 0、`localPoint` はゼロベクトルです。波括弧なしのローカル変数宣言では `distance` が初期化されないため、空の結果を作る場合は `Node::HitResult result{};` としてください。",
+                    "details_ko": "- `Node::findHitNode()`와 `Node::findHitNodeFromScreen()`이 반환하는 구조체입니다. 히트 정보를 사용하기 전에 `result.hit()`을 확인하세요.\n- `node`는 히트한 노드이고, `distance`는 정규화한 로컬 레이를 따른 매개변수이며, `localPoint`는 해당 노드 좌표의 히트 위치입니다.\n- 검색에서 히트하지 않으면 `node`는 null, `distance`는 0, `localPoint`는 영벡터입니다. 중괄호 없는 지역 변수 선언은 `distance`를 초기화하지 않으므로 빈 결과를 만들 때는 `Node::HitResult result{};`를 사용하세요.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "collision",
+                        "test",
+                        "select"
+                    ],
+                    "related": [
+                        "Ray",
+                        "Node",
+                        "Node::findHitNode",
+                        "Node::findHitNodeFromScreen",
+                        "Node::HitResult::hit"
                     ]
                 }
             ]
@@ -78396,9 +87310,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Adds a named argument to the tool's input schema.",
-                    "details": "- Call `arg<T>(name, description, required)`; `required` defaults to true. Returns the builder by reference for chaining.\n- `int` maps to `integer`, float and double to `number`, bool to `boolean`, and json to `object`; other types use `string`.\n- Arguments retain declaration order for typed binding. Setting `required` to false changes the schema but does not supply a default value; see `mcp::ToolBuilder::bind`.",
-                    "details_ja": "- `arg<T>(name, description, required)` と呼びます。`required` の既定値は true です。連結できるようにビルダー自身の参照を返します。\n- `int` は `integer`、float と double は `number`、bool は `boolean`、json は `object` に対応し、それ以外の型には `string` を使用します。\n- 型付きバインドでは、引数を宣言した順序を使用します。`required` を false にしてもスキーマが変わるだけで、既定値は補いません。`mcp::ToolBuilder::bind` を参照してください。",
-                    "details_ko": "- `arg<T>(name, description, required)`로 호출합니다. `required`의 기본값은 true이며 호출을 연결할 수 있도록 빌더 자신의 참조를 반환합니다.\n- `int`는 `integer`, float와 double은 `number`, bool은 `boolean`, json은 `object`에 대응하며 그 외의 형식에는 `string`을 사용합니다.\n- 형식이 지정된 바인딩에서는 인수 선언 순서를 사용합니다. `required`를 false로 설정해도 스키마만 변경되며 기본값을 제공하지 않습니다. `mcp::ToolBuilder::bind`를 참조하세요.",
+                    "details": "- Call `arg<T>(name, description, required)`; `required` defaults to true. Returns the builder by reference for chaining.\n- All integer types, including fixed-width integers and `size_t`, map to `integer`; `bool` maps to `boolean`. `float` and `double` map to `number`, `string` to `string`, and `json` to `object`. Any other type is a compile error (`static_assert`).\n- Arguments keep their declaration order for typed binding. Setting `required` to false changes the schema but does not supply a default value; see `mcp::ToolBuilder::bind`.",
+                    "details_ja": "- `arg<T>(name, description, required)` と呼びます。`required` の既定値は true です。連結できるようにビルダー自身の参照を返します。\n- 固定幅整数や `size_t` を含むすべての整数型は `integer` に、`bool` は `boolean` に対応します。`float` と `double` は `number`、`string` は `string`、`json` は `object` に対応します。それ以外の型はコンパイルエラー（`static_assert`）になります。\n- 型付きバインドでは、引数を宣言した順序を使用します。`required` を false にしてもスキーマが変わるだけで、既定値は補いません。`mcp::ToolBuilder::bind` を参照してください。",
+                    "details_ko": "- `arg<T>(name, description, required)`로 호출합니다. `required`의 기본값은 true이며 호출을 연결할 수 있도록 빌더 자신의 참조를 반환합니다.\n- 고정 폭 정수와 `size_t`를 포함한 모든 정수형은 `integer`에, `bool`은 `boolean`에 대응합니다. `float`와 `double`은 `number`, `string`은 `string`, `json`은 `object`에 대응합니다. 그 외의 형식은 컴파일 오류(`static_assert`)가 됩니다.\n- 형식이 지정된 바인딩에서는 인수 선언 순서를 사용합니다. `required`를 false로 설정해도 스키마만 변경되며 기본값을 제공하지 않습니다. `mcp::ToolBuilder::bind`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    mcp::tool(\"echo_count\", \"Echo count\")\n        .arg<int64_t>(\"count\", \"Count\")\n        .bind(function<json(int64_t)>([](int64_t count) { return json(count); }));\n}\n",
                     "related": [
                         "mcp::ToolArg",
                         "mcp::ToolBuilder::bind"
@@ -79482,6 +88397,43 @@ const TrussCAPI = {
                 "EaseMode",
                 "Tween<T>"
             ]
+        },
+        {
+            "name": "FitMode",
+            "desc": "Places a selected texture region inside a TextureNode.",
+            "keywords": [],
+            "values": [
+                {
+                    "name": "None",
+                    "value": 0,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Fit",
+                    "value": 1,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Fill",
+                    "value": 2,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Stretch",
+                    "value": 3,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                }
+            ],
+            "desc_ja": "TextureNode 内で選択したテクスチャ領域の配置方法を指定します。",
+            "desc_ko": "TextureNode 안에서 선택한 텍스처 영역을 배치하는 방법을 지정합니다."
         },
         {
             "name": "ImageType",
@@ -80676,14 +89628,14 @@ const TrussCAPI = {
                 {
                     "name": "Immutable",
                     "value": 0,
-                    "desc": "Set once, cannot update (for Image::load)",
+                    "desc": "Set once, cannot update (explicit Image::setUsage opt-in)",
                     "desc_ja": "",
                     "desc_ko": ""
                 },
                 {
                     "name": "Dynamic",
                     "value": 1,
-                    "desc": "Update periodically from CPU (for Image::allocate)",
+                    "desc": "Update periodically from CPU (Image default)",
                     "desc_ja": "",
                     "desc_ko": ""
                 },

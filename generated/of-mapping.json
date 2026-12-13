@@ -1006,8 +1006,8 @@
           "of": "ofImage",
           "tc": "Image",
           "notes": "An image containing CPU pixels and a GPU texture.",
-          "notes_ja": "CPU ピクセルと GPU テクスチャを持つ画像を表す。",
-          "notes_ko": "CPU 픽셀과 GPU 텍스처를 가진 이미지를 나타낸다."
+          "notes_ja": "CPU ピクセルと GPU テクスチャを持つ画像を表します。",
+          "notes_ko": "CPU 픽셀과 GPU 텍스처를 가진 이미지를 나타냅니다."
         },
         {
           "of": "ofPixels",
