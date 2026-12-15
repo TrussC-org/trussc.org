@@ -949,9 +949,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -983,9 +983,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -1017,9 +1017,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -1051,9 +1051,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -1085,9 +1085,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -1119,9 +1119,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, a center or right horizontal alignment aligns the whole block to the width of its widest line, not each line individually, so shorter lines are not re-centered on their own.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストで中央揃えや右揃えを指定すると、最も長い行の幅を基準にブロック全体が揃えられます。各行が個別に中央揃えされるわけではないため、短い行はブロックの基準位置からずれて見えます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서 가운데 정렬이나 오른쪽 정렬을 지정하면, 가장 긴 줄의 너비를 기준으로 블록 전체가 정렬됩니다. 각 줄이 개별적으로 가운데 정렬되는 것은 아니므로, 짧은 줄은 블록의 기준 위치에서 벗어난 것처럼 보입니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
                     "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
                     "examples": [
                         {
@@ -1190,10 +1190,6 @@ const TrussCAPI = {
                         {
                             "name": "depthTestExample",
                             "group": "3d"
-                        },
-                        {
-                            "name": "emptyExample",
-                            "group": "templates"
                         }
                     ]
                 },
@@ -1223,10 +1219,6 @@ const TrussCAPI = {
                         {
                             "name": "depthTestExample",
                             "group": "3d"
-                        },
-                        {
-                            "name": "emptyExample",
-                            "group": "templates"
                         }
                     ]
                 },
@@ -1256,10 +1248,6 @@ const TrussCAPI = {
                         {
                             "name": "depthTestExample",
                             "group": "3d"
-                        },
-                        {
-                            "name": "emptyExample",
-                            "group": "templates"
                         }
                     ]
                 },
@@ -1289,10 +1277,6 @@ const TrussCAPI = {
                         {
                             "name": "depthTestExample",
                             "group": "3d"
-                        },
-                        {
-                            "name": "emptyExample",
-                            "group": "templates"
                         }
                     ]
                 },
@@ -1322,10 +1306,6 @@ const TrussCAPI = {
                         {
                             "name": "depthTestExample",
                             "group": "3d"
-                        },
-                        {
-                            "name": "emptyExample",
-                            "group": "templates"
                         }
                     ]
                 },
@@ -1355,10 +1335,6 @@ const TrussCAPI = {
                         {
                             "name": "depthTestExample",
                             "group": "3d"
-                        },
-                        {
-                            "name": "emptyExample",
-                            "group": "templates"
                         }
                     ]
                 },
@@ -2848,9 +2824,9 @@ const TrussCAPI = {
                         "drawBitmapString",
                         "getBitmapStringBBox"
                     ],
-                    "details": "- For N horizontal lines, the Font block is `N * lineHeight` tall: `Top`, `Center`, and `Bottom` anchor the block, with `(lineHeight - (ascent - descent)) / 2` above and below each metric box; `Baseline` anchors the first line's baseline.\n- Sets the horizontal anchor `h` (`Left`, `Center`, or `Right`) and vertical anchor `v` (`Top`, `Center`, `Bottom`, or `Baseline`) used by every `drawBitmapString` overload and by `drawBitmapStringHighlight` for the (x, y) position passed to them. The default is `(Left, Top)`.\n- The horizontal anchor is measured against each string's own width at draw time, so it follows the text as its content changes between calls; for multi-line text it aligns the whole block to its widest line (see `drawBitmapString`).\n- The vertical anchor uses the whole text height as returned by `getBitmapStringHeight()`, which includes every line and the current `setBitmapLineHeight()`. With `Center` the block is centered on y, and with `Bottom` the last line ends at y. `drawBitmapStringHighlight` uses the same offsets, so its background rectangle always matches the text.\n- `Baseline` positions (x, y) at the first line's baseline (the bottom of the 13-pixel glyph, with the 3 pixels of cell padding below it), whatever the number of lines or `setBitmapLineHeight()`, matching how most text editors and other font APIs place a baseline.\n- This value is part of the saved drawing style, so it is captured and restored by `pushStyle()`/`popStyle()`.",
-                    "details_ja": "- 横書きの Font テキストは N 行で高さ `N * lineHeight` のブロックを作り、`Top`・`Center`・`Bottom` はブロックを基準に、各メトリクスボックスの上下に `(lineHeight - (ascent - descent)) / 2` を配置します。`Baseline` は先頭行のベースラインを基準にします。\n- `drawBitmapString` のすべてのオーバーロードと `drawBitmapStringHighlight` が、引数の (x, y) をどこに合わせるかを決める、水平方向の基準 `h`（`Left`、`Center`、`Right`）と垂直方向の基準 `v`（`Top`、`Center`、`Bottom`、`Baseline`）を設定します。既定値は `(Left, Top)` です。\n- 水平方向の基準点は描画のたびに、その文字列自身の幅を使って計算されます。そのため呼び出しごとにテキストの内容が変わっても追従します。複数行テキストの場合、水平方向の基準は最も長い行を基準にブロック全体に適用されます（詳しくは `drawBitmapString` を参照してください）。\n- 垂直方向の基準には、`getBitmapStringHeight()` が返す文字列全体の高さを使います。この高さにはすべての行と、現在の `setBitmapLineHeight()` の値が含まれます。`Center` では文字列全体が y を中心に配置され、`Bottom` では最後の行の下端が y に揃います。`drawBitmapStringHighlight` も同じオフセットを使うため、背景の矩形は常にテキストと一致します。\n- `Baseline` を指定すると、(x, y) が1行目のベースライン（高さ13ピクセルのグリフの下端。その下に3ピクセルのセルのパディングが続きます）に合わせられます。行数や `setBitmapLineHeight()` には影響されません。これは多くのテキストエディタや他のフォント API でのベースラインの考え方と同じです。\n- この値は描画スタイルの一部として保存されるため、`pushStyle()` / `popStyle()` で保存・復元されます。",
-                    "details_ko": "- 가로쓰기 Font 텍스트는 N줄로 높이가 `N * lineHeight`인 블록을 만들며 `Top`, `Center`, `Bottom`은 블록을 기준으로 각 메트릭 상자 위아래에 `(lineHeight - (ascent - descent)) / 2`를 배치합니다. `Baseline`은 첫 줄의 기준선을 기준으로 합니다.\n- `drawBitmapString`의 모든 오버로드와 `drawBitmapStringHighlight`가 전달받은 (x, y)를 어디에 맞출지 정하는, 수평 기준 `h`(`Left`, `Center`, `Right`)와 수직 기준 `v`(`Top`, `Center`, `Bottom`, `Baseline`)를 설정합니다. 기본값은 `(Left, Top)`입니다.\n- 수평 기준점은 그릴 때마다 해당 문자열 자신의 너비를 기준으로 다시 계산되므로, 호출마다 텍스트 내용이 바뀌어도 따라갑니다. 여러 줄 텍스트의 경우 수평 기준은 가장 긴 줄을 기준으로 블록 전체에 적용됩니다(자세한 내용은 `drawBitmapString` 참조).\n- 수직 기준에는 `getBitmapStringHeight()`가 반환하는 문자열 전체의 높이를 사용합니다. 이 높이에는 모든 줄과 현재 `setBitmapLineHeight()` 값이 포함됩니다. `Center`이면 문자열 전체가 y를 중심으로 배치되고, `Bottom`이면 마지막 줄의 하단이 y에 맞춰집니다. `drawBitmapStringHighlight`도 같은 오프셋을 사용하므로 배경 사각형은 항상 텍스트와 일치합니다.\n- `Baseline`을 지정하면 (x, y)가 첫 줄의 베이스라인(높이 13픽셀 글리프의 하단이며, 그 아래에 셀 여백 3픽셀이 이어짐)에 맞춰집니다. 줄 수나 `setBitmapLineHeight()`의 영향을 받지 않습니다. 이는 대부분의 텍스트 편집기나 다른 폰트 API의 베이스라인 개념과 같습니다.\n- 이 값은 드로잉 스타일의 일부로 저장되므로, `pushStyle()` / `popStyle()`로 저장·복원됩니다.",
+                    "details": "- For N horizontal lines, the Font block is `N * lineHeight` tall: `Top`, `Center`, and `Bottom` anchor the block, with `(lineHeight - (ascent - descent)) / 2` above and below each metric box; `Baseline` anchors the first line's baseline.\n- Sets the horizontal anchor `h` (`Left`, `Center`, or `Right`) and vertical anchor `v` (`Top`, `Center`, `Bottom`, or `Baseline`) used by every `drawBitmapString` overload and by `drawBitmapStringHighlight` for the (x, y) position passed to them. The default is `(Left, Top)`.\n- The horizontal anchor is measured against each string's own width at draw time, so it follows the text as its content changes between calls; for multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, as with horizontal `Font::drawString`.\n- The vertical anchor uses the whole text height as returned by `getBitmapStringHeight()`, which includes every line and the current `setBitmapLineHeight()`. With `Center` the block is centered on y, and with `Bottom` the last line ends at y. `drawBitmapStringHighlight` aligns each line the same way; its background remains one rectangle covering the whole block, using the widest line.\n- `Baseline` positions (x, y) at the first line's baseline (the bottom of the 13-pixel glyph, with the 3 pixels of cell padding below it), whatever the number of lines or `setBitmapLineHeight()`, matching how most text editors and other font APIs place a baseline.\n- This value is part of the saved drawing style, so it is captured and restored by `pushStyle()`/`popStyle()`.",
+                    "details_ja": "- 横書きの Font テキストは N 行で高さ `N * lineHeight` のブロックを作り、`Top`・`Center`・`Bottom` はブロックを基準に、各メトリクスボックスの上下に `(lineHeight - (ascent - descent)) / 2` を配置します。`Baseline` は先頭行のベースラインを基準にします。\n- `drawBitmapString` のすべてのオーバーロードと `drawBitmapStringHighlight` が、引数の (x, y) をどこに合わせるかを決める、水平方向の基準 `h`（`Left`、`Center`、`Right`）と垂直方向の基準 `v`（`Top`、`Center`、`Bottom`、`Baseline`）を設定します。既定値は `(Left, Top)` です。\n- 水平方向の基準点は描画のたびに、その文字列自身の幅を使って計算されます。そのため呼び出しごとにテキストの内容が変わっても追従します。複数行テキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。\n- 垂直方向の基準には、`getBitmapStringHeight()` が返す文字列全体の高さを使います。この高さにはすべての行と、現在の `setBitmapLineHeight()` の値が含まれます。`Center` では文字列全体が y を中心に配置され、`Bottom` では最後の行の下端が y に揃います。`drawBitmapStringHighlight` も各行を同じように揃えます。背景は最も長い行の幅を使い、ブロック全体を覆う一つの矩形です。\n- `Baseline` を指定すると、(x, y) が1行目のベースライン（高さ13ピクセルのグリフの下端。その下に3ピクセルのセルのパディングが続きます）に合わせられます。行数や `setBitmapLineHeight()` には影響されません。これは多くのテキストエディタや他のフォント API でのベースラインの考え方と同じです。\n- この値は描画スタイルの一部として保存されるため、`pushStyle()` / `popStyle()` で保存・復元されます。",
+                    "details_ko": "- 가로쓰기 Font 텍스트는 N줄로 높이가 `N * lineHeight`인 블록을 만들며 `Top`, `Center`, `Bottom`은 블록을 기준으로 각 메트릭 상자 위아래에 `(lineHeight - (ascent - descent)) / 2`를 배치합니다. `Baseline`은 첫 줄의 기준선을 기준으로 합니다.\n- `drawBitmapString`의 모든 오버로드와 `drawBitmapStringHighlight`가 전달받은 (x, y)를 어디에 맞출지 정하는, 수평 기준 `h`(`Left`, `Center`, `Right`)와 수직 기준 `v`(`Top`, `Center`, `Bottom`, `Baseline`)를 설정합니다. 기본값은 `(Left, Top)`입니다.\n- 수평 기준점은 그릴 때마다 해당 문자열 자신의 너비를 기준으로 다시 계산되므로, 호출마다 텍스트 내용이 바뀌어도 따라갑니다. 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다.\n- 수직 기준에는 `getBitmapStringHeight()`가 반환하는 문자열 전체의 높이를 사용합니다. 이 높이에는 모든 줄과 현재 `setBitmapLineHeight()` 값이 포함됩니다. `Center`이면 문자열 전체가 y를 중심으로 배치되고, `Bottom`이면 마지막 줄의 하단이 y에 맞춰집니다. `drawBitmapStringHighlight`도 각 줄을 같은 방식으로 정렬합니다. 배경은 가장 긴 줄의 너비를 사용하여 블록 전체를 덮는 하나의 사각형입니다.\n- `Baseline`을 지정하면 (x, y)가 첫 줄의 베이스라인(높이 13픽셀 글리프의 하단이며, 그 아래에 셀 여백 3픽셀이 이어짐)에 맞춰집니다. 줄 수나 `setBitmapLineHeight()`의 영향을 받지 않습니다. 이는 대부분의 텍스트 편집기나 다른 폰트 API의 베이스라인 개념과 같습니다.\n- 이 값은 드로잉 스타일의 일부로 저장되므로, `pushStyle()` / `popStyle()`로 저장·복원됩니다.",
                     "snippet": "void tcApp::draw() {\n    setTextAlign(Center, Center);\n    drawBitmapString(\"CENTERED\", getWidth() / 2, getHeight() / 2);\n    font.drawString(\"CENTERED\", getWidth() / 2, getHeight() / 2 + 40); // font: a loaded Font member\n}\n",
                     "examples": [
                         {
@@ -7076,9 +7052,9 @@ const TrussCAPI = {
                         "saveScreenshot",
                         "Fbo::readPixels"
                     ],
-                    "details": "- `captureWindow(outPixels)` fills a `Pixels` object with RGBA8 data at the source framebuffer's physical pixel dimensions, with the top row first; it returns `true` on success and `false` on failure.\n- Captures the current window's rendered contents; call from `draw()` or an `events().afterFrame` listener with a valid graphics context. Native implementations return `false` while an `Fbo` begun with `begin()` has not yet been ended with `end()`.\n- Readback is synchronous and can stall rendering while GPU work completes; macOS and iOS return `false` if completion takes longer than ten seconds.\n- Output contents are not guaranteed to remain unchanged on failure; use the pixels only after a successful return.\n\nWindow capture, including MCP `tc_get_screenshot` and `tc_save_screenshot`, has the alpha precision described in `grabScreen`; use an Fbo for exact alpha.",
-                    "details_ja": "- `captureWindow(outPixels)` は、取得元フレームバッファの実ピクセル寸法で、上の行から並ぶ RGBA8 データを `Pixels` に格納します。成功時は `true`、失敗時は `false` を返します。\n- 現在のウィンドウに描画された内容を取得します。有効なグラフィックスコンテキストがある状態で、`draw()` または `events().afterFrame` のリスナーから呼び出してください。ネイティブ実装では、`begin()` で描画を開始した `Fbo` を `end()` で終了していない間は `false` を返します。\n- 読み戻しは同期処理で、GPU の処理完了を待つ間に描画が停止することがあります。macOS と iOS では完了までに10秒を超えると `false` を返します。\n- 失敗時に出力内容が保持される保証はありません。成功した場合だけピクセルを使用してください。\n\nMCP の `tc_get_screenshot`・`tc_save_screenshot` を含むウィンドウの取得には、`grabScreen` に記載したアルファ精度の制約があります。正確なアルファ値には Fbo を使います。",
-                    "details_ko": "- `captureWindow(outPixels)`는 원본 프레임버퍼의 실제 픽셀 크기로 위쪽 행부터 나열된 RGBA8 데이터를 `Pixels`에 저장합니다. 성공하면 `true`, 실패하면 `false`를 반환합니다.\n- 현재 윈도우에 렌더링된 내용을 캡처합니다. 유효한 그래픽스 컨텍스트가 있는 상태에서 `draw()` 또는 `events().afterFrame` 리스너에서 호출하세요. 네이티브 구현은 `begin()`으로 그리기를 시작한 `Fbo`를 `end()`로 종료하지 않은 동안 `false`를 반환합니다.\n- 읽어오기는 동기식이며 GPU 작업이 완료될 때까지 렌더링을 멈출 수 있습니다. macOS와 iOS에서는 완료에 10초가 넘게 걸리면 `false`를 반환합니다.\n- 실패 시 출력 내용이 유지된다는 보장은 없으므로, 성공한 경우에만 픽셀을 사용하세요.\n\nMCP의 `tc_get_screenshot`과 `tc_save_screenshot`을 포함한 윈도우 캡처에는 `grabScreen`에 설명된 알파 정밀도 제한이 적용되며, 정확한 알파 값에는 Fbo를 사용합니다.",
+                    "details": "- `captureWindow(outPixels)` fills a `Pixels` object with RGBA8 data at the source framebuffer's physical pixel dimensions, with the top row first; it returns `true` on success and `false` on failure.\n- Captures the current window's rendered contents; call from `draw()` or an `events().afterFrame` listener with a valid graphics context. Native implementations return `false` while an `Fbo` begun with `begin()` has not yet been ended with `end()`.\n- Readback is synchronous and can stall rendering while GPU work completes; macOS and iOS return `false` if completion takes longer than ten seconds.\n- Output contents are not guaranteed to remain unchanged on failure; use the pixels only after a successful return.\n\nWindow capture, including MCP `tc_get_screenshot` and `tc_save_screenshot`, has the alpha precision described in `grabScreen`; use an Fbo for exact alpha.\n\nMCP `tc_get_screenshot` uses GPU downscale and asynchronous readback on Linux GL/GLES, Windows D3D11 and macOS Metal. Requests pending for one window in one frame share the largest requested width, or full size if any omits `width`. Replies may arrive one or more frames later. A capture can still delay the frame that follows it on slow machines; no API guarantees hitch-free polling. `captureWindow`, `grabScreen` and `tc_save_screenshot` remain synchronous and full-resolution.",
+                    "details_ja": "- `captureWindow(outPixels)` は、取得元フレームバッファの実ピクセル寸法で、上の行から並ぶ RGBA8 データを `Pixels` に格納します。成功時は `true`、失敗時は `false` を返します。\n- 現在のウィンドウに描画された内容を取得します。有効なグラフィックスコンテキストがある状態で、`draw()` または `events().afterFrame` のリスナーから呼び出してください。ネイティブ実装では、`begin()` で描画を開始した `Fbo` を `end()` で終了していない間は `false` を返します。\n- 読み戻しは同期処理で、GPU の処理完了を待つ間に描画が停止することがあります。macOS と iOS では完了までに10秒を超えると `false` を返します。\n- 失敗時に出力内容が保持される保証はありません。成功した場合だけピクセルを使用してください。\n\nMCP の `tc_get_screenshot`・`tc_save_screenshot` を含むウィンドウの取得には、`grabScreen` に記載したアルファ精度の制約があります。正確なアルファ値には Fbo を使います。\n\nMCP の `tc_get_screenshot` は Linux GL/GLES、Windows D3D11、macOS Metal で GPU 縮小と非同期読み戻しを使います。同じフレーム・ウィンドウの要求は最大の要求幅を共有し、`width` の省略があればフル解像度で取得します。応答は1フレーム以上後になる場合があります。遅いマシンでは取得直後のフレームが遅れることがあり、停止しないポーリングを保証する API はありません。`captureWindow`、`grabScreen`、`tc_save_screenshot` は同期・フル解像度のままです。",
+                    "details_ko": "- `captureWindow(outPixels)`는 원본 프레임버퍼의 실제 픽셀 크기로 위쪽 행부터 나열된 RGBA8 데이터를 `Pixels`에 저장합니다. 성공하면 `true`, 실패하면 `false`를 반환합니다.\n- 현재 윈도우에 렌더링된 내용을 캡처합니다. 유효한 그래픽스 컨텍스트가 있는 상태에서 `draw()` 또는 `events().afterFrame` 리스너에서 호출하세요. 네이티브 구현은 `begin()`으로 그리기를 시작한 `Fbo`를 `end()`로 종료하지 않은 동안 `false`를 반환합니다.\n- 읽어오기는 동기식이며 GPU 작업이 완료될 때까지 렌더링을 멈출 수 있습니다. macOS와 iOS에서는 완료에 10초가 넘게 걸리면 `false`를 반환합니다.\n- 실패 시 출력 내용이 유지된다는 보장은 없으므로, 성공한 경우에만 픽셀을 사용하세요.\n\nMCP의 `tc_get_screenshot`과 `tc_save_screenshot`을 포함한 윈도우 캡처에는 `grabScreen`에 설명된 알파 정밀도 제한이 적용되며, 정확한 알파 값에는 Fbo를 사용합니다.\n\nMCP `tc_get_screenshot`은 Linux GL/GLES, Windows D3D11, macOS Metal에서 GPU 축소와 비동기 읽어오기를 사용합니다. 같은 프레임과 창의 요청은 가장 큰 요청 너비를 공유하며, 하나라도 `width`를 생략하면 전체 해상도로 캡처합니다. 응답은 한 프레임 이상 뒤에 도착할 수 있습니다. 느린 기기에서는 캡처 직후 프레임이 지연될 수 있으며, 지연 없는 폴링을 보장하는 API는 없습니다. `captureWindow`, `grabScreen`, `tc_save_screenshot`은 동기식 전체 해상도를 유지합니다.",
                     "snippet": "void tcApp::draw() {\n    drawCircle(100.0f, 100.0f, 40.0f);\n    Pixels pixels;\n    if (captureWindow(pixels)) {\n        logNotice() << pixels.getWidth() << \" x \" << pixels.getHeight();\n    }\n}\n",
                     "examples": [
                         {
@@ -7899,17 +7875,7 @@ const TrussCAPI = {
                     "details": "- Returns seconds since program start or the latest `resetElapsedTimeCounter()`, using the same clock as `getElapsedTime()`.\n- Float precision decreases during long runs; from 65,536 seconds, about 18 hours, values advance in approximately 7.8 ms steps. Use this function for animation and display, and `getElapsedTime()` for double precision.\n- For the shared clock, reset behavior, and threading rules, see `resetElapsedTimeCounter`.",
                     "details_ja": "- `getElapsedTime()` と同じクロックを使い、プログラム開始または最後の `resetElapsedTimeCounter()` からの秒数を返します。\n- 長時間の実行では float の精度が低下し、65,536 秒、約 18 時間から値の刻みが約 7.8 ms になります。アニメーションや表示にはこの関数を使い、double の精度が必要な場合は `getElapsedTime()` を使ってください。\n- 共通のクロック、リセット時の動作、スレッドの扱いは `resetElapsedTimeCounter` を参照してください。",
                     "details_ko": "- `getElapsedTime()`과 같은 시계를 사용하며, 프로그램 시작 또는 마지막 `resetElapsedTimeCounter()` 이후의 초를 반환합니다.\n- 장시간 실행하면 float 정밀도가 낮아지며, 65,536초인 약 18시간부터 값의 간격이 약 7.8ms가 됩니다. 애니메이션과 표시에는 이 함수를 사용하고, double 정밀도가 필요하면 `getElapsedTime()`을 사용하세요.\n- 공통 시계, 초기화 동작, 스레드 사용 규칙은 `resetElapsedTimeCounter`를 참조하세요.",
-                    "snippet": "void tcApp::draw() {\n    float t = getElapsedTimef();\n    drawCircle(200.0f + 50.0f * sin(t), 200.0f, 20.0f);\n}\n",
-                    "examples": [
-                        {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
-                            "name": "emptyExample",
-                            "group": "templates"
-                        }
-                    ]
+                    "snippet": "void tcApp::draw() {\n    float t = getElapsedTimef();\n    drawCircle(200.0f + 50.0f * sin(t), 200.0f, 20.0f);\n}\n"
                 },
                 {
                     "name": "getFrameElapsedTime",
@@ -8423,9 +8389,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- The seeded 3D overload is `noise(float x, float y, float z, int seed)`. An `int` fourth argument selects this overload; a `float` fourth argument selects the four-coordinate overload. Only the lowest eight bits of `seed` are used, so seeds differing by 256 produce the same pattern.\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- シード付き 3D のオーバーロードは `noise(float x, float y, float z, int seed)` です。第 4 引数が `int` ならこのオーバーロード、`float` なら 4 座標のオーバーロードが選ばれます。`seed` は下位 8 ビットだけを使用するため、256 だけ異なるシードは同じパターンになります。\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- 시드가 있는 3D 오버로드는 `noise(float x, float y, float z, int seed)`입니다. 네 번째 인수가 `int`이면 이 오버로드를 선택하고, `float`이면 네 좌표 오버로드를 선택합니다. `seed`의 하위 8비트만 사용하므로 256만큼 차이 나는 시드는 같은 패턴을 만듭니다.\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8457,9 +8423,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- The seeded 3D overload is `noise(float x, float y, float z, int seed)`. An `int` fourth argument selects this overload; a `float` fourth argument selects the four-coordinate overload. Only the lowest eight bits of `seed` are used, so seeds differing by 256 produce the same pattern.\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- シード付き 3D のオーバーロードは `noise(float x, float y, float z, int seed)` です。第 4 引数が `int` ならこのオーバーロード、`float` なら 4 座標のオーバーロードが選ばれます。`seed` は下位 8 ビットだけを使用するため、256 だけ異なるシードは同じパターンになります。\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- 시드가 있는 3D 오버로드는 `noise(float x, float y, float z, int seed)`입니다. 네 번째 인수가 `int`이면 이 오버로드를 선택하고, `float`이면 네 좌표 오버로드를 선택합니다. `seed`의 하위 8비트만 사용하므로 256만큼 차이 나는 시드는 같은 패턴을 만듭니다.\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8491,9 +8457,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- The seeded 3D overload is `noise(float x, float y, float z, int seed)`. An `int` fourth argument selects this overload; a `float` fourth argument selects the four-coordinate overload. Only the lowest eight bits of `seed` are used, so seeds differing by 256 produce the same pattern.\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- シード付き 3D のオーバーロードは `noise(float x, float y, float z, int seed)` です。第 4 引数が `int` ならこのオーバーロード、`float` なら 4 座標のオーバーロードが選ばれます。`seed` は下位 8 ビットだけを使用するため、256 だけ異なるシードは同じパターンになります。\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- 시드가 있는 3D 오버로드는 `noise(float x, float y, float z, int seed)`입니다. 네 번째 인수가 `int`이면 이 오버로드를 선택하고, `float`이면 네 좌표 오버로드를 선택합니다. `seed`의 하위 8비트만 사용하므로 256만큼 차이 나는 시드는 같은 패턴을 만듭니다.\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8525,9 +8491,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- The seeded 3D overload is `noise(float x, float y, float z, int seed)`. An `int` fourth argument selects this overload; a `float` fourth argument selects the four-coordinate overload. Only the lowest eight bits of `seed` are used, so seeds differing by 256 produce the same pattern.\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- シード付き 3D のオーバーロードは `noise(float x, float y, float z, int seed)` です。第 4 引数が `int` ならこのオーバーロード、`float` なら 4 座標のオーバーロードが選ばれます。`seed` は下位 8 ビットだけを使用するため、256 だけ異なるシードは同じパターンになります。\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- 시드가 있는 3D 오버로드는 `noise(float x, float y, float z, int seed)`입니다. 네 번째 인수가 `int`이면 이 오버로드를 선택하고, `float`이면 네 좌표 오버로드를 선택합니다. `seed`의 하위 8비트만 사용하므로 256만큼 차이 나는 시드는 같은 패턴을 만듭니다.\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8559,9 +8525,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- The seeded 3D overload is `noise(float x, float y, float z, int seed)`. An `int` fourth argument selects this overload; a `float` fourth argument selects the four-coordinate overload. Only the lowest eight bits of `seed` are used, so seeds differing by 256 produce the same pattern.\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- シード付き 3D のオーバーロードは `noise(float x, float y, float z, int seed)` です。第 4 引数が `int` ならこのオーバーロード、`float` なら 4 座標のオーバーロードが選ばれます。`seed` は下位 8 ビットだけを使用するため、256 だけ異なるシードは同じパターンになります。\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- 시드가 있는 3D 오버로드는 `noise(float x, float y, float z, int seed)`입니다. 네 번째 인수가 `int`이면 이 오버로드를 선택하고, `float`이면 네 좌표 오버로드를 선택합니다. `seed`의 하위 8비트만 사용하므로 256만큼 차이 나는 시드는 같은 패턴을 만듭니다.\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8593,9 +8559,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- The seeded 3D overload is `noise(float x, float y, float z, int seed)`. An `int` fourth argument selects this overload; a `float` fourth argument selects the four-coordinate overload. Only the lowest eight bits of `seed` are used, so seeds differing by 256 produce the same pattern.\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- シード付き 3D のオーバーロードは `noise(float x, float y, float z, int seed)` です。第 4 引数が `int` ならこのオーバーロード、`float` なら 4 座標のオーバーロードが選ばれます。`seed` は下位 8 ビットだけを使用するため、256 だけ異なるシードは同じパターンになります。\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- 시드가 있는 3D 오버로드는 `noise(float x, float y, float z, int seed)`입니다. 네 번째 인수가 `int`이면 이 오버로드를 선택하고, `float`이면 네 좌표 오버로드를 선택합니다. `seed`의 하위 8비트만 사용하므로 256만큼 차이 나는 시드는 같은 패턴을 만듭니다.\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8627,9 +8593,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- The seeded 3D overload is `noise(float x, float y, float z, int seed)`. An `int` fourth argument selects this overload; a `float` fourth argument selects the four-coordinate overload. Only the lowest eight bits of `seed` are used, so seeds differing by 256 produce the same pattern.\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- シード付き 3D のオーバーロードは `noise(float x, float y, float z, int seed)` です。第 4 引数が `int` ならこのオーバーロード、`float` なら 4 座標のオーバーロードが選ばれます。`seed` は下位 8 ビットだけを使用するため、256 だけ異なるシードは同じパターンになります。\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- 시드가 있는 3D 오버로드는 `noise(float x, float y, float z, int seed)`입니다. 네 번째 인수가 `int`이면 이 오버로드를 선택하고, `float`이면 네 좌표 오버로드를 선택합니다. `seed`의 하위 8비트만 사용하므로 256만큼 차이 나는 시드는 같은 패턴을 만듭니다.\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8914,9 +8880,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8944,9 +8910,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8974,9 +8940,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -9004,9 +8970,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -9034,9 +9000,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -9064,9 +9030,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -9094,9 +9060,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -14350,9 +14316,9 @@ const TrussCAPI = {
                         "toBinary",
                         "toBase64"
                     ],
-                    "details": "- The `int` overload returns uppercase hexadecimal without a `0x` prefix. Its optional `width` defaults to `0`; positive widths specify a minimum length padded with leading zeros, without truncation.\n- The `string` overload returns two uppercase hexadecimal digits per byte, with no separators. Use `toHex(string(\"AB\"))` to get `\"4142\"`; empty string input returns an empty string.\n- The generic overload inserts the value into an output stream with hexadecimal and uppercase formatting. A string literal uses this generic overload and is output as text rather than encoded as bytes.",
-                    "details_ja": "- `int` 版は `0x` 接頭辞なしの大文字の 16 進表記を返します。省略可能な `width` の既定値は `0` です。正の値を指定すると、その最小文字数まで先頭をゼロで埋めますが、切り詰めは行いません。\n- `string` 版は、1 バイトごとに大文字の 16 進表記を 2 桁ずつ、区切りなしで返します。`toHex(string(\"AB\"))` は `\"4142\"` を返し、空文字列には空文字列を返します。\n- 汎用版は、16 進数と大文字の書式を設定した出力ストリームに値を書き込みます。文字列リテラルはこの汎用版を使うため、バイト列に変換せず文字列のまま出力します。",
-                    "details_ko": "- `int` 버전은 `0x` 접두사 없이 대문자 16진수 표기를 반환합니다. 선택적인 `width`의 기본값은 `0`입니다. 양수이면 해당 최소 길이까지 앞을 0으로 채우며 잘라내지는 않습니다.\n- `string` 버전은 바이트마다 대문자 16진수 두 자리를 구분 없이 반환합니다. `toHex(string(\"AB\"))`는 `\"4142\"`를 반환하며 빈 문자열에는 빈 문자열을 반환합니다.\n- 일반 템플릿 버전은 16진수와 대문자 서식을 설정한 출력 스트림에 값을 삽입합니다. 문자열 리터럴은 이 일반 버전을 사용하므로 바이트를 인코딩하지 않고 텍스트 그대로 출력합니다.",
+                    "details": "- Byte types (`char`, `signed char`, `unsigned char`, including `uint8_t`) return two uppercase hexadecimal digits, padded with a leading zero. Signed bytes are interpreted as unsigned byte values: `toHex(uint8_t{10})` returns `\"0A\"`, and `toHex(static_cast<signed char>(-1))` returns `\"FF\"`.\n- The `int` overload returns uppercase hexadecimal without a `0x` prefix. Its optional `width` defaults to `0`; positive widths specify a minimum length padded with leading zeros, without truncation.\n- The `string` overload returns two uppercase hexadecimal digits per byte, with no separators. Use `toHex(string(\"AB\"))` to get `\"4142\"`; empty string input returns an empty string.\n- For other types, the generic overload inserts the value into an output stream with hexadecimal and uppercase formatting. A string literal uses this generic overload and is output as text rather than encoded as bytes.\n```cpp\nvoid tcApp::setup() {\n    auto hex = tc::toHex(std::string(\"AB\")); // \"4142\"\n}\n```",
+                    "details_ja": "- バイト型（`char`、`signed char`、`unsigned char`、`uint8_t` を含む）は、先頭をゼロで埋めた大文字の 16 進表記を 2 桁で返します。符号付きバイトは符号なしのバイト値として扱います。`toHex(uint8_t{10})` は `\"0A\"`、`toHex(static_cast<signed char>(-1))` は `\"FF\"` を返します。\n- `int` 版は `0x` 接頭辞なしの大文字の 16 進表記を返します。省略可能な `width` の既定値は `0` です。正の値を指定すると、その最小文字数まで先頭をゼロで埋めますが、切り詰めは行いません。\n- `string` 版は、1 バイトごとに大文字の 16 進表記を 2 桁ずつ、区切りなしで返します。`toHex(string(\"AB\"))` は `\"4142\"` を返し、空文字列には空文字列を返します。\n- その他の型では、汎用版は 16 進数と大文字の書式を設定した出力ストリームに値を書き込みます。文字列リテラルはこの汎用版を使うため、バイト列に変換せず文字列のまま出力します。\n```cpp\nvoid tcApp::setup() {\n    auto hex = tc::toHex(std::string(\"AB\")); // \"4142\"\n}\n```",
+                    "details_ko": "- 바이트 타입(`char`, `signed char`, `unsigned char`, `uint8_t` 포함)은 앞을 0으로 채운 대문자 16진수 두 자리를 반환합니다. 부호 있는 바이트는 부호 없는 바이트 값으로 처리합니다. `toHex(uint8_t{10})`은 `\"0A\"`, `toHex(static_cast<signed char>(-1))`은 `\"FF\"`를 반환합니다.\n- `int` 버전은 `0x` 접두사 없이 대문자 16진수 표기를 반환합니다. 선택적인 `width`의 기본값은 `0`입니다. 양수이면 해당 최소 길이까지 앞을 0으로 채우며 잘라내지는 않습니다.\n- `string` 버전은 바이트마다 대문자 16진수 두 자리를 구분 없이 반환합니다. `toHex(string(\"AB\"))`는 `\"4142\"`를 반환하며 빈 문자열에는 빈 문자열을 반환합니다.\n- 다른 타입에서는 일반 템플릿 버전이 16진수와 대문자 서식을 설정한 출력 스트림에 값을 삽입합니다. 문자열 리터럴은 이 일반 버전을 사용하므로 바이트를 인코딩하지 않고 텍스트 그대로 출력합니다.\n```cpp\nvoid tcApp::setup() {\n    auto hex = tc::toHex(std::string(\"AB\")); // \"4142\"\n}\n```",
                     "examples": [
                         {
                             "name": "utilsExample",
@@ -14382,9 +14348,9 @@ const TrussCAPI = {
                         "toBinary",
                         "toBase64"
                     ],
-                    "details": "- The `int` overload returns uppercase hexadecimal without a `0x` prefix. Its optional `width` defaults to `0`; positive widths specify a minimum length padded with leading zeros, without truncation.\n- The `string` overload returns two uppercase hexadecimal digits per byte, with no separators. Use `toHex(string(\"AB\"))` to get `\"4142\"`; empty string input returns an empty string.\n- The generic overload inserts the value into an output stream with hexadecimal and uppercase formatting. A string literal uses this generic overload and is output as text rather than encoded as bytes.",
-                    "details_ja": "- `int` 版は `0x` 接頭辞なしの大文字の 16 進表記を返します。省略可能な `width` の既定値は `0` です。正の値を指定すると、その最小文字数まで先頭をゼロで埋めますが、切り詰めは行いません。\n- `string` 版は、1 バイトごとに大文字の 16 進表記を 2 桁ずつ、区切りなしで返します。`toHex(string(\"AB\"))` は `\"4142\"` を返し、空文字列には空文字列を返します。\n- 汎用版は、16 進数と大文字の書式を設定した出力ストリームに値を書き込みます。文字列リテラルはこの汎用版を使うため、バイト列に変換せず文字列のまま出力します。",
-                    "details_ko": "- `int` 버전은 `0x` 접두사 없이 대문자 16진수 표기를 반환합니다. 선택적인 `width`의 기본값은 `0`입니다. 양수이면 해당 최소 길이까지 앞을 0으로 채우며 잘라내지는 않습니다.\n- `string` 버전은 바이트마다 대문자 16진수 두 자리를 구분 없이 반환합니다. `toHex(string(\"AB\"))`는 `\"4142\"`를 반환하며 빈 문자열에는 빈 문자열을 반환합니다.\n- 일반 템플릿 버전은 16진수와 대문자 서식을 설정한 출력 스트림에 값을 삽입합니다. 문자열 리터럴은 이 일반 버전을 사용하므로 바이트를 인코딩하지 않고 텍스트 그대로 출력합니다.",
+                    "details": "- Byte types (`char`, `signed char`, `unsigned char`, including `uint8_t`) return two uppercase hexadecimal digits, padded with a leading zero. Signed bytes are interpreted as unsigned byte values: `toHex(uint8_t{10})` returns `\"0A\"`, and `toHex(static_cast<signed char>(-1))` returns `\"FF\"`.\n- The `int` overload returns uppercase hexadecimal without a `0x` prefix. Its optional `width` defaults to `0`; positive widths specify a minimum length padded with leading zeros, without truncation.\n- The `string` overload returns two uppercase hexadecimal digits per byte, with no separators. Use `toHex(string(\"AB\"))` to get `\"4142\"`; empty string input returns an empty string.\n- For other types, the generic overload inserts the value into an output stream with hexadecimal and uppercase formatting. A string literal uses this generic overload and is output as text rather than encoded as bytes.\n```cpp\nvoid tcApp::setup() {\n    auto hex = tc::toHex(std::string(\"AB\")); // \"4142\"\n}\n```",
+                    "details_ja": "- バイト型（`char`、`signed char`、`unsigned char`、`uint8_t` を含む）は、先頭をゼロで埋めた大文字の 16 進表記を 2 桁で返します。符号付きバイトは符号なしのバイト値として扱います。`toHex(uint8_t{10})` は `\"0A\"`、`toHex(static_cast<signed char>(-1))` は `\"FF\"` を返します。\n- `int` 版は `0x` 接頭辞なしの大文字の 16 進表記を返します。省略可能な `width` の既定値は `0` です。正の値を指定すると、その最小文字数まで先頭をゼロで埋めますが、切り詰めは行いません。\n- `string` 版は、1 バイトごとに大文字の 16 進表記を 2 桁ずつ、区切りなしで返します。`toHex(string(\"AB\"))` は `\"4142\"` を返し、空文字列には空文字列を返します。\n- その他の型では、汎用版は 16 進数と大文字の書式を設定した出力ストリームに値を書き込みます。文字列リテラルはこの汎用版を使うため、バイト列に変換せず文字列のまま出力します。\n```cpp\nvoid tcApp::setup() {\n    auto hex = tc::toHex(std::string(\"AB\")); // \"4142\"\n}\n```",
+                    "details_ko": "- 바이트 타입(`char`, `signed char`, `unsigned char`, `uint8_t` 포함)은 앞을 0으로 채운 대문자 16진수 두 자리를 반환합니다. 부호 있는 바이트는 부호 없는 바이트 값으로 처리합니다. `toHex(uint8_t{10})`은 `\"0A\"`, `toHex(static_cast<signed char>(-1))`은 `\"FF\"`를 반환합니다.\n- `int` 버전은 `0x` 접두사 없이 대문자 16진수 표기를 반환합니다. 선택적인 `width`의 기본값은 `0`입니다. 양수이면 해당 최소 길이까지 앞을 0으로 채우며 잘라내지는 않습니다.\n- `string` 버전은 바이트마다 대문자 16진수 두 자리를 구분 없이 반환합니다. `toHex(string(\"AB\"))`는 `\"4142\"`를 반환하며 빈 문자열에는 빈 문자열을 반환합니다.\n- 다른 타입에서는 일반 템플릿 버전이 16진수와 대문자 서식을 설정한 출력 스트림에 값을 삽입합니다. 문자열 리터럴은 이 일반 버전을 사용하므로 바이트를 인코딩하지 않고 텍스트 그대로 출력합니다.\n```cpp\nvoid tcApp::setup() {\n    auto hex = tc::toHex(std::string(\"AB\")); // \"4142\"\n}\n```",
                     "examples": [
                         {
                             "name": "utilsExample",
@@ -14414,9 +14380,9 @@ const TrussCAPI = {
                         "toBinary",
                         "toBase64"
                     ],
-                    "details": "- The `int` overload returns uppercase hexadecimal without a `0x` prefix. Its optional `width` defaults to `0`; positive widths specify a minimum length padded with leading zeros, without truncation.\n- The `string` overload returns two uppercase hexadecimal digits per byte, with no separators. Use `toHex(string(\"AB\"))` to get `\"4142\"`; empty string input returns an empty string.\n- The generic overload inserts the value into an output stream with hexadecimal and uppercase formatting. A string literal uses this generic overload and is output as text rather than encoded as bytes.",
-                    "details_ja": "- `int` 版は `0x` 接頭辞なしの大文字の 16 進表記を返します。省略可能な `width` の既定値は `0` です。正の値を指定すると、その最小文字数まで先頭をゼロで埋めますが、切り詰めは行いません。\n- `string` 版は、1 バイトごとに大文字の 16 進表記を 2 桁ずつ、区切りなしで返します。`toHex(string(\"AB\"))` は `\"4142\"` を返し、空文字列には空文字列を返します。\n- 汎用版は、16 進数と大文字の書式を設定した出力ストリームに値を書き込みます。文字列リテラルはこの汎用版を使うため、バイト列に変換せず文字列のまま出力します。",
-                    "details_ko": "- `int` 버전은 `0x` 접두사 없이 대문자 16진수 표기를 반환합니다. 선택적인 `width`의 기본값은 `0`입니다. 양수이면 해당 최소 길이까지 앞을 0으로 채우며 잘라내지는 않습니다.\n- `string` 버전은 바이트마다 대문자 16진수 두 자리를 구분 없이 반환합니다. `toHex(string(\"AB\"))`는 `\"4142\"`를 반환하며 빈 문자열에는 빈 문자열을 반환합니다.\n- 일반 템플릿 버전은 16진수와 대문자 서식을 설정한 출력 스트림에 값을 삽입합니다. 문자열 리터럴은 이 일반 버전을 사용하므로 바이트를 인코딩하지 않고 텍스트 그대로 출력합니다.",
+                    "details": "- Byte types (`char`, `signed char`, `unsigned char`, including `uint8_t`) return two uppercase hexadecimal digits, padded with a leading zero. Signed bytes are interpreted as unsigned byte values: `toHex(uint8_t{10})` returns `\"0A\"`, and `toHex(static_cast<signed char>(-1))` returns `\"FF\"`.\n- The `int` overload returns uppercase hexadecimal without a `0x` prefix. Its optional `width` defaults to `0`; positive widths specify a minimum length padded with leading zeros, without truncation.\n- The `string` overload returns two uppercase hexadecimal digits per byte, with no separators. Use `toHex(string(\"AB\"))` to get `\"4142\"`; empty string input returns an empty string.\n- For other types, the generic overload inserts the value into an output stream with hexadecimal and uppercase formatting. A string literal uses this generic overload and is output as text rather than encoded as bytes.\n```cpp\nvoid tcApp::setup() {\n    auto hex = tc::toHex(std::string(\"AB\")); // \"4142\"\n}\n```",
+                    "details_ja": "- バイト型（`char`、`signed char`、`unsigned char`、`uint8_t` を含む）は、先頭をゼロで埋めた大文字の 16 進表記を 2 桁で返します。符号付きバイトは符号なしのバイト値として扱います。`toHex(uint8_t{10})` は `\"0A\"`、`toHex(static_cast<signed char>(-1))` は `\"FF\"` を返します。\n- `int` 版は `0x` 接頭辞なしの大文字の 16 進表記を返します。省略可能な `width` の既定値は `0` です。正の値を指定すると、その最小文字数まで先頭をゼロで埋めますが、切り詰めは行いません。\n- `string` 版は、1 バイトごとに大文字の 16 進表記を 2 桁ずつ、区切りなしで返します。`toHex(string(\"AB\"))` は `\"4142\"` を返し、空文字列には空文字列を返します。\n- その他の型では、汎用版は 16 進数と大文字の書式を設定した出力ストリームに値を書き込みます。文字列リテラルはこの汎用版を使うため、バイト列に変換せず文字列のまま出力します。\n```cpp\nvoid tcApp::setup() {\n    auto hex = tc::toHex(std::string(\"AB\")); // \"4142\"\n}\n```",
+                    "details_ko": "- 바이트 타입(`char`, `signed char`, `unsigned char`, `uint8_t` 포함)은 앞을 0으로 채운 대문자 16진수 두 자리를 반환합니다. 부호 있는 바이트는 부호 없는 바이트 값으로 처리합니다. `toHex(uint8_t{10})`은 `\"0A\"`, `toHex(static_cast<signed char>(-1))`은 `\"FF\"`를 반환합니다.\n- `int` 버전은 `0x` 접두사 없이 대문자 16진수 표기를 반환합니다. 선택적인 `width`의 기본값은 `0`입니다. 양수이면 해당 최소 길이까지 앞을 0으로 채우며 잘라내지는 않습니다.\n- `string` 버전은 바이트마다 대문자 16진수 두 자리를 구분 없이 반환합니다. `toHex(string(\"AB\"))`는 `\"4142\"`를 반환하며 빈 문자열에는 빈 문자열을 반환합니다.\n- 다른 타입에서는 일반 템플릿 버전이 16진수와 대문자 서식을 설정한 출력 스트림에 값을 삽입합니다. 문자열 리터럴은 이 일반 버전을 사용하므로 바이트를 인코딩하지 않고 텍스트 그대로 출력합니다.\n```cpp\nvoid tcApp::setup() {\n    auto hex = tc::toHex(std::string(\"AB\")); // \"4142\"\n}\n```",
                     "examples": [
                         {
                             "name": "utilsExample",
@@ -17609,10 +17575,10 @@ const TrussCAPI = {
                         "addLight",
                         "Fbo"
                     ],
-                    "details": "- Before PBR drawing, call `beginShadowPass(light)`, draw each caster with `shadowDraw(mesh)`, and call `endShadowPass()`. Repeat for each shadow-casting light.\n- The light must be registered with `addLight` in the current window; an unregistered light does nothing. Directional lights use their shadow-area orthographic view, and spot lights use their perspective view; point lights are ignored with a one-time warning.\n- The function does not check `isShadowEnabled()`: calling `disableShadow()` alone does not prevent an explicitly requested pass.\n- Each window allows up to four shadow passes per frame, each using a separate array layer. Repeating the same light consumes another layer; passes beyond four are ignored with a one-time warning.\n- All layers share a resolution that grows to the largest shadow resolution requested by a light passed here and does not shrink. Increasing it recreates the array, so render lights requesting the largest resolution first.\n- The pair can run inside an Fbo. It inherits the caller's model transform; ending resumes the original color and depth attachments and restores the caller's transforms, viewport, and clipping.\n- Nested shadow passes are rejected with a warning. If the shadow shader is unavailable, no pass starts; outside an active pass, `shadowDraw()` and `endShadowPass()` do nothing.",
-                    "details_ja": "- PBR 描画の前に `beginShadowPass(light)` を呼び、影を落とす各メッシュを `shadowDraw(mesh)` で描画してから `endShadowPass()` を呼んでください。影を落とすライトごとに繰り返します。\n- ライトは現在のウィンドウで `addLight` に登録しておく必要があり、未登録なら何もしません。平行光はシャドウ領域の平行投影、スポットライトは透視投影を使います。点光源は無視し、警告を一度だけ出します。\n- `isShadowEnabled()` は確認しません。`disableShadow()` だけでは、明示的に要求したパスは抑止されません。\n- 各ウィンドウで 1 フレームに最大 4 回のシャドウパスを実行でき、それぞれ別の配列レイヤーを使います。同じライトで繰り返しても別のレイヤーを消費します。4 回を超えるパスは無視し、警告を一度だけ出します。\n- 全レイヤーで解像度を共有し、ここに渡したライトが要求する最大のシャドウ解像度まで拡大しますが、縮小はしません。拡大時は配列を作り直すため、最大の解像度を要求するライトから描画してください。\n- この組み合わせは Fbo 内でも使えます。呼び出し元のモデル変換を引き継ぎ、終了時には元の色・深度アタッチメントを再開し、呼び出し元の変換、ビューポート、クリッピングを復元します。\n- シャドウパスの入れ子は警告を出して拒否します。シャドウシェーダーが利用できない場合はパスを開始しません。実行中のパスがなければ、`shadowDraw()` と `endShadowPass()` は何もしません。",
-                    "details_ko": "- PBR 그리기 전에 `beginShadowPass(light)`를 호출하고, 그림자를 만드는 각 메시를 `shadowDraw(mesh)`로 그린 뒤 `endShadowPass()`를 호출하세요. 그림자를 만드는 조명마다 반복합니다.\n- 조명은 현재 창에서 `addLight`로 등록되어 있어야 하며, 미등록 조명에는 아무것도 하지 않습니다. 방향광은 그림자 영역의 직교 투영을, 스포트라이트는 원근 투영을 사용합니다. 점광원은 무시하고 경고를 한 번 출력합니다.\n- `isShadowEnabled()`는 확인하지 않습니다. `disableShadow()`만으로는 명시적으로 요청한 패스를 막지 않습니다.\n- 각 창에서 프레임당 최대 네 번의 섀도 패스를 실행할 수 있으며, 각각 별도의 배열 레이어를 사용합니다. 같은 조명으로 반복해도 다른 레이어를 소비합니다. 네 번을 넘는 패스는 무시하고 경고를 한 번 출력합니다.\n- 모든 레이어는 해상도를 공유하며, 여기에 전달한 조명이 요청한 최대 그림자 해상도까지 커지고 줄어들지는 않습니다. 커질 때 배열을 다시 생성하므로 가장 큰 해상도를 요청하는 조명부터 그리세요.\n- 이 호출 쌍은 Fbo 안에서도 사용할 수 있습니다. 호출자의 모델 변환을 이어받으며, 종료하면 원래 색상 및 깊이 첨부를 재개하고 호출자의 변환, 뷰포트 및 클리핑을 복원합니다.\n- 섀도 패스 중첩은 경고를 출력하고 거부합니다. 섀도 셰이더를 사용할 수 없으면 패스를 시작하지 않습니다. 실행 중인 패스가 없으면 `shadowDraw()`와 `endShadowPass()`는 아무것도 하지 않습니다.",
-                    "snippet": "void tcApp::draw() {\n    static Light light;\n    light.enableShadow(1024);\n    addLight(light);\n    Mesh mesh = createBox(100);\n    beginShadowPass(light);\n    shadowDraw(mesh); endShadowPass();\n}\n",
+                    "details": "- For an enabled registered light without shadows enabled, a warning tells you to call `light.enableShadow()`, at most once per window per frame. Disabled lights do not warn.\n- Before PBR drawing, call `beginShadowPass(light)`, draw each caster with `shadowDraw(mesh)`, and call `endShadowPass()`. Repeat for each shadow-casting light.\n- The light must be registered with `addLight` in the current window; an unregistered light does nothing. Directional lights use their shadow-area orthographic view, and spot lights use their perspective view; point lights are ignored with a one-time warning.\n- `beginShadowPass()` skips lights unless both `isEnabled()` and `isShadowEnabled()` are true. Render casters explicitly with the shadow-pass functions.\n- Each window allows up to four shadow passes per frame, each using a separate array layer. Repeating the same light consumes another layer; passes beyond four are ignored with a one-time warning.\n- All layers share a resolution that grows to the largest shadow resolution requested by a light passed here and does not shrink. Increasing it recreates the array, so render lights requesting the largest resolution first.\n- The pair can run inside an Fbo. It inherits the caller's model transform; ending resumes the original color and depth attachments and restores the caller's transforms, viewport, and clipping.\n- Nested shadow passes are rejected with a warning. If the shadow shader is unavailable, no pass starts; outside an active pass, `shadowDraw()` and `endShadowPass()` do nothing.",
+                    "details_ja": "- 登録済みの有効なライトで影が無効なら、`light.enableShadow()` を呼ぶように警告します。警告はウィンドウごとに 1 フレームに一度までで、無効なライトには出しません。\n- PBR 描画の前に `beginShadowPass(light)` を呼び、影を落とす各メッシュを `shadowDraw(mesh)` で描画してから `endShadowPass()` を呼んでください。影を落とすライトごとに繰り返します。\n- ライトは現在のウィンドウで `addLight` に登録しておく必要があり、未登録なら何もしません。平行光はシャドウ領域の平行投影、スポットライトは透視投影を使います。点光源は無視し、警告を一度だけ出します。\n- `beginShadowPass()` は `isEnabled()` と `isShadowEnabled()` が両方 true の場合のみ実行します。影を落とすメッシュはシャドウパス内で明示的に描画します。\n- 各ウィンドウで 1 フレームに最大 4 回のシャドウパスを実行でき、それぞれ別の配列レイヤーを使います。同じライトで繰り返しても別のレイヤーを消費します。4 回を超えるパスは無視し、警告を一度だけ出します。\n- 全レイヤーで解像度を共有し、ここに渡したライトが要求する最大のシャドウ解像度まで拡大しますが、縮小はしません。拡大時は配列を作り直すため、最大の解像度を要求するライトから描画してください。\n- この組み合わせは Fbo 内でも使えます。呼び出し元のモデル変換を引き継ぎ、終了時には元の色・深度アタッチメントを再開し、呼び出し元の変換、ビューポート、クリッピングを復元します。\n- シャドウパスの入れ子は警告を出して拒否します。シャドウシェーダーが利用できない場合はパスを開始しません。実行中のパスがなければ、`shadowDraw()` と `endShadowPass()` は何もしません。",
+                    "details_ko": "- 등록된 활성 광원에서 그림자가 비활성화되어 있으면 `light.enableShadow()`를 호출하라는 경고를 창마다 프레임당 최대 한 번 출력합니다. 비활성 광원에는 경고하지 않습니다.\n- PBR 그리기 전에 `beginShadowPass(light)`를 호출하고, 그림자를 만드는 각 메시를 `shadowDraw(mesh)`로 그린 뒤 `endShadowPass()`를 호출하세요. 그림자를 만드는 조명마다 반복합니다.\n- 조명은 현재 창에서 `addLight`로 등록되어 있어야 하며, 미등록 조명에는 아무것도 하지 않습니다. 방향광은 그림자 영역의 직교 투영을, 스포트라이트는 원근 투영을 사용합니다. 점광원은 무시하고 경고를 한 번 출력합니다.\n- `beginShadowPass()`는 `isEnabled()`와 `isShadowEnabled()`가 모두 true일 때만 실행합니다. 그림자를 만드는 메시를 그림자 패스 안에서 명시적으로 그리세요.\n- 각 창에서 프레임당 최대 네 번의 섀도 패스를 실행할 수 있으며, 각각 별도의 배열 레이어를 사용합니다. 같은 조명으로 반복해도 다른 레이어를 소비합니다. 네 번을 넘는 패스는 무시하고 경고를 한 번 출력합니다.\n- 모든 레이어는 해상도를 공유하며, 여기에 전달한 조명이 요청한 최대 그림자 해상도까지 커지고 줄어들지는 않습니다. 커질 때 배열을 다시 생성하므로 가장 큰 해상도를 요청하는 조명부터 그리세요.\n- 이 호출 쌍은 Fbo 안에서도 사용할 수 있습니다. 호출자의 모델 변환을 이어받으며, 종료하면 원래 색상 및 깊이 첨부를 재개하고 호출자의 변환, 뷰포트 및 클리핑을 복원합니다.\n- 섀도 패스 중첩은 경고를 출력하고 거부합니다. 섀도 셰이더를 사용할 수 없으면 패스를 시작하지 않습니다. 실행 중인 패스가 없으면 `shadowDraw()`와 `endShadowPass()`는 아무것도 하지 않습니다.",
+                    "snippet": "void tcApp::draw() {\n    static Light light; light.enableShadow(); addLight(light); beginShadowPass(light); shadowDraw(createBox(100)); endShadowPass();\n}\n",
                     "examples": [
                         {
                             "name": "multiShadowExample",
@@ -22057,9 +22023,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Creates and attaches a Mod of type T.",
                     "inherited": "Node",
-                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
-                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
-                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
                     "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
                     "keywords": [
                         "behaviors",
@@ -22493,9 +22459,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Disables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
-                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
-                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
                     "keywords": [
                         "input",
                         "hit test"
@@ -22537,9 +22503,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Enables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
-                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
-                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
                     "keywords": [
                         "interactive",
@@ -23192,9 +23158,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -23217,9 +23183,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -23264,9 +23230,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -23287,9 +23253,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -27368,6 +27334,2668 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "CameraNode",
+            "desc": "A camera node. Local -Z is forward and +Y is up. The default lens is perspective with fov TAU / 8, clips 0.1 and 10000. scopedView() explicitly activates drawing; ordinary tree drawing does not activate a camera.",
+            "keywords": [],
+            "desc_ja": "カメラのノードです。ローカル -Z が前方、+Y が上です。初期値は透視投影、視野角 TAU / 8、クリップ距離 0.1 と 10000 です。scopedView() で明示的に描画を開始します。通常のツリー描画ではカメラを有効にしません。",
+            "desc_ko": "카메라 노드입니다. 로컬 -Z가 앞, +Y가 위입니다. 기본값은 원근 투영, 시야각 TAU / 8, 클립 거리 0.1과 10000입니다. scopedView()로 명시적으로 그리기를 시작합니다. 일반 트리 그리기는 카메라를 활성화하지 않습니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setPos(0, 0, 400);\n}\n",
+            "properties": [
+                {
+                    "name": "localMatrixChanged",
+                    "type": "Event<void>",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "addChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "inherited": "Node",
+                    "details": "- `addChild(Ptr child, bool keepGlobalPosition = false)` immediately appends the child to this node's list. The default traversal draws children in list order, so later children appear in front in ordinary 2D drawing.\n- An existing parent first removes the child and receives `onChildRemoved`; the new parent then receives `onChildAdded`. Adding an existing child to the same parent moves it to the end and calls both callbacks.\n- By default, the child's local position, rotation, and scale remain unchanged. With `keepGlobalPosition = true`, the previous global origin is converted to the new parent's local space, but only local X and Y are replaced; local Z, rotation, and scale remain unchanged, so the full global transform is not preserved.\n- A null child or this node itself is ignored, and no status is returned. Ancestor cycles are not checked; do not add an ancestor as a child. See `Node` for shared ownership.\n- If this node is already set up in the running App's tree, the child and its subtree are set up before `addChild()` returns, after `onChildAdded`. Configure the child before calling `addChild()`; see `Node::setup`.\n- Each update traversal copies the child list after the parent's timers, `update()`, and Mod updates; the default draw traversal copies it after the parent's `draw()` and Mod drawing. Changes made before that copy affect the same traversal.\n- Changes made while visiting children immediately affect the live list but leave the existing copy unchanged. Added children wait for a later copy; children that were removed, moved to another parent, or destroyed since the copy are skipped.\n- Update and draw take separate copies, so an update change can affect drawing in the same frame. Reparenting under a parent visited later can also cause another visit in the same update or draw traversal.\n- `removeChild()` and `removeAllChildren()` detach nodes without marking them dead or calling `cleanup()`. `destroy()` marks a node dead immediately; its parent removes it and cleans up its subtree when the parent's next active update traversal begins.\n- Perform structural changes on the main thread; debug builds assert this requirement. Use `runOnMainThread()` to request changes from another thread; `destroy()` alone can be called from any thread.",
+                    "details_ja": "- `addChild(Ptr child, bool keepGlobalPosition = false)` は、このノードの子リストの末尾に子を即座に追加します。標準の走査ではリスト順に描画するため、通常の 2D 描画では後ろの子ほど手前に表示されます。\n- 既存の親がある場合は、まずその親から子を外して `onChildRemoved` を呼び、その後、新しい親の `onChildAdded` を呼びます。同じ親に既存の子を追加すると末尾へ移動し、両方のコールバックを呼びます。\n- 既定では、子のローカル位置、回転、スケールは変わりません。`keepGlobalPosition = true` では、移動前のグローバル原点を新しい親のローカル座標に変換しますが、置き換えるのはローカル X、Y だけです。ローカル Z、回転、スケールは変わらないため、グローバル変換全体は保持されません。\n- 子が null またはこのノード自身なら何もせず、結果を示す値は返しません。祖先との循環は検査しないため、祖先を子として追加しないでください。共有所有権は `Node` を参照してください。\n- このノードが実行中の App のツリーで setup 済みなら、`onChildAdded` の後、`addChild()` が戻る前に、子とそのサブツリーを setup します。子の設定は `addChild()` の前に行ってください。`Node::setup` を参照してください。\n- update の走査では、親のタイマー、`update()`、Mod の更新が終わった後に子リストをコピーします。標準の draw の走査では、親の `draw()` と Mod の描画が終わった後にコピーします。コピー前の変更は、その走査に反映されます。\n- 子を走査している間の変更は実際のリストには即座に反映されますが、既存のコピーは変わりません。追加した子は次のコピーを使う走査まで待ちます。コピーの後に外した子、親を変更した子、削除予約した子はスキップします。\n- update と draw は別々にコピーするため、update 中の変更が同じフレームの描画に反映される場合があります。後で走査される親へ移すと、同じ update または draw の走査中に再び処理される場合もあります。\n- `removeChild()` と `removeAllChildren()` は、削除予約や `cleanup()` の呼び出しをせずにノードを外します。`destroy()` は即座に削除予約し、親の次の有効な update 走査の開始時に、親がそのノードを外してサブツリーをクリーンアップします。\n- ツリー構造の変更はメインスレッドで行ってください。デバッグビルドではこの条件をアサートします。別スレッドから変更を依頼する場合は `runOnMainThread()` を使ってください。`destroy()` だけは任意のスレッドから呼び出せます。",
+                    "details_ko": "- `addChild(Ptr child, bool keepGlobalPosition = false)`는 이 노드의 자식 목록 끝에 자식을 즉시 추가합니다. 기본 순회는 목록 순서대로 그리므로 일반적인 2D 그리기에서는 뒤쪽 자식이 앞에 표시됩니다.\n- 기존 부모가 있으면 먼저 그 부모에서 자식을 분리하고 `onChildRemoved`를 호출한 다음 새 부모의 `onChildAdded`를 호출합니다. 같은 부모에 기존 자식을 추가하면 끝으로 이동하며 두 콜백을 모두 호출합니다.\n- 기본적으로 자식의 로컬 위치, 회전, 크기 배율은 바뀌지 않습니다. `keepGlobalPosition = true`이면 이전 전역 원점을 새 부모의 로컬 좌표로 변환하지만 로컬 X와 Y만 바꿉니다. 로컬 Z, 회전, 크기 배율은 유지하므로 전역 변환 전체를 보존하지는 않습니다.\n- 자식이 null이거나 이 노드 자신이면 아무 작업도 하지 않으며 상태 값을 반환하지 않습니다. 조상과의 순환은 검사하지 않으므로 조상을 자식으로 추가하지 마세요. 공유 소유권은 `Node`를 참조하세요.\n- 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `onChildAdded` 다음, `addChild()`가 반환되기 전에 자식과 그 하위 트리를 setup합니다. 자식 설정은 `addChild()` 전에 하세요. `Node::setup`을 참조하세요.\n- update 순회는 부모의 타이머, `update()`, Mod 업데이트가 끝난 뒤 자식 목록을 복사합니다. 기본 draw 순회는 부모의 `draw()`와 Mod 그리기가 끝난 뒤 복사합니다. 복사 전에 한 변경은 같은 순회에 반영됩니다.\n- 자식을 순회하는 동안 한 변경은 실제 목록에 즉시 반영되지만 기존 복사본은 바뀌지 않습니다. 추가한 자식은 다음 복사본을 사용하는 순회까지 기다립니다. 복사 후에 분리하거나 부모를 바꾸거나 제거 대상으로 표시한 자식은 건너뜁니다.\n- update와 draw는 각각 복사하므로 update 중의 변경이 같은 프레임의 그리기에 반영될 수 있습니다. 나중에 순회하는 부모로 옮기면 같은 update 또는 draw 순회에서 다시 처리될 수도 있습니다.\n- `removeChild()`와 `removeAllChildren()`은 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않고 노드를 분리합니다. `destroy()`는 노드를 즉시 제거 대상으로 표시하며, 부모의 다음 활성 update 순회가 시작될 때 부모가 해당 노드를 분리하고 하위 트리를 정리합니다.\n- 트리 구조는 메인 스레드에서 변경해야 하며 디버그 빌드에서는 이 조건을 검사합니다. 다른 스레드에서는 `runOnMainThread()`로 변경을 요청하세요. `destroy()`만은 어느 스레드에서나 호출할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    auto child = make_shared<Node>();\n    group->addChild(child);\n    addChild(group);\n}\n",
+                    "keywords": [
+                        "parent",
+                        "attach",
+                        "append",
+                        "hierarchy",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::moveToBack",
+                        "LayoutMod::updateLayout",
+                        "LayoutMod",
+                        "Node",
+                        "Node::insertChild",
+                        "Node::removeChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "runOnMainThread"
+                    ]
+                },
+                {
+                    "name": "addMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": "Args &&... args"
+                        }
+                    ],
+                    "desc": "Creates and attaches a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "attach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::getMod",
+                        "Node::hasMod",
+                        "Node::removeMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "callAfter",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`. Frame timer registration, cancellation, and callbacks run on the main thread; callbacks run before this node's `update()`, after its Mods' `earlyUpdate()`, and may draw or edit the tree.\n- Frame timers count down by `getDeltaTime()` when this node updates. They pause while this node or an ancestor is inactive, continue while invisible, and are unaffected by `resetElapsedTimeCounter()`.\n- A positive delay starts counting with the next update. In every window, time before registration is excluded, including earlier work in `setup()` or a long update, or an idle gap or stall before an event handler or `draw()` registers the timer.\n- With measured updates (`VSYNC` or synchronized `setFps()`), it fires on the first update starting at least `delay` seconds after registration.\n- Fixed-Hz updates count `1 / updateFps` seconds per step. Multiple steps in one frame can fire a timer before its wall-clock delay passes: at 120 Hz updates on a 60 Hz display, `callAfter(1.0 / 120, callback)` registered in the first step can fire in the next step of that frame. Time dropped beyond `setMaxUpdateSteps()` is not counted, delaying the timer by that amount in wall time.\n- Switching to measured updates with `setFps()` or `setIndependentFps()` between updates discards time since the previous update, delaying timers accordingly. This is normally less than a frame, but can be long after an `EVENT_DRIVEN` idle. Switching inside an update retains that update's start as the baseline.\n- Changing only the draw rate discards no update time. Switching between synchronized and independent updates counts as an update mode change even at the same rate; `setFps(VSYNC)` followed by `setIndependentFps(VSYNC, 30)` can discard up to a frame.\n- Entering a fixed update rate restarts with one step, which can count more or less than the elapsed wall time. From a 144 Hz display to fixed 60 Hz updates, that step is about 9.7 ms longer than the preceding 1/144-second gap.\n- Reparenting does not charge a timer twice in one update. Moving a node before it is reached under a parent already traversed can make it miss that update's countdown and fire one delta late; moving itself from its own `update()` does not cause this delay.\n- A callback may register or cancel frame timers on this node; newly registered timers are excluded from the current timer processing pass. A zero or negative delay can still run in the same update if reparenting causes another traversal of this node. A one-shot timer is removed before its callback runs.\n- A zero or negative delay is due at the next timer processing pass, which can be in the same update if registration happens before that pass.",
+                    "details_ja": "- `delay` の単位は秒です。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。フレームタイマーの登録、キャンセル、コールバックはメインスレッドで実行します。コールバックはこのノードの `update()` より前、Mod の `earlyUpdate()` よりあとに呼ばれ、描画やツリーの変更もできます。\n- フレームタイマーは、このノードが更新されるときに `getDeltaTime()` ずつカウントダウンします。このノードまたは祖先が非アクティブの間は停止し、非表示でも動き続け、`resetElapsedTimeCounter()` の影響は受けません。\n- 正の待ち時間は次の update から数え始めます。すべてのウィンドウで登録前の時間を含めません。`setup()` や長い update の前半の処理、イベントハンドラや `draw()` で登録する前の待機や停止も対象外です。\n- 時間を実測する更新（`VSYNC` または同期した `setFps()`）では、登録から `delay` 秒以上経過して始まる最初の update で実行します。\n- 固定 Hz の更新では、1 ステップごとに `1 / updateFps` 秒を数えます。1 フレームに複数ステップあると、実時間の待ち時間が経過する前に実行する場合があります。60 Hz の画面で 120 Hz 更新を行う場合、最初のステップで登録した `callAfter(1.0 / 120, callback)` は同じフレームの次のステップで実行できます。`setMaxUpdateSteps()` を超えて捨てた時間は数えないため、実時間ではその分遅れます。\n- update と update の間で `setFps()` または `setIndependentFps()` により実測する更新へ切り替えると、前回の update からの時間を捨て、タイマーもその分遅れます。通常は 1 フレーム未満ですが、`EVENT_DRIVEN` の待機後は長くなる場合があります。update 内で切り替えた場合は、その update の開始時刻を基準として維持します。\n- 描画レートだけを変えても更新時間は捨てません。同期更新と独立更新の切り替えは、同じレートでも更新モードの変更になります。`setFps(VSYNC)` から `setIndependentFps(VSYNC, 30)` へ切り替えると、最大 1 フレーム分を捨てる場合があります。\n- 固定更新レートに入ると 1 ステップ分で再開するため、経過した実時間より多く数える場合も少なく数える場合もあります。144 Hz の画面から固定 60 Hz 更新へ切り替えると、そのステップは直前の 1/144 秒の間隔より約 9.7 ms 長くなります。\n- 親を変更しても、1 回の update でタイマーを二重にカウントダウンしません。まだ処理されていないノードを、処理済みの親の下へ移すと、その回のカウントダウンを逃して 1 delta 分遅れる場合があります。自分の `update()` 内で自分を移しても、この遅れは発生しません。\n- コールバック内で、このノードのフレームタイマーを登録またはキャンセルできます。新しく登録したタイマーは、その回のタイマー処理には含まれません。待ち時間が 0 以下なら、親の変更により同じ update 内でこのノードが再び処理されたときに実行する場合があります。一度だけ実行するタイマーは、コールバックを呼ぶ前に削除します。\n- 待ち時間が 0 以下なら、次のタイマー処理で実行対象になります。その処理より前に登録した場合は、同じ update 内で実行する場合があります。",
+                    "details_ko": "- `delay`의 단위는 초입니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다. 프레임 타이머 등록, 취소, 콜백은 메인 스레드에서 실행합니다. 콜백은 이 노드의 `update()` 전, Mod의 `earlyUpdate()` 후에 호출되며 그리기나 트리 변경도 할 수 있습니다.\n- 프레임 타이머는 이 노드가 업데이트될 때 `getDeltaTime()`만큼 카운트다운합니다. 이 노드나 조상이 비활성인 동안에는 일시 정지하고, 표시되지 않아도 계속 실행하며, `resetElapsedTimeCounter()`의 영향을 받지 않습니다.\n- 양수 지연은 다음 update부터 셉니다. 모든 윈도우에서 등록 전의 시간을 포함하지 않습니다. `setup()`이나 긴 update의 앞부분 작업, 이벤트 핸들러나 `draw()`에서 등록하기 전의 대기나 정지도 제외합니다.\n- 시간을 실측하는 업데이트(`VSYNC` 또는 동기화된 `setFps()`)에서는 등록 후 `delay`초 이상 지나 시작하는 첫 update에서 실행합니다.\n- 고정 Hz 업데이트에서는 스텝마다 `1 / updateFps`초를 셉니다. 한 프레임에 여러 스텝이 있으면 실제 지연 시간이 지나기 전에 실행할 수 있습니다. 60 Hz 화면에서 120 Hz로 업데이트할 때 첫 스텝에서 등록한 `callAfter(1.0 / 120, callback)`은 같은 프레임의 다음 스텝에서 실행할 수 있습니다. `setMaxUpdateSteps()`를 넘어 버린 시간은 세지 않으므로 실제 시간으로는 그만큼 늦어집니다.\n- update 사이에서 `setFps()` 또는 `setIndependentFps()`로 실측 업데이트로 전환하면 직전 update 이후의 시간을 버리며 타이머도 그만큼 늦어집니다. 보통 한 프레임 미만이지만 `EVENT_DRIVEN` 대기 뒤에는 길어질 수 있습니다. update 안에서 전환하면 해당 update의 시작 시각을 기준으로 유지합니다.\n- 그리기 속도만 바꾸면 업데이트 시간을 버리지 않습니다. 동기 업데이트와 독립 업데이트 사이의 전환은 같은 속도여도 업데이트 모드 변경으로 처리합니다. `setFps(VSYNC)`에서 `setIndependentFps(VSYNC, 30)`으로 전환하면 최대 한 프레임의 시간을 버릴 수 있습니다.\n- 고정 업데이트 속도로 진입하면 한 스텝으로 다시 시작하므로 경과한 실제 시간보다 많거나 적게 셀 수 있습니다. 144 Hz 화면에서 고정 60 Hz 업데이트로 전환하면 해당 스텝은 직전 1/144초 간격보다 약 9.7 ms 깁니다.\n- 부모를 바꾸어도 한 update에서 타이머를 두 번 카운트다운하지 않습니다. 아직 처리되지 않은 노드를 이미 순회한 부모 아래로 옮기면 해당 update의 카운트다운을 놓쳐 한 delta만큼 늦어질 수 있습니다. 자신의 `update()` 안에서 자신을 옮기면 이러한 지연은 발생하지 않습니다.\n- 콜백 안에서 이 노드의 프레임 타이머를 등록하거나 취소할 수 있습니다. 새로 등록한 타이머는 현재 타이머 처리에 포함되지 않습니다. 지연이 0 이하이면 부모 변경으로 같은 update 안에서 이 노드를 다시 순회할 때 실행될 수 있습니다. 일회성 타이머는 콜백을 호출하기 전에 제거합니다.\n- 지연이 0 이하이면 다음 타이머 처리에서 실행 대상이 됩니다. 해당 처리 전에 등록하면 같은 update 안에서 실행될 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    callAfter(2.0, [] {\n        logNotice() << \"Two seconds of update time have passed.\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "timeout",
+                        "schedule",
+                        "later"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::callEvery",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callAfterAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "thread",
+                        "precise",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callEveryAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callAfter",
+                        "runOnMainThread"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEvery",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; the first call is due after one interval. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Keeps the original schedule by advancing due times by whole intervals. If an update arrives several intervals late, it calls the callback once and skips the other due calls; use `callEveryCatchUp()` to call once per due interval.\n- An interval of zero or less makes the callback due on every timer processing pass.\n- See `Node::callAfter` for the shared frame timer rules, including main-thread execution, inactive pauses, timing modes, and runtime rate changes.",
+                    "details_ja": "- `interval` の単位は秒で、最初の呼び出しは 1 間隔後に実行予定となります。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 予定時刻を間隔の整数倍ずつ進め、元の実行周期を保ちます。update が複数の間隔分遅れた場合はコールバックを 1 回だけ呼び、残りの実行予定分は飛ばします。期限が来た間隔ごとに呼ぶには `callEveryCatchUp()` を使用してください。\n- 間隔が 0 以下なら、タイマー処理のたびに実行対象になります。\n- メインスレッドでの実行、非アクティブ時の停止、時間の数え方、実行中のレート変更など、フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초이며 첫 호출은 한 간격 뒤에 실행 예정이 됩니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 예정 시각을 간격의 정수 배만큼 진행하여 원래 실행 주기를 유지합니다. update가 여러 간격만큼 늦으면 콜백을 한 번 호출하고 나머지 예정된 호출은 건너뜁니다. 만기된 간격마다 호출하려면 `callEveryCatchUp()`을 사용하세요.\n- 간격이 0 이하이면 타이머 처리마다 실행 대상이 됩니다.\n- 메인 스레드 실행, 비활성 시 일시 정지, 시간 계산 방식, 실행 중 속도 변경 등 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    callEvery(1.0, [] {\n        logNotice() << \"Tick\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "schedule",
+                        "periodic"
+                    ],
+                    "related": [
+                        "Node::callEveryCatchUp",
+                        "Node::callEveryAsync",
+                        "Node::callAfter",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callEveryAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "clock",
+                        "scheduler",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callEvery"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback, int maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "inherited": "Node",
+                    "details": "- Use `callEveryCatchUp(interval, callback, maxCatchUp)`, with `interval` in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Calls once for each interval due, up to `maxCatchUp` times per update. This argument has no default; any value of zero or less, including `-1`, means no limit. A zero or negative interval instead calls once per timer processing pass.\n- Calls beyond the limit are dropped while the original schedule is preserved. Canceling the timer inside its callback stops the remaining catch-up calls.\n- This can keep a counter or simulation in step after a late update. Without a limit, a long stall in a measured update loop, including an `EVENT_DRIVEN` idle, can cause many calls at once; fixed-Hz updates do not count time dropped by `setMaxUpdateSteps()`.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- `callEveryCatchUp(interval, callback, maxCatchUp)` と呼び、`interval` は秒で指定します。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 期限が来た間隔ごとに、1 回の update で最大 `maxCatchUp` 回呼びます。この引数は省略できず、`-1` を含む 0 以下の値は上限なしを意味します。間隔が 0 以下の場合は、代わりにタイマー処理ごとに 1 回呼びます。\n- 上限を超えた呼び出しは捨て、元の実行周期は保ちます。コールバック内でこのタイマーをキャンセルすると、残りの追いつくための呼び出しは停止します。\n- update が遅れたあとに、カウンタやシミュレーションを予定どおりに進める用途に使えます。上限なしでは、実測する更新ループの長い停止や `EVENT_DRIVEN` の待機後に、多数の呼び出しが一度に発生する場合があります。固定 Hz 更新では `setMaxUpdateSteps()` によって捨てた時間を数えません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `callEveryCatchUp(interval, callback, maxCatchUp)`으로 호출하며 `interval`은 초로 지정합니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 만기된 간격마다 호출하며 한 update에서 최대 `maxCatchUp`회 호출합니다. 이 인자는 생략할 수 없으며 `-1`을 포함한 0 이하의 값은 제한 없음을 의미합니다. 간격이 0 이하이면 대신 타이머 처리마다 한 번 호출합니다.\n- 제한을 넘는 호출은 버리되 원래 실행 주기는 유지합니다. 콜백 안에서 이 타이머를 취소하면 남은 따라잡기 호출을 중단합니다.\n- 늦은 update 뒤에 카운터나 시뮬레이션을 예정대로 진행하는 데 사용할 수 있습니다. 제한이 없으면 실측 업데이트 루프의 긴 정지나 `EVENT_DRIVEN` 대기 뒤에 많은 호출이 한꺼번에 발생할 수 있습니다. 고정 Hz 업데이트에서는 `setMaxUpdateSteps()`로 버린 시간을 세지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "catch up",
+                        "missed",
+                        "late",
+                        "fixed rate"
+                    ],
+                    "related": [
+                        "Node::callEvery",
+                        "Node::cancelTimer",
+                        "setMaxUpdateSteps",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAllAsyncTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all background scheduler timers owned by this node.",
+                    "inherited": "Node",
+                    "details": "- Cancels this node's async timers, for example when changing modes. Descendant timers and frame timers are unaffected; no value is returned.\n- Waits for this node's executing async callback to finish unless called on the scheduler thread. Call without holding any mutex that the callback needs.\n- See `Node::callAfterAsync` for the shared async timer and cleanup rules.",
+                    "details_ja": "- モード変更時などに、このノードの非同期タイマーをすべてキャンセルします。子孫のタイマーやフレームタイマーには影響せず、戻り値はありません。\n- このノードの非同期コールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持せずに呼んでください。\n- 非同期タイマーとクリーンアップに関する共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 모드 변경 시 등에 이 노드의 비동기 타이머를 모두 취소합니다. 자손의 타이머나 프레임 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 이 노드의 비동기 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡지 않은 상태에서 호출하세요.\n- 비동기 타이머와 정리에 관한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAsyncTimer",
+                        "Node::cancelAllTimers",
+                        "Node::callAfterAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "inherited": "Node",
+                    "details": "- Removes this node's `callAfter()`, `callEvery()`, and `callEveryCatchUp()` timers. Descendant timers and async timers are unaffected; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but other canceled callbacks and remaining catch-up calls do not run.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- このノードの `callAfter()`、`callEvery()`、`callEveryCatchUp()` のタイマーを削除します。子孫のタイマーや非同期タイマーには影響せず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、キャンセルしたほかのコールバックや残りの追いつくための呼び出しは実行しません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- 이 노드의 `callAfter()`, `callEvery()`, `callEveryCatchUp()` 타이머를 제거합니다. 자손의 타이머나 비동기 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 취소된 다른 콜백이나 남은 따라잡기 호출은 실행하지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelTimer",
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAsyncTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a background scheduler timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Cancels the async timer with the given ID. The lookup is scheduler-wide rather than restricted to this node; an unknown ID does nothing, and no value is returned.\n- Waits for that timer's executing callback to finish unless called on the scheduler thread. Do not hold a mutex needed by the callback while canceling.\n- See `Node::callAfterAsync` for the shared async timer rules.",
+                    "details_ja": "- 指定した ID の非同期タイマーをキャンセルします。検索はこのノードに限定せず、スケジューラ全体を対象にします。該当する ID がなければ何もせず、戻り値はありません。\n- 対象タイマーのコールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- 非同期タイマー共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 지정한 ID의 비동기 타이머를 취소합니다. 검색은 이 노드로 제한하지 않고 스케줄러 전체를 대상으로 합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 해당 타이머의 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡은 채 취소하지 마세요.\n- 비동기 타이머의 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfterAsync",
+                        "Node::callEveryAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Removes the timer on this node with the ID returned by `callAfter()`, `callEvery()`, or `callEveryCatchUp()`. An unknown ID does nothing; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but subsequent calls, including remaining catch-up calls, stop.\n- See `Node::callAfter` for the shared frame timer rules; async timers require `cancelAsyncTimer()`.",
+                    "details_ja": "- `callAfter()`、`callEvery()`、`callEveryCatchUp()` が返した ID に一致する、このノードのタイマーを削除します。該当する ID がなければ何もせず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、残りの追いつくための呼び出しを含め、その後の呼び出しは停止します。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。非同期タイマーには `cancelAsyncTimer()` を使用してください。",
+                    "details_ko": "- `callAfter()`, `callEvery()`, `callEveryCatchUp()`이 반환한 ID와 일치하는 이 노드의 타이머를 제거합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 남은 따라잡기 호출을 포함한 이후 호출은 중단합니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요. 비동기 타이머에는 `cancelAsyncTimer()`를 사용하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelAllTimers",
+                        "Node::callAfter",
+                        "Node::callEvery",
+                        "Node::callEveryCatchUp",
+                        "Node::cancelAsyncTimer"
+                    ]
+                },
+                {
+                    "name": "cleanup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "inherited": "Node",
+                    "details": "- `destroy()` only marks the node. `cleanup()` runs when the parent is next updated and removes the node. If the parent is inactive or not being updated, it waits until the parent is updated again.\n- Children are cleaned up before their parent.\n- `removeChild()` / `removeAllChildren()` do not call `cleanup()`. They only detach the node.\n- It can run even if `setup()` never ran (for example, an App that ends before its first update), so do not assume that what `setup()` creates is there.\n- Before `cleanup()` runs, the node is marked dead, its async timers are canceled, and it is no longer treated as the hovered, grabbed or selected node.\n- When an App ends, `cleanup()` runs after `App::exit()`, on the child nodes first and then on the App. This order also applies to headless Apps. Audio is disconnected before this, so you can release audio state here. For the whole order, see `App::exit`.\n- At a session end (logout, restart or shutdown), if no App code is running on the main thread, `cleanup()` runs as in a normal ending. If App code is running at that moment, the OS ends the process and neither `App::exit` nor `cleanup()` is called; see `App::exit`.\n- If one child's `cleanup()` throws, the other children and the App are still cleaned up.",
+                    "details_ja": "- `destroy()` は印を付けるだけです。`cleanup()` は、親が次に update されてそのノードを片付けるときに実行されます。親が非アクティブであったり update されていなかったりする場合は、親が再び update されるまで待ちます。\n- 子の cleanup が親より先に実行されます。\n- `removeChild()` / `removeAllChildren()` は `cleanup()` を呼びません。ノードを切り離すだけです。\n- `setup()` が一度も実行されていないノード（例えば、最初の update の前に終わった App）でも呼ばれることがあります。`setup()` で作ったものが存在するとは想定しないでください。\n- `cleanup()` の前に、ノードは dead として扱われ、非同期タイマーはキャンセルされ、hover・grab・選択中のノードとしても扱われなくなります。\n- App が終わるときは、`App::exit()` のあとに、子ノード、App の順に `cleanup()` が呼ばれます。ヘッドレス App でも同じ順番です。その前にオーディオは切り離されているため、オーディオ関係の後片付けをここで行えます。全体の順番は `App::exit` を参照してください。\n- セッション終了（ログアウト、再起動、シャットダウン）のとき、メインスレッドで App のコードが実行中でなければ、通常の終了と同じように `cleanup()` が呼ばれます。実行中だった場合は OS がプロセスを終了させ、`App::exit` も `cleanup()` も呼ばれません。`App::exit` を参照してください。\n- ある子ノードの `cleanup()` が例外を投げても、ほかの子ノードと App の後片付けは行われます。",
+                    "details_ko": "- `destroy()`는 표시만 합니다. `cleanup()`은 부모가 다음에 update되면서 그 노드를 정리할 때 실행됩니다. 부모가 비활성이거나 update되지 않고 있으면 부모가 다시 update될 때까지 기다립니다.\n- 자식의 cleanup이 부모보다 먼저 실행됩니다.\n- `removeChild()` / `removeAllChildren()`은 `cleanup()`을 호출하지 않습니다. 노드를 떼어내기만 합니다.\n- `setup()`이 한 번도 실행되지 않은 노드(예: 처음 update되기 전에 끝난 App)에서도 호출될 수 있습니다. `setup()`에서 만든 것이 있다고 가정하지 마세요.\n- `cleanup()` 전에 노드는 dead로 표시되고, 비동기 타이머가 취소되며, hover·grab·선택 중인 노드로도 더 이상 다뤄지지 않습니다.\n- App이 끝날 때는 `App::exit()` 다음에 자식 노드, App 순서로 `cleanup()`이 호출됩니다. 헤드리스 App에서도 같은 순서로 실행합니다. 그전에 오디오가 분리되므로, 여기서 오디오 관련 정리를 할 수 있습니다. 전체 순서는 `App::exit`를 참조하세요.\n- 세션 종료(로그아웃, 재시작, 시스템 종료) 때 메인 스레드에서 App 코드가 실행 중이 아니면 일반 종료와 같이 `cleanup()`이 호출됩니다. 실행 중이었다면 OS가 프로세스를 종료하며 `App::exit`도 `cleanup()`도 호출되지 않습니다. `App::exit`를 참조하세요.\n- 어떤 자식 노드의 `cleanup()`이 예외를 던져도 다른 자식 노드와 App의 정리는 진행됩니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid cleanup() override;\nvector<Vec2> trail;\n\n// Ball.cpp\nvoid Ball::cleanup() {\n    trail.clear();   // setup() may never have run, so do not assume members are filled\n}\n",
+                    "keywords": [
+                        "shutdown",
+                        "destroy",
+                        "teardown",
+                        "sweep",
+                        "children first",
+                        "onCleanupStart",
+                        "release"
+                    ],
+                    "related": [
+                        "Node::destroy",
+                        "Node::removeChild",
+                        "App::exit",
+                        "Node::setup",
+                        "Node::cancelAllAsyncTimers"
+                    ]
+                },
+                {
+                    "name": "destroy",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "inherited": "Node",
+                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "keywords": [
+                        "delete",
+                        "remove",
+                        "kill",
+                        "free",
+                        "dispose"
+                    ],
+                    "related": [
+                        "Node::isDead",
+                        "getNodeCount",
+                        "Node::addChild",
+                        "Node::cleanup",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "disableClear",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Preserves both color and depth at scope entry.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.disableClear();\n}\n"
+                },
+                {
+                    "name": "disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "keywords": [
+                        "input",
+                        "hit test"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::onMousePress",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "draw",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on each drawn frame to draw the node, in its own local coordinates and starting from the default style.",
+                    "inherited": "Node",
+                    "details": "- The parent's transform and the node's own transform are already applied, so draw in local coordinates, for example `drawRect(0, 0, getWidth(), getHeight())`.\n- `resetStyle()` runs before every node's `draw()`. The style starts from the default and does not carry over from the parent.\n- Children draw after this node, in list order, so later children end up on top.\n- The order is `beginDraw()` → `draw()` → mods' `draw()` → children → style reset → `endDraw()`. `BeforeApp` `events().draw` listeners run before the App's draw tree.\n- Pair every `pushMatrix` / `pushStyle` with a pop inside the same `draw()`. An extra pop beyond what the node pushed is refused, and a missing pop is restored after the node draws. Both cases print a warning with the node's name.\n\n```cpp\npushMatrix();\ntranslate(20, 0); drawCircle(0, 0, 10);\npopMatrix();   // pop inside the same draw()\n```\n\n- `setVisible(false)` skips this node's `draw()`, its mods' draw and all its children. `setActive(false)` skips the whole subtree. `setup()` always runs before the first `draw()`.\n- It is called only on frames that draw, so a new `update()` does not always come right before it (with independent fps or in event-driven mode).",
+                    "details_ja": "- 親の変換とノード自身の変換はすでに適用されているため、`drawRect(0, 0, getWidth(), getHeight())` のようにローカル座標で描いてください。\n- 各ノードの `draw()` の前に `resetStyle()` が実行されます。スタイルはデフォルトから始まり、親のスタイルは引き継がれません。\n- 子はこのノードの後にリスト順で描かれるため、後ろの子ほど上に重なります。\n- 呼ばれる順番は `beginDraw()` → `draw()` → mod の `draw()` → 子 → スタイルのリセット → `endDraw()` です。`BeforeApp` の `events().draw` リスナーは App の draw ツリーより先に呼ばれます。\n- `pushMatrix` / `pushStyle` は、同じ `draw()` の中で必ず pop と対にしてください。ノードが push した分を超える pop は拒否され、pop し忘れた分は描画後に元に戻されます。どちらの場合もノード名付きで警告が出ます。\n\n```cpp\npushMatrix();\ntranslate(20, 0); drawCircle(0, 0, 10);\npopMatrix();   // pop inside the same draw()\n```\n\n- `setVisible(false)` にすると、このノードの `draw()`、mod の draw、すべての子が飛ばされます。`setActive(false)` ではサブツリー全体が飛ばされます。最初の `draw()` の前には必ず `setup()` が実行されます。\n- 描画するフレームでだけ呼ばれるため、直前に新しい `update()` があるとは限りません（独立 fps やイベント駆動モードのとき）。",
+                    "details_ko": "- 부모의 변환과 노드 자신의 변환이 이미 적용되어 있으므로 `drawRect(0, 0, getWidth(), getHeight())`처럼 로컬 좌표로 그리세요.\n- 각 노드의 `draw()` 전에 `resetStyle()`이 실행됩니다. 스타일은 기본값에서 시작하며 부모의 스타일은 이어받지 않습니다.\n- 자식은 이 노드 다음에 목록 순서대로 그려지므로 뒤의 자식일수록 위에 겹칩니다.\n- 호출 순서는 `beginDraw()` → `draw()` → mod의 `draw()` → 자식 → 스타일 리셋 → `endDraw()`입니다. `BeforeApp`의 `events().draw` 리스너는 App의 draw 트리보다 먼저 호출됩니다.\n- `pushMatrix` / `pushStyle`은 같은 `draw()` 안에서 반드시 pop과 짝을 맞추세요. 노드가 push한 만큼을 넘는 pop은 거부되고, 빠뜨린 pop은 그린 뒤 원래대로 복원됩니다. 두 경우 모두 노드 이름이 붙은 경고가 출력됩니다.\n\n```cpp\npushMatrix();\ntranslate(20, 0); drawCircle(0, 0, 10);\npopMatrix();   // pop inside the same draw()\n```\n\n- `setVisible(false)`로 하면 이 노드의 `draw()`, mod의 draw, 모든 자식을 건너뜁니다. `setActive(false)`는 서브트리 전체를 건너뜁니다. 첫 `draw()` 전에는 항상 `setup()`이 실행됩니다.\n- 그리는 프레임에서만 호출되므로, 바로 전에 새 `update()`가 있다고는 할 수 없습니다(독립 fps나 이벤트 구동 모드일 때).",
+                    "snippet": "// Card.h (inside class Card : public RectNode)\nvoid draw() override;\n\n// Card.cpp\nvoid Card::draw() {\n    setColor(0.2f, 0.6f, 1.0f);\n    drawRect(0, 0, getWidth(), getHeight());   // local coordinates\n}\n",
+                    "keywords": [
+                        "render",
+                        "paint",
+                        "display",
+                        "show",
+                        "frame",
+                        "local coordinates",
+                        "default style",
+                        "draw order",
+                        "children on top",
+                        "invisible"
+                    ],
+                    "related": [
+                        "Node::update",
+                        "Node::setup",
+                        "Node::setVisible",
+                        "pushMatrix",
+                        "pushStyle",
+                        "resetStyle",
+                        "CoreEvents::draw",
+                        "clear"
+                    ]
+                },
+                {
+                    "name": "enableClear",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables color and depth clearing inside this viewport only, at scope entry. Enabled by default.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.enableClear();\n}\n"
+                },
+                {
+                    "name": "enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "interactive",
+                        "clickable",
+                        "mouse",
+                        "input"
+                    ],
+                    "related": [
+                        "isOverlayHovered",
+                        "getMousePos",
+                        "Node::disableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node *",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "inherited": "Node",
+                    "details": "- `findByInstanceId(uint64_t id)` checks this node first, then searches descendants depth-first in child-list order. It returns `Node*`, or `nullptr` if no match exists.\n- Searches the current tree without filtering inactive, invisible, or dead nodes that are still attached.\n- The returned raw pointer does not keep the node alive. Retain a shared pointer if the node must survive later tree changes; see `Node` for ownership.",
+                    "details_ja": "- `findByInstanceId(uint64_t id)` はこのノード自身を最初に調べ、その後、子リスト順に子孫を深さ優先で検索します。`Node*` を返し、見つからなければ `nullptr` を返します。\n- 現在のツリーを検索し、無効、非表示、削除予約済みでも、まだ接続されているノードは除外しません。\n- 返された生ポインタはノードを保持しません。その後のツリー変更をまたいでノードを保持する場合は共有ポインタを保持してください。所有権は `Node` を参照してください。",
+                    "details_ko": "- `findByInstanceId(uint64_t id)`는 이 노드 자신을 먼저 확인한 뒤 자식 목록 순서대로 자손을 깊이 우선 검색합니다. `Node*`를 반환하며 찾지 못하면 `nullptr`을 반환합니다.\n- 현재 트리를 검색하며 비활성, 비표시, 제거 대상 상태라도 아직 연결된 노드는 제외하지 않습니다.\n- 반환된 원시 포인터는 노드를 유지하지 않습니다. 이후 트리 변경에도 노드를 유지해야 한다면 공유 포인터를 보관하세요. 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "instance id",
+                        "search",
+                        "subtree"
+                    ],
+                    "related": [
+                        "Node::getInstanceId",
+                        "getRootNode",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "const Ray & globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "inherited": "Node",
+                    "details": "- `findHitNode(const Ray& globalRay)` searches this node and its descendants and returns a `Node::HitResult`; use `result.hit()` to check for a hit.\n- The first hit in reverse draw order wins, rather than the hit with the smallest distance; see `Node::hitTest` for hit-testing rules.\n- The supplied ray is used throughout the search, regardless of each node's camera context.\n- The starting node's inverse local transform is applied in addition to its inverse global transform; an identity-transformed root avoids this extra transform.",
+                    "details_ja": "- `findHitNode(const Ray& globalRay)` は、このノードと子孫を検索し、`Node::HitResult` を返します。ヒットの有無は `result.hit()` で確認します。\n- 距離が最小のヒットではなく、描画の逆順で最初に見つかったヒットを返します。ヒット判定の規則については `Node::hitTest` を参照してください。\n- 各ノードのカメラ情報にかかわらず、検索全体で引数のレイを使います。\n- 検索を始めるノードには、グローバル変換の逆行列に加えてローカル変換の逆行列も適用されます。変換が単位行列のルートから検索すると、この追加の変換を避けられます。",
+                    "details_ko": "- `findHitNode(const Ray& globalRay)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 히트 여부는 `result.hit()`으로 확인합니다.\n- 거리가 가장 짧은 히트가 아니라 그리기 역순으로 처음 발견한 히트를 반환합니다. 히트 검사 규칙은 `Node::hitTest`를 참조하세요.\n- 각 노드의 카메라 정보와 관계없이 검색 전체에서 전달한 레이를 사용합니다.\n- 검색을 시작하는 노드에는 전역 변환의 역행렬에 더해 로컬 변환의 역행렬도 적용합니다. 변환이 단위 행렬인 루트에서 검색하면 이 추가 변환을 피할 수 있습니다.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "hit test",
+                        "ray"
+                    ],
+                    "related": [
+                        "Node::findHitNodeFromScreen",
+                        "Ray",
+                        "Node::HitResult",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "float screenX, float screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "inherited": "Node",
+                    "details": "- `findHitNodeFromScreen(float screenX, float screenY)` searches this node and its descendants and returns a `Node::HitResult`; screen coordinates have their origin at the top left.\n- Each node uses the camera context recorded when it was drawn; a node without its own context inherits its parent's context.\n- The search uses `Ray::fromScreenPoint2D(screenX, screenY)` if there is no camera context, either viewport dimension is nonpositive, or the near or mid-depth unprojected point has a homogeneous `w` with magnitude below `1e-7`.\n- See `Node::hitTest` for hit-testing rules and `Node::findHitNode` for the starting node's extra inverse local transform.",
+                    "details_ja": "- `findHitNodeFromScreen(float screenX, float screenY)` は、このノードと子孫を検索し、`Node::HitResult` を返します。画面座標の原点は左上です。\n- 各ノードは、描画時に記録されたカメラ情報を使います。自身のカメラ情報がないノードは、親の情報を引き継ぎます。\n- カメラ情報がない場合、ビューポートの幅か高さが 0 以下の場合、または逆投影した近クリップ面か中間深度の点の同次座標 `w` の絶対値が `1e-7` 未満の場合は、`Ray::fromScreenPoint2D(screenX, screenY)` を使います。\n- ヒット判定の規則については `Node::hitTest`、検索を始めるノードに追加で適用されるローカル変換の逆行列については `Node::findHitNode` を参照してください。",
+                    "details_ko": "- `findHitNodeFromScreen(float screenX, float screenY)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 화면 좌표의 원점은 왼쪽 위입니다.\n- 각 노드는 그릴 때 기록한 카메라 정보를 사용합니다. 자체 카메라 정보가 없는 노드는 부모의 정보를 상속합니다.\n- 카메라 정보가 없거나, 뷰포트의 너비나 높이가 0 이하이거나, 역투영한 근평면 또는 중간 깊이 점의 동차 좌표 `w`의 절댓값이 `1e-7` 미만이면 `Ray::fromScreenPoint2D(screenX, screenY)`를 사용합니다.\n- 히트 검사 규칙은 `Node::hitTest`를, 검색을 시작하는 노드에 추가로 적용하는 로컬 변환의 역행렬은 `Node::findHitNode`를 참조하세요.",
+                    "keywords": [
+                        "pick",
+                        "hit test",
+                        "camera"
+                    ],
+                    "related": [
+                        "Node::findHitNode",
+                        "Node::HitResult",
+                        "Node::hitTest",
+                        "Node::getCameraContext"
+                    ]
+                },
+                {
+                    "name": "getActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's active flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isActive() instead. Will be removed in v1.0.0",
+                        "replacement": "isActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isActive()`; use `isActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isActive()` と同じ値を返します。新しいコードでは `isActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isActive()`와 같은 값을 반환합니다. 새 코드에서는 `isActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isActive",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<const CameraContext>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a `shared_ptr<const CameraContext>`; it is initially `nullptr` until a context is recorded during drawing or assigned with `setCameraContext()`.\n- For an active node, drawing records the current camera context before `beginDraw()`, even when the node is invisible. If no current context exists, the stored context is retained.\n- Returns only this node's stored context, without searching its parents; inherited context selection for picking is handled by `Node::resolvePickRay`.",
+                    "details_ja": "- `shared_ptr<const CameraContext>` を返します。描画中にコンテキストが記録されるか、`setCameraContext()` で設定されるまでは `nullptr` です。\n- アクティブなノードでは、非表示でも `beginDraw()` の前に現在のカメラコンテキストが記録されます。現在のコンテキストがない場合は、保存済みのコンテキストを保持します。\n- 親を検索せず、このノードに保存されたコンテキストだけを返します。ヒットテストで親から引き継ぐコンテキストの選択は `Node::resolvePickRay` が行います。",
+                    "details_ko": "- `shared_ptr<const CameraContext>`를 반환합니다. 그리기 중 컨텍스트가 기록되거나 `setCameraContext()`로 설정되기 전까지는 `nullptr`입니다.\n- 활성 노드는 보이지 않는 상태에서도 `beginDraw()` 전에 현재 카메라 컨텍스트를 기록합니다. 현재 컨텍스트가 없으면 저장된 컨텍스트를 유지합니다.\n- 부모를 검색하지 않고 이 노드에 저장된 컨텍스트만 반환합니다. 히트 테스트에서 부모로부터 상속할 컨텍스트의 선택은 `Node::resolvePickRay`가 처리합니다."
+                },
+                {
+                    "name": "getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "size_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "inherited": "Node",
+                    "details": "- Returns the current child-list size as `size_t`; descendants below those children are not counted.\n- Children marked dead are counted until removed. See `Node::addChild` for removal timing.",
+                    "details_ja": "- 現在の子リストの要素数を `size_t` で返します。子より下の子孫は数えません。\n- 削除予約済みの子も、リストから外されるまでは数えます。削除のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 자식 목록의 크기를 `size_t`로 반환합니다. 자식 아래의 자손은 세지 않습니다.\n- 제거 대상으로 표시된 자식도 목록에서 분리될 때까지 셉니다. 제거 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "children",
+                        "number"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "inherited": "Node",
+                    "details": "- Returns a zero-based `int` index in the current parent list, or `-1` if there is no parent or the node is absent from that list.\n- The index reflects the live list and can change after insertion, removal, or reordering; see `Node::addChild` for traversal timing.",
+                    "details_ja": "- 現在の親の子リスト内での、0 から始まる `int` のインデックスを返します。親がない場合や、そのリストにこのノードがない場合は `-1` を返します。\n- インデックスは実際のリストを反映し、挿入、取り外し、並べ替えで変わる場合があります。走査への反映時点は `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 부모의 자식 목록에서 0부터 시작하는 `int` 인덱스를 반환합니다. 부모가 없거나 해당 목록에 이 노드가 없으면 `-1`을 반환합니다.\n- 인덱스는 실제 목록을 반영하며 삽입, 분리, 순서 변경으로 바뀔 수 있습니다. 순회에 반영되는 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "sibling",
+                        "order",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::indexOfChild",
+                        "Node::getParent",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildren",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Ptr>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "inherited": "Node",
+                    "details": "- Returns `vector<Node::Ptr>` in child-list order, which is also the default drawing order. The result is a snapshot, not a live view.\n- The vector is copied, but the nodes are shared. Iterating the result remains valid while the tree changes, and its shared pointers keep those nodes alive; editing the vector does not edit the tree.\n- Children marked dead remain in the result until removed from the live list. See `Node::addChild` for removal and traversal timing.",
+                    "details_ja": "- 子リスト順の `vector<Node::Ptr>` を返します。この順番は標準の描画順でもあります。結果は取得時点のコピーで、実際のリストに追従しません。\n- ベクターはコピーしますが、ノードは共有します。ツリーを変更しても取得結果の走査は有効で、その共有ポインタがノードを保持します。取得したベクターを編集してもツリーは変わりません。\n- 削除予約済みの子も、実際のリストから外されるまでは結果に含まれます。削除と走査のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록 순서의 `vector<Node::Ptr>`를 반환합니다. 이 순서는 기본 그리기 순서이기도 합니다. 결과는 조회 시점의 복사본이며 실제 목록의 변경을 따라가지 않습니다.\n- 벡터는 복사하지만 노드는 공유합니다. 트리를 변경해도 조회 결과의 순회는 유효하며 공유 포인터가 노드를 유지합니다. 반환된 벡터를 편집해도 트리는 바뀌지 않습니다.\n- 제거 대상으로 표시된 자식도 실제 목록에서 분리될 때까지 결과에 포함됩니다. 제거와 순회 시점은 `Node::addChild`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    group->addChild(make_shared<Node>());\n    addChild(group);\n    for (auto child : group->getChildren()) {\n        group->removeChild(child);\n    }\n}\n",
+                    "keywords": [
+                        "list",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildCount",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "std::string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `string` containing the unqualified type name, followed by the instance name in parentheses when present, such as `RectNode` or `RectNode (play)`.\n- The label is nonempty and intended for trees, inspectors, and logs. Use `getTypeName()` for the namespace-qualified type name.",
+                    "details_ja": "- 名前空間を除いた型名を含む、新しい `string` を返します。インスタンス名があれば括弧付きで追加し、`RectNode` や `RectNode (play)` のようになります。\n- ラベルは空にならず、ツリー、インスペクタ、ログでの表示に使えます。名前空間付きの型名には `getTypeName()` を使ってください。",
+                    "details_ko": "- 네임스페이스를 제외한 타입 이름을 담은 새 `string`을 반환합니다. 인스턴스 이름이 있으면 괄호 안에 추가하여 `RectNode` 또는 `RectNode (play)`와 같은 형태가 됩니다.\n- 라벨은 비어 있지 않으며 트리, 인스펙터, 로그 표시에 사용할 수 있습니다. 네임스페이스를 포함한 타입 이름은 `getTypeName()`을 사용하세요.",
+                    "keywords": [
+                        "label",
+                        "tree",
+                        "inspector"
+                    ],
+                    "related": [
+                        "Node::getTypeName",
+                        "Node::getName",
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` calculated from the stored quaternion, with pitch in X, yaw in Y, and roll in Z.\n- See `Node::setRot` for the Euler convention, angle ranges, and conversion behavior near gimbal lock.",
+                    "details_ja": "- 保存されているクォータニオンから計算した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約、角度の範囲、ジンバルロック付近での変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 쿼터니언에서 계산한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약, 각도 범위, 짐벌 락 부근의 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setEuler",
+                        "Node::getEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` with each component of `getEuler()` converted to degrees; X is pitch, Y is yaw, and Z is roll.\n- See `Node::setRot` for the Euler convention and quaternion conversion behavior.",
+                    "details_ja": "- `getEuler()` の各成分を度に変換した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約とクォータニオンからの変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler()`의 각 성분을 도 단위로 변환한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약과 쿼터니언 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setEulerDeg",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when necessary.\n- The reference belongs to this node; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global coordinate spaces and how parent transforms are included.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、必要なときに再計算します。\n- 参照先はこのノードが保持しています。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル座標とグローバル座標、および親の変換の扱いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 필요할 때 다시 계산합니다.\n- 참조 대상은 이 노드가 보유합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 좌표와 글로벌 좌표 및 부모 변환의 적용 방식은 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "world",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::getLocalMatrix",
+                        "Node::getGlobalMatrixInverse",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Mat4` by value and calculates the inverse on every call; only the original global matrix is cached.\n- Returns the identity matrix when the absolute determinant is less than `1e-10`, including transforms with an axis scaled to zero; no failure flag is returned.\n- See `Node::localToGlobal` for coordinate spaces; use `getGlobalMatrix().tryInvert(result)` when inversion failure must be detected.",
+                    "details_ja": "- `Mat4` を値で返し、呼び出すたびに逆行列を計算します。キャッシュされるのは元のグローバル行列だけです。\n- 行列式の絶対値が `1e-10` 未満の場合は単位行列を返します。いずれかの軸のスケールがゼロの場合もこれに含まれ、失敗を示すフラグは返しません。\n- 座標系については `Node::localToGlobal` を参照してください。逆行列の計算失敗を検出するには `getGlobalMatrix().tryInvert(result)` を使用してください。",
+                    "details_ko": "- `Mat4`를 값으로 반환하며 호출할 때마다 역행렬을 계산합니다. 원래 글로벌 행렬만 캐시됩니다.\n- 행렬식의 절댓값이 `1e-10` 미만이면 단위 행렬을 반환합니다. 어느 축의 배율이 0인 경우도 포함되며 실패 여부를 나타내는 플래그는 반환하지 않습니다.\n- 좌표계는 `Node::localToGlobal`을 참조하세요. 역행렬 계산 실패를 감지하려면 `getGlobalMatrix().tryInvert(result)`를 사용하세요.",
+                    "keywords": [
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::globalToLocal",
+                        "Node::localToGlobal",
+                        "Mat4::tryInvert"
+                    ]
+                },
+                {
+                    "name": "getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` equivalent to `localToGlobal(Vec3(0, 0, 0))`.\n- See `Node::localToGlobal` for coordinate spaces and the distinction between global positions and projected screen positions.",
+                    "details_ja": "- `localToGlobal(Vec3(0, 0, 0))` と同じ `Vec3` を返します。\n- 座標系、およびグローバル位置と投影後の画面位置の違いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- `localToGlobal(Vec3(0, 0, 0))`과 같은 `Vec3`를 반환합니다.\n- 좌표계 및 글로벌 위치와 투영된 화면 위치의 차이는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::setGlobalPos",
+                        "Node::getPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "inherited": "Node",
+                    "details": "- Returns a read-only `uint64_t` ID assigned at construction from a process-wide atomic counter starting at zero.\n- IDs are unique within the process, including Windows hot-reload generations, and do not change when a node is renamed or reparented.",
+                    "details_ja": "- 生成時に、0 から始まるプロセス共通のアトミックなカウンターから割り当てられた、読み取り専用の `uint64_t` ID を返します。\n- ID は Windows のホットリロードの世代をまたいでもプロセス内で一意で、ノードの名前や親を変更しても変わりません。",
+                    "details_ko": "- 생성 시 0부터 시작하는 프로세스 공통 원자적 카운터에서 할당한 읽기 전용 `uint64_t` ID를 반환합니다.\n- ID는 Windows 핫 리로드 세대에 걸쳐서도 프로세스 안에서 고유하며 노드의 이름이나 부모를 바꿔도 변하지 않습니다.",
+                    "keywords": [
+                        "instance id",
+                        "unique",
+                        "identity",
+                        "handle"
+                    ],
+                    "related": [
+                        "Node::findByInstanceId"
+                    ]
+                },
+                {
+                    "name": "getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when this node's transform changes; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global matrices, and `Node::setPos`, `Node::setRot`, and `Node::setScale` for the local transform.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、このノードの変換が変わったときに再計算します。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル行列とグローバル行列については `Node::localToGlobal`、ローカル変換については `Node::setPos`、`Node::setRot`、`Node::setScale` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 이 노드의 변환이 바뀌면 다시 계산합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 행렬과 글로벌 행렬은 `Node::localToGlobal`을, 로컬 변환은 `Node::setPos`, `Node::setRot`, `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "transform",
+                        "cached"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::localToGlobal",
+                        "Node::setPos",
+                        "Node::setRot",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `getMod<T>()` returns `T*`, or `nullptr` if this node has no Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- The pointer remains owned by the node. See `Node::addMod` for Mod ownership, lifetime, and main-thread rules.",
+                    "details_ja": "- `getMod<T>()` は `T*` を返し、このノードにその C++ の型で保存された Mod がなければ `nullptr` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- ポインタの所有権はノードに残ります。Mod の所有権、寿命、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `getMod<T>()`는 `T*`를 반환하며 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 없으면 `nullptr`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 소유권, 수명, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "find",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Node::getModByTypeName"
+                    ]
+                },
+                {
+                    "name": "getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod *",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "inherited": "Node",
+                    "details": "- Matches the unqualified dynamic type name exactly, for example `\"LayoutMod\"`, and returns `Mod*` or `nullptr` if absent. Only this node is searched.\n- If multiple types share the same short name, the first match is returned in unspecified iteration order.\n- The pointer remains owned by the node. See `Node::addMod` for Mod lifetime and main-thread rules.",
+                    "details_ja": "- `\"LayoutMod\"` など、名前空間を除いた実際の型名と完全一致する Mod を探し、`Mod*` を返します。見つからなければ `nullptr` を返します。検索対象はこのノードだけです。\n- 同じ短い名前を持つ型が複数ある場合は、未規定の順番で最初に一致したものを返します。\n- ポインタの所有権はノードに残ります。Mod の寿命とメインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `\"LayoutMod\"`처럼 네임스페이스를 제외한 실제 타입 이름과 정확히 일치하는 Mod를 찾아 `Mod*`를 반환합니다. 없으면 `nullptr`를 반환합니다. 이 노드만 검색합니다.\n- 같은 짧은 이름을 가진 타입이 여러 개이면 정해지지 않은 순회 순서에서 처음 일치한 것을 반환합니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 수명과 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "find",
+                        "type name",
+                        "component"
+                    ],
+                    "related": [
+                        "Node::getMods",
+                        "Node::getModTypeNames",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<std::string>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<string>` of unqualified dynamic type names in unspecified order. Returns an empty vector if no Mods are attached; descendants are not searched.\n- Names are not necessarily unique when different namespaces contain types with the same short name.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- 名前空間を除いた実際の型名を、新しい `vector<string>` で返します。順番は未規定です。Mod がなければ空の vector を返し、子孫は検索しません。\n- 異なる名前空間に同じ短い名前の型がある場合、名前は重複することがあります。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 네임스페이스를 제외한 실제 타입 이름을 새 `vector<string>`으로 반환합니다. 순서는 정해져 있지 않습니다. 부착된 Mod가 없으면 빈 vector를 반환하며 자손은 검색하지 않습니다.\n- 서로 다른 네임스페이스에 같은 짧은 이름의 타입이 있으면 이름이 중복될 수 있습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "type names",
+                        "list",
+                        "components"
+                    ]
+                },
+                {
+                    "name": "getMods",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Mod *>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<Mod*>` containing this node's attached Mods in unspecified order; returns an empty vector if none are attached. Descendants are not searched.\n- The vector owns no Mods, and changing it does not change the attachments. See `Node::addMod` for pointer lifetime, ownership, and main-thread rules.",
+                    "details_ja": "- このノードに取り付けた Mod を含む新しい `vector<Mod*>` を返します。順番は未規定で、Mod がなければ空の vector を返します。子孫は検索しません。\n- vector は Mod を所有せず、vector を変更しても取り付け状態は変わりません。ポインタの寿命、所有権、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 이 노드에 부착된 Mod를 담은 새 `vector<Mod*>`를 반환합니다. 순서는 정해져 있지 않으며 부착된 Mod가 없으면 빈 vector를 반환합니다. 자손은 검색하지 않습니다.\n- vector는 Mod를 소유하지 않으며 vector를 변경해도 부착 상태는 바뀌지 않습니다. 포인터의 수명, 소유권, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "list",
+                        "components"
+                    ],
+                    "related": [
+                        "Node::getModTypeNames",
+                        "Node::getModByTypeName",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored name as `const string&`; it is empty by default and does not fall back to the class name.\n- The reference belongs to the node. Copy the string if it must remain independent of later name changes or the node's lifetime.",
+                    "details_ja": "- 保存されている名前を `const string&` で返します。既定では空で、クラス名による補完はしません。\n- 参照先はノードが所有します。後の名前変更やノードの寿命に影響されずに保持する場合は、文字列をコピーしてください。",
+                    "details_ko": "- 저장된 이름을 `const string&`로 반환합니다. 기본값은 빈 문자열이며 클래스 이름으로 대체하지 않습니다.\n- 참조 대상은 노드가 소유합니다. 이후 이름 변경이나 노드의 수명과 무관하게 보관해야 한다면 문자열을 복사하세요.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName",
+                        "Node::getTypeName",
+                        "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "inherited": "Node",
+                    "details": "- Returns `Node::Ptr`, or an empty shared pointer if no parent is assigned or the parent has expired.\n- The child stores its parent weakly, but a nonempty returned shared pointer keeps the parent alive while retained. See `Node` for tree ownership.",
+                    "details_ja": "- `Node::Ptr` を返します。親が設定されていない場合や、親がすでに破棄されている場合は空の共有ポインタを返します。\n- 子が保持する親参照は弱参照ですが、取得した空でない共有ポインタを保持している間は親も保持されます。ツリーの所有権は `Node` を参照してください。",
+                    "details_ko": "- `Node::Ptr`를 반환합니다. 부모가 지정되지 않았거나 이미 소멸했으면 빈 공유 포인터를 반환합니다.\n- 자식은 부모를 약한 참조로 저장하지만 반환된 비어 있지 않은 공유 포인터를 보관하면 부모도 유지됩니다. 트리 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "ancestor",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::getChildIndex",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "getPos",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored position as `const Vec3&`; the initial value is `(0, 0, 0)`.\n- See `Node::setPos` for position units and transform order.",
+                    "details_ja": "- 保存されている位置を `const Vec3&` で返します。初期値は `(0, 0, 0)` です。\n- 位置の単位と変換の順序は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치를 `const Vec3&`로 반환합니다. 초깃값은 `(0, 0, 0)`입니다.\n- 위치의 단위와 변환 순서는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "location",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::setPos",
+                        "Node::getGlobalPos"
+                    ]
+                },
+                {
+                    "name": "getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "const Quaternion &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored rotation as `const Quaternion&`; initially, its components are `w = 1` and `x = y = z = 0`.\n- See `Node::setRot` for the rotation representation and its relationship to Euler angles.",
+                    "details_ja": "- 保存されている回転を `const Quaternion&` で返します。初期状態の成分は `w = 1`、`x = y = z = 0` です。\n- 回転の表現とオイラー角との関係は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 회전을 `const Quaternion&`로 반환합니다. 초기 성분은 `w = 1`, `x = y = z = 0`입니다.\n- 회전 표현과 오일러 각의 관계는 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::setQuaternion",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getRot",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns `getEuler().z` as `float`; the initial value is `0.0f`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getEuler().z` を `float` で返します。初期値は `0.0f` です。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler().z`를 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setRot",
+                        "Node::getRotDeg"
+                    ]
+                },
+                {
+                    "name": "getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns `getRot()` converted from radians to degrees as `float`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getRot()` の値をラジアンから度に変換し、`float` で返します。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getRot()` 값을 라디안에서 도 단위로 변환하여 `float`로 반환합니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setRotDeg",
+                        "Node::getRot",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getScale",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored scale as `const Vec3&`; the initial value is `(1, 1, 1)`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- 保存されているスケールを `const Vec3&` で返します。初期値は `(1, 1, 1)` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- 저장된 배율을 `const Vec3&`로 반환합니다. 초깃값은 `(1, 1, 1)`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::setScale",
+                        "Node::getScaleX"
+                    ]
+                },
+                {
+                    "name": "getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the X scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- X 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- X축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Y 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Y축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Z 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Z축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "inherited": "Node",
+                    "details": "- Uses RTTI to return the dynamic, most-derived type name as `const string&`, including its namespace, such as `trussc::RectNode`. RTTI must be enabled.\n- Names are cached per type. GCC and Clang names are demangled when possible; on other compilers, a leading `class`, `struct`, or `enum` keyword is removed.\n- The reference points into the type-name cache rather than the node's instance name. Use `getDisplayName()` for a short label that also includes the optional instance name.",
+                    "details_ja": "- RTTI を使い、実行時の最派生型の名前を `const string&` で返します。`trussc::RectNode` のように名前空間を含みます。RTTI を有効にする必要があります。\n- 名前は型ごとにキャッシュします。GCC と Clang では可能な場合に名前をデマングルし、ほかのコンパイラでは先頭の `class`、`struct`、`enum` キーワードを取り除きます。\n- 参照先はノードのインスタンス名ではなく、型名のキャッシュです。任意のインスタンス名も含む短いラベルには `getDisplayName()` を使ってください。",
+                    "details_ko": "- RTTI를 사용하여 실행 시점의 최종 파생 타입 이름을 `const string&`로 반환합니다. `trussc::RectNode`처럼 네임스페이스를 포함합니다. RTTI를 활성화해야 합니다.\n- 이름은 타입별로 캐시합니다. GCC와 Clang에서는 가능한 경우 이름을 디맹글링하며 다른 컴파일러에서는 앞의 `class`, `struct`, `enum` 키워드를 제거합니다.\n- 참조 대상은 노드의 인스턴스 이름이 아니라 타입 이름 캐시입니다. 선택적인 인스턴스 이름도 포함하는 짧은 라벨은 `getDisplayName()`을 사용하세요.",
+                    "keywords": [
+                        "class name",
+                        "rtti",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::getDisplayName",
+                        "typeName"
+                    ]
+                },
+                {
+                    "name": "getVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "isVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isVisible()`; use `isVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isVisible()` と同じ値を返します。新しいコードでは `isVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isVisible()`와 같은 값을 반환합니다. 새 코드에서는 `isVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "getX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の X 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 X 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::getZ",
+                        "Node::setX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Y 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Y 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getZ",
+                        "Node::setY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Z 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Z 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getY",
+                        "Node::setZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float globalX, float globalY, float & localX, float & localY",
+                            "deprecated": {
+                                "reason": "Use globalToLocal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "inherited": "Node",
+                    "details": "- `globalToLocal(const Vec3& global)` returns a `Vec3` calculated with `getGlobalMatrixInverse()`.\n- See `Node::localToGlobal` for coordinate spaces and camera projection; this conversion does not unproject a screen position through a camera.\n- The deprecated overload `globalToLocal(float globalX, float globalY, float& localX, float& localY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.\n- If inversion falls back to the identity matrix, the input position is returned unchanged; see `Node::getGlobalMatrixInverse`.",
+                    "details_ja": "- `globalToLocal(const Vec3& global)` は、`getGlobalMatrixInverse()` で計算した `Vec3` を返します。\n- 座標系とカメラ投影については `Node::localToGlobal` を参照してください。この変換は画面位置をカメラで逆投影しません。\n- 非推奨の `globalToLocal(float globalX, float globalY, float& localX, float& localY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。\n- 逆行列の計算で単位行列にフォールバックした場合は、入力位置をそのまま返します。`Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `globalToLocal(const Vec3& global)`은 `getGlobalMatrixInverse()`로 계산한 `Vec3`를 반환합니다.\n- 좌표계와 카메라 투영은 `Node::localToGlobal`을 참조하세요. 이 변환은 화면 위치를 카메라로 역투영하지 않습니다.\n- 사용이 권장되지 않는 `globalToLocal(float globalX, float globalY, float& localX, float& localY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.\n- 역행렬 계산이 단위 행렬로 대체되면 입력 위치를 그대로 반환합니다. `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 local = node->globalToLocal(Vec3(120, 80, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "global to local",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "hasMod",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Reports whether this node has a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `hasMod<T>()` returns `true` only when this node has a Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- `hasMod<T>()` は、このノードにその C++ の型で保存された Mod がある場合だけ `true` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `hasMod<T>()`는 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 있을 때만 `true`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "query",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::getMod",
+                        "Node::removeMod"
+                    ]
+                },
+                {
+                    "name": "hasName",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "inherited": "Node",
+                    "details": "- Returns `!getName().empty()`. It is `false` initially and after `setName(\"\")`; a whitespace-only name still returns `true`.",
+                    "details_ja": "- `!getName().empty()` を返します。初期状態と `setName(\"\")` の後は `false` です。空白だけの名前でも `true` を返します。",
+                    "details_ko": "- `!getName().empty()`를 반환합니다. 초기 상태와 `setName(\"\")` 이후에는 `false`입니다. 공백만 있는 이름도 `true`를 반환합니다.",
+                    "keywords": [
+                        "named",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "indexOfChild",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": "const Node * child"
+                        }
+                    ],
+                    "desc": "Returns a child's position in this node's child list.",
+                    "inherited": "Node",
+                    "details": "- `indexOfChild(const Node* child)` searches direct children by pointer identity and returns a zero-based `int` index. For a shared pointer, pass `child.get()`.\n- Returns `-1` for null or a node outside the current child list; descendants are not searched.",
+                    "details_ja": "- `indexOfChild(const Node* child)` は直接の子のポインタを比較し、0 から始まる `int` のインデックスを返します。共有ポインタの場合は `child.get()` を渡してください。\n- null または現在の子リストにないノードには `-1` を返します。子孫までは検索しません。",
+                    "details_ko": "- `indexOfChild(const Node* child)`는 직접 자식의 포인터를 비교하고 0부터 시작하는 `int` 인덱스를 반환합니다. 공유 포인터는 `child.get()`으로 전달하세요.\n- null이거나 현재 자식 목록에 없는 노드이면 `-1`을 반환합니다. 자손까지 검색하지는 않습니다.",
+                    "keywords": [
+                        "find child",
+                        "position",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::getChildIndex",
+                        "Node::getChildren"
+                    ]
+                },
+                {
+                    "name": "insertChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "size_t index, Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "inherited": "Node",
+                    "details": "- Call `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` with a zero-based index. An index at or beyond the current child count appends the child.\n- An existing parent removes the child before the index is applied. When moving a child within the same parent, the index therefore refers to the list after removal.\n- Insertion calls `onChildAdded`. Reparenting, position preservation, ignored arguments, traversal timing, and main-thread requirements follow `Node::addChild`.",
+                    "details_ja": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` に、0 から始まるインデックスを指定します。インデックスが現在の子の数以上なら末尾に追加します。\n- 既存の親から子を外した後にインデックスを適用します。同じ親の中で移動する場合も、インデックスは子を外した後のリストに対する位置です。\n- 挿入すると `onChildAdded` を呼びます。親の変更、位置の保持、無視する引数、走査への反映時点、メインスレッドの要件は `Node::addChild` と共通です。",
+                    "details_ko": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)`에 0부터 시작하는 인덱스를 지정합니다. 인덱스가 현재 자식 수 이상이면 끝에 추가합니다.\n- 기존 부모에서 자식을 분리한 뒤 인덱스를 적용합니다. 같은 부모 안에서 이동할 때도 인덱스는 자식을 분리한 뒤의 목록을 기준으로 합니다.\n- 삽입하면 `onChildAdded`를 호출합니다. 부모 변경, 위치 보존, 무시하는 인수, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`와 같습니다.",
+                    "keywords": [
+                        "index",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeChild"
+                    ]
+                },
+                {
+                    "name": "isActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check whether an ancestor is inactive.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、祖先が非アクティブかどうかは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 조상이 비활성인지 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enabled",
+                        "update",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive",
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "isDead",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "inherited": "Node",
+                    "details": "- Returns `false` initially and `true` after `destroy()` or framework subtree cleanup marks the node dead. There is no API to clear the flag.\n- Reads an atomic flag and can be called from any thread. A `true` result does not mean that removal or memory release has finished; see `Node::destroy`.",
+                    "details_ja": "- 初期値は `false` です。`destroy()` またはフレームワークのサブツリーのクリーンアップによって削除予約状態になると `true` を返します。フラグを解除する API はありません。\n- アトミックなフラグを読み取るため、任意のスレッドから呼び出せます。`true` でも取り外しやメモリ解放の完了を意味しません。`Node::destroy` を参照してください。",
+                    "details_ko": "- 초기에는 `false`를 반환하며 `destroy()` 또는 프레임워크의 하위 트리 정리로 제거 대상이 되면 `true`를 반환합니다. 플래그를 해제하는 API는 없습니다.\n- 원자적 플래그를 읽으므로 어느 스레드에서나 호출할 수 있습니다. `true`가 분리나 메모리 해제의 완료를 뜻하지는 않습니다. `Node::destroy`를 참조하세요.",
+                    "keywords": [
+                        "destroyed",
+                        "removed",
+                        "killed",
+                        "marked",
+                        "alive"
+                    ],
+                    "related": [
+                        "Node::destroy"
+                    ]
+                },
+                {
+                    "name": "isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "inherited": "Node",
+                    "details": "- `isEventsEnabled()` returns a `bool`; the initial value is `false`, and `enableEvents()` and `disableEvents()` change it.\n- This reads only this node's flag; see `Node::hitTest` and `Node::onMousePress` for when that flag affects input.",
+                    "details_ja": "- `isEventsEnabled()` は `bool` を返します。初期値は `false` で、`enableEvents()` と `disableEvents()` で変更できます。\n- このノード自身のフラグだけを返します。フラグが入力に影響する条件については `Node::hitTest` と `Node::onMousePress` を参照してください。",
+                    "details_ko": "- `isEventsEnabled()`는 `bool`을 반환합니다. 초기값은 `false`이며 `enableEvents()`와 `disableEvents()`로 변경합니다.\n- 이 노드 자체의 플래그만 반환합니다. 플래그가 입력에 영향을 주는 조건은 `Node::hitTest`와 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "input"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::disableEvents",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "inherited": "Node",
+                    "details": "- Returns a cached `bool` in O(1) time without running a hit test; the framework updates the hovered node after tree updates.\n- Only the frontmost hit node is hovered; its ancestors are not automatically hovered. When an overlay reports that it is hovered, the tree has no hovered node.\n- See `Node::hitTest` for hit testing and `Node::onMousePress` for input handling.",
+                    "details_ja": "- ヒットテストを実行せず、キャッシュされた状態を O(1) で `bool` として返します。ホバーノードはツリーの更新後にフレームワークが更新します。\n- ヒットした最前面のノードだけがホバー状態になり、その祖先は自動的にはホバー状態になりません。オーバーレイがホバー状態を報告している間、ツリーにはホバーノードがありません。\n- ヒットテストについては `Node::hitTest`、入力処理については `Node::onMousePress` を参照してください。",
+                    "details_ko": "- 히트 테스트를 실행하지 않고 캐시된 상태를 O(1) 시간에 `bool`로 반환합니다. 프레임워크는 트리 업데이트 후 호버된 노드를 갱신합니다.\n- 히트한 맨 앞의 노드만 호버 상태가 되며 상위 노드는 자동으로 호버 상태가 되지 않습니다. 오버레이가 호버 상태를 보고하는 동안 트리에는 호버된 노드가 없습니다.\n- 히트 테스트는 `Node::hitTest`를, 입력 처리는 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "hover",
+                        "mouse over",
+                        "pointer",
+                        "hit"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check this node's active state or any ancestor's flags.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、このノードのアクティブ状態や祖先のフラグは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 이 노드의 활성 상태나 조상의 플래그는 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "shown",
+                        "draw",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & local"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float localX, float localY, float & globalX, float & globalY",
+                            "deprecated": {
+                                "reason": "Use localToGlobal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "inherited": "Node",
+                    "details": "- `localToGlobal(const Vec3& local)` returns a `Vec3` calculated with this node's global matrix.\n- Local coordinates describe positions relative to this node. The local matrix maps them into the parent's space; the global matrix includes this node and all ancestors.\n- The global matrix is the parent's global matrix multiplied by this node's local matrix, or just the local matrix when there is no parent. Both matrices are cached and recalculated when needed.\n- These conversions use only the node hierarchy's transforms. They do not include camera view or projection matrices, or extra drawing transforms applied outside the hierarchy; global coordinates are not necessarily screen coordinates.\n- For projected screen positions, use `CameraContext::worldToScreen()` with the node's camera context. For camera-aware picking from a screen position, use `Node::findHitNodeFromScreen`.\n- The deprecated overload `localToGlobal(float localX, float localY, float& globalX, float& globalY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.",
+                    "details_ja": "- `localToGlobal(const Vec3& local)` は、このノードのグローバル行列で計算した `Vec3` を返します。\n- ローカル座標は、このノードを基準とする位置です。ローカル行列はその位置を親の座標系に変換し、グローバル行列はこのノードとすべての祖先の変換を含みます。\n- グローバル行列は、親のグローバル行列にこのノードのローカル行列を掛けたものです。親がない場合はローカル行列と同じです。どちらの行列もキャッシュされ、必要なときに再計算されます。\n- これらの変換はノード階層の変換だけを使用します。カメラのビュー行列や投影行列、および階層の外で追加した描画変換は含まれないため、グローバル座標が画面座標と一致するとは限りません。\n- 投影後の画面位置には、ノードのカメラコンテキストで `CameraContext::worldToScreen()` を使用してください。画面位置からカメラを考慮したヒットテストを行うには `Node::findHitNodeFromScreen` を使用してください。\n- 非推奨の `localToGlobal(float localX, float localY, float& globalX, float& globalY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。",
+                    "details_ko": "- `localToGlobal(const Vec3& local)`은 이 노드의 글로벌 행렬로 계산한 `Vec3`를 반환합니다.\n- 로컬 좌표는 이 노드를 기준으로 하는 위치입니다. 로컬 행렬은 이 위치를 부모 좌표계로 변환하며, 글로벌 행렬은 이 노드와 모든 상위 노드의 변환을 포함합니다.\n- 글로벌 행렬은 부모의 글로벌 행렬에 이 노드의 로컬 행렬을 곱한 값입니다. 부모가 없으면 로컬 행렬과 같습니다. 두 행렬 모두 캐시되며 필요할 때 다시 계산됩니다.\n- 이 변환은 노드 계층의 변환만 사용합니다. 카메라의 뷰 행렬이나 투영 행렬 및 계층 외부에서 추가한 그리기 변환은 포함하지 않으므로 글로벌 좌표가 화면 좌표와 항상 같지는 않습니다.\n- 투영된 화면 위치에는 노드의 카메라 컨텍스트로 `CameraContext::worldToScreen()`을 사용하세요. 화면 위치에서 카메라를 고려한 히트 테스트를 수행하려면 `Node::findHitNodeFromScreen`을 사용하세요.\n- 사용이 권장되지 않는 `localToGlobal(float localX, float localY, float& globalX, float& globalY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 global = node->localToGlobal(Vec3(10, 20, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "local to global",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::globalToLocal",
+                        "Node::getGlobalMatrix",
+                        "Node::getLocalMatrix",
+                        "Node::getCameraContext",
+                        "CameraContext",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the beginning of its parent's child list, so the default traversal draws it before its siblings. This places it behind them in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already first. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの先頭に移動し、標準の走査では兄弟より先に描画します。通常の 2D 描画では兄弟の奥に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに先頭の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 처음으로 이동하므로 기본 순회에서는 형제들보다 먼저 그립니다. 일반적인 2D 그리기에서는 형제들 뒤에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 처음이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "send to back",
+                        "bottom",
+                        "lower",
+                        "z order",
+                        "behind"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the end of its parent's child list, so the default traversal draws it after its siblings. This places it in front in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already last. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの末尾に移動し、標準の走査では兄弟の後に描画します。通常の 2D 描画では手前に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに末尾の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 끝으로 이동하므로 기본 순회에서는 형제들 다음에 그립니다. 일반적인 2D 그리기에서는 앞에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 마지막이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "bring to front",
+                        "top",
+                        "raise",
+                        "z order",
+                        "above"
+                    ],
+                    "related": [
+                        "Node::moveToBack",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildAdded(Node::Ptr child)` in a Node subclass to react to `addChild()` and `insertChild()`. The default implementation does nothing.\n- Runs synchronously after insertion, parent assignment, and any requested position adjustment. The callback can query the updated list or make further tree changes; it does not mean that the child's `setup()` has run.\n- See `Node::addChild` for reparenting, traversal timing, and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildAdded(Node::Ptr child)` をオーバーライドすると、`addChild()` と `insertChild()` による追加に対応できます。既定の実装は何もしません。\n- 挿入、親参照の設定、指定された位置調整が終わった後に同期的に呼びます。コールバック内で更新後のリストを取得したり、さらにツリーを変更したりできます。子の `setup()` が実行済みであることは意味しません。\n- 親の変更、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildAdded(Node::Ptr child)`를 오버라이드하면 `addChild()`와 `insertChild()`에 의한 추가에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 삽입, 부모 참조 설정, 요청한 위치 조정이 끝난 뒤 동기적으로 호출합니다. 콜백에서 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다. 자식의 `setup()`이 실행되었다는 뜻은 아닙니다.\n- 부모 변경, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildAdded(Node::Ptr child) override {\n        logNotice() << \"Added \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child added",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::onChildRemoved",
+                        "Node::insertChild"
+                    ]
+                },
+                {
+                    "name": "onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildRemoved(Node::Ptr child)` in a Node subclass to react to explicit removal, reparenting, or deferred removal of a dead child. The default implementation does nothing.\n- Runs synchronously after the child leaves the live list, and the argument keeps that child alive during the call. The callback can query the updated list or make further tree changes.\n- With `removeChild()` and `removeAllChildren()`, the child's parent pointer is already cleared. During deferred removal after `destroy()`, subtree cleanup has finished but the parent pointer is cleared only after this callback returns.\n- See `Node::addChild` for removal and traversal timing and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildRemoved(Node::Ptr child)` をオーバーライドすると、明示的な取り外し、親の変更、削除予約済みの子の遅延取り外しに対応できます。既定の実装は何もしません。\n- 子が実際のリストから外された後に同期的に呼び、引数の共有ポインタが呼び出し中の子を保持します。更新後のリストを取得したり、さらにツリーを変更したりできます。\n- `removeChild()` と `removeAllChildren()` では、子の親参照はすでに解除されています。`destroy()` 後の遅延取り外しでは、サブツリーのクリーンアップは完了していますが、親参照の解除はこのコールバックから戻った後です。\n- 取り外しと走査のタイミング、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildRemoved(Node::Ptr child)`를 오버라이드하면 명시적인 분리, 부모 변경, 제거 대상 자식의 지연 분리에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 자식이 실제 목록에서 분리된 뒤 동기적으로 호출하며 인수의 공유 포인터가 호출 중에 자식을 유지합니다. 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다.\n- `removeChild()`와 `removeAllChildren()`에서는 자식의 부모 참조가 이미 해제되어 있습니다. `destroy()` 이후의 지연 분리에서는 하위 트리 정리가 끝났지만 부모 참조는 이 콜백이 반환된 뒤 해제합니다.\n- 분리와 순회 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildRemoved(Node::Ptr child) override {\n        logNotice() << \"Removed \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child removed",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::onChildAdded",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "inherited": "Node",
+                    "details": "- Immediately clears the child list, then processes the former children in their previous order. Each child's parent pointer is cleared immediately before its `onChildRemoved` callback.\n- The list is cleared before any callback runs. Children added by callbacks are not part of this removal batch; an empty list requires no work.\n- Each detached child's own subtree and local transforms remain unchanged. This call neither marks nodes dead nor calls `cleanup()`; see `Node::addChild` for ownership effects, traversal timing, and main-thread requirements.",
+                    "details_ja": "- 子リストを即座に空にしてから、元の子を以前の順番で処理します。各子の親参照は、その子に対する `onChildRemoved` の直前に解除します。\n- コールバックを呼ぶ前にリストを空にします。コールバックが追加した子は今回の取り外し対象に含まれません。リストが空なら何もしません。\n- 外した子自身のサブツリーとローカル変換は変わりません。削除予約や `cleanup()` の呼び出しは行いません。所有権への影響、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록을 즉시 비운 다음 이전 자식들을 원래 순서대로 처리합니다. 각 자식의 부모 참조는 해당 자식의 `onChildRemoved` 콜백 직전에 해제합니다.\n- 콜백을 호출하기 전에 목록을 비웁니다. 콜백이 추가한 자식은 이번 분리 대상에 포함되지 않습니다. 목록이 비어 있으면 아무 작업도 하지 않습니다.\n- 분리한 자식 자체의 하위 트리와 로컬 변환은 바뀌지 않습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 소유권에 미치는 영향, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "clear",
+                        "remove all",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::addChild",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "inherited": "Node",
+                    "details": "- `removeChild(Ptr child)` immediately removes a direct child and clears its parent pointer before calling `onChildRemoved`. A null pointer or a node outside the child list is ignored; no status is returned.\n- Local transforms remain unchanged, so detaching can change global coordinates. This call does not mark the child dead or call `cleanup()`; shared pointers held elsewhere can keep the child and its subtree alive.\n- See `Node::addChild` for traversal timing, the distinction from `destroy()`, and main-thread requirements.",
+                    "details_ja": "- `removeChild(Ptr child)` は直接の子を即座にリストから外し、親参照を解除してから `onChildRemoved` を呼びます。null または子リストにないノードは無視し、結果を示す値は返しません。\n- ローカル変換は変わらないため、外すことでグローバル座標が変わる場合があります。削除予約や `cleanup()` の呼び出しは行いません。ほかに共有ポインタがあれば、子とそのサブツリーは保持されます。\n- 走査への反映時点、`destroy()` との違い、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- `removeChild(Ptr child)`는 직접 자식을 목록에서 즉시 분리하고 부모 참조를 해제한 뒤 `onChildRemoved`를 호출합니다. null이거나 자식 목록에 없는 노드는 무시하며 상태 값을 반환하지 않습니다.\n- 로컬 변환은 바뀌지 않으므로 분리하면 전역 좌표가 바뀔 수 있습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 다른 공유 포인터가 있으면 자식과 하위 트리는 유지됩니다.\n- 순회에 반영되는 시점, `destroy()`와의 차이, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "detach",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeMod",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Removes the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `removeMod<T>()` removes the Mod stored under that exact C++ type. If absent, it does nothing; no value is returned.\n- During Mod update, draw, or event iteration, removal immediately excludes the Mod from lookups but defers `onDestroy()` and destruction until the outermost iteration finishes. A Mod can remove itself with `Mod::removeSelf()`.\n- See `Node::addMod` for the shared Mod ownership, destruction, and main-thread rules.",
+                    "details_ja": "- `removeMod<T>()` は、その C++ の型で保存された Mod を取り外します。該当する Mod がなければ何もせず、戻り値はありません。\n- Mod の更新、描画、イベントの処理中に取り外すと、検索からは直ちに除外しますが、`onDestroy()` と破棄は一番外側の処理が終わるまで延期します。Mod は `Mod::removeSelf()` で自分自身を取り外せます。\n- Mod の所有権、破棄、メインスレッドに関する共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `removeMod<T>()`는 정확히 해당 C++ 타입으로 저장된 Mod를 제거합니다. 해당 Mod가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- Mod의 업데이트, 그리기, 이벤트 순회 중 제거하면 검색에서는 즉시 제외하지만 `onDestroy()`와 소멸은 가장 바깥쪽 순회가 끝날 때까지 미룹니다. Mod는 `Mod::removeSelf()`로 자신을 제거할 수 있습니다.\n- Mod의 소유권, 소멸, 메인 스레드에 관한 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "detach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "resetFbo",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Selects the destination active at scope entry.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.resetFbo();\n}\n"
+                },
+                {
+                    "name": "scopedView",
+                    "signatures": [
+                        {
+                            "ret": "CameraViewScope",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Starts an explicit noncopyable camera pass, enables depth and sets the lighting eye. Restores parent camera, viewport, scissor, depth, model and style on scope exit. Check active() before drawing. There is no automatic scene traversal or Fbo compositing.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    auto view = camera.scopedView();\n    if (view.active()) drawBox(80);\n}\n"
+                },
+                {
+                    "name": "setActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "inherited": "Node",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enable",
+                        "disable",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::isActive",
+                        "Node::onActiveChanged"
+                    ]
+                },
+                {
+                    "name": "setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "std::shared_ptr<const CameraContext> ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `shared_ptr<const CameraContext>` for a manually managed node; pass `nullptr` to clear the stored context.\n- Changes only this node's stored context for picking; it does not change the active rendering camera or assign contexts to children.\n- Normal tree drawing records the current camera context automatically and replaces this value when a current context exists; see `Node::getCameraContext`.",
+                    "details_ja": "- 手動管理するノード用に `shared_ptr<const CameraContext>` を受け取ります。保存されたコンテキストを解除するには `nullptr` を渡してください。\n- ヒットテストに使うこのノードの保存済みコンテキストだけを変更します。描画中のカメラは変更せず、子にもコンテキストを設定しません。\n- 通常のツリー描画では現在のカメラコンテキストが自動的に記録され、現在のコンテキストがあればこの値を置き換えます。`Node::getCameraContext` を参照してください。",
+                    "details_ko": "- 수동으로 관리하는 노드에 사용할 `shared_ptr<const CameraContext>`를 받습니다. 저장된 컨텍스트를 해제하려면 `nullptr`를 전달하세요.\n- 히트 테스트에 사용하는 이 노드의 저장된 컨텍스트만 변경합니다. 현재 렌더링 카메라를 변경하거나 자식에 컨텍스트를 설정하지 않습니다.\n- 일반적인 트리 그리기는 현재 카메라 컨텍스트를 자동으로 기록하며 현재 컨텍스트가 있으면 이 값을 대체합니다. `Node::getCameraContext`를 참조하세요."
+                },
+                {
+                    "name": "setClearColor",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Color & color"
+                        }
+                    ],
+                    "desc": "Sets the viewport clear color. Transparent by default. Color is premultiplied when written to the destination.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setClearColor(Color(0.1f, 0.2f, 0.3f, 1));\n}\n"
+                },
+                {
+                    "name": "setEuler",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & euler"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float pitch, float yaw, float roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Uses `Y * X * Z` (yaw → pitch → roll), the same Euler convention as Unity and `Quaternion::fromEuler`. Euler gimbal lock occurs only when looking straight up or down (pitch = ±`TAU / 4`). This differs from the `X * Y * Z` composition of the three-angle and `Vec3` `rotate()` overloads.\n- Accepts `setEuler(const Vec3& euler)` or `setEuler(float pitch, float yaw, float roll)`, with pitch in X, yaw in Y, and roll in Z. Converts the angles to a quaternion and replaces the current orientation.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- Unity および `Quaternion::fromEuler` と同じ `Y * X * Z`（yaw → pitch → roll）のオイラー角規約を使います。オイラー角のジンバルロックは、真上または真下を向く場合（pitch = ±`TAU / 4`）だけで生じます。3 つの角度または `Vec3` を渡す `rotate()` の `X * Y * Z` の合成とは異なります。\n- `setEuler(const Vec3& euler)` または `setEuler(float pitch, float yaw, float roll)` を使います。X が pitch、Y が yaw、Z が roll です。角度をクォータニオンに変換して現在の姿勢を置き換えます。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- Unity 및 `Quaternion::fromEuler`와 같은 `Y * X * Z`(yaw → pitch → roll) 오일러 각 규약을 사용합니다. 오일러 각의 짐벌 락은 바로 위나 아래를 바라볼 때(pitch = ±`TAU / 4`)만 발생합니다. 각도 3개 또는 `Vec3`를 전달하는 `rotate()`의 `X * Y * Z` 합성과 다릅니다.\n- `setEuler(const Vec3& euler)` 또는 `setEuler(float pitch, float yaw, float roll)`를 사용합니다. X는 pitch, Y는 yaw, Z는 roll입니다. 각도를 쿼터니언으로 변환하여 현재 방향을 교체합니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getEuler",
+                        "Node::setEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` containing pitch in X, yaw in Y, and roll in Z, all in degrees. Converts each component to radians and calls `setEuler()`; for example, `setEulerDeg(Vec3(15, 30, 45))`.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- X に pitch、Y に yaw、Z に roll を度で指定した `Vec3` を受け取ります。各成分をラジアンに変換して `setEuler()` を呼び出します。使用例は `setEulerDeg(Vec3(15, 30, 45))` です。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- X에 pitch, Y에 yaw, Z에 roll을 도 단위로 지정한 `Vec3`를 받습니다. 각 성분을 라디안으로 변환한 뒤 `setEuler()`를 호출합니다. 사용 예는 `setEulerDeg(Vec3(15, 30, 45))`입니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getEulerDeg",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setFarClip",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float farClip"
+                        }
+                    ],
+                    "desc": "Updates the stored far clip. Requires a finite value greater than the stored near clip.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setFarClip(1000);\n}\n"
+                },
+                {
+                    "name": "setFbo",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Fbo & fbo"
+                        }
+                    ],
+                    "desc": "Borrows an Fbo with its lifetime token. An expired borrow warns once and skips the pass. Rebind with setFbo() or select the current destination with resetFbo(). Display the Fbo explicitly after the scope.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    Fbo output;\n    camera.setFbo(output);\n    camera.resetFbo();\n}\n"
+                },
+                {
+                    "name": "setFov",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float fovRadians"
+                        }
+                    ],
+                    "desc": "Updates the stored perspective fov in radians without changing projection mode. Accepts finite values in (0, TAU / 2).",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setFov(TAU / 6);\n}\n"
+                },
+                {
+                    "name": "setFovDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float fovDegrees"
+                        }
+                    ],
+                    "desc": "Updates the stored perspective fov in degrees without changing projection mode. Accepts finite values in (0, 180).",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setFovDeg(60);\n}\n"
+                },
+                {
+                    "name": "setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` or `setGlobalPos(float x, float y, float z = 0.0f)` and returns no value.\n- Converts the requested position into the parent's local space and passes it to `setPos()`; without a parent, it passes the position directly to `setPos()`.\n- See `Node::localToGlobal` for coordinate spaces and `Node::getGlobalMatrixInverse` for the fallback used when the parent's matrix cannot be inverted.",
+                    "details_ja": "- `Vec3` または `setGlobalPos(float x, float y, float z = 0.0f)` を受け取り、戻り値はありません。\n- 指定位置を親のローカル座標に変換して `setPos()` に渡します。親がない場合は、指定位置をそのまま `setPos()` に渡します。\n- 座標系については `Node::localToGlobal`、親の逆行列を計算できない場合の代替動作については `Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `Vec3` 또는 `setGlobalPos(float x, float y, float z = 0.0f)`를 받으며 반환값은 없습니다.\n- 지정한 위치를 부모의 로컬 좌표로 변환하여 `setPos()`에 전달합니다. 부모가 없으면 지정한 위치를 그대로 `setPos()`에 전달합니다.\n- 좌표계는 `Node::localToGlobal`을, 부모의 역행렬을 계산할 수 없을 때의 대체 동작은 `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto parent = make_shared<Node>();\n    parent->setPos(100, 50);\n    auto child = make_shared<Node>();\n    parent->addChild(child);\n    addChild(parent);\n    child->setGlobalPos(300, 200);\n}\n",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalPos",
+                        "Node::setPos",
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "setIsActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active",
+                            "deprecated": {
+                                "reason": "Use setActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the active state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setActive() instead. Will be removed in v1.0.0",
+                        "replacement": "setActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setActive(active)` with identical behavior; use `setActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setActive(active)` を呼び、動作は同じです。新しいコードでは `setActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setActive(active)`를 호출하며 동작은 같습니다. 새 코드에서는 `setActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "setIsVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible",
+                            "deprecated": {
+                                "reason": "Use setVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the visible state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "setVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setVisible(visible)` with identical behavior; use `setVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setVisible(visible)` を呼び、動作は同じです。新しいコードでは `setVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setVisible(visible)`를 호출하며 동작은 같습니다. 새 코드에서는 `setVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible"
+                    ]
+                },
+                {
+                    "name": "setMatrices",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Mat4 & view, const Mat4 & projection"
+                        }
+                    ],
+                    "desc": "Selects direct world-view and GL clip-Z [-1, 1] projection matrices. The projection is converted once to the backend convention per scope. The lighting eye comes from inverse(view). Singular or non-finite input retains the previous settings. Direct matrices override node and parent pose.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setMatrices(Mat4::lookAt(Vec3(0, 0, 400), Vec3(0, 0, 0), Vec3(0, 1, 0)),\n        Mat4::perspective(TAU / 8, 1, 0.1f, 10000));\n}\n"
+                },
+                {
+                    "name": "setName",
+                    "signatures": [
+                        {
+                            "ret": "Node &",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- `setName(const string& name)` copies the string and returns `Node&` for chaining. An empty string clears the name, making `hasName()` return `false`.\n- Names need not be unique and do not change the instance ID or C++ type name.",
+                    "details_ja": "- `setName(const string& name)` は文字列をコピーし、メソッドチェーン用に `Node&` を返します。空文字列を渡すと名前が空になり、`hasName()` は `false` を返します。\n- 名前は重複しても構いません。インスタンス ID や C++ の型名は変わりません。",
+                    "details_ko": "- `setName(const string& name)`는 문자열을 복사하고 메서드 연결을 위해 `Node&`를 반환합니다. 빈 문자열을 전달하면 이름이 지워지고 `hasName()`은 `false`를 반환합니다.\n- 이름은 중복될 수 있으며 인스턴스 ID나 C++ 타입 이름을 바꾸지 않습니다.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::hasName",
+                        "Node::getName",
+                        "Node::getDisplayName",
+                        "Node::getInstanceId"
+                    ]
+                },
+                {
+                    "name": "setNearClip",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float nearClip"
+                        }
+                    ],
+                    "desc": "Updates the stored near clip. Requires a finite positive value less than the stored far clip.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setNearClip(1);\n}\n"
+                },
+                {
+                    "name": "setOrtho",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float viewHeight, float nearClip, float farClip"
+                        }
+                    ],
+                    "desc": "Stores an orthographic lens with a positive finite world-space view height. Width follows the viewport aspect, independent of camera distance. Clips follow setPerspective(). Direct matrix mode remains active until useNodePose().",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setOrtho(200, 0.1f, 10000);\n    camera.useNodePose();\n}\n"
+                },
+                {
+                    "name": "setPerspective",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float fovRadians, float nearClip, float farClip"
+                        }
+                    ],
+                    "desc": "Stores the perspective lens. Fov is in radians, greater than zero and less than TAU / 2. Clips must be finite with 0 < nearClip < farClip. Invalid input retains the previous settings. In direct matrix mode, call useNodePose() to use the stored lens.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setPerspective(TAU / 8, 0.1f, 10000);\n    camera.useNodePose();\n}\n"
+                },
+                {
+                    "name": "setPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & pos"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setPos(const Vec3& pos)` or `setPos(float x, float y, float z = 0.0f)`. Calling the two-argument form sets Z to zero rather than preserving it.\n- Position is expressed in the parent's coordinate units, without unit conversion; the initial value is `(0, 0, 0)`. See `Node::localToGlobal` for local and global coordinates.\n- The local matrix is `T * R * S`, where T is translation, R is quaternion rotation, and S is scale. A point is therefore scaled first, rotated second, and translated last, regardless of setter call order.\n- After moving a parent, you do not need to update its children's cached matrices manually: the next `getGlobalMatrix()` call recalculates the child's matrix using the parent's current matrix. If any position component differs by exact comparison, the node's local and global matrix caches and all descendants' global matrix caches are invalidated. Matrices are recalculated when requested; `onLocalMatrixChanged()` is called immediately, followed by the `localMatrixChanged` event. Setting the same value does nothing.",
+                    "details_ja": "- `setPos(const Vec3& pos)` または `setPos(float x, float y, float z = 0.0f)` を使います。引数を 2 つだけ渡すと、Z は保持されずゼロになります。\n- 位置は親の座標系の単位で指定し、単位の変換は行いません。初期値は `(0, 0, 0)` です。ローカル座標とグローバル座標については `Node::localToGlobal` を参照してください。\n- ローカル行列は `T * R * S` で、T は平行移動、R はクォータニオンによる回転、S はスケールです。このため、セッターを呼ぶ順序に関係なく、点にはスケール、回転、平行移動の順に適用されます。\n- 親を動かした後に、子のキャッシュ済み行列を手動で更新する必要はありません。次の `getGlobalMatrix()` 呼び出しで、親の現在の行列を使って子の行列を再計算します。位置のいずれかの成分が完全一致の比較で異なる場合、このノードのローカル行列とグローバル行列、およびすべての子孫のグローバル行列のキャッシュを無効にします。行列は取得時に再計算され、`onLocalMatrixChanged()` と `localMatrixChanged` イベントはこの順に即座に呼ばれます。同じ値を設定しても何も行いません。",
+                    "details_ko": "- `setPos(const Vec3& pos)` 또는 `setPos(float x, float y, float z = 0.0f)`를 사용합니다. 인수를 두 개만 전달하면 Z를 유지하지 않고 0으로 설정합니다.\n- 위치는 부모 좌표계의 단위로 지정하며 단위 변환은 수행하지 않습니다. 초깃값은 `(0, 0, 0)`입니다. 로컬 좌표와 전역 좌표는 `Node::localToGlobal`을 참조하세요.\n- 로컬 행렬은 `T * R * S`이며 T는 평행 이동, R은 쿼터니언 회전, S는 배율입니다. 따라서 세터 호출 순서와 관계없이 점에는 배율, 회전, 평행 이동 순서로 적용됩니다.\n- 부모를 이동한 뒤 자식의 캐시된 행렬을 수동으로 업데이트할 필요는 없습니다. 다음 `getGlobalMatrix()` 호출에서 부모의 현재 행렬을 사용해 자식의 행렬을 다시 계산합니다. 위치 성분 중 하나라도 정확한 값 비교에서 다르면 이 노드의 로컬 및 전역 행렬 캐시와 모든 자손의 전역 행렬 캐시를 무효화합니다. 행렬은 요청할 때 다시 계산하며, `onLocalMatrixChanged()`와 `localMatrixChanged` 이벤트는 이 순서로 즉시 호출됩니다. 같은 값을 설정하면 아무 작업도 수행하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100.0f, 80.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "translate",
+                        "place",
+                        "move parent",
+                        "child matrix",
+                        "cached global matrix",
+                        "automatic update",
+                        "getGlobalMatrix"
+                    ],
+                    "related": [
+                        "Node::getPos",
+                        "Node::setGlobalPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Quaternion & q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "inherited": "Node",
+                    "details": "- Copies the supplied `Quaternion` to replace the current orientation, without normalization or validation. Supply a unit quaternion for a rotation.\n- See `Node::setRot` for the rotation representation, matrix invalidation, and change notifications.",
+                    "details_ja": "- 渡された `Quaternion` をコピーして現在の姿勢を置き換えます。正規化や検証は行いません。回転には単位クォータニオンを渡してください。\n- 回転の表現、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 전달된 `Quaternion`을 복사하여 현재 방향을 교체하며 정규화나 검증은 수행하지 않습니다. 회전에는 단위 쿼터니언을 전달하세요.\n- 회전 표현, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::getQuaternion",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setRot",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "inherited": "Node",
+                    "details": "- `setRot(float radians)` replaces the entire orientation with a Z-axis rotation for 2D use; it does not preserve existing X or Y rotations. One full turn is `TAU` radians.\n- Rotation is stored as a quaternion, initially the identity rotation. Euler accessors use X for pitch, Y for yaw, and Z for roll, in radians unless the name ends in `Deg`.\n- Euler rotation uses `Ry * Rx * Rz`, so a point is rotated around Z first, X second, and Y last.\n- Euler getters calculate angles from the quaternion rather than returning the original inputs or preserving full turns. Pitch is within `[-TAU / 4, TAU / 4]`, and yaw and roll are within `[-TAU / 2, TAU / 2]`.\n- When the quaternion components satisfy `abs(2 * (w * x - y * z)) >= 0.9999f`, Euler conversion sets pitch to the corresponding signed `TAU / 4` and roll to zero.\n- A change in the stored quaternion components uses the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setRot(float radians)` は姿勢全体を 2D 用の Z 軸回転で置き換えます。既存の X 軸や Y 軸の回転は保持しません。1 回転は `TAU` ラジアンです。\n- 回転はクォータニオンで保存し、初期値は回転なしです。オイラー角のアクセサーでは X が pitch、Y が yaw、Z が roll で、名前が `Deg` で終わるもの以外はラジアンを使います。\n- オイラー角による回転は `Ry * Rx * Rz` で、点には Z 軸、X 軸、Y 軸の順に回転を適用します。\n- オイラー角のゲッターはクォータニオンから角度を計算するため、元の入力値や回転数は保持しません。pitch の範囲は `[-TAU / 4, TAU / 4]`、yaw と roll の範囲は `[-TAU / 2, TAU / 2]` です。\n- クォータニオンの成分が `abs(2 * (w * x - y * z)) >= 0.9999f` を満たす場合、オイラー角への変換では pitch を対応する符号の `TAU / 4` にし、roll をゼロにします。\n- 保存されるクォータニオンの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setRot(float radians)`는 전체 방향을 2D용 Z축 회전으로 교체하며 기존 X축 및 Y축 회전을 유지하지 않습니다. 한 바퀴는 `TAU` 라디안입니다.\n- 회전은 쿼터니언으로 저장하며 초깃값은 회전이 없는 상태입니다. 오일러 각 접근자에서는 X가 pitch, Y가 yaw, Z가 roll이며 이름이 `Deg`로 끝나지 않으면 라디안을 사용합니다.\n- 오일러 각 회전은 `Ry * Rx * Rz`이며 점에는 Z축, X축, Y축 순서로 회전을 적용합니다.\n- 오일러 각 게터는 쿼터니언에서 각도를 계산하므로 원래 입력값이나 회전 횟수를 유지하지 않습니다. pitch 범위는 `[-TAU / 4, TAU / 4]`이며 yaw와 roll 범위는 `[-TAU / 2, TAU / 2]`입니다.\n- 쿼터니언 성분이 `abs(2 * (w * x - y * z)) >= 0.9999f`를 만족하면 오일러 각 변환은 pitch를 해당 부호의 `TAU / 4`로 설정하고 roll을 0으로 설정합니다.\n- 저장되는 쿼터니언 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setRot(TAU / 4);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getRot",
+                        "Node::setRotDeg",
+                        "Node::setEuler",
+                        "Node::setQuaternion",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` angle in degrees, converts it to radians, and calls `setRot()`. One full turn is `360.0f` degrees.\n- See `Node::setRot` for orientation replacement, matrix invalidation, and change notifications.",
+                    "details_ja": "- 度で表した `float` の角度を受け取り、ラジアンに変換して `setRot()` を呼び出します。1 回転は `360.0f` 度です。\n- 姿勢の置き換え、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 도 단위의 `float` 각도를 받아 라디안으로 변환한 뒤 `setRot()`를 호출합니다. 한 바퀴는 `360.0f`도입니다.\n- 방향 교체, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getRotDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setScale",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & s"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float uniform"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float sx, float sy, float sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setScale(const Vec3& s)`, `setScale(float uniform)`, or `setScale(float sx, float sy, float sz = 1.0f)`. The uniform form sets all three axes; the two-argument form sets Z to one rather than preserving it.\n- Scale factors are dimensionless and initially `(1, 1, 1)`. Values are stored without validation or clamping; a negative factor mirrors that axis, and zero collapses it.\n- Changed scale components use the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setScale(const Vec3& s)`、`setScale(float uniform)`、`setScale(float sx, float sy, float sz = 1.0f)` を使います。倍率を 1 つ渡す形式は全 3 軸を設定し、引数を 2 つ渡す形式は Z を保持せず 1 に設定します。\n- スケールは単位のない倍率で、初期値は `(1, 1, 1)` です。値の検証や範囲制限は行いません。負の倍率はその軸を反転し、ゼロはその軸をつぶします。\n- スケールの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setScale(const Vec3& s)`, `setScale(float uniform)`, `setScale(float sx, float sy, float sz = 1.0f)`를 사용합니다. 배율 하나를 전달하면 세 축 모두에 적용하며 인수를 두 개 전달하면 Z를 유지하지 않고 1로 설정합니다.\n- 배율은 단위가 없으며 초깃값은 `(1, 1, 1)`입니다. 값을 검증하거나 범위를 제한하지 않습니다. 음수는 해당 축을 반전시키고 0은 해당 축을 압축하여 없앱니다.\n- 배율 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setScale(2.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "resize",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only X, preserving the Y and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、X だけを変更します。Y と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 X만 변경하며 Y와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Y, preserving the X and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Y だけを変更します。X と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Y만 변경하며 X와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Z, preserving the X and Y factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Z だけを変更します。X と Y の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Z만 변경하며 X와 Y 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setViewport",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Normalized & viewport"
+                        }
+                    ],
+                    "desc": "Sets a normalized rectangle within the full destination, independent of the inherited viewport. The default is (0, 0, 1, 1). Finite coordinates within [0, 1] and positive extents are required; invalid input retains the previous rectangle.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setViewport(Normalized(0.5f, 0, 0.5f, 1));\n}\n"
+                },
+                {
+                    "name": "setVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "inherited": "Node",
+                    "details": "- The flag defaults to `true`. When its value changes, the setter stores it and immediately calls `onVisibleChanged(visible)` on this node; setting the same value does nothing.\n- See `Node::setActive` for how visibility affects descendants, drawing, events, and timers.\n- This API is available in C++ only.",
+                    "details_ja": "- フラグの既定値は `true` です。値が変わると、新しい値を保存してから、このノードの `onVisibleChanged(visible)` を直ちに呼びます。同じ値を設定しても何もしません。\n- 表示状態が子孫、描画、イベント、タイマーに与える影響は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 플래그의 기본값은 `true`입니다. 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onVisibleChanged(visible)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않습니다.\n- 표시 상태가 자손, 그리기, 이벤트, 타이머에 미치는 영향은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "show",
+                        "hide",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible",
+                        "Node::setActive",
+                        "Node::onVisibleChanged"
+                    ]
+                },
+                {
+                    "name": "setX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's X component, preserving Y and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の X 成分だけを変更します。Y と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 X 성분만 변경하며 Y와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Y component, preserving X and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Y 成分だけを変更します。X と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Y 성분만 변경하며 X와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Z component, preserving X and Y.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Z 成分だけを変更します。X と Y は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Z 성분만 변경하며 X와 Y는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "inherited": "Node",
+                    "details": "- It runs inside `addChild()` / `insertChild()` when the new parent is already set up in the running App's tree. A node never runs it more than once, even if it is removed and added again.\n- **Configure a node before `addChild()`, or in its constructor.** Values you set after `addChild()` returns are not there yet when `setup()` runs.\n- A subtree built while it is not in the tree is set up as a whole when it is attached: parents before children, in child order, and each node's Mods right after the node.\n- The App is set up on its first update or draw after it becomes a window's root (`runApp()`, `Window::setApp()`, `runHeadlessApp()`). Children added to it before that are set up right after its `setup()`; children it adds inside `setup()` are set up at once.\n- **Do not call `addChild()` in the constructor.** `weak_from_this()` is still empty at that point, so the call stops on an assert. Put `addChild`, `addMod` and `callEvery` in `setup()`, and limit the constructor to setting plain values.\n- For an App, the data path root is already set before `setup()`, and `audioOut()` / `audioIn()` are connected only after `setup()` returns. For the whole App flow, see `App`.\n- An inactive node (`setActive(false)`) is also set up when it joins.\n- Every node that gets `update()` has been set up. A child added inside a parent's `update()` is set up inside `addChild()`, and is first updated in the next frame, because the parent walks a copy of its child list.",
+                    "details_ja": "- 新しい親が実行中の App のツリーで setup 済みなら、`addChild()` / `insertChild()` の中で実行されます。ノードを外して再び追加しても、1 つのノードにつき一度しか呼ばれません。\n- **ノードの設定は `addChild()` の前か、コンストラクタで行ってください。** `addChild()` が戻った後に設定した値は、`setup()` の実行時にはまだ入っていません。\n- ツリーの外で組み立てたサブツリーは、追加したときにまとめて setup します。親が子より先、子は並び順で、各ノードの Mod はそのノードの直後です。\n- App は、ウィンドウのルートになった後（`runApp()`、`Window::setApp()`、`runHeadlessApp()`）の最初の update か draw で setup します。それより前に App に追加した子は、App の `setup()` の直後に setup します。App が `setup()` の中で追加した子は、その場で setup します。\n- **コンストラクタでは `addChild()` を呼ばないでください。** コンストラクタの時点では `weak_from_this()` がまだ空のため、assert で停止します。`addChild` / `addMod` / `callEvery` は `setup()` に書き、コンストラクタでは単純な値の初期化だけを行ってください。\n- App の場合、`setup()` の前に data path のルートは設定済みです。`audioOut()` / `audioIn()` が接続されるのは `setup()` が戻った後です。App 全体の流れについては `App` を参照してください。\n- 非アクティブなノード（`setActive(false)`）も、ツリーに加わったときに setup します。\n- `update()` が呼ばれるノードは、すべて setup 済みです。親の `update()` の中で追加した子は `addChild()` の中で setup し、最初の update は次のフレームです。親は子のリストのコピーを順に処理しているためです。",
+                    "details_ko": "- 새 부모가 실행 중인 App의 트리에서 이미 setup되었다면 `addChild()` / `insertChild()` 안에서 실행됩니다. 노드를 분리했다가 다시 추가해도 노드마다 한 번만 호출됩니다.\n- **노드 설정은 `addChild()` 전이나 생성자에서 하세요.** `addChild()`가 반환된 뒤에 설정한 값은 `setup()`이 실행될 때 아직 들어 있지 않습니다.\n- 트리 밖에서 만든 하위 트리는 추가할 때 한꺼번에 setup합니다. 부모가 자식보다 먼저, 자식은 목록 순서대로, 각 노드의 Mod는 그 노드 바로 다음입니다.\n- App은 윈도우의 루트가 된 뒤(`runApp()`, `Window::setApp()`, `runHeadlessApp()`) 처음 update 또는 draw될 때 setup합니다. 그 전에 App에 추가한 자식은 App의 `setup()` 직후에 setup합니다. App이 `setup()` 안에서 추가한 자식은 그 자리에서 setup합니다.\n- **생성자에서는 `addChild()`를 호출하지 마세요.** 생성자 시점에는 `weak_from_this()`가 아직 비어 있으므로 assert로 멈춥니다. `addChild` / `addMod` / `callEvery`는 `setup()`에 작성하고, 생성자에서는 단순한 값 초기화만 하세요.\n- App의 경우 `setup()` 전에 data path 루트가 이미 설정되어 있습니다. `audioOut()` / `audioIn()`이 연결되는 것은 `setup()`이 반환된 뒤입니다. App 전체 흐름은 `App`을 참고하세요.\n- 비활성 노드(`setActive(false)`)도 트리에 들어갈 때 setup합니다.\n- `update()`가 호출되는 노드는 모두 setup된 상태입니다. 부모의 `update()` 안에서 추가한 자식은 `addChild()` 안에서 setup하며, 처음 update되는 것은 다음 프레임입니다. 부모가 자식 목록의 복사본을 순서대로 처리하기 때문입니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nfloat radius = 10;\nvoid setup() override;\nRectNode::Ptr label;\n\n// Ball.cpp\nvoid Ball::setup() {\n    label = make_shared<RectNode>();\n    label->setSize(radius * 2, radius * 2);\n    addChild(label);   // safe here; asserts in the constructor\n}\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    auto ball = make_shared<Ball>();\n    ball->radius = 30;   // configure before addChild\n    addChild(ball);      // Ball::setup() runs here\n}\n",
+                    "keywords": [
+                        "init",
+                        "start",
+                        "load",
+                        "first frame",
+                        "constructor",
+                        "initialize",
+                        "once",
+                        "addChild",
+                        "weak_from_this",
+                        "join tree"
+                    ],
+                    "related": [
+                        "Node::update",
+                        "Node::draw",
+                        "Node::cleanup",
+                        "Node::addChild",
+                        "Node::addMod",
+                        "Mod::setup",
+                        "Node::setActive",
+                        "App"
+                    ]
+                },
+                {
+                    "name": "update",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "inherited": "Node",
+                    "details": "- A parent runs before its children. The order for each node is: skip it if it is inactive, remove destroyed children, `setup()` (first time only), the mods' `earlyUpdate()`, timers (`callAfter` / `callEvery`), `update()`, the mods' `update()`, and then each child in list order.\n- `setActive(false)` stops `update()` for the node and everything under it. `setVisible(false)` only hides the node.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- Updates and draws are not 1:1. With independent or fixed-Hz update (see `setIndependentFps`), there can be zero or several updates per drawn frame.\n- Changes to the tree made inside `update()` take effect from the next frame, because children are walked from a copy of the list.\n- In a windowed app, `BeforeApp` `events().update` listeners run before the App's update tree. After each main update, the matrix and style stack depth is restored.\n- `runHeadlessApp` uses the same update tree and timing scope as windowed Apps: children, Mods, node timers and removal of destroyed children run on each fixed step. Drawing and hover updates are window-only.",
+                    "details_ja": "- 親が子より先に実行されます。ノードごとの処理順は、非アクティブならスキップ、destroy された子の片付け、`setup()`（初回のみ）、mod の `earlyUpdate()`、タイマー（`callAfter` / `callEvery`）、`update()`、mod の `update()`、最後に各子をリスト順に、という流れです。\n- `setActive(false)` にすると、そのノードと下にあるすべてのノードの `update()` が止まります。`setVisible(false)` は見えなくするだけです。\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update と draw は 1:1 ではありません。独立 fps や固定 Hz の update（`setIndependentFps` を参照）では、描画 1 フレームの間に update が 0 回のことも、複数回のこともあります。\n- `update()` の中でツリーを変更しても、反映されるのは次のフレームからです。子はリストのコピーを使って順に処理されるためです。\n- ウィンドウのあるアプリでは、`BeforeApp` の `events().update` リスナーが App の update ツリーより先に呼ばれます。メインの update が終わるたびに、matrix と style のスタックの深さは元に戻されます。\n- `runHeadlessApp` はウィンドウのある App と同じ update ツリーと時間スコープを使います。固定ステップごとに子ノード、Mod、ノードタイマー、destroy された子の片付けを処理します。描画と hover の更新はウィンドウのある App だけで行います。",
+                    "details_ko": "- 부모가 자식보다 먼저 실행됩니다. 노드별 처리 순서는 비활성이면 건너뛰기, destroy된 자식 정리, `setup()`(처음만), mod의 `earlyUpdate()`, 타이머(`callAfter` / `callEvery`), `update()`, mod의 `update()`, 마지막으로 각 자식을 목록 순서대로 처리하는 흐름입니다.\n- `setActive(false)`로 하면 그 노드와 아래의 모든 노드의 `update()`가 멈춥니다. `setVisible(false)`는 숨기기만 합니다.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update와 draw는 1:1이 아닙니다. 독립 fps나 고정 Hz update(`setIndependentFps` 참고)에서는 그리는 1 프레임 동안 update가 0번일 수도, 여러 번일 수도 있습니다.\n- `update()` 안에서 트리를 바꿔도 반영되는 것은 다음 프레임부터입니다. 자식은 목록의 복사본으로 순서대로 처리되기 때문입니다.\n- 윈도우가 있는 앱에서는 `BeforeApp`의 `events().update` 리스너가 App의 update 트리보다 먼저 호출됩니다. 메인 update가 끝날 때마다 matrix와 style 스택 깊이는 원래대로 돌아갑니다.\n- `runHeadlessApp`은 창이 있는 App과 같은 update 트리와 시간 범위를 사용합니다. 고정 단계마다 자식 노드, Mod, 노드 타이머와 destroy된 자식 정리를 실행합니다. 그리기와 hover 갱신은 창이 있는 App에서만 실행합니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid update() override;\nfloat angle = 0;\n\n// Ball.cpp\nvoid Ball::update() {\n    angle += getDeltaTime() * TAU * 0.25f;   // quarter turn per second\n    setRot(angle);\n}\n",
+                    "keywords": [
+                        "tick",
+                        "step",
+                        "frame",
+                        "per frame",
+                        "update order",
+                        "parent before children",
+                        "inactive",
+                        "timers",
+                        "mods"
+                    ],
+                    "related": [
+                        "Node::setup",
+                        "Node::draw",
+                        "Node::setActive",
+                        "Node::setVisible",
+                        "CoreEvents::update",
+                        "getDeltaTime",
+                        "getFrameCount",
+                        "setIndependentFps"
+                    ]
+                },
+                {
+                    "name": "useNodePose",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; check active() before drawing.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.useNodePose();\n    auto view = camera.scopedView();\n    if (view.active()) drawBox(80);\n}\n"
+                }
+            ],
+            "nested": [
+                {
+                    "name": "CameraNode::HitResult",
+                    "short": "HitResult",
+                    "kind": "type",
+                    "desc": "Stores the result of a node hit search.",
+                    "desc_ja": "ノードのヒット検索結果を保持する。",
+                    "desc_ko": "노드 히트 검색 결과를 저장한다.",
+                    "details": "- `Node::findHitNode()` and `Node::findHitNodeFromScreen()` return this structure; call `result.hit()` before using its hit data.\n- `node` holds the hit node, `distance` is the parameter along the normalized local ray, and `localPoint` is the hit position in that node's coordinates.\n- A search with no hit returns a null `node`, zero `distance`, and a zero `localPoint`; a local declaration without braces does not initialize `distance`, so use `Node::HitResult result{};` when creating an empty result.",
+                    "details_ja": "- `Node::findHitNode()` と `Node::findHitNodeFromScreen()` が返す構造体です。ヒット情報を使う前に `result.hit()` を確認してください。\n- `node` はヒットしたノード、`distance` は正規化されたローカルのレイに沿ったパラメータ、`localPoint` はそのノードの座標でのヒット位置です。\n- 検索でヒットしなかった場合、`node` は null、`distance` は 0、`localPoint` はゼロベクトルです。波括弧なしのローカル変数宣言では `distance` が初期化されないため、空の結果を作る場合は `Node::HitResult result{};` としてください。",
+                    "details_ko": "- `Node::findHitNode()`와 `Node::findHitNodeFromScreen()`이 반환하는 구조체입니다. 히트 정보를 사용하기 전에 `result.hit()`을 확인하세요.\n- `node`는 히트한 노드이고, `distance`는 정규화한 로컬 레이를 따른 매개변수이며, `localPoint`는 해당 노드 좌표의 히트 위치입니다.\n- 검색에서 히트하지 않으면 `node`는 null, `distance`는 0, `localPoint`는 영벡터입니다. 중괄호 없는 지역 변수 선언은 `distance`를 초기화하지 않으므로 빈 결과를 만들 때는 `Node::HitResult result{};`를 사용하세요.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "collision",
+                        "test",
+                        "select"
+                    ],
+                    "related": [
+                        "Ray",
+                        "Node",
+                        "Node::findHitNode",
+                        "Node::findHitNodeFromScreen",
+                        "Node::HitResult::hit"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "CameraViewScope",
+            "desc": "A camera pass guard. Check active() before drawing.",
+            "keywords": [],
+            "desc_ja": "カメラパスのガードです。描画前に active() を確認します。",
+            "desc_ko": "카메라 패스 가드입니다. 그리기 전에 active()를 확인합니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    auto view = camera.scopedView();\n    if (view.active()) drawBox(80);\n}\n",
+            "methods": [
+                {
+                    "name": "active",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this camera pass is active. Draw only when true.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    auto view = camera.scopedView();\n    if (view.active()) drawBox(80);\n}\n"
+                }
+            ]
+        },
+        {
             "name": "CharEventArgs",
             "desc": "One typed Unicode scalar, with repeat, modifier, and injection information.",
             "keywords": [],
@@ -31435,9 +34063,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Begins rendering into the framebuffer.",
-                    "details": "- Use `Fbo::scoped` to end this pair automatically at scope exit.\n```cpp\nvoid tcApp::draw() {\n    auto s = fbo.scoped(0, 0, 0);\n}\n```\n- Draw between `begin()` and the matching `end()`. `begin()` preserves existing color with LOAD, while `begin(r, g, b, a = 1.0f)` clears color to the supplied components, conventionally 0–1. Both forms clear depth to 1 at the start of a new activation.\n- Every activation starts with an identity model matrix, empty matrix/camera/scissor stacks, no scissor, a viewport covering the whole attachment, and a perspective camera with a `TAU / 8` field of view. Coordinates use attachment pixels with the origin at the top left.\n- Inherits the parent's logical blend mode and depth-test flag. On `end()`, these flags pass back to the parent, and the returned blend mode takes effect immediately.\n- Distinct Fbos may nest. The parent pauses while the child renders; the child's `end()` restores the parent's drawing state and resumes its open pass with color and depth LOAD.\n- Close matrix, camera, scissor, and shader scopes on the target where they began. Unmatched scopes are discarded with warnings at `end()`.\n- Beginning an already active Fbo, including one paused beneath a child or active in another window, is rejected with a warning. End nested Fbos in reverse order in the originating window; out-of-order or wrong-window `end()` calls are rejected.\n- Sampling an active Fbo attachment is invalid; finish it with `end()` before drawing or sampling its texture. `getTexture()` and `draw()` warn once per object when used while active, but do not block the operation.\n- Call `end()` in the same callback that called `begin()`. If an Fbo begun in `update()` is still active when `draw()` starts, the framework's draw matrix lands on the Fbo instead of the window. TrussC warns once per Fbo about this and does not change the behavior; the stack warnings at `end()` that follow are a symptom of it.\n- Does nothing when unallocated or in headless mode.",
-                    "details_ja": "- `Fbo::scoped` を使うと、スコープを抜けると自動でペアを終了します。\n```cpp\nvoid tcApp::draw() {\n    auto s = fbo.scoped(0, 0, 0);\n}\n```\n- `begin()` と対応する `end()` の間で描画します。`begin()` は LOAD で既存の色を保持し、`begin(r, g, b, a = 1.0f)` は指定した成分で色をクリアします。色成分は通常 0〜1 で指定します。どちらも新しい描画開始時に深度を 1 にクリアします。\n- 毎回、モデル行列は単位行列、行列・カメラ・シザースタックは空、シザーは無効、ビューポートは添付画像全体、透視投影カメラの視野角は `TAU / 8` で開始します。座標は添付画像のピクセル単位で、左上が原点です。\n- 親の論理ブレンドモードと深度テストの有効状態を引き継ぎます。`end()` ではこれらの状態を親へ渡し、戻されたブレンドモードは直ちに描画へ反映されます。\n- 異なる Fbo は入れ子にできます。子の描画中は親を一時停止し、子の `end()` で親の描画状態を復元して、開いていた親のパスを色と深度の LOAD で再開します。\n- 行列・カメラ・シザー・シェーダーのスコープは、開始した描画先で閉じてください。閉じていないスコープは `end()` で警告を記録して破棄します。\n- すでにアクティブな Fbo の再開始は警告を記録して拒否します。子の下で一時停止している場合や、別ウィンドウでアクティブな場合も同様です。入れ子の Fbo は開始したウィンドウで逆順に終了してください。順序が違う場合や別ウィンドウからの `end()` は拒否します。\n- アクティブな Fbo の添付画像をサンプリングすることは無効です。Fbo の描画やテクスチャのサンプリングの前に `end()` で終了してください。アクティブな状態での `getTexture()` と `draw()` はオブジェクトごとに 1 回警告しますが、操作自体は止めません。\n- `end()` は `begin()` を呼んだのと同じコールバックの中で呼んでください。`update()` で開始した Fbo が `draw()` の開始時にまだアクティブだと、フレームワークの描画行列がウィンドウではなく Fbo に積まれます。TrussC はこの状態を Fbo ごとに 1 回警告しますが、動作は変えません。その後 `end()` で出る行列スタックの警告は、この状態が原因です。\n- 未確保の場合やヘッドレスモードでは何もしません。",
-                    "details_ko": "- `Fbo::scoped`를 사용하면 스코프를 벗어날 때 자동으로 쌍을 종료합니다.\n```cpp\nvoid tcApp::draw() {\n    auto s = fbo.scoped(0, 0, 0);\n}\n```\n- `begin()`과 대응하는 `end()` 사이에서 그립니다. `begin()`은 LOAD로 기존 색상을 유지하며 `begin(r, g, b, a = 1.0f)`는 지정한 성분으로 색상을 지웁니다. 색상 성분은 일반적으로 0–1로 지정합니다. 두 형태 모두 새 활성화가 시작될 때 깊이를 1로 지웁니다.\n- 매번 모델 행렬은 단위 행렬, 행렬·카메라·시저 스택은 빈 상태, 시저는 비활성 상태, 뷰포트는 전체 첨부 이미지, 원근 카메라의 시야각은 `TAU / 8`로 시작합니다. 좌표는 첨부 이미지 픽셀 단위이며 왼쪽 위가 원점입니다.\n- 부모의 논리 블렌드 모드와 깊이 테스트 활성 상태를 상속합니다. `end()`에서 이 상태를 부모에 전달하며 반환된 블렌드 모드는 즉시 그리기에 적용됩니다.\n- 서로 다른 Fbo는 중첩할 수 있습니다. 자식을 그리는 동안 부모를 일시 중지하며 자식의 `end()`에서 부모의 그리기 상태를 복원하고 열려 있던 부모 패스를 색상과 깊이 LOAD로 재개합니다.\n- 행렬·카메라·시저·셰이더 스코프는 시작한 타깃에서 닫아야 합니다. 닫지 않은 스코프는 `end()`에서 경고를 기록하고 버립니다.\n- 자식 아래에서 일시 중지되었거나 다른 윈도우에서 활성 상태인 경우를 포함하여 이미 활성 상태인 Fbo를 다시 시작하면 경고를 기록하고 거부합니다. 중첩된 Fbo는 시작한 윈도우에서 역순으로 종료해야 하며 순서가 잘못되었거나 다른 윈도우에서 호출한 `end()`는 거부합니다.\n- 활성 Fbo의 첨부 이미지를 샘플링하는 것은 유효하지 않습니다. Fbo를 그리거나 텍스처를 샘플링하기 전에 `end()`로 종료해야 합니다. 활성 상태에서 `getTexture()`와 `draw()`를 사용하면 객체마다 한 번 경고하지만 작업 자체를 차단하지는 않습니다.\n- `end()`는 `begin()`을 호출한 것과 같은 콜백 안에서 호출하세요. `update()`에서 시작한 Fbo가 `draw()`가 시작될 때 아직 활성 상태이면 프레임워크의 그리기 행렬이 윈도우가 아니라 Fbo에 쌓입니다. TrussC는 이 상태를 Fbo마다 한 번 경고하며 동작은 바꾸지 않습니다. 이후 `end()`에서 나오는 행렬 스택 경고는 이 상태가 원인입니다.\n- 할당되지 않았거나 헤드리스 모드이면 아무 작업도 하지 않습니다.",
+                    "details": "- Use `Fbo::scoped` to end this pair automatically at scope exit.\n```cpp\nvoid tcApp::draw() {\n    auto s = fbo.scoped(0, 0, 0);\n}\n```\n- Draw between `begin()` and the matching `end()`. `begin()` preserves existing color with LOAD, while `begin(r, g, b, a = 1.0f)` clears color to the supplied components, conventionally 0–1. Both forms clear depth to 1 at the start of a new activation.\n- Every activation starts with an identity model matrix, empty matrix/camera/scissor stacks, no scissor, a viewport covering the whole attachment, and a perspective camera with a `TAU / 8` field of view. Coordinates use attachment pixels with the origin at the top left.\n- Entry selects depth-tested 3D drawing with the inherited blend mode (including a Custom descriptor), independently of the logical depth-test flag. For example, after `disableDepthTest(); fbo.begin();`, ordinary unlit geometry is depth-tested while `isDepthTestEnabled()` remains false. Calling `disableDepthTest()` inside the pass disables depth testing; `enableDepthTest()` enables it. Calling `setBlendMode(BlendMode::Alpha)` inside the pass selects drawing with the current logical depth-test flag.\n- Inherits the parent's logical blend mode and depth-test flag. On `end()`, these flags pass back to the parent, and the returned blend mode takes effect immediately.\n- Distinct Fbos may nest. The parent pauses while the child renders; the child's `end()` restores the parent's drawing state and resumes its open pass with color and depth LOAD.\n- Close matrix, camera, scissor, and shader scopes on the target where they began. Unmatched scopes are discarded with warnings at `end()`.\n- Beginning an already active Fbo, including one paused beneath a child or active in another window, is rejected with a warning. End nested Fbos in reverse order in the originating window; out-of-order or wrong-window `end()` calls are rejected.\n- Sampling an active Fbo attachment is invalid; finish it with `end()` before drawing or sampling its texture. `getTexture()` and `draw()` warn once per object when used while active, but do not block the operation.\n- Call `end()` in the same callback that called `begin()`. If an Fbo begun in `update()` is still active when `draw()` starts, the framework's draw matrix lands on the Fbo instead of the window. TrussC warns once per Fbo about this and does not change the behavior; the stack warnings at `end()` that follow are a symptom of it.\n- Does nothing when unallocated or in headless mode.",
+                    "details_ja": "- `Fbo::scoped` を使うと、スコープを抜けると自動でペアを終了します。\n```cpp\nvoid tcApp::draw() {\n    auto s = fbo.scoped(0, 0, 0);\n}\n```\n- `begin()` と対応する `end()` の間で描画します。`begin()` は LOAD で既存の色を保持し、`begin(r, g, b, a = 1.0f)` は指定した成分で色をクリアします。色成分は通常 0〜1 で指定します。どちらも新しい描画開始時に深度を 1 にクリアします。\n- 毎回、モデル行列は単位行列、行列・カメラ・シザースタックは空、シザーは無効、ビューポートは添付画像全体、透視投影カメラの視野角は `TAU / 8` で開始します。座標は添付画像のピクセル単位で、左上が原点です。\n- 開始時は、論理的な深度テストの有効状態とは独立して、引き継いだブレンドモード（Custom の設定を含む）で深度テスト付きの 3D 描画を選択します。例えば `disableDepthTest(); fbo.begin();` の後は、`isDepthTestEnabled()` が false のままでも通常の非ライティング描画に深度テストが適用されます。パス内で `disableDepthTest()` を呼ぶと無効、`enableDepthTest()` を呼ぶと有効になります。パス内の `setBlendMode(BlendMode::Alpha)` は現在の論理的な深度テストの有効状態に従って描画を選択します。\n- 親の論理ブレンドモードと深度テストの有効状態を引き継ぎます。`end()` ではこれらの状態を親へ渡し、戻されたブレンドモードは直ちに描画へ反映されます。\n- 異なる Fbo は入れ子にできます。子の描画中は親を一時停止し、子の `end()` で親の描画状態を復元して、開いていた親のパスを色と深度の LOAD で再開します。\n- 行列・カメラ・シザー・シェーダーのスコープは、開始した描画先で閉じてください。閉じていないスコープは `end()` で警告を記録して破棄します。\n- すでにアクティブな Fbo の再開始は警告を記録して拒否します。子の下で一時停止している場合や、別ウィンドウでアクティブな場合も同様です。入れ子の Fbo は開始したウィンドウで逆順に終了してください。順序が違う場合や別ウィンドウからの `end()` は拒否します。\n- アクティブな Fbo の添付画像をサンプリングすることは無効です。Fbo の描画やテクスチャのサンプリングの前に `end()` で終了してください。アクティブな状態での `getTexture()` と `draw()` はオブジェクトごとに 1 回警告しますが、操作自体は止めません。\n- `end()` は `begin()` を呼んだのと同じコールバックの中で呼んでください。`update()` で開始した Fbo が `draw()` の開始時にまだアクティブだと、フレームワークの描画行列がウィンドウではなく Fbo に積まれます。TrussC はこの状態を Fbo ごとに 1 回警告しますが、動作は変えません。その後 `end()` で出る行列スタックの警告は、この状態が原因です。\n- 未確保の場合やヘッドレスモードでは何もしません。",
+                    "details_ko": "- `Fbo::scoped`를 사용하면 스코프를 벗어날 때 자동으로 쌍을 종료합니다.\n```cpp\nvoid tcApp::draw() {\n    auto s = fbo.scoped(0, 0, 0);\n}\n```\n- `begin()`과 대응하는 `end()` 사이에서 그립니다. `begin()`은 LOAD로 기존 색상을 유지하며 `begin(r, g, b, a = 1.0f)`는 지정한 성분으로 색상을 지웁니다. 색상 성분은 일반적으로 0–1로 지정합니다. 두 형태 모두 새 활성화가 시작될 때 깊이를 1로 지웁니다.\n- 매번 모델 행렬은 단위 행렬, 행렬·카메라·시저 스택은 빈 상태, 시저는 비활성 상태, 뷰포트는 전체 첨부 이미지, 원근 카메라의 시야각은 `TAU / 8`로 시작합니다. 좌표는 첨부 이미지 픽셀 단위이며 왼쪽 위가 원점입니다.\n- 시작 시 논리 깊이 테스트 플래그와 독립적으로 상속한 블렌드 모드(Custom 설정 포함)를 사용하는 깊이 테스트가 활성화된 3D 그리기를 선택합니다. 예를 들어 `disableDepthTest(); fbo.begin();` 이후에는 `isDepthTestEnabled()`가 false인 상태에서도 일반 비조명 도형에 깊이 테스트가 적용됩니다. 패스 안에서 `disableDepthTest()`를 호출하면 비활성화되고 `enableDepthTest()`를 호출하면 활성화됩니다. 패스 안에서 `setBlendMode(BlendMode::Alpha)`를 호출하면 현재 논리 깊이 테스트 플래그에 따라 그리기를 선택합니다.\n- 부모의 논리 블렌드 모드와 깊이 테스트 활성 상태를 상속합니다. `end()`에서 이 상태를 부모에 전달하며 반환된 블렌드 모드는 즉시 그리기에 적용됩니다.\n- 서로 다른 Fbo는 중첩할 수 있습니다. 자식을 그리는 동안 부모를 일시 중지하며 자식의 `end()`에서 부모의 그리기 상태를 복원하고 열려 있던 부모 패스를 색상과 깊이 LOAD로 재개합니다.\n- 행렬·카메라·시저·셰이더 스코프는 시작한 타깃에서 닫아야 합니다. 닫지 않은 스코프는 `end()`에서 경고를 기록하고 버립니다.\n- 자식 아래에서 일시 중지되었거나 다른 윈도우에서 활성 상태인 경우를 포함하여 이미 활성 상태인 Fbo를 다시 시작하면 경고를 기록하고 거부합니다. 중첩된 Fbo는 시작한 윈도우에서 역순으로 종료해야 하며 순서가 잘못되었거나 다른 윈도우에서 호출한 `end()`는 거부합니다.\n- 활성 Fbo의 첨부 이미지를 샘플링하는 것은 유효하지 않습니다. Fbo를 그리거나 텍스처를 샘플링하기 전에 `end()`로 종료해야 합니다. 활성 상태에서 `getTexture()`와 `draw()`를 사용하면 객체마다 한 번 경고하지만 작업 자체를 차단하지는 않습니다.\n- `end()`는 `begin()`을 호출한 것과 같은 콜백 안에서 호출하세요. `update()`에서 시작한 Fbo가 `draw()`가 시작될 때 아직 활성 상태이면 프레임워크의 그리기 행렬이 윈도우가 아니라 Fbo에 쌓입니다. TrussC는 이 상태를 Fbo마다 한 번 경고하며 동작은 바꾸지 않습니다. 이후 `end()`에서 나오는 행렬 스택 경고는 이 상태가 원인입니다.\n- 할당되지 않았거나 헤드리스 모드이면 아무 작업도 하지 않습니다.",
                     "snippet": "// tcApp.h: Fbo fbo;\nvoid tcApp::setup() { fbo.allocate(256, 256); }\nvoid tcApp::draw() {\n    fbo.begin(0.0f, 0.0f, 0.0f, 0.0f);\n    drawCircle(128, 128, 64);\n    fbo.end();\n    fbo.draw(0, 0);\n}\n",
                     "keywords": [
                         "start",
@@ -31486,9 +34114,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Copies the framebuffer contents into an Image.",
-                    "details": "- `copyTo(Image& image)` replaces the destination with an Fbo-sized, four-channel U8 image, reads RGBA8 pixels into it, then calls `setDirty()` and `update()` on success. This performs GPU readback followed by a GPU upload.\n- Returns the readback result. An unallocated Fbo returns `false` without changing the destination; otherwise, the destination is allocated before readback and may be replaced even when readback fails.\n- See `Fbo::readPixels` for timing, conversion, orientation, and platform restrictions, and `Image` for CPU pixels and GPU texture updates.\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- `copyTo(Image& image)` はコピー先を Fbo と同じサイズの 4 チャンネル U8 画像に置き換え、RGBA8 ピクセルを読み出し、成功時に `setDirty()` と `update()` を呼びます。GPU からの読み出しに続いて GPU へのアップロードを行います。\n- 読み出しの成否を返します。未確保の Fbo はコピー先を変更せずに `false` を返します。それ以外は読み出し前にコピー先を確保するため、読み出しに失敗してもコピー先が置き換わる場合があります。\n- 呼び出すタイミング、変換、上下の向き、プラットフォーム制限は `Fbo::readPixels` を、CPU ピクセルと GPU テクスチャの更新は `Image` を参照してください。\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- `copyTo(Image& image)`는 대상을 Fbo와 같은 크기의 4채널 U8 이미지로 교체하고 RGBA8 픽셀을 읽은 뒤 성공하면 `setDirty()`와 `update()`를 호출합니다. GPU에서 읽은 다음 GPU로 업로드합니다.\n- 읽기 성공 여부를 반환합니다. 할당되지 않은 Fbo는 대상을 변경하지 않고 `false`를 반환합니다. 그 외에는 읽기 전에 대상을 할당하므로 읽기에 실패해도 대상이 교체될 수 있습니다.\n- 호출 시점, 변환, 상하 방향, 플랫폼 제한은 `Fbo::readPixels`를, CPU 픽셀과 GPU 텍스처 갱신은 `Image`를 참조하세요.\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- `copyTo(Image& image)` replaces the destination with an Fbo-sized, four-channel U8 image, reads RGBA8 pixels into it, then calls `setDirty()` and `update()` on success. This performs GPU readback followed by a GPU upload.\n- When the source texture is marked premultiplied, converts RGB to straight RGB before uploading, preserving alpha (zero alpha clears RGB). Straight sources keep their bytes. On success the destination texture is marked straight, including reused Images. `readPixels()` still returns raw bytes.\n- Returns the readback result. An unallocated Fbo returns `false` without changing the destination; otherwise, the destination is allocated before readback and may be replaced even when readback fails.\n- See `Fbo::readPixels` for timing, conversion, orientation, and platform restrictions, and `Image` for CPU pixels and GPU texture updates.\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details_ja": "- `copyTo(Image& image)` はコピー先を Fbo と同じサイズの 4 チャンネル U8 画像に置き換え、RGBA8 ピクセルを読み出し、成功時に `setDirty()` と `update()` を呼びます。GPU からの読み出しに続いて GPU へのアップロードを行います。\n- コピー元テクスチャが乗算済みの場合、アップロード前に RGB をストレート RGB に変換し、アルファを保持します（アルファ 0 の RGB は 0）。ストレートのコピー元はバイトを保持します。成功時には再利用する Image も含め、コピー先テクスチャをストレートに設定します。`readPixels()` は引き続き生バイトを返します。\n- 読み出しの成否を返します。未確保の Fbo はコピー先を変更せずに `false` を返します。それ以外は読み出し前にコピー先を確保するため、読み出しに失敗してもコピー先が置き換わる場合があります。\n- 呼び出すタイミング、変換、上下の向き、プラットフォーム制限は `Fbo::readPixels` を、CPU ピクセルと GPU テクスチャの更新は `Image` を参照してください。\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details_ko": "- `copyTo(Image& image)`는 대상을 Fbo와 같은 크기의 4채널 U8 이미지로 교체하고 RGBA8 픽셀을 읽은 뒤 성공하면 `setDirty()`와 `update()`를 호출합니다. GPU에서 읽은 다음 GPU로 업로드합니다.\n- 원본 텍스처가 미리 곱한 상태이면 업로드 전에 RGB를 스트레이트 RGB로 변환하고 알파는 유지합니다(알파가 0이면 RGB도 0). 스트레이트 원본의 바이트는 유지합니다. 성공하면 재사용 Image를 포함한 대상 텍스처를 스트레이트로 설정합니다. `readPixels()`는 계속 원시 바이트를 반환합니다.\n- 읽기 성공 여부를 반환합니다. 할당되지 않은 Fbo는 대상을 변경하지 않고 `false`를 반환합니다. 그 외에는 읽기 전에 대상을 할당하므로 읽기에 실패해도 대상이 교체될 수 있습니다.\n- 호출 시점, 변환, 상하 방향, 플랫폼 제한은 `Fbo::readPixels`를, CPU 픽셀과 GPU 텍스처 갱신은 `Image`를 참조하세요.\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
                     "snippet": "// tcApp.h: Fbo fbo; Image image;\nvoid tcApp::setup() { fbo.allocate(256, 256); }\nvoid tcApp::draw() {\n    fbo.begin(0.2f, 0.4f, 0.6f);\n    fbo.end();\n    bool copied = fbo.copyTo(image);\n}\n"
                 },
                 {
@@ -31921,10 +34549,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Saves framebuffer contents to an image file.",
-                    "details": "- `save(path)` synchronously copies the framebuffer into an RGBA8 `Image` and saves its pixels. The copy also uploads that Image's texture. See `Fbo::readPixels` for conversion, orientation, readback cost, timing, and platform restrictions.\n- The case-insensitive extension selects JPEG for `.jpg` or `.jpeg` at quality 90, BMP for `.bmp`, and PNG for every other extension. Float attachments are saved through RGBA8 conversion rather than as HDR data.\n- Returns `SaveResult` after the save finishes. Readback failure returns `SaveError::WriteFailed` with the message `Cannot read Fbo pixels`; encoding and filesystem errors are reported by the image saver.\n- Relative paths are resolved with `getDataPath()`, missing parent directories are created, and bundle paths return `SaveError::AccessDenied`.\n- Writes to `<file>.tmp`, checks writing and close, then replaces the destination by rename. Failed writes preserve the previous file and remove the temporary file. Atomic replacement does not guarantee durability after power loss.",
-                    "details_ja": "- `save(path)` はフレームバッファを RGBA8 の `Image` に同期コピーして、そのピクセルを保存します。コピー時にはその Image のテクスチャもアップロードします。変換、上下の向き、読み出しの負荷、タイミング、プラットフォーム制限は `Fbo::readPixels` を参照してください。\n- 拡張子は大文字・小文字を区別せず、`.jpg` と `.jpeg` は品質 90 の JPEG、`.bmp` は BMP、それ以外はすべて PNG を選びます。浮動小数点の添付画像も HDR データとしてではなく RGBA8 への変換を経て保存します。\n- 保存完了後に `SaveResult` を返します。読み出し失敗時はメッセージ `Cannot read Fbo pixels` を持つ `SaveError::WriteFailed` を返し、エンコードやファイルシステムのエラーは画像保存処理が報告します。\n- 相対パスは `getDataPath()` で解決し、存在しない親フォルダーを作成します。バンドル内のパスは `SaveError::AccessDenied` を返します。\n- `<file>.tmp` に書き込み、書き込みとクローズを確認してから名前変更で保存先を置き換えます。書き込みに失敗すると既存ファイルを保持し、一時ファイルを削除します。アトミックな置換は電源断時の永続性を保証しません。",
-                    "details_ko": "- `save(path)`는 프레임버퍼를 RGBA8 `Image`로 동기 복사한 뒤 픽셀을 저장합니다. 복사할 때 해당 Image의 텍스처도 업로드합니다. 변환, 상하 방향, 읽기 비용, 호출 시점, 플랫폼 제한은 `Fbo::readPixels`를 참조하세요.\n- 확장자는 대소문자를 구분하지 않으며 `.jpg`와 `.jpeg`는 품질 90의 JPEG, `.bmp`는 BMP, 나머지는 모두 PNG를 선택합니다. 부동소수점 첨부 이미지도 HDR 데이터가 아닌 RGBA8 변환을 거쳐 저장합니다.\n- 저장이 완료된 뒤 `SaveResult`를 반환합니다. 읽기에 실패하면 메시지가 `Cannot read Fbo pixels`인 `SaveError::WriteFailed`를 반환하며 인코딩과 파일 시스템 오류는 이미지 저장 처리가 보고합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 없는 상위 폴더를 생성하며 번들 내부 경로는 `SaveError::AccessDenied`를 반환합니다.\n- `<file>.tmp`에 쓰고 쓰기와 닫기를 확인한 뒤 이름 변경으로 대상을 교체합니다. 쓰기에 실패하면 기존 파일을 보존하고 임시 파일을 삭제합니다. 원자적 교체는 전원 차단 시 영속성을 보장하지 않습니다.",
-                    "snippet": "// tcApp.h: Fbo fbo; bool saved = false;\nvoid tcApp::setup() { fbo.allocate(256, 256); }\nvoid tcApp::draw() {\n    if (saved) return;\n    fbo.begin(0.2f, 0.4f, 0.6f);\n    fbo.end();\n    auto result = fbo.save(\"output.png\");\n    saved = true;\n    if (!result) logError(\"Fbo\") << result.message;\n}\n"
+                    "details": "- `save(path)` synchronously copies the framebuffer into an RGBA8 `Image` and saves its pixels. The copy also uploads that Image's texture. See `Fbo::readPixels` for conversion, orientation, readback cost, timing, and platform restrictions.\n- The case-insensitive extension selects JPEG for `.jpg` or `.jpeg` at quality 90, BMP for `.bmp`, TGA for `.tga`, and PNG for every other extension. Float attachments are saved through RGBA8 conversion rather than as HDR data.\n- Returns `SaveResult` after the save finishes. Readback failure returns `SaveError::WriteFailed` with the message `Cannot read Fbo pixels`; encoding and filesystem errors are reported by the image saver.\n- Relative paths are resolved with `getDataPath()`, missing parent directories are created, and bundle paths return `SaveError::AccessDenied`.\n- Writes to `<file>.tmp`, checks writing and close, then replaces the destination by rename. Failed writes preserve the previous file and remove the temporary file. Atomic replacement does not guarantee durability after power loss.",
+                    "details_ja": "- `save(path)` はフレームバッファを RGBA8 の `Image` に同期コピーして、そのピクセルを保存します。コピー時にはその Image のテクスチャもアップロードします。変換、上下の向き、読み出しの負荷、タイミング、プラットフォーム制限は `Fbo::readPixels` を参照してください。\n- 拡張子は大文字・小文字を区別せず、`.jpg` と `.jpeg` は品質 90 の JPEG、`.bmp` は BMP、`.tga` は TGA、それ以外はすべて PNG を選びます。浮動小数点の添付画像も HDR データとしてではなく RGBA8 への変換を経て保存します。\n- 保存完了後に `SaveResult` を返します。読み出し失敗時はメッセージ `Cannot read Fbo pixels` を持つ `SaveError::WriteFailed` を返し、エンコードやファイルシステムのエラーは画像保存処理が報告します。\n- 相対パスは `getDataPath()` で解決し、存在しない親フォルダーを作成します。バンドル内のパスは `SaveError::AccessDenied` を返します。\n- `<file>.tmp` に書き込み、書き込みとクローズを確認してから名前変更で保存先を置き換えます。書き込みに失敗すると既存ファイルを保持し、一時ファイルを削除します。アトミックな置換は電源断時の永続性を保証しません。",
+                    "details_ko": "- `save(path)`는 프레임버퍼를 RGBA8 `Image`로 동기 복사한 뒤 픽셀을 저장합니다. 복사할 때 해당 Image의 텍스처도 업로드합니다. 변환, 상하 방향, 읽기 비용, 호출 시점, 플랫폼 제한은 `Fbo::readPixels`를 참조하세요.\n- 확장자는 대소문자를 구분하지 않으며 `.jpg`와 `.jpeg`는 품질 90의 JPEG, `.bmp`는 BMP, `.tga`는 TGA, 나머지는 모두 PNG를 선택합니다. 부동소수점 첨부 이미지도 HDR 데이터가 아닌 RGBA8 변환을 거쳐 저장합니다.\n- 저장이 완료된 뒤 `SaveResult`를 반환합니다. 읽기에 실패하면 메시지가 `Cannot read Fbo pixels`인 `SaveError::WriteFailed`를 반환하며 인코딩과 파일 시스템 오류는 이미지 저장 처리가 보고합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 없는 상위 폴더를 생성하며 번들 내부 경로는 `SaveError::AccessDenied`를 반환합니다.\n- `<file>.tmp`에 쓰고 쓰기와 닫기를 확인한 뒤 이름 변경으로 대상을 교체합니다. 쓰기에 실패하면 기존 파일을 보존하고 임시 파일을 삭제합니다. 원자적 교체는 전원 차단 시 영속성을 보장하지 않습니다.",
+                    "snippet": "// tcApp.h: Fbo fbo; bool saved = false;\nvoid tcApp::setup() { fbo.allocate(256, 256); }\nvoid tcApp::draw() {\n    if (saved) return;\n    fbo.begin(0.2f, 0.4f, 0.6f);\n    fbo.end();\n    auto result = fbo.save(\"output.tga\");\n    saved = true;\n    if (!result) logError(\"Fbo\") << result.message;\n}\n"
                 },
                 {
                     "name": "scoped",
@@ -32648,9 +35276,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws text with the loaded font.",
-                    "details": "- For N horizontal lines, the Font block is `N * lineHeight` tall: `Top`, `Center`, and `Bottom` anchor the block, with `(lineHeight - (ascent - descent)) / 2` above and below each metric box; `Baseline` anchors the first line's baseline.\n\n`Top` includes half-leading above the first metric box. To place the glyph metric top exactly at y, use a loaded `Font font` member and baseline alignment:\n```cpp\nvoid tcApp::draw() {\n    font.drawString(\"Hello\", 20, 40 + font.getAscent(), Direction::Left, Direction::Baseline);\n}\n```\n\n- Draws UTF-8 `text` at the alignment anchor `(x, y)` using the current color, blend mode, transform, and rendering target; an unloaded font or empty string draws nothing.\n- The three-argument overload uses the global alignment set by `setTextAlign`, rather than the values stored by `Font::setAlign`; the five-argument overload uses its explicit `Direction h, Direction v` arguments.\n- Missing characters use glyph index `0` in the loaded font; there is no automatic fallback to OS fonts. Load a font that contains the characters you need.\n- Horizontal writing advances left to right and starts a new row at each newline; `WritingMode::VerticalRL` advances top to bottom and starts successive columns to the left. Horizontal tabs advance by four spaces; vertical tabs are ignored.\n- Wrapping, kinsoku, hanging punctuation, and tate-chu-yoko settings affect placement; see `Font::enableWrap` and `Font::forEachGlyph`.\n- Except for the em-normalized result of `Font::getGlyphPath`, font coordinates, sizes, and metrics use logical pixels before the current transform; rasterization uses the DPI scale captured when loading.\n- New glyphs are rasterized into the shared CPU atlas on demand, and drawing uploads changed atlas textures to the GPU; even const measurement and layout calls can populate this cache.\n- Call Font methods on the main thread. `loadAsync` handles background preparation internally, while shared-cache access, GPU work, and completion delivery occur on the main thread.",
-                    "details_ja": "- 横書きの Font テキストは N 行で高さ `N * lineHeight` のブロックを作り、`Top`・`Center`・`Bottom` はブロックを基準に、各メトリクスボックスの上下に `(lineHeight - (ascent - descent)) / 2` を配置します。`Baseline` は先頭行のベースラインを基準にします。\n\n`Top` では、先頭のメトリクスボックスの上に半行間（half-leading）が入ります。グリフのメトリクス上端を y に正確に合わせるには、読み込み済みの `Font font` メンバーを使ってベースライン揃えを指定します。\n```cpp\nvoid tcApp::draw() {\n    font.drawString(\"Hello\", 20, 40 + font.getAscent(), Direction::Left, Direction::Baseline);\n}\n```\n\n- UTF-8 の `text` を、揃えの基準点 `(x, y)` に現在の色、ブレンドモード、変換、描画先で描画します。フォントが未読み込みの場合や文字列が空の場合は何も描画しません。\n- 引数が 3 個の版は、`Font::setAlign` が保持する値ではなく、`setTextAlign` で設定したグローバルな揃えを使います。引数が 5 個の版は、明示した `Direction h, Direction v` を使います。\n- 読み込んだフォントにない文字はグリフ番号 `0` を使い、OS のフォントには自動で切り替わりません。必要な文字を含むフォントを読み込んでください。\n- 横書きは左から右に進み、改行で次の行へ移ります。`WritingMode::VerticalRL` は上から下に進み、改行で左隣の列へ移ります。横書きのタブはスペース 4 個分進み、縦書きのタブは無視します。\n- 折り返し、禁則、ぶら下げ約物、縦中横の設定が配置に反映されます。`Font::enableWrap` と `Font::forEachGlyph` を参照してください。\n- em 単位に正規化される `Font::getGlyphPath` の結果を除き、フォントの座標、サイズ、メトリクスの単位は現在の変換を適用する前の論理ピクセルです。ラスタライズには読み込み時の DPI スケールを使います。\n- 新しいグリフは必要になったときに共有 CPU アトラスへラスタライズし、描画時に変更済みのアトラステクスチャを GPU へアップロードします。const の計測関数や配置関数でも、このキャッシュにグリフを追加する場合があります。\n- Font の関数はメインスレッドで呼び出してください。`loadAsync` は内部でバックグラウンドの準備を行いますが、共有キャッシュへのアクセス、GPU 処理、完了通知はメインスレッドで行います。",
-                    "details_ko": "- 가로쓰기 Font 텍스트는 N줄로 높이가 `N * lineHeight`인 블록을 만들며 `Top`, `Center`, `Bottom`은 블록을 기준으로 각 메트릭 상자 위아래에 `(lineHeight - (ascent - descent)) / 2`를 배치합니다. `Baseline`은 첫 줄의 기준선을 기준으로 합니다.\n\n`Top`은 첫 메트릭 상자 위의 반행간을 포함합니다. 글리프 메트릭 상단을 정확히 y에 맞추려면 로드된 `Font font` 멤버로 기준선 정렬을 지정합니다.\n```cpp\nvoid tcApp::draw() {\n    font.drawString(\"Hello\", 20, 40 + font.getAscent(), Direction::Left, Direction::Baseline);\n}\n```\n\n- UTF-8 `text`를 정렬 기준점 `(x, y)`에 현재 색상, 블렌드 모드, 변환 및 렌더링 대상으로 그립니다. 폰트가 로드되지 않았거나 문자열이 비어 있으면 아무것도 그리지 않습니다.\n- 인수가 세 개인 오버로드는 `Font::setAlign`에 저장된 값 대신 `setTextAlign`으로 설정한 전역 정렬을 사용합니다. 인수가 다섯 개인 오버로드는 명시한 `Direction h, Direction v`를 사용합니다.\n- 로드한 폰트에 없는 문자는 글리프 인덱스 `0`을 사용하며 OS 폰트로 자동 전환하지 않습니다. 필요한 문자가 포함된 폰트를 로드해야 합니다.\n- 가로쓰기는 왼쪽에서 오른쪽으로 진행하고 줄바꿈에서 다음 행으로 이동합니다. `WritingMode::VerticalRL`은 위에서 아래로 진행하고 줄바꿈에서 왼쪽 열로 이동합니다. 가로쓰기의 탭은 공백 네 개만큼 진행하며 세로쓰기의 탭은 무시합니다.\n- 자동 줄바꿈, 금칙, 구두점 내어쓰기 및 다테추요코 설정이 배치에 반영됩니다. `Font::enableWrap`과 `Font::forEachGlyph`를 참조하세요.\n- em 단위로 정규화되는 `Font::getGlyphPath`의 결과를 제외하면 폰트 좌표, 크기 및 메트릭은 현재 변환을 적용하기 전의 논리 픽셀 단위입니다. 래스터화에는 로드 시 기록한 DPI 배율을 사용합니다.\n- 새 글리프는 필요할 때 공유 CPU 아틀라스에 래스터화하며, 그릴 때 변경된 아틀라스 텍스처를 GPU에 업로드합니다. const 측정 함수와 배치 함수도 이 캐시에 글리프를 추가할 수 있습니다.\n- Font 함수는 메인 스레드에서 호출하세요. `loadAsync`는 내부적으로 백그라운드 준비를 수행하지만 공유 캐시 접근, GPU 작업 및 완료 알림은 메인 스레드에서 처리합니다.",
+                    "details": "- In horizontal writing, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like `drawBitmapString` and `drawBitmapStringHighlight`.\n- For N horizontal lines, the Font block is `N * lineHeight` tall: `Top`, `Center`, and `Bottom` anchor the block, with `(lineHeight - (ascent - descent)) / 2` above and below each metric box; `Baseline` anchors the first line's baseline.\n\n`Top` includes half-leading above the first metric box. To place the glyph metric top exactly at y, use a loaded `Font font` member and baseline alignment:\n```cpp\nvoid tcApp::draw() {\n    font.drawString(\"Hello\", 20, 40 + font.getAscent(), Direction::Left, Direction::Baseline);\n}\n```\n\n- Draws UTF-8 `text` at the alignment anchor `(x, y)` using the current color, blend mode, transform, and rendering target; an unloaded font or empty string draws nothing.\n- The three-argument overload uses the global alignment set by `setTextAlign`, rather than the values stored by `Font::setAlign`; the five-argument overload uses its explicit `Direction h, Direction v` arguments.\n- Missing characters use glyph index `0` in the loaded font; there is no automatic fallback to OS fonts. Load a font that contains the characters you need.\n- Horizontal writing advances left to right and starts a new row at each newline; `WritingMode::VerticalRL` advances top to bottom and starts successive columns to the left. Horizontal tabs advance by four spaces; vertical tabs are ignored.\n- Wrapping, kinsoku, hanging punctuation, and tate-chu-yoko settings affect placement; see `Font::enableWrap` and `Font::forEachGlyph`.\n- Except for the em-normalized result of `Font::getGlyphPath`, font coordinates, sizes, and metrics use logical pixels before the current transform; rasterization uses the DPI scale captured when loading.\n- New glyphs are rasterized into the shared CPU atlas on demand, and drawing uploads changed atlas textures to the GPU; even const measurement and layout calls can populate this cache.\n- Call Font methods on the main thread. `loadAsync` handles background preparation internally, while shared-cache access, GPU work, and completion delivery occur on the main thread.",
+                    "details_ja": "- 横書きでは、`drawBitmapString` と `drawBitmapStringHighlight` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。\n- 横書きの Font テキストは N 行で高さ `N * lineHeight` のブロックを作り、`Top`・`Center`・`Bottom` はブロックを基準に、各メトリクスボックスの上下に `(lineHeight - (ascent - descent)) / 2` を配置します。`Baseline` は先頭行のベースラインを基準にします。\n\n`Top` では、先頭のメトリクスボックスの上に半行間（half-leading）が入ります。グリフのメトリクス上端を y に正確に合わせるには、読み込み済みの `Font font` メンバーを使ってベースライン揃えを指定します。\n```cpp\nvoid tcApp::draw() {\n    font.drawString(\"Hello\", 20, 40 + font.getAscent(), Direction::Left, Direction::Baseline);\n}\n```\n\n- UTF-8 の `text` を、揃えの基準点 `(x, y)` に現在の色、ブレンドモード、変換、描画先で描画します。フォントが未読み込みの場合や文字列が空の場合は何も描画しません。\n- 引数が 3 個の版は、`Font::setAlign` が保持する値ではなく、`setTextAlign` で設定したグローバルな揃えを使います。引数が 5 個の版は、明示した `Direction h, Direction v` を使います。\n- 読み込んだフォントにない文字はグリフ番号 `0` を使い、OS のフォントには自動で切り替わりません。必要な文字を含むフォントを読み込んでください。\n- 横書きは左から右に進み、改行で次の行へ移ります。`WritingMode::VerticalRL` は上から下に進み、改行で左隣の列へ移ります。横書きのタブはスペース 4 個分進み、縦書きのタブは無視します。\n- 折り返し、禁則、ぶら下げ約物、縦中横の設定が配置に反映されます。`Font::enableWrap` と `Font::forEachGlyph` を参照してください。\n- em 単位に正規化される `Font::getGlyphPath` の結果を除き、フォントの座標、サイズ、メトリクスの単位は現在の変換を適用する前の論理ピクセルです。ラスタライズには読み込み時の DPI スケールを使います。\n- 新しいグリフは必要になったときに共有 CPU アトラスへラスタライズし、描画時に変更済みのアトラステクスチャを GPU へアップロードします。const の計測関数や配置関数でも、このキャッシュにグリフを追加する場合があります。\n- Font の関数はメインスレッドで呼び出してください。`loadAsync` は内部でバックグラウンドの準備を行いますが、共有キャッシュへのアクセス、GPU 処理、完了通知はメインスレッドで行います。",
+                    "details_ko": "- 가로쓰기에서는 `drawBitmapString`, `drawBitmapStringHighlight`와 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다.\n- 가로쓰기 Font 텍스트는 N줄로 높이가 `N * lineHeight`인 블록을 만들며 `Top`, `Center`, `Bottom`은 블록을 기준으로 각 메트릭 상자 위아래에 `(lineHeight - (ascent - descent)) / 2`를 배치합니다. `Baseline`은 첫 줄의 기준선을 기준으로 합니다.\n\n`Top`은 첫 메트릭 상자 위의 반행간을 포함합니다. 글리프 메트릭 상단을 정확히 y에 맞추려면 로드된 `Font font` 멤버로 기준선 정렬을 지정합니다.\n```cpp\nvoid tcApp::draw() {\n    font.drawString(\"Hello\", 20, 40 + font.getAscent(), Direction::Left, Direction::Baseline);\n}\n```\n\n- UTF-8 `text`를 정렬 기준점 `(x, y)`에 현재 색상, 블렌드 모드, 변환 및 렌더링 대상으로 그립니다. 폰트가 로드되지 않았거나 문자열이 비어 있으면 아무것도 그리지 않습니다.\n- 인수가 세 개인 오버로드는 `Font::setAlign`에 저장된 값 대신 `setTextAlign`으로 설정한 전역 정렬을 사용합니다. 인수가 다섯 개인 오버로드는 명시한 `Direction h, Direction v`를 사용합니다.\n- 로드한 폰트에 없는 문자는 글리프 인덱스 `0`을 사용하며 OS 폰트로 자동 전환하지 않습니다. 필요한 문자가 포함된 폰트를 로드해야 합니다.\n- 가로쓰기는 왼쪽에서 오른쪽으로 진행하고 줄바꿈에서 다음 행으로 이동합니다. `WritingMode::VerticalRL`은 위에서 아래로 진행하고 줄바꿈에서 왼쪽 열로 이동합니다. 가로쓰기의 탭은 공백 네 개만큼 진행하며 세로쓰기의 탭은 무시합니다.\n- 자동 줄바꿈, 금칙, 구두점 내어쓰기 및 다테추요코 설정이 배치에 반영됩니다. `Font::enableWrap`과 `Font::forEachGlyph`를 참조하세요.\n- em 단위로 정규화되는 `Font::getGlyphPath`의 결과를 제외하면 폰트 좌표, 크기 및 메트릭은 현재 변환을 적용하기 전의 논리 픽셀 단위입니다. 래스터화에는 로드 시 기록한 DPI 배율을 사용합니다.\n- 새 글리프는 필요할 때 공유 CPU 아틀라스에 래스터화하며, 그릴 때 변경된 아틀라스 텍스처를 GPU에 업로드합니다. const 측정 함수와 배치 함수도 이 캐시에 글리프를 추가할 수 있습니다.\n- Font 함수는 메인 스레드에서 호출하세요. `loadAsync`는 내부적으로 백그라운드 준비를 수행하지만 공유 캐시 접근, GPU 작업 및 완료 알림은 메인 스레드에서 처리합니다.",
                     "snippet": "void tcApp::draw() {\n    static Font font;\n    if (!font.isLoaded()) font.load(TC_FONT_SANS, 24);\n    font.drawString(\"Hello\", 20, 40, Direction::Left, Direction::Top);\n}\n",
                     "keywords": [
                         "text",
@@ -33935,24 +36563,32 @@ const TrussCAPI = {
                         {
                             "ret": "void",
                             "params": "int vertexCount, int instanceCount = 1"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const IndexBuffer & indices, int instanceCount = 1"
                         }
                     ],
-                    "desc": "Draws non-indexed triangles without uploading vertices or indices.",
+                    "desc": "Draws triangles generated in the vertex shader, without uploading vertices; optionally indexed by an IndexBuffer.",
                     "inherited": "Shader",
-                    "details": "- Call `drawVertices(vertexCount, instanceCount = 1)` after loading a shader without vertex attributes. Use `gl_VertexIndex` and optionally `gl_InstanceIndex` to generate or pull vertices. Known attribute-consuming shaders are refused with a warning. Zero counts or an unloaded shader do nothing. Negative counts are refused on every call; negative-count and vertex-attribute warnings are each limited to once per second.\n- Selects a cached empty-layout, non-indexed variant of the loaded pipeline recipe for the current target, preserving blend/depth state and attachment compatibility. `load()` and `submitVertices()` keep their existing layouts. No vertex or index data is uploaded.\n- Reuses this shader's current `begin()`/`end()` scope on the same target activation. Otherwise it brackets the call with `begin()`/`end()` automatically. Records uniform bytes and texture/sampler/storage bindings in the ordinary deferred target queue; preceding draws run before a compute dispatch and later draws see its results.\n- Supply transforms and color explicitly through `setUniform()`; the drawing matrix and color are not applied to generated vertices. Inherited calls on FullscreenShader also use `setUniform()`, rather than `setParams()`.\n- Reading a storage buffer in a vertex shader needs GPU support; Raspberry Pi 5 (GLES 3.1, V3D) has none, but fragment and compute reads work.",
-                    "details_ja": "- 頂点属性のないシェーダーを読み込んだ後、`drawVertices(vertexCount, instanceCount = 1)` を呼びます。`gl_VertexIndex` と必要に応じて `gl_InstanceIndex` で頂点を生成・取得します。頂点属性を使うと判明しているシェーダーは警告を出して拒否します。個数が 0 または未読み込みなら何もしません。負の個数は毎回拒否します。負の個数と頂点属性の警告は、それぞれ毎秒 1 回までです。\n- 現在のターゲットに対応する、空の頂点レイアウトと非インデックス方式のパイプラインをキャッシュして選びます。読み込んだ設定のブレンド・深度状態とアタッチメントの互換性を保ちます。`load()` と `submitVertices()` のレイアウトは変えません。頂点・インデックスの転送はありません。\n- このシェーダーの `begin()`/`end()` スコープ内では、同じターゲットの有効化を確認してそのスコープを使います。それ以外では自動で `begin()`/`end()` で囲みます。uniform のバイト列と texture・sampler・storage の割り当てを通常の遅延描画キューに記録します。compute dispatch は先行する描画の後に実行し、後続の描画には結果が反映されます。\n- 変換と色は `setUniform()` で明示的に渡してください。描画用の行列と色は生成した頂点に適用しません。FullscreenShader で継承した呼び出しも `setParams()` ではなく `setUniform()` を使います。\n- 頂点シェーダーで storage buffer を読むには GPU の対応が必要です。Raspberry Pi 5（GLES 3.1、V3D）は非対応ですが、fragment と compute では読み取れます。",
-                    "details_ko": "- 정점 속성이 없는 셰이더를 로드한 후 `drawVertices(vertexCount, instanceCount = 1)`을 호출합니다. `gl_VertexIndex`와 필요에 따라 `gl_InstanceIndex`로 정점을 생성하거나 읽습니다. 정점 속성을 사용하는 것으로 확인된 셰이더는 경고 후 거부합니다. 개수가 0이거나 로드되지 않았으면 아무 작업도 하지 않습니다. 음수 개수는 매번 거부합니다. 음수 개수와 정점 속성 경고는 각각 초당 한 번으로 제한합니다.\n- 현재 타깃에 맞는 빈 정점 레이아웃과 비인덱스 파이프라인 변형을 캐시하여 선택합니다. 로드한 설정의 블렌드/깊이 상태와 어태치먼트 호환성을 유지합니다. `load()`와 `submitVertices()`의 레이아웃은 유지합니다. 정점이나 인덱스 데이터를 업로드하지 않습니다.\n- 이 셰이더의 `begin()`/`end()` 범위 안에서는 같은 타깃 활성화인지 확인하고 범위를 재사용합니다. 그 밖에서는 호출을 자동으로 `begin()`/`end()`로 감쌉니다. uniform 바이트와 texture/sampler/storage 바인딩을 일반 지연 타깃 큐에 기록합니다. compute dispatch는 앞선 그리기 후 실행되며 이후 그리기에 결과를 반영합니다.\n- 변환과 색상은 `setUniform()`으로 명시적으로 전달합니다. 그리기 행렬과 색상은 생성한 정점에 적용하지 않습니다. FullscreenShader에서 상속한 호출도 `setParams()` 대신 `setUniform()`을 사용합니다.\n- 정점 셰이더에서 storage buffer를 읽으려면 GPU 지원이 필요합니다. Raspberry Pi 5(GLES 3.1, V3D)는 지원하지 않지만 fragment와 compute에서는 읽을 수 있습니다.",
-                    "snippet": "shader.setUniform(UB_draw_params, params);\nshader.drawVertices(3, particleCount);",
+                    "details": "- Call `drawVertices(vertexCount, instanceCount = 1)` after loading a shader without vertex attributes. Use `gl_VertexIndex` and optionally `gl_InstanceIndex` to generate or pull vertices. Known attribute-consuming shaders are refused with a warning. Zero counts or an unloaded shader do nothing. Negative counts are refused on every call; negative-count and vertex-attribute warnings are each limited to once per second.\n- `drawVertices(const IndexBuffer& indices, instanceCount = 1)` draws every index of `indices` per instance (C++ only). `gl_VertexIndex` is the fetched index value (base vertex 0) on every sokol backend, so a vertex shared by several triangles is shaded once and reused from the post-transform cache. The index type (UInt16/UInt32) follows the data given to IndexBuffer::allocate(); UInt32 also works on WebGL2 and WebGPU. Order grid indices row by row for cache reuse. The same guards apply; an unallocated buffer draws nothing and warns at most once per second.\n- Selects a cached empty-layout variant of the loaded pipeline recipe for the current target (non-indexed, UInt16 or UInt32), preserving blend/depth state, the shader's own blend and attachment compatibility. `load()` and `submitVertices()` keep their existing layouts. No vertex data is uploaded; the indexed form only binds the caller's index buffer.\n- Reuses this shader's current `begin()`/`end()` scope on the same target activation. Otherwise it brackets the call with `begin()`/`end()` automatically. Records uniform bytes and texture/sampler/storage bindings in the ordinary deferred target queue; preceding draws run before a compute dispatch and later draws see its results.\n- Supply transforms and color explicitly through `setUniform()`; the drawing matrix and color are not applied to generated vertices. Inherited calls on FullscreenShader also use `setUniform()`, rather than `setParams()`.\n- Reading a storage buffer in a vertex shader needs GPU support; Raspberry Pi 5 (GLES 3.1, V3D) has none, but fragment and compute reads work.",
+                    "details_ja": "- 頂点属性のないシェーダーを読み込んだ後、`drawVertices(vertexCount, instanceCount = 1)` を呼びます。`gl_VertexIndex` と必要に応じて `gl_InstanceIndex` で頂点を生成・取得します。頂点属性を使うと判明しているシェーダーは警告を出して拒否します。個数が 0 または未読み込みなら何もしません。負の個数は毎回拒否します。負の個数と頂点属性の警告は、それぞれ毎秒 1 回までです。\n- `drawVertices(const IndexBuffer& indices, instanceCount = 1)` は、インスタンスごとに `indices` のすべての index を描画します（C++ 専用）。すべての sokol バックエンドで `gl_VertexIndex` は取り出した index の値（base vertex は 0）になるため、複数の三角形が共有する頂点は 1 回だけ shading され、post-transform cache から再利用されます。index の型（UInt16/UInt32）は IndexBuffer::allocate() に渡したデータで決まります。UInt32 は WebGL2 と WebGPU でも使えます。キャッシュを効かせるには、グリッドの index を行ごとに並べてください。ガードは同じです。未確保のバッファでは何も描画せず、警告は毎秒 1 回までです。\n- 現在のターゲットに対応する、空の頂点レイアウトのパイプライン（非インデックス、UInt16、UInt32）をキャッシュして選びます。読み込んだ設定のブレンド・深度状態、シェーダー独自のブレンド、アタッチメントの互換性を保ちます。`load()` と `submitVertices()` のレイアウトは変えません。頂点データの転送はなく、indexed 版は呼び出し側の index buffer を割り当てるだけです。\n- このシェーダーの `begin()`/`end()` スコープ内では、同じターゲットの有効化を確認してそのスコープを使います。それ以外では自動で `begin()`/`end()` で囲みます。uniform のバイト列と texture・sampler・storage の割り当てを通常の遅延描画キューに記録します。compute dispatch は先行する描画の後に実行し、後続の描画には結果が反映されます。\n- 変換と色は `setUniform()` で明示的に渡してください。描画用の行列と色は生成した頂点に適用しません。FullscreenShader で継承した呼び出しも `setParams()` ではなく `setUniform()` を使います。\n- 頂点シェーダーで storage buffer を読むには GPU の対応が必要です。Raspberry Pi 5（GLES 3.1、V3D）は非対応ですが、fragment と compute では読み取れます。",
+                    "details_ko": "- 정점 속성이 없는 셰이더를 로드한 후 `drawVertices(vertexCount, instanceCount = 1)`을 호출합니다. `gl_VertexIndex`와 필요에 따라 `gl_InstanceIndex`로 정점을 생성하거나 읽습니다. 정점 속성을 사용하는 것으로 확인된 셰이더는 경고 후 거부합니다. 개수가 0이거나 로드되지 않았으면 아무 작업도 하지 않습니다. 음수 개수는 매번 거부합니다. 음수 개수와 정점 속성 경고는 각각 초당 한 번으로 제한합니다.\n- `drawVertices(const IndexBuffer& indices, instanceCount = 1)`은 인스턴스마다 `indices`의 모든 인덱스를 그립니다(C++ 전용). 모든 sokol 백엔드에서 `gl_VertexIndex`는 가져온 인덱스 값(base vertex 0)이므로, 여러 삼각형이 공유하는 정점은 한 번만 셰이딩되고 post-transform cache에서 재사용됩니다. 인덱스 타입(UInt16/UInt32)은 IndexBuffer::allocate()에 전달한 데이터를 따릅니다. UInt32는 WebGL2와 WebGPU에서도 사용할 수 있습니다. 캐시 재사용을 위해 그리드 인덱스는 행 단위로 나열합니다. 같은 가드를 적용하며, 할당되지 않은 버퍼는 아무것도 그리지 않고 경고는 초당 한 번으로 제한합니다.\n- 현재 타깃에 맞는 빈 정점 레이아웃 파이프라인 변형(비인덱스, UInt16, UInt32)을 캐시하여 선택합니다. 로드한 설정의 블렌드/깊이 상태, 셰이더 자체 블렌드와 어태치먼트 호환성을 유지합니다. `load()`와 `submitVertices()`의 레이아웃은 유지합니다. 정점 데이터를 업로드하지 않으며, 인덱스 버전은 호출자의 index buffer만 바인딩합니다.\n- 이 셰이더의 `begin()`/`end()` 범위 안에서는 같은 타깃 활성화인지 확인하고 범위를 재사용합니다. 그 밖에서는 호출을 자동으로 `begin()`/`end()`로 감쌉니다. uniform 바이트와 texture/sampler/storage 바인딩을 일반 지연 타깃 큐에 기록합니다. compute dispatch는 앞선 그리기 후 실행되며 이후 그리기에 결과를 반영합니다.\n- 변환과 색상은 `setUniform()`으로 명시적으로 전달합니다. 그리기 행렬과 색상은 생성한 정점에 적용하지 않습니다. FullscreenShader에서 상속한 호출도 `setParams()` 대신 `setUniform()`을 사용합니다.\n- 정점 셰이더에서 storage buffer를 읽으려면 GPU 지원이 필요합니다. Raspberry Pi 5(GLES 3.1, V3D)는 지원하지 않지만 fragment와 compute에서는 읽을 수 있습니다.",
+                    "snippet": "shader.setUniform(UB_draw_params, params);\nshader.drawVertices(3, particleCount);\nshader.drawVertices(gridIndices, tileCount); // IndexBuffer: one grid per instance",
                     "keywords": [
                         "vertex pulling",
                         "procedural",
-                        "instancing"
+                        "instancing",
+                        "index buffer",
+                        "indexed draw"
                     ],
                     "related": [
                         "Shader::begin",
                         "Shader::setUniform",
                         "Shader::setStorageBuffer",
-                        "Shader::submitVertices"
+                        "Shader::submitVertices",
+                        "IndexBuffer",
+                        "IndexBuffer::allocate"
                     ]
                 },
                 {
@@ -35640,9 +38276,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Allocates an image for pixel updates.",
-                    "details": "- `allocate(width, height, channels = 4, mipmaps = false)` replaces the image with a zero-filled U8 pixel buffer and a texture using the selected usage (Dynamic by default). Width and height are in pixels.\n- CPU channel counts from 1 to 4 are accepted. The current GPU allocation selects RGBA8 for four channels and R8 otherwise; see `TextureFormat` for format details.\n- For Dynamic usage, edit the pixels and call `update()` to upload them; allocation alone does not upload the CPU buffer or mark it as dirty. See `Image` for CPU and GPU synchronization.\n- With `mipmaps = true`, each upload rebuilds and uploads the mip chain using CPU 2×2 averaging.\n- Negative dimensions, invalid channel counts and byte-count overflow log an error and leave the CPU buffer empty. Zero dimensions are accepted by the CPU allocator; GPU allocation is separate. `isAllocated()` reports CPU allocation even if GPU allocation fails.\n- Cancels pending asynchronous loading before releasing the previous image. See `Texture` for GPU resource rules.",
-                    "details_ja": "- `allocate(width, height, channels = 4, mipmaps = false)` は、画像をゼロで初期化した U8 ピクセルバッファと選択済みの使用方法（既定は Dynamic）のテクスチャに置き換えます。幅と高さの単位はピクセルです。\n- CPU のチャンネル数には 1～4 を指定できます。現在の GPU 確保では、4 チャンネルの場合は RGBA8、それ以外は R8 を選びます。形式の詳細は `TextureFormat` を参照してください。\n- Dynamic の場合はピクセルを編集し、`update()` で転送してください。確保だけでは CPU バッファを転送せず、更新が必要な状態にもなりません。CPU と GPU の同期は `Image` を参照してください。\n- `mipmaps = true` の場合、転送ごとに CPU の 2×2 平均処理でミップマップ連鎖を作り直し、転送します。\n- 負の寸法、不正なチャンネル数、バイト数のオーバーフローではエラーを記録し、CPU バッファを空にします。CPU の確保処理は寸法 0 を受け付けますが、GPU の確保は別です。GPU の確保に失敗しても、`isAllocated()` は CPU の確保状態を返します。\n- 以前の画像を解放する前に、進行中の非同期読み込みを取り消します。GPU リソースの扱いは `Texture` を参照してください。",
-                    "details_ko": "- `allocate(width, height, channels = 4, mipmaps = false)`는 이미지를 0으로 초기화한 U8 픽셀 버퍼와 선택한 사용 방식(기본값 Dynamic)의 텍스처로 대체합니다. 너비와 높이의 단위는 픽셀입니다.\n- CPU 채널 수는 1부터 4까지 지정할 수 있습니다. 현재 GPU 할당은 4채널이면 RGBA8, 그 외에는 R8을 선택합니다. 형식의 자세한 내용은 `TextureFormat`을 참조합니다.\n- Dynamic에서는 픽셀을 편집하고 `update()`를 호출하여 업로드합니다. 할당만으로는 CPU 버퍼를 업로드하거나 갱신이 필요한 상태로 표시하지 않습니다. CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- `mipmaps = true`이면 업로드할 때마다 CPU의 2×2 평균 처리로 밉맵 체인을 다시 생성하고 업로드합니다.\n- 음수 크기, 잘못된 채널 수, 바이트 수 오버플로는 오류를 기록하고 CPU 버퍼를 비웁니다. CPU 할당은 크기 0을 허용하지만 GPU 할당은 별개입니다. GPU 할당에 실패해도 `isAllocated()`는 CPU 할당 상태를 반환합니다.\n- 이전 이미지를 해제하기 전에 진행 중인 비동기 로드를 취소합니다. GPU 리소스 규칙은 `Texture`를 참조합니다.",
+                    "details": "- `allocate(width, height, channels = 4, mipmaps = false)` replaces the image with a zero-filled U8 pixel buffer and a texture using the selected usage (Dynamic by default). Width and height are in pixels.\n- CPU channel counts from 1 to 4 are accepted. GPU storage uses R8 for one channel, RG8 for two, and RGBA8 for three or four; RGB uploads add alpha 255. See `TextureFormat` for format details.\n- R8 / R32F textures draw red with the normal texture shader. To draw one-channel data as gray, expand to four channels before upload; `Pixels::getColor()` already returns gray for one-channel data. For data textures kept as R, a custom shader can read `.r` and use `vec4(vec3(value), 1.0)`.\n\n```cpp\nPixels gray;\ngray.allocate(heights.getWidth(), heights.getHeight(), 4);\nfor (int y = 0; y < heights.getHeight(); y++) {\n    for (int x = 0; x < heights.getWidth(); x++) {\n        gray.setColor(x, y, heights.getColor(x, y));\n    }\n}\nimage.allocate(gray.getWidth(), gray.getHeight(), 4);\nimage.getPixels() = std::move(gray);\nimage.setDirty();\nimage.update();\n```\n\n- For Dynamic usage, edit the pixels and call `update()` to upload them; allocation alone does not upload the CPU buffer or mark it as dirty. See `Image` for CPU and GPU synchronization.\n- With `mipmaps = true`, each upload rebuilds and uploads the mip chain using CPU 2×2 averaging.\n- Negative dimensions, invalid channel counts and byte-count overflow log an error and leave the CPU buffer empty. Zero dimensions are accepted by the CPU allocator; GPU allocation is separate. `isAllocated()` reports CPU allocation even if GPU allocation fails.\n- Cancels pending asynchronous loading before releasing the previous image. See `Texture` for GPU resource rules.",
+                    "details_ja": "- `allocate(width, height, channels = 4, mipmaps = false)` は、画像をゼロで初期化した U8 ピクセルバッファと選択済みの使用方法（既定は Dynamic）のテクスチャに置き換えます。幅と高さの単位はピクセルです。\n- CPU のチャンネル数には 1～4 を指定できます。GPU 形式は 1 チャンネルが R8、2 チャンネルが RG8、3・4 チャンネルが RGBA8 で、RGB の転送時にはアルファ 255 を追加します。形式の詳細は `TextureFormat` を参照してください。\n- R8 / R32F テクスチャは通常のテクスチャシェーダーでは赤く描画されます。1 チャンネルのデータをグレーで描画するには、転送前に 4 チャンネルへ展開してください。`Pixels::getColor()` は 1 チャンネルのデータをグレーとして返します。データ用テクスチャを R のまま保持する場合は、カスタムシェーダーで `.r` を読み、`vec4(vec3(value), 1.0)` として使えます。\n\n```cpp\nPixels gray;\ngray.allocate(heights.getWidth(), heights.getHeight(), 4);\nfor (int y = 0; y < heights.getHeight(); y++) {\n    for (int x = 0; x < heights.getWidth(); x++) {\n        gray.setColor(x, y, heights.getColor(x, y));\n    }\n}\nimage.allocate(gray.getWidth(), gray.getHeight(), 4);\nimage.getPixels() = std::move(gray);\nimage.setDirty();\nimage.update();\n```\n\n- Dynamic の場合はピクセルを編集し、`update()` で転送してください。確保だけでは CPU バッファを転送せず、更新が必要な状態にもなりません。CPU と GPU の同期は `Image` を参照してください。\n- `mipmaps = true` の場合、転送ごとに CPU の 2×2 平均処理でミップマップ連鎖を作り直し、転送します。\n- 負の寸法、不正なチャンネル数、バイト数のオーバーフローではエラーを記録し、CPU バッファを空にします。CPU の確保処理は寸法 0 を受け付けますが、GPU の確保は別です。GPU の確保に失敗しても、`isAllocated()` は CPU の確保状態を返します。\n- 以前の画像を解放する前に、進行中の非同期読み込みを取り消します。GPU リソースの扱いは `Texture` を参照してください。",
+                    "details_ko": "- `allocate(width, height, channels = 4, mipmaps = false)`는 이미지를 0으로 초기화한 U8 픽셀 버퍼와 선택한 사용 방식(기본값 Dynamic)의 텍스처로 대체합니다. 너비와 높이의 단위는 픽셀입니다.\n- CPU 채널 수는 1부터 4까지 지정할 수 있습니다. GPU 형식은 1채널 R8, 2채널 RG8, 3·4채널 RGBA8이며 RGB 업로드에는 알파 255를 추가합니다. 형식의 자세한 내용은 `TextureFormat`을 참조합니다.\n- R8 / R32F 텍스처는 일반 텍스처 셰이더에서 빨갛게 그려집니다. 1채널 데이터를 회색으로 그리려면 업로드 전에 4채널로 확장하세요. `Pixels::getColor()`는 1채널 데이터를 회색으로 반환합니다. 데이터 텍스처를 R로 유지하려면 커스텀 셰이더에서 `.r`을 읽고 `vec4(vec3(value), 1.0)`으로 사용할 수 있습니다.\n\n```cpp\nPixels gray;\ngray.allocate(heights.getWidth(), heights.getHeight(), 4);\nfor (int y = 0; y < heights.getHeight(); y++) {\n    for (int x = 0; x < heights.getWidth(); x++) {\n        gray.setColor(x, y, heights.getColor(x, y));\n    }\n}\nimage.allocate(gray.getWidth(), gray.getHeight(), 4);\nimage.getPixels() = std::move(gray);\nimage.setDirty();\nimage.update();\n```\n\n- Dynamic에서는 픽셀을 편집하고 `update()`를 호출하여 업로드합니다. 할당만으로는 CPU 버퍼를 업로드하거나 갱신이 필요한 상태로 표시하지 않습니다. CPU와 GPU의 동기화는 `Image`를 참조합니다.\n- `mipmaps = true`이면 업로드할 때마다 CPU의 2×2 평균 처리로 밉맵 체인을 다시 생성하고 업로드합니다.\n- 음수 크기, 잘못된 채널 수, 바이트 수 오버플로는 오류를 기록하고 CPU 버퍼를 비웁니다. CPU 할당은 크기 0을 허용하지만 GPU 할당은 별개입니다. GPU 할당에 실패해도 `isAllocated()`는 CPU 할당 상태를 반환합니다.\n- 이전 이미지를 해제하기 전에 진행 중인 비동기 로드를 취소합니다. GPU 리소스 규칙은 `Texture`를 참조합니다.",
                     "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    image.allocate(256, 256);\n    image.setColor(0, 0, Color(1.0f, 0.0f, 0.0f, 1.0f));\n    image.update();\n}\nvoid tcApp::draw() {\n    image.draw(0, 0);\n}\n"
                 },
                 {
@@ -36091,10 +38727,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Saves the CPU image pixels to a file.",
-                    "details": "- Saves the current CPU pixels without GPU readback or an `update()` requirement. Returns a `SaveResult` that is true on success; empty or F32 pixels return `WriteFailed`.\n- Selects the encoder from the case-insensitive extension: `jpg` or `jpeg` uses JPEG quality 90, `bmp` uses BMP, and every other extension uses PNG. The supplied filename is retained.\n- Relative paths resolve through `getDataPath()`, absolute paths are used as given, and missing parent directories are created. Paths inside the app bundle return `AccessDenied`.\n- Encodes into memory, writes to `<file>.tmp`, checks writing and closing, then replaces the destination by rename. Failed writes preserve the previous file and remove the temporary file.\n- Atomic replacement does not guarantee durability after a power loss.",
-                    "details_ja": "- GPU から読み戻さず、現在の CPU ピクセルを保存します。`update()` は不要です。成功時に真となる `SaveResult` を返し、空のピクセルや F32 ピクセルは `WriteFailed` になります。\n- 大文字小文字を区別せず拡張子でエンコーダーを選びます。`jpg` と `jpeg` は品質 90 の JPEG、`bmp` は BMP、それ以外はすべて PNG です。指定したファイル名は変更しません。\n- 相対パスは `getDataPath()` で解決し、絶対パスはそのまま使い、不足する親フォルダを作成します。アプリのバンドル内のパスは `AccessDenied` になります。\n- メモリ上で符号化し、`<file>.tmp` に書き込んで書き込みとクローズを確認してから、名前変更で保存先を置き換えます。書き込み失敗時は以前のファイルを保持し、一時ファイルを削除します。\n- アトミックな置換は、電源断後の永続性を保証するものではありません。",
-                    "details_ko": "- GPU에서 읽어 오지 않고 현재 CPU 픽셀을 저장합니다. `update()`는 필요하지 않습니다. 성공 시 참으로 평가되는 `SaveResult`를 반환하며 빈 픽셀이나 F32 픽셀은 `WriteFailed`를 반환합니다.\n- 대소문자를 구분하지 않는 확장자로 인코더를 선택합니다. `jpg`와 `jpeg`는 품질 90의 JPEG, `bmp`는 BMP, 그 외 모든 확장자는 PNG를 사용합니다. 지정한 파일명은 유지합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용하며 없는 상위 폴더를 생성합니다. 앱 번들 내부 경로는 `AccessDenied`를 반환합니다.\n- 메모리에서 인코딩하고 `<file>.tmp`에 쓴 뒤 쓰기와 닫기를 확인하고 이름 변경으로 저장 대상을 대체합니다. 쓰기에 실패하면 이전 파일을 보존하고 임시 파일을 삭제합니다.\n- 원자적 대체는 전원 차단 후의 영속성을 보장하지 않습니다.",
-                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    if (!image.load(\"photo.png\")) return;\n    image.resize(320, 240);\n    auto result = image.save(\"exports/photo.png\");\n    if (!result) logError(\"Image\") << result.message;\n}\n"
+                    "details": "- Saves the current CPU pixels without GPU readback or an `update()` requirement. Returns a `SaveResult` that is true on success; empty or F32 pixels return `WriteFailed`.\n- Selects the encoder from the case-insensitive extension: `jpg` or `jpeg` uses JPEG quality 90, `bmp` uses BMP, `tga` uses TGA, and every other extension uses PNG. The supplied filename is retained.\n- Relative paths resolve through `getDataPath()`, absolute paths are used as given, and missing parent directories are created. Paths inside the app bundle return `AccessDenied`.\n- Encodes into memory, writes to `<file>.tmp`, checks writing and closing, then replaces the destination by rename. Failed writes preserve the previous file and remove the temporary file.\n- Atomic replacement does not guarantee durability after a power loss.",
+                    "details_ja": "- GPU から読み戻さず、現在の CPU ピクセルを保存します。`update()` は不要です。成功時に真となる `SaveResult` を返し、空のピクセルや F32 ピクセルは `WriteFailed` になります。\n- 大文字小文字を区別せず拡張子でエンコーダーを選びます。`jpg` と `jpeg` は品質 90 の JPEG、`bmp` は BMP、`tga` は TGA、それ以外はすべて PNG です。指定したファイル名は変更しません。\n- 相対パスは `getDataPath()` で解決し、絶対パスはそのまま使い、不足する親フォルダを作成します。アプリのバンドル内のパスは `AccessDenied` になります。\n- メモリ上で符号化し、`<file>.tmp` に書き込んで書き込みとクローズを確認してから、名前変更で保存先を置き換えます。書き込み失敗時は以前のファイルを保持し、一時ファイルを削除します。\n- アトミックな置換は、電源断後の永続性を保証するものではありません。",
+                    "details_ko": "- GPU에서 읽어 오지 않고 현재 CPU 픽셀을 저장합니다. `update()`는 필요하지 않습니다. 성공 시 참으로 평가되는 `SaveResult`를 반환하며 빈 픽셀이나 F32 픽셀은 `WriteFailed`를 반환합니다.\n- 대소문자를 구분하지 않는 확장자로 인코더를 선택합니다. `jpg`와 `jpeg`는 품질 90의 JPEG, `bmp`는 BMP, `tga`는 TGA, 그 외 모든 확장자는 PNG를 사용합니다. 지정한 파일명은 유지합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용하며 없는 상위 폴더를 생성합니다. 앱 번들 내부 경로는 `AccessDenied`를 반환합니다.\n- 메모리에서 인코딩하고 `<file>.tmp`에 쓴 뒤 쓰기와 닫기를 확인하고 이름 변경으로 저장 대상을 대체합니다. 쓰기에 실패하면 이전 파일을 보존하고 임시 파일을 삭제합니다.\n- 원자적 대체는 전원 차단 후의 영속성을 보장하지 않습니다.",
+                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    if (!image.load(\"photo.png\")) return;\n    image.resize(320, 240);\n    auto result = image.save(\"exports/photo.tga\");\n    if (!result) logError(\"Image\") << result.message;\n}\n"
                 },
                 {
                     "name": "setColor",
@@ -36474,6 +39110,130 @@ const TrussCAPI = {
                             "desc_ko": ""
                         }
                     ]
+                }
+            ]
+        },
+        {
+            "name": "IndexBuffer",
+            "desc": "Owns an immutable GPU index buffer for indexed generated-vertex draws (C++ only).",
+            "keywords": [
+                "index buffer",
+                "indexed draw",
+                "vertex pulling",
+                "instancing"
+            ],
+            "desc_ja": "生成頂点の indexed 描画に使う、変更不可の GPU index buffer を所有します（C++ 専用）。",
+            "desc_ko": "생성 정점의 인덱스 그리기에 쓰는 변경 불가능한 GPU index buffer를 소유합니다(C++ 전용).",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "related": [
+                "IndexBuffer::allocate",
+                "Shader::drawVertices",
+                "StorageBuffer"
+            ],
+            "details": "- Pass it to Shader::drawVertices(indices, instanceCount). The vertex shader receives each fetched index as `gl_VertexIndex`, so a grid point shared by several triangles is shaded once and reused from the post-transform cache instead of once per triangle. For a 12x16-quad grid that is 221 unique points instead of 1,152 vertex invocations per instance.\n- The index type follows the data: `vector<uint16_t>` selects UInt16 and `vector<uint32_t>` selects UInt32. UInt32 also works on WebGL2 and WebGPU. Contents are fixed after allocate(); allocate again to change them.\n- All operations and destruction belong on the main thread after GPU initialization. Headless apps warn and refuse allocation. Copying is disabled; move construction/assignment transfers the buffer, leaving the source empty. clear() and destruction use the deferred GPU destruction queue, so draws already recorded keep the buffer until the frame is presented.",
+            "details_ja": "- Shader::drawVertices(indices, instanceCount) に渡します。vertex shader には取り出した index の値が `gl_VertexIndex` として届くため、複数の三角形が共有するグリッドの点は三角形ごとではなく 1 回だけ shading され、post-transform cache から再利用されます。12x16 quad のグリッドなら、インスタンスあたり 1,152 回の vertex shader 呼び出しが 221 個の点で済みます。\n- index の型はデータで決まります。`vector<uint16_t>` なら UInt16、`vector<uint32_t>` なら UInt32 です。UInt32 は WebGL2 と WebGPU でも使えます。allocate() 後の内容は変更できません。変えるときは allocate() し直してください。\n- GPU 初期化後のメインスレッドで、破棄を含むすべての操作を行ってください。ヘッドレスでは警告を出して確保を拒否します。コピーはできません。ムーブ構築・代入はバッファを移し、移動元を空にします。clear() とデストラクターは GPU 遅延破棄キューを使うため、記録済みの描画はフレームの表示までバッファを保持します。",
+            "details_ko": "- Shader::drawVertices(indices, instanceCount)에 전달합니다. vertex shader는 가져온 각 인덱스 값을 `gl_VertexIndex`로 받으므로, 여러 삼각형이 공유하는 그리드 점은 삼각형마다가 아니라 한 번만 셰이딩되고 post-transform cache에서 재사용됩니다. 12x16 quad 그리드라면 인스턴스당 1,152번의 정점 셰이더 호출이 221개의 점으로 줄어듭니다.\n- 인덱스 타입은 데이터를 따릅니다. `vector<uint16_t>`는 UInt16, `vector<uint32_t>`는 UInt32를 선택합니다. UInt32는 WebGL2와 WebGPU에서도 사용할 수 있습니다. allocate() 후에는 내용을 변경할 수 없으므로 바꾸려면 다시 allocate()합니다.\n- GPU 초기화 후 메인 스레드에서 소멸을 포함한 모든 작업을 수행합니다. 헤드리스 앱에서는 경고 후 할당을 거부합니다. 복사는 지원하지 않습니다. 이동 생성/대입은 버퍼를 이전하고 원본을 비웁니다. clear()와 소멸자는 GPU 지연 소멸 큐를 사용하므로 이미 기록된 그리기는 프레임을 표시할 때까지 버퍼를 유지합니다.",
+            "snippet": "// Row-major 4x3 quad grid over 5x4 points\nvector<uint16_t> indices;\nfor (int y = 0; y < 3; ++y) for (int x = 0; x < 4; ++x) {\n    uint16_t p = uint16_t(y * 5 + x);\n    indices.insert(indices.end(), {p, uint16_t(p + 1), uint16_t(p + 6), p, uint16_t(p + 6), uint16_t(p + 5)});\n}\ngridIndices.allocate(indices);\n",
+            "constructor": {
+                "signatures": [
+                    ""
+                ],
+                "snippet": "// Row-major 4x3 quad grid over 5x4 points\nvector<uint16_t> indices;\nfor (int y = 0; y < 3; ++y) for (int x = 0; x < 4; ++x) {\n    uint16_t p = uint16_t(y * 5 + x);\n    indices.insert(indices.end(), {p, uint16_t(p + 1), uint16_t(p + 6), p, uint16_t(p + 6), uint16_t(p + 5)});\n}\ngridIndices.allocate(indices);\n"
+            },
+            "methods": [
+                {
+                    "name": "allocate",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "const std::vector<uint16_t> & indices"
+                        },
+                        {
+                            "ret": "bool",
+                            "params": "const std::vector<uint32_t> & indices"
+                        }
+                    ],
+                    "desc": "Uploads 16-bit or 32-bit indices; the index type follows the vector type.",
+                    "details": "- allocate(const vector<uint16_t>&) and allocate(const vector<uint32_t>&) clear any previous buffer first, then copy the indices into a new immutable GPU buffer synchronously; the caller keeps its vector. A braced list is ambiguous between the two overloads, so pass a typed vector.\n- Returns true when the sokol buffer is valid. An empty vector, a byte size beyond INT_MAX (sokol stores sizes as int), headless apps and resource creation failures warn (at most once per 5 seconds per buffer) and return false, leaving the object empty.\n- Index values are not checked against anything: there is no vertex buffer, and the shader decides what each `gl_VertexIndex` means. For grids, emit indices row by row so neighboring triangles reuse recently shaded points.",
+                    "details_ja": "- allocate(const vector<uint16_t>&) と allocate(const vector<uint32_t>&) は、先に以前のバッファを解放してから、index を変更不可の新しい GPU バッファへ同期的にコピーします。vector は呼び出し側が所有したままです。波括弧の初期化リストは 2 つのオーバーロードで曖昧になるため、型付きの vector を渡してください。\n- sokol のバッファが有効なら true を返します。空の vector、INT_MAX を超えるバイト数（sokol はサイズを int で保持します）、ヘッドレス、リソース作成の失敗では警告を出し（バッファごとに 5 秒に 1 回まで）、false を返して空の状態にします。\n- index の値は何とも照合しません。vertex buffer はなく、各 `gl_VertexIndex` の意味はシェーダーが決めます。グリッドでは index を行ごとに並べると、隣の三角形が直前に shading した点を再利用できます。",
+                    "details_ko": "- allocate(const vector<uint16_t>&)와 allocate(const vector<uint32_t>&)는 먼저 이전 버퍼를 해제한 뒤, 인덱스를 변경 불가능한 새 GPU 버퍼로 동기적으로 복사합니다. vector는 호출자가 계속 소유합니다. 중괄호 초기화 목록은 두 오버로드 사이에서 모호하므로 타입이 지정된 vector를 전달합니다.\n- sokol 버퍼가 유효하면 true를 반환합니다. 빈 vector, INT_MAX를 넘는 바이트 크기(sokol은 크기를 int로 저장합니다), 헤드리스 앱, 리소스 생성 실패 시 경고(버퍼마다 5초에 한 번까지) 후 false를 반환하고 빈 상태로 유지합니다.\n- 인덱스 값은 어떤 것과도 대조하지 않습니다. vertex buffer가 없으며 각 `gl_VertexIndex`의 의미는 셰이더가 정합니다. 그리드는 인덱스를 행 단위로 나열하면 이웃 삼각형이 방금 셰이딩한 점을 재사용합니다.",
+                    "snippet": "vector<uint32_t> indices = {0, 1, 2, 0, 2, 3};\nbool ready = quadIndices.allocate(indices); // UInt32\n",
+                    "related": [
+                        "IndexBuffer",
+                        "IndexBuffer::clear",
+                        "IndexBuffer::getCount",
+                        "Shader::drawVertices"
+                    ]
+                },
+                {
+                    "name": "clear",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Releases the owned index buffer and resets its count.",
+                    "details": "- Safe on an empty object. Defers the buffer through the GPU destruction queue; draws already recorded keep their handle until consumed. Call on the main thread. isAllocated() becomes false and getCount() becomes zero.",
+                    "details_ja": "- 空のオブジェクトでも呼べます。バッファを GPU 遅延破棄キューへ渡します。記録済みの描画は消費されるまでハンドルを保持します。メインスレッドで呼んでください。isAllocated() は false、getCount() は 0 になります。",
+                    "details_ko": "- 빈 객체에서도 호출할 수 있습니다. 버퍼를 GPU 지연 소멸 큐에 전달합니다. 기록된 그리기는 소비할 때까지 핸들을 유지합니다. 메인 스레드에서 호출합니다. isAllocated()는 false, getCount()는 0이 됩니다.",
+                    "snippet": "gridIndices.clear();\n",
+                    "related": [
+                        "IndexBuffer::allocate",
+                        "IndexBuffer::isAllocated"
+                    ]
+                },
+                {
+                    "name": "getCount",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of indices, which one drawVertices() instance draws.",
+                    "details": "- Returns an element count, not bytes, for either index type. Zero for an empty or moved-from object. Use a multiple of three for triangle lists.",
+                    "details_ja": "- index の型にかかわらず、バイト数ではなく要素数を返します。空、またはムーブ元のオブジェクトは 0 を返します。三角形リストでは 3 の倍数にしてください。",
+                    "details_ko": "- 인덱스 타입과 관계없이 바이트 수가 아닌 요소 수를 반환합니다. 비어 있거나 이동한 원본 객체는 0을 반환합니다. 삼각형 목록에서는 3의 배수로 지정합니다.",
+                    "snippet": "int triangles = gridIndices.getCount() / 3;\n",
+                    "related": [
+                        "IndexBuffer::allocate",
+                        "Shader::drawVertices"
+                    ]
+                },
+                {
+                    "name": "isAllocated",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the index buffer is valid.",
+                    "details": "- False initially, after clear(), a failed allocate(), or a move from this object. Checks GPU initialization and the sokol buffer state; a successful allocate() makes it true. Shader::drawVertices(indices) draws nothing and warns while this is false.",
+                    "details_ja": "- 初期状態、clear() 後、allocate() の失敗後、所有権をムーブした後は false です。GPU の初期化と sokol のバッファの状態を確認します。allocate() が成功すると true になります。false の間、Shader::drawVertices(indices) は警告を出して何も描画しません。",
+                    "details_ko": "- 초기 상태, clear() 후, allocate() 실패 후 또는 소유권을 이동한 후에는 false입니다. GPU 초기화와 sokol 버퍼 상태를 확인합니다. allocate()에 성공하면 true가 됩니다. false인 동안 Shader::drawVertices(indices)는 경고 후 아무것도 그리지 않습니다.",
+                    "snippet": "if (gridIndices.isAllocated()) shader.drawVertices(gridIndices, instanceCount);\n",
+                    "related": [
+                        "IndexBuffer::allocate",
+                        "IndexBuffer::clear"
+                    ]
+                }
+            ],
+            "operators": [
+                {
+                    "symbol": "=",
+                    "signature": "IndexBuffer = IndexBuffer & → IndexBuffer &",
+                    "cpp": "IndexBuffer & operator=(IndexBuffer &&)",
+                    "free": false,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
                 }
             ]
         },
@@ -37408,9 +40168,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Creates and attaches a Mod of type T.",
                     "inherited": "Node",
-                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
-                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
-                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
                     "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
                     "keywords": [
                         "behaviors",
@@ -37768,9 +40528,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Disables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
-                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
-                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
                     "keywords": [
                         "input",
                         "hit test"
@@ -37823,9 +40583,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Enables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
-                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
-                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
                     "keywords": [
                         "interactive",
@@ -38406,9 +41166,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -38431,9 +41191,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -38478,9 +41238,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -38501,9 +41261,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -40233,9 +42993,9 @@ const TrussCAPI = {
                 "AxisMode",
                 "Node"
             ],
-            "details": "- Add it with `container->addMod<LayoutMod>(direction, spacing)` to arrange a `RectNode` parent's active direct `RectNode` children in child-list order. Vertical layout proceeds downward; horizontal layout proceeds rightward. Other children are skipped.\n- Defaults are `LayoutDirection::Vertical`, zero spacing and padding, and `AxisMode::None` for both axes. Spacing, padding, sizes, and positions use the parent's local coordinates.\n- The main axis follows the layout direction; the cross axis is perpendicular. Cross-axis `Fill` sets each child's cross-axis size to the parent size minus padding. Cross-axis `Content` sizes the parent to the largest child plus padding.\n- Main-axis `Content` sizes the parent to the sum of child sizes, gaps, and padding. Main-axis `Fill` currently leaves sizes unchanged, as `None` does.\n- `setPadding(value)` sets all sides; `setPadding(vertical, horizontal)` sets opposite pairs; `setPadding(top, right, bottom, left)` sets each side separately.\n- Placement starts at the left and top padding, aligns children to that cross-axis edge, and sets each arranged child's local Z position to zero.\n- Layout runs on attachment, on layout setter calls, and on `updateLayout()`. Changes to children, active states, or sizes do not trigger automatic layout; call `updateLayout()` after those changes.\n- Layout does nothing without a `RectNode` owner. Adding another `LayoutMod` to the same node replaces the previous instance of that type. See `Node` for scene graph threading and lifetime rules.",
-            "details_ja": "- `container->addMod<LayoutMod>(direction, spacing)` で追加すると、親の `RectNode` に直接属するアクティブな `RectNode` の子を、子リストの順に並べます。縦配置は下方向、横配置は右方向へ進み、それ以外の子は対象にしません。\n- 既定値は `LayoutDirection::Vertical`、間隔とパディングが 0、両軸のサイズモードが `AxisMode::None` です。間隔、パディング、サイズ、位置は親のローカル座標を使用します。\n- 主軸は配置方向、交差軸はそれに直交する方向です。交差軸の `Fill` は親のサイズからパディングを引いたサイズを各子に設定し、交差軸の `Content` は最大の子のサイズにパディングを加えたサイズを親に設定します。\n- 主軸の `Content` は子のサイズ、間隔、パディングの合計を親のサイズに設定します。主軸の `Fill` は現在、`None` と同様にサイズを変更しません。\n- `setPadding(value)` は全辺、`setPadding(vertical, horizontal)` は上下と左右、`setPadding(top, right, bottom, left)` は各辺を個別に設定します。\n- 左と上のパディングを起点に配置し、交差軸ではその端に子を揃えます。配置する各子のローカル Z 座標は 0 に設定します。\n- 配置は追加時、レイアウトの各セッターの呼び出し時、`updateLayout()` の呼び出し時に行います。子、アクティブ状態、サイズの変更では自動更新しないため、変更後に `updateLayout()` を呼び出してください。\n- 所有者が `RectNode` でなければ配置は何もしません。同じノードに別の `LayoutMod` を追加すると、同じ型の既存インスタンスを置き換えます。シーングラフのスレッドと寿命の扱いは `Node` を参照してください。",
-            "details_ko": "- `container->addMod<LayoutMod>(direction, spacing)`로 추가하면 부모 `RectNode`에 직접 속한 활성 상태의 `RectNode` 자식을 자식 목록 순서대로 배치합니다. 세로 배치는 아래쪽으로, 가로 배치는 오른쪽으로 진행하며, 다른 자식은 건너뜁니다.\n- 기본값은 `LayoutDirection::Vertical`, 간격과 패딩 0, 두 축의 크기 모드 `AxisMode::None`입니다. 간격, 패딩, 크기, 위치는 부모의 로컬 좌표를 사용합니다.\n- 주축은 배치 방향이며 교차축은 그에 수직인 방향입니다. 교차축의 `Fill`은 부모 크기에서 패딩을 뺀 크기를 각 자식에 설정하고, 교차축의 `Content`는 가장 큰 자식의 크기에 패딩을 더한 크기를 부모에 설정합니다.\n- 주축의 `Content`는 자식 크기, 간격, 패딩의 합을 부모 크기로 설정합니다. 주축의 `Fill`은 현재 `None`과 마찬가지로 크기를 변경하지 않습니다.\n- `setPadding(value)`는 모든 변을, `setPadding(vertical, horizontal)`은 위아래와 좌우를, `setPadding(top, right, bottom, left)`는 각 변을 개별적으로 설정합니다.\n- 왼쪽과 위쪽 패딩에서 배치를 시작하고 교차축에서는 해당 가장자리에 자식을 맞춥니다. 배치하는 각 자식의 로컬 Z 좌표는 0으로 설정합니다.\n- 배치는 부착 시, 레이아웃 설정 함수 호출 시, `updateLayout()` 호출 시 실행합니다. 자식, 활성 상태 또는 크기가 바뀌어도 자동 갱신하지 않으므로 변경 후 `updateLayout()`를 호출하세요.\n- 소유자가 `RectNode`가 아니면 배치 작업을 하지 않습니다. 같은 노드에 다른 `LayoutMod`를 추가하면 같은 타입의 기존 인스턴스를 교체합니다. 장면 그래프의 스레드 및 수명 규칙은 `Node`를 참조하세요.",
+            "details": "- Add it with `container->addMod<LayoutMod>(direction, spacing)` to arrange a `RectNode` parent's active direct `RectNode` children in child-list order. Vertical layout proceeds downward; horizontal layout proceeds rightward. Other children are skipped.\n- Defaults are `LayoutDirection::Vertical`, zero spacing and padding, and `AxisMode::None` for both axes. Spacing, padding, sizes, and positions use the parent's local coordinates.\n- The main axis follows the layout direction; the cross axis is perpendicular. Cross-axis `Fill` sets each child's cross-axis size to the parent size minus padding. Cross-axis `Content` sizes the parent to the largest child plus padding.\n- Main-axis `Content` sizes the parent to the sum of child sizes, gaps, and padding. Main-axis `Fill` divides the parent's main-axis length after subtracting padding and spacing equally among participating children, overriding their fixed sizes as cross-axis `Fill` does. Sizes use floating-point coordinates without pixel rounding; the last child takes the rounding remainder.\n- `setPadding(value)` sets all sides; `setPadding(vertical, horizontal)` sets opposite pairs; `setPadding(top, right, bottom, left)` sets each side separately.\n- Placement starts at the left and top padding, aligns children to that cross-axis edge, and sets each arranged child's local Z position to zero.\n- Layout runs on attachment, on layout setter calls, and on `updateLayout()`. Changes to children, active states, or sizes do not trigger automatic layout; call `updateLayout()` after those changes.\n- `Node::addMod` rejects owners other than `RectNode` or its subclasses and duplicate `LayoutMod` additions with a warning and `nullptr`, preserving the existing instance. Remove the existing Mod explicitly before adding a replacement. See `Node` for scene graph threading and lifetime rules.",
+            "details_ja": "- `container->addMod<LayoutMod>(direction, spacing)` で追加すると、親の `RectNode` に直接属するアクティブな `RectNode` の子を、子リストの順に並べます。縦配置は下方向、横配置は右方向へ進み、それ以外の子は対象にしません。\n- 既定値は `LayoutDirection::Vertical`、間隔とパディングが 0、両軸のサイズモードが `AxisMode::None` です。間隔、パディング、サイズ、位置は親のローカル座標を使用します。\n- 主軸は配置方向、交差軸はそれに直交する方向です。交差軸の `Fill` は親のサイズからパディングを引いたサイズを各子に設定し、交差軸の `Content` は最大の子のサイズにパディングを加えたサイズを親に設定します。\n- 主軸の `Content` は子のサイズ、間隔、パディングの合計を親のサイズに設定します。主軸の `Fill` は親の主軸長からパディングと間隔を引いた長さを配置対象の子に均等に分け、交差軸の `Fill` と同様に固定サイズを上書きします。サイズはピクセル単位に丸めず浮動小数点座標で計算し、最後の子が丸めの端数を受け取ります。\n- `setPadding(value)` は全辺、`setPadding(vertical, horizontal)` は上下と左右、`setPadding(top, right, bottom, left)` は各辺を個別に設定します。\n- 左と上のパディングを起点に配置し、交差軸ではその端に子を揃えます。配置する各子のローカル Z 座標は 0 に設定します。\n- 配置は追加時、レイアウトの各セッターの呼び出し時、`updateLayout()` の呼び出し時に行います。子、アクティブ状態、サイズの変更では自動更新しないため、変更後に `updateLayout()` を呼び出してください。\n- `Node::addMod` は `RectNode` とその派生クラス以外への追加、および `LayoutMod` の重複追加を警告と `nullptr` で拒否し、既存インスタンスを保持します。置き換えるには既存の Mod を明示的に削除してから追加してください。シーングラフのスレッドと寿命の扱いは `Node` を参照してください。",
+            "details_ko": "- `container->addMod<LayoutMod>(direction, spacing)`로 추가하면 부모 `RectNode`에 직접 속한 활성 상태의 `RectNode` 자식을 자식 목록 순서대로 배치합니다. 세로 배치는 아래쪽으로, 가로 배치는 오른쪽으로 진행하며, 다른 자식은 건너뜁니다.\n- 기본값은 `LayoutDirection::Vertical`, 간격과 패딩 0, 두 축의 크기 모드 `AxisMode::None`입니다. 간격, 패딩, 크기, 위치는 부모의 로컬 좌표를 사용합니다.\n- 주축은 배치 방향이며 교차축은 그에 수직인 방향입니다. 교차축의 `Fill`은 부모 크기에서 패딩을 뺀 크기를 각 자식에 설정하고, 교차축의 `Content`는 가장 큰 자식의 크기에 패딩을 더한 크기를 부모에 설정합니다.\n- 주축의 `Content`는 자식 크기, 간격, 패딩의 합을 부모 크기로 설정합니다. 주축 `Fill`은 부모의 주축 길이에서 패딩과 간격을 뺀 길이를 배치 대상 자식에게 균등하게 나누며 교차축 `Fill`과 마찬가지로 고정 크기를 덮어씁니다. 크기는 픽셀 단위로 반올림하지 않고 부동소수점 좌표로 계산하며 마지막 자식이 반올림 나머지를 받습니다.\n- `setPadding(value)`는 모든 변을, `setPadding(vertical, horizontal)`은 위아래와 좌우를, `setPadding(top, right, bottom, left)`는 각 변을 개별적으로 설정합니다.\n- 왼쪽과 위쪽 패딩에서 배치를 시작하고 교차축에서는 해당 가장자리에 자식을 맞춥니다. 배치하는 각 자식의 로컬 Z 좌표는 0으로 설정합니다.\n- 배치는 부착 시, 레이아웃 설정 함수 호출 시, `updateLayout()` 호출 시 실행합니다. 자식, 활성 상태 또는 크기가 바뀌어도 자동 갱신하지 않으므로 변경 후 `updateLayout()`를 호출하세요.\n- `Node::addMod`는 `RectNode` 또는 그 파생 클래스 이외의 소유자와 중복 `LayoutMod` 추가를 경고와 `nullptr`로 거부하고 기존 인스턴스를 유지합니다. 교체하려면 기존 Mod를 명시적으로 제거한 뒤 추가하세요. 장면 그래프의 스레드 및 수명 규칙은 `Node`를 참조하세요.",
             "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    container->setSize(240, 120);\n    container->addChild(make_shared<RectNode>());\n    container->addMod<LayoutMod>(LayoutDirection::Vertical, 8.0f)\n        ->setCrossAxis(AxisMode::Fill).setMainAxis(AxisMode::Content);\n    addChild(container);\n}\n",
             "constructor": {
                 "signatures": [
@@ -40492,9 +43252,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the main-axis sizing mode.",
-                    "details": "- The main axis is height for a vertical layout and width for a horizontal layout.\n- `AxisMode::Content` sets the owner's main-axis size to the sum of participating children's sizes, gaps, and padding. `None` is the default and leaves sizes unchanged; `Fill` currently also leaves main-axis sizes unchanged.\n- Immediately calls `updateLayout()` and returns `*this` as `LayoutMod&` for chaining. For shared layout rules, see `LayoutMod::updateLayout`.",
-                    "details_ja": "- 主軸は、縦方向のレイアウトでは高さ、横方向では幅です。\n- `AxisMode::Content` は所有ノードの主軸サイズを、配置対象の子のサイズ、間隔、パディングの合計にします。既定値の `None` はサイズを変更せず、現在の `Fill` も主軸のサイズを変更しません。\n- 直ちに `updateLayout()` を呼び、連続して設定できるように `*this` を `LayoutMod&` で返します。共通の配置規則は `LayoutMod::updateLayout` を参照してください。",
-                    "details_ko": "- 주축은 세로 레이아웃에서는 높이이고 가로 레이아웃에서는 너비입니다.\n- `AxisMode::Content`는 소유 노드의 주축 크기를 배치 대상 자식의 크기, 간격, 패딩의 합으로 설정합니다. 기본값인 `None`은 크기를 변경하지 않으며 현재 `Fill`도 주축 크기를 변경하지 않습니다.\n- 즉시 `updateLayout()`을 호출하고 연속 설정을 위해 `*this`를 `LayoutMod&`로 반환합니다. 공통 배치 규칙은 `LayoutMod::updateLayout`을 참조하세요.",
+                    "details": "- The main axis is height for a vertical layout and width for a horizontal layout.\n- `AxisMode::Content` sets the owner's main-axis size to the sum of participating children's sizes, gaps, and padding. `None` is the default and leaves sizes unchanged.\n- `Fill` divides the parent's main-axis length after subtracting padding and spacing equally among participating children, overriding their fixed sizes as cross-axis `Fill` does. Sizes use floating-point coordinates without pixel rounding; the last child takes the rounding remainder.\n- Immediately calls `updateLayout()` and returns `*this` as `LayoutMod&` for chaining. For shared layout rules, see `LayoutMod::updateLayout`.\n\n```cpp\nvoid tcApp::setup() {\n    auto container = make_shared<RectNode>(); container->addMod<LayoutMod>()->setMainAxis(AxisMode::Fill);\n}\n```",
+                    "details_ja": "- 主軸は、縦方向のレイアウトでは高さ、横方向では幅です。\n- `AxisMode::Content` は所有ノードの主軸サイズを、配置対象の子のサイズ、間隔、パディングの合計にします。既定値の `None` はサイズを変更しません。\n- `Fill` は親の主軸長からパディングと間隔を引いた長さを配置対象の子に均等に分け、交差軸の `Fill` と同様に固定サイズを上書きします。サイズはピクセル単位に丸めず浮動小数点座標で計算し、最後の子が丸めの端数を受け取ります。\n- 直ちに `updateLayout()` を呼び、連続して設定できるように `*this` を `LayoutMod&` で返します。共通の配置規則は `LayoutMod::updateLayout` を参照してください。\n\n```cpp\nvoid tcApp::setup() {\n    auto container = make_shared<RectNode>(); container->addMod<LayoutMod>()->setMainAxis(AxisMode::Fill);\n}\n```",
+                    "details_ko": "- 주축은 세로 레이아웃에서는 높이이고 가로 레이아웃에서는 너비입니다.\n- `AxisMode::Content`는 소유 노드의 주축 크기를 배치 대상 자식의 크기, 간격, 패딩의 합으로 설정합니다. 기본값인 `None`은 크기를 변경하지 않습니다.\n- `Fill`은 부모의 주축 길이에서 패딩과 간격을 뺀 길이를 배치 대상 자식에게 균등하게 나누며 교차축 `Fill`과 마찬가지로 고정 크기를 덮어씁니다. 크기는 픽셀 단위로 반올림하지 않고 부동소수점 좌표로 계산하며 마지막 자식이 반올림 나머지를 받습니다.\n- 즉시 `updateLayout()`을 호출하고 연속 설정을 위해 `*this`를 `LayoutMod&`로 반환합니다. 공통 배치 규칙은 `LayoutMod::updateLayout`을 참조하세요.\n\n```cpp\nvoid tcApp::setup() {\n    auto container = make_shared<RectNode>(); container->addMod<LayoutMod>()->setMainAxis(AxisMode::Fill);\n}\n```",
                     "keywords": [
                         "main axis",
                         "sizing",
@@ -40713,9 +43473,9 @@ const TrussCAPI = {
                 "LightType",
                 "Environment"
             ],
-            "details": "- Configure the light with `setDirectional()`, `setPoint()`, or `setSpot()`, then register it with `addLight(light)`; registration is per window, allows up to eight lights, and ignores duplicate registration.\n- Positions use world coordinates; directions describe light travel and nonzero directions are normalized. Spot angles are half-angles in radians, defaulting to an inner angle of `0` and an outer angle of approximately `TAU / 8`.\n- Defaults to an enabled directional light traveling along `(0, -1, 0)`, with position `(0, 0, 0)`, white diffuse and specular colors, ambient RGB `(0.2, 0.2, 0.2)`, intensity `1`, and attenuation coefficients `(1, 0, 0)`.\n- For point and spot lights, CPU distance attenuation uses `1 / (constant + linear * distance + quadratic * distance * distance)` at nonzero distances and `1` at zero distance. GPU distance attenuation uses `1 / max(constant + linear * distance + quadratic * distance * distance, 1e-5)`. GPU PBR uses the diffuse color and intensity; ambient and specular colors are used by the CPU lighting calculation.\n- `enable()` and `disable()` affect CPU lighting; GPU PBR currently uses registered lights without checking their enabled flag.\n- Registration stores the object's address without taking ownership. Keep registered lights in stable storage; copying or moving to a new object does not transfer registration, and destruction unregisters the original object from every window.\n- Projection textures and IES profiles are borrowed pointers; pass `nullptr` to detach them and keep attached objects alive at stable addresses. The GPU has one projector slot for the first registered spot light with a texture and one IES slot for the first registered light with a profile; additional lights do not receive these effects and produce a one-time warning.\n- Shadows are initially disabled; directional and spot lights support shadow passes for up to four lights per frame. See `beginShadowPass` for the drawing sequence and `calculateLighting` for CPU lighting behavior.",
-            "details_ja": "- `setDirectional()`、`setPoint()`、`setSpot()` で設定し、`addLight(light)` で登録します。登録はウィンドウごとに最大 8 個までで、重複登録は無視します。\n- 位置はワールド座標で、方向は光が進む向きを表し、ゼロでない方向は正規化します。スポットの角度はラジアン単位の半角で、既定の内側角は `0`、外側角は約 `TAU / 8` です。\n- 既定では有効な平行光源で、光の進行方向は `(0, -1, 0)`、位置は `(0, 0, 0)`、拡散色と鏡面反射色は白、環境光の RGB は `(0.2, 0.2, 0.2)`、強度は `1`、減衰係数は `(1, 0, 0)` です。\n- 点光源とスポットライトの CPU での距離減衰は、距離がゼロでない場合に `1 / (constant + linear * distance + quadratic * distance * distance)` を使用し、距離がゼロの場合は `1` です。GPU での距離減衰は `1 / max(constant + linear * distance + quadratic * distance * distance, 1e-5)` を使用します。GPU の PBR 描画は拡散色と強度を使用し、環境光色と鏡面反射色は CPU のライティング計算で使用します。\n- `enable()` と `disable()` は CPU のライティングに作用します。現在の GPU の PBR 描画は、有効フラグを確認せずに登録済みのライトを使用します。\n- 登録は所有権を取得せずにオブジェクトのアドレスを保持します。登録済みのライトはアドレスが変わらない場所に保持してください。別のオブジェクトへのコピーやムーブでは登録を移さず、元のオブジェクトの破棄時にすべてのウィンドウから登録を解除します。\n- 投影テクスチャと IES プロファイルは所有権を持たないポインターです。`nullptr` で解除でき、設定中は参照先を同じアドレスで生存させる必要があります。GPU には、テクスチャを持つ最初の登録済みスポットライト用の投影スロットと、プロファイルを持つ最初の登録済みライト用の IES スロットが 1 個ずつあります。それ以降のライトにはこれらの効果を適用せず、警告を一度だけ出します。\n- 影は初期状態では無効です。平行光源とスポットライトは、1 フレームに最大 4 個のライトのシャドウパスに対応します。描画手順は `beginShadowPass`、CPU のライティング動作は `calculateLighting` を参照してください。",
-            "details_ko": "- `setDirectional()`, `setPoint()`, `setSpot()`으로 설정한 후 `addLight(light)`로 등록합니다. 등록은 창마다 최대 여덟 개까지 가능하며 중복 등록은 무시합니다.\n- 위치는 월드 좌표를 사용하며 방향은 빛이 진행하는 방향을 나타냅니다. 0이 아닌 방향은 정규화합니다. 스포트라이트 각도는 라디안 단위의 반각이며, 기본 안쪽 각도는 `0`, 바깥쪽 각도는 약 `TAU / 8`입니다.\n- 기본값은 활성화된 평행광원이며, 빛의 진행 방향은 `(0, -1, 0)`, 위치는 `(0, 0, 0)`, 확산색과 정반사색은 흰색, 주변광 RGB는 `(0.2, 0.2, 0.2)`, 강도는 `1`, 감쇠 계수는 `(1, 0, 0)`입니다.\n- 점광원과 스포트라이트의 CPU 거리 감쇠는 거리가 0이 아닐 때 `1 / (constant + linear * distance + quadratic * distance * distance)`를 사용하고, 거리가 0이면 `1`입니다. GPU 거리 감쇠는 `1 / max(constant + linear * distance + quadratic * distance * distance, 1e-5)`를 사용합니다. GPU PBR은 확산색과 강도를 사용하며, 주변광색과 정반사색은 CPU 조명 계산에서 사용합니다.\n- `enable()`과 `disable()`은 CPU 조명에 적용됩니다. 현재 GPU PBR은 활성화 플래그를 확인하지 않고 등록된 광원을 사용합니다.\n- 등록은 소유권을 가져오지 않고 객체 주소를 보관합니다. 등록된 광원은 주소가 변하지 않는 저장 공간에 유지해야 합니다. 새 객체로 복사하거나 이동해도 등록은 이전되지 않으며, 원래 객체가 파괴되면 모든 창에서 등록이 해제됩니다.\n- 투영 텍스처와 IES 프로파일은 소유권이 없는 포인터입니다. `nullptr`로 연결을 해제할 수 있으며, 연결된 동안 대상 객체를 같은 주소에서 유지해야 합니다. GPU에는 텍스처가 있는 첫 번째 등록 스포트라이트용 투영 슬롯과 프로파일이 있는 첫 번째 등록 광원용 IES 슬롯이 각각 하나씩 있습니다. 이후 광원에는 해당 효과를 적용하지 않으며 경고를 한 번만 출력합니다.\n- 그림자는 처음에 비활성화됩니다. 평행광원과 스포트라이트는 프레임당 최대 네 광원의 그림자 패스를 지원합니다. 그리기 순서는 `beginShadowPass`, CPU 조명 동작은 `calculateLighting`을 참조하세요.",
+            "details": "- Ambient also applies on the GPU PBR path; opt in with `light.setAmbient(0.1f, 0.1f, 0.1f);`.\n- Disabled lights neither occupy these GPU slots nor cause overflow warnings; selection follows registration order among enabled lights.\n- Configure the light with `setDirectional()`, `setPoint()`, or `setSpot()`, then register it with `addLight(light)`; registration is per window, allows up to eight lights, and ignores duplicate registration.\n- Positions use world coordinates; directions describe light travel and nonzero directions are normalized. Spot angles are half-angles in radians, defaulting to an inner angle of `0` and an outer angle of approximately `TAU / 8`.\n- Defaults to an enabled directional light traveling along `(0, -1, 0)`, with position `(0, 0, 0)`, white diffuse and specular colors, ambient RGB `(0, 0, 0)`, intensity `1`, and attenuation coefficients `(1, 0, 0)`.\n- For point and spot lights, CPU distance attenuation uses `1 / (constant + linear * distance + quadratic * distance * distance)` at nonzero distances and `1` at zero distance. GPU distance attenuation uses `1 / max(constant + linear * distance + quadratic * distance * distance, 1e-5)`. GPU PBR and CPU lighting use diffuse, ambient and specular colors.\n- `enable()` and `disable()` affect both CPU lighting and GPU PBR.\n- Registration stores the object's address without taking ownership. Keep registered lights in stable storage; copying or moving to a new object does not transfer registration, and destruction unregisters the original object from every window.\n- Projection textures and IES profiles are borrowed pointers; pass `nullptr` to detach them and keep attached objects alive at stable addresses. The GPU has one projector slot for the first enabled registered spot light with a texture and one IES slot for the first enabled registered light with a profile; additional lights do not receive these effects and produce a one-time warning.\n- Shadows are initially disabled; directional and spot lights support shadow passes for up to four lights per frame. See `beginShadowPass` for the drawing sequence and `calculateLighting` for CPU lighting behavior.",
+            "details_ja": "- 環境光は GPU PBR パスにも適用されます。`light.setAmbient(0.1f, 0.1f, 0.1f);` で設定します。\n- 無効な光源はこれらの GPU スロットを占有せず、超過警告の原因にもなりません。有効な光源の登録順で選択します。\n- `setDirectional()`、`setPoint()`、`setSpot()` で設定し、`addLight(light)` で登録します。登録はウィンドウごとに最大 8 個までで、重複登録は無視します。\n- 位置はワールド座標で、方向は光が進む向きを表し、ゼロでない方向は正規化します。スポットの角度はラジアン単位の半角で、既定の内側角は `0`、外側角は約 `TAU / 8` です。\n- 既定では有効な平行光源で、光の進行方向は `(0, -1, 0)`、位置は `(0, 0, 0)`、拡散色と鏡面反射色は白、環境光の RGB は `(0, 0, 0)`、強度は `1`、減衰係数は `(1, 0, 0)` です。\n- 点光源とスポットライトの CPU での距離減衰は、距離がゼロでない場合に `1 / (constant + linear * distance + quadratic * distance * distance)` を使用し、距離がゼロの場合は `1` です。GPU での距離減衰は `1 / max(constant + linear * distance + quadratic * distance * distance, 1e-5)` を使用します。GPU PBR と CPU のライティングは拡散色・環境光色・鏡面反射色を使用します。\n- `enable()` と `disable()` は CPU と GPU PBR の両方に作用します。\n- 登録は所有権を取得せずにオブジェクトのアドレスを保持します。登録済みのライトはアドレスが変わらない場所に保持してください。別のオブジェクトへのコピーやムーブでは登録を移さず、元のオブジェクトの破棄時にすべてのウィンドウから登録を解除します。\n- 投影テクスチャと IES プロファイルは所有権を持たないポインターです。`nullptr` で解除でき、設定中は参照先を同じアドレスで生存させる必要があります。GPU には、テクスチャを持つ最初の有効な登録済みスポットライト用の投影スロットと、プロファイルを持つ最初の有効な登録済みライト用の IES スロットが 1 個ずつあります。それ以降のライトにはこれらの効果を適用せず、警告を一度だけ出します。\n- 影は初期状態では無効です。平行光源とスポットライトは、1 フレームに最大 4 個のライトのシャドウパスに対応します。描画手順は `beginShadowPass`、CPU のライティング動作は `calculateLighting` を参照してください。",
+            "details_ko": "- 주변광은 GPU PBR 경로에도 적용됩니다. `light.setAmbient(0.1f, 0.1f, 0.1f);`로 설정하세요.\n- 비활성 광원은 이 GPU 슬롯을 차지하지 않으며 초과 경고도 유발하지 않습니다. 활성 광원의 등록 순서로 선택합니다.\n- `setDirectional()`, `setPoint()`, `setSpot()`으로 설정한 후 `addLight(light)`로 등록합니다. 등록은 창마다 최대 여덟 개까지 가능하며 중복 등록은 무시합니다.\n- 위치는 월드 좌표를 사용하며 방향은 빛이 진행하는 방향을 나타냅니다. 0이 아닌 방향은 정규화합니다. 스포트라이트 각도는 라디안 단위의 반각이며, 기본 안쪽 각도는 `0`, 바깥쪽 각도는 약 `TAU / 8`입니다.\n- 기본값은 활성화된 평행광원이며, 빛의 진행 방향은 `(0, -1, 0)`, 위치는 `(0, 0, 0)`, 확산색과 정반사색은 흰색, 주변광 RGB는 `(0, 0, 0)`, 강도는 `1`, 감쇠 계수는 `(1, 0, 0)`입니다.\n- 점광원과 스포트라이트의 CPU 거리 감쇠는 거리가 0이 아닐 때 `1 / (constant + linear * distance + quadratic * distance * distance)`를 사용하고, 거리가 0이면 `1`입니다. GPU 거리 감쇠는 `1 / max(constant + linear * distance + quadratic * distance * distance, 1e-5)`를 사용합니다. GPU PBR과 CPU 조명은 확산색, 주변광색, 정반사색을 사용합니다.\n- `enable()`과 `disable()`은 CPU 조명과 GPU PBR 모두에 적용됩니다.\n- 등록은 소유권을 가져오지 않고 객체 주소를 보관합니다. 등록된 광원은 주소가 변하지 않는 저장 공간에 유지해야 합니다. 새 객체로 복사하거나 이동해도 등록은 이전되지 않으며, 원래 객체가 파괴되면 모든 창에서 등록이 해제됩니다.\n- 투영 텍스처와 IES 프로파일은 소유권이 없는 포인터입니다. `nullptr`로 연결을 해제할 수 있으며, 연결된 동안 대상 객체를 같은 주소에서 유지해야 합니다. GPU에는 텍스처가 있는 첫 번째 활성 등록 스포트라이트용 투영 슬롯과 프로파일이 있는 첫 번째 활성 등록 광원용 IES 슬롯이 각각 하나씩 있습니다. 이후 광원에는 해당 효과를 적용하지 않으며 경고를 한 번만 출력합니다.\n- 그림자는 처음에 비활성화됩니다. 평행광원과 스포트라이트는 프레임당 최대 네 광원의 그림자 패스를 지원합니다. 그리기 순서는 `beginShadowPass`, CPU 조명 동작은 `calculateLighting`을 참조하세요.",
             "constructor": {
                 "signatures": [
                     ""
@@ -40770,9 +43530,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Disables this light.",
-                    "details": "- Sets `isEnabled()` to false, causing `calculate` to return transparent black and CPU lighting to skip this light.\n- Does not unregister the light. See `Light::enable` for how the GPU PBR path handles this flag.",
-                    "details_ja": "- `isEnabled()` を false にし、`calculate` が透明な黒を返し、CPU ライティングがこのライトを除外するようにします。\n- ライトの登録は解除しません。GPU PBR 描画でのこのフラグの扱いは `Light::enable` を参照してください。",
-                    "details_ko": "- `isEnabled()`를 false로 설정하여 `calculate`가 투명한 검정을 반환하고 CPU 라이팅에서 이 조명을 제외하도록 합니다.\n- 조명 등록은 해제하지 않습니다. GPU PBR 경로의 플래그 처리는 `Light::enable`을 참조하세요."
+                    "details": "- Sets `isEnabled()` to false. CPU lighting and GPU PBR skip this light, including its ambient, specular, projector, IES and shadow contributions. Registration is preserved; call `enable()` to restore lighting.",
+                    "details_ja": "- `isEnabled()` を false にします。CPU と GPU PBR は環境光・鏡面反射・投影・IES・影を含め、このライトを除外します。登録は保持され、`enable()` で照明を再開します。",
+                    "details_ko": "- `isEnabled()`를 false로 설정합니다. CPU와 GPU PBR은 주변광, 정반사, 투영, IES 및 그림자를 포함하여 이 광원을 제외합니다. 등록은 유지되며 `enable()`로 조명을 재개합니다."
                 },
                 {
                     "name": "disableShadow",
@@ -40783,9 +43543,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Disables this light's shadow flag.",
-                    "details": "- Sets `isShadowEnabled()` to false without changing the requested resolution or releasing shadow resources.\n- Shadow rendering does not check this flag. See `Light::enableShadow` for the required shadow-pass calls and current flag behavior.",
-                    "details_ja": "- 要求する解像度を変えたり影のリソースを解放したりせず、`isShadowEnabled()` を false にします。\n- 影の描画ではこのフラグを確認しません。必要なシャドウパスの呼び出しと現在のフラグの扱いは `Light::enableShadow` を参照してください。",
-                    "details_ko": "- 요청 해상도를 변경하거나 그림자 리소스를 해제하지 않고 `isShadowEnabled()`를 false로 설정합니다.\n- 그림자 렌더링은 이 플래그를 확인하지 않습니다. 필요한 섀도우 패스 호출과 현재 플래그 동작은 `Light::enableShadow`를 참조하세요."
+                    "details": "- Sets `isShadowEnabled()` to false. New shadow passes are skipped and subsequent PBR draws ignore existing shadow slots for this light. Resolution and resources are retained.",
+                    "details_ja": "- `isShadowEnabled()` を false にします。新しいシャドウパスを省略し、以後の PBR 描画ではこのライトの既存の影スロットも無視します。解像度とリソースは保持します。",
+                    "details_ko": "- `isShadowEnabled()`를 false로 설정합니다. 새 그림자 패스를 건너뛰고 이후 PBR 그리기에서 이 광원의 기존 그림자 슬롯도 무시합니다. 해상도와 리소스는 유지합니다."
                 },
                 {
                     "name": "enable",
@@ -40796,9 +43556,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Enables this light.",
-                    "details": "- Sets `isEnabled()` to true so that CPU lighting includes this light. Lights are enabled by default.\n- Does not register the light; use `addLight` to register it in the current window.\n- The GPU PBR path includes registered lights without checking this flag, even after `disable()`. Use `removeLight` to exclude a light from that window's registered lights.",
-                    "details_ja": "- `isEnabled()` を true にして、CPU ライティングでこのライトを使うようにします。ライトは既定で有効です。\n- ライトの登録は行いません。現在のウィンドウに登録するには `addLight` を使います。\n- GPU PBR 描画はこのフラグを確認せず、`disable()` の後も登録されたライトを使います。そのウィンドウの登録済みライトから除外するには `removeLight` を使います。",
-                    "details_ko": "- `isEnabled()`를 true로 설정하여 CPU 라이팅에 이 조명을 포함합니다. 조명은 기본적으로 활성화되어 있습니다.\n- 조명을 등록하지는 않습니다. 현재 창에 등록하려면 `addLight`를 사용합니다.\n- GPU PBR 경로는 이 플래그를 확인하지 않으며 `disable()` 이후에도 등록된 조명을 사용합니다. 해당 창의 등록된 조명에서 제외하려면 `removeLight`를 사용합니다."
+                    "details": "- Sets `isEnabled()` to true for CPU lighting and GPU PBR. Lights are enabled by default. Register the light in the current window with `addLight(light)`.",
+                    "details_ja": "- CPU と GPU PBR 用の `isEnabled()` を true にします。既定では有効です。`addLight(light)` で現在のウィンドウに登録します。",
+                    "details_ko": "- CPU와 GPU PBR을 위해 `isEnabled()`를 true로 설정합니다. 기본적으로 활성화됩니다. `addLight(light)`로 현재 창에 등록합니다."
                 },
                 {
                     "name": "enableShadow",
@@ -40809,10 +43569,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Enables the shadow flag and sets the requested shadow-map resolution.",
-                    "details": "- Sets `isShadowEnabled()` to true and stores `resolution` as the requested square map's width and height in pixels. The argument defaults to 1024 and is stored without validation; shadows are disabled by default.\n- This call does not allocate a map or render shadows. Register the light with `addLight`, then render the casters with `shadowDraw` between `beginShadowPass(light)` and `endShadowPass()` before drawing the lit scene.\n- Shadow rendering does not check `isShadowEnabled()`. Calling the shadow-pass functions still renders after `disableShadow()`, while calling `enableShadow()` alone does not render a shadow.\n- Directional and spot lights support shadows; point-light passes warn and do nothing. At most four shadow passes are accepted per frame in each window, and further passes are skipped with a warning.\n- Shadow passes share a map array that grows to the largest resolution requested by a pass so far and does not shrink for smaller requests. GPU allocation or reallocation occurs when a pass needs a larger map.",
-                    "details_ja": "- `isShadowEnabled()` を true にし、正方形マップに要求する幅と高さをピクセル単位の `resolution` として保存します。引数の既定値は 1024 で、検証せずに保存します。影は既定で無効です。\n- この呼び出しだけではマップの確保や影の描画は行いません。`addLight` でライトを登録し、照明付きのシーンを描く前に、`beginShadowPass(light)` と `endShadowPass()` の間で影を落とす物体を `shadowDraw` で描画します。\n- 影の描画では `isShadowEnabled()` を確認しません。`disableShadow()` の後もシャドウパスを呼べば描画され、`enableShadow()` だけを呼んでも影は描画されません。\n- 平行光とスポットライトが影に対応し、点光源のパスは警告を出して何もしません。各ウィンドウでは 1 フレームに最大 4 回のシャドウパスを受け付け、それを超えるパスは警告を出して省略します。\n- シャドウパスは共通のマップ配列を使い、これまでのパスで要求された最大解像度まで拡大し、小さい要求では縮小しません。パスでより大きなマップが必要になったときに GPU リソースを確保または再確保します。",
-                    "details_ko": "- `isShadowEnabled()`를 true로 설정하고 정사각형 맵에 요청할 너비와 높이를 픽셀 단위의 `resolution`으로 저장합니다. 인수 기본값은 1024이며 검증 없이 저장합니다. 그림자는 기본적으로 비활성화되어 있습니다.\n- 이 호출만으로 맵을 할당하거나 그림자를 렌더링하지 않습니다. `addLight`로 조명을 등록한 다음, 조명 적용 장면을 그리기 전에 `beginShadowPass(light)`와 `endShadowPass()` 사이에서 그림자를 만드는 물체를 `shadowDraw`로 그립니다.\n- 그림자 렌더링은 `isShadowEnabled()`를 확인하지 않습니다. `disableShadow()` 이후에도 섀도우 패스를 호출하면 렌더링하며, `enableShadow()`만 호출하면 그림자를 렌더링하지 않습니다.\n- 평행광과 스포트라이트는 그림자를 지원하며 점광원 패스는 경고를 출력하고 아무 작업도 하지 않습니다. 각 창에서 프레임당 최대 4회의 섀도우 패스를 허용하며, 초과 패스는 경고를 출력하고 건너뜁니다.\n- 섀도우 패스는 공유 맵 배열을 사용하며 지금까지 패스에서 요청한 최대 해상도까지 확장하고 더 작은 요청에는 축소하지 않습니다. 패스에 더 큰 맵이 필요할 때 GPU 리소스를 할당하거나 다시 할당합니다.",
-                    "snippet": "void tcApp::setup() {\n    // light is a Light member of tcApp.\n    light.setDirectional(0, -1, 0);\n    light.enableShadow(1024);\n    addLight(light);\n}\n"
+                    "details": "- Sets `isShadowEnabled()` to true and stores `resolution` as the requested square map's width and height in pixels. The argument defaults to 1024 and is stored without validation; shadows are disabled by default.\n- This call does not allocate a map or render shadows. Register the light with `addLight`, then render the casters with `shadowDraw` between `beginShadowPass(light)` and `endShadowPass()` before drawing the lit scene.\n- `beginShadowPass()` skips lights unless both `isEnabled()` and `isShadowEnabled()` are true. Render casters explicitly with the shadow-pass functions.\n- Directional and spot lights support shadows; point-light passes warn and do nothing. At most four shadow passes are accepted per frame in each window, and further passes are skipped with a warning.\n- Shadow passes share a map array that grows to the largest resolution requested by a pass so far and does not shrink for smaller requests. GPU allocation or reallocation occurs when a pass needs a larger map.",
+                    "details_ja": "- `isShadowEnabled()` を true にし、正方形マップに要求する幅と高さをピクセル単位の `resolution` として保存します。引数の既定値は 1024 で、検証せずに保存します。影は既定で無効です。\n- この呼び出しだけではマップの確保や影の描画は行いません。`addLight` でライトを登録し、照明付きのシーンを描く前に、`beginShadowPass(light)` と `endShadowPass()` の間で影を落とす物体を `shadowDraw` で描画します。\n- `beginShadowPass()` は `isEnabled()` と `isShadowEnabled()` が両方 true の場合のみ実行します。影を落とすメッシュはシャドウパス内で明示的に描画します。\n- 平行光とスポットライトが影に対応し、点光源のパスは警告を出して何もしません。各ウィンドウでは 1 フレームに最大 4 回のシャドウパスを受け付け、それを超えるパスは警告を出して省略します。\n- シャドウパスは共通のマップ配列を使い、これまでのパスで要求された最大解像度まで拡大し、小さい要求では縮小しません。パスでより大きなマップが必要になったときに GPU リソースを確保または再確保します。",
+                    "details_ko": "- `isShadowEnabled()`를 true로 설정하고 정사각형 맵에 요청할 너비와 높이를 픽셀 단위의 `resolution`으로 저장합니다. 인수 기본값은 1024이며 검증 없이 저장합니다. 그림자는 기본적으로 비활성화되어 있습니다.\n- 이 호출만으로 맵을 할당하거나 그림자를 렌더링하지 않습니다. `addLight`로 조명을 등록한 다음, 조명 적용 장면을 그리기 전에 `beginShadowPass(light)`와 `endShadowPass()` 사이에서 그림자를 만드는 물체를 `shadowDraw`로 그립니다.\n- `beginShadowPass()`는 `isEnabled()`와 `isShadowEnabled()`가 모두 true일 때만 실행합니다. 그림자를 만드는 메시를 그림자 패스 안에서 명시적으로 그리세요.\n- 평행광과 스포트라이트는 그림자를 지원하며 점광원 패스는 경고를 출력하고 아무 작업도 하지 않습니다. 각 창에서 프레임당 최대 4회의 섀도우 패스를 허용하며, 초과 패스는 경고를 출력하고 건너뜁니다.\n- 섀도우 패스는 공유 맵 배열을 사용하며 지금까지 패스에서 요청한 최대 해상도까지 확장하고 더 작은 요청에는 축소하지 않습니다. 패스에 더 큰 맵이 필요할 때 GPU 리소스를 할당하거나 다시 할당합니다.",
+                    "snippet": "void tcApp::draw() {\n    static Light light; light.enableShadow(); addLight(light); beginShadowPass(light); shadowDraw(createBox(100)); endShadowPass();\n}\n"
                 },
                 {
                     "name": "getAmbient",
@@ -40823,9 +43583,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the ambient light color.",
-                    "details": "- Returns the stored color as `const Color&`; the default is `Color(0.2f, 0.2f, 0.2f, 1.0f)`. Color channels use the 0–1 convention, but stored values are not clamped.\n- Used by CPU Phong lighting; the GPU PBR path does not read this color.",
-                    "details_ja": "- 保存されている色を `const Color&` で返します。既定値は `Color(0.2f, 0.2f, 0.2f, 1.0f)` です。色の各成分は 0〜1 を基準としますが、保存される値はクランプされません。\n- CPU Phong ライティングで使います。GPU PBR 描画ではこの色を読み取りません。",
-                    "details_ko": "- 저장된 색상을 `const Color&`로 반환합니다. 기본값은 `Color(0.2f, 0.2f, 0.2f, 1.0f)`입니다. 색상 성분은 0–1을 기준으로 하지만 저장된 값을 제한하지 않습니다.\n- CPU Phong 라이팅에서 사용하며 GPU PBR 경로에서는 이 색상을 읽지 않습니다."
+                    "details": "- Returns the stored color as `const Color&`; the default is `Color(0, 0, 0, 1.0f)`. Color channels use the 0–1 convention, but stored values are not clamped.\n- Used by CPU Phong lighting and GPU PBR; alpha is ignored.",
+                    "details_ja": "- 保存されている色を `const Color&` で返します。既定値は `Color(0, 0, 0, 1.0f)` です。色の各成分は 0〜1 を基準としますが、保存される値はクランプされません。\n- CPU Phong と GPU PBR で使います。アルファ値は無視します。",
+                    "details_ko": "- 저장된 색상을 `const Color&`로 반환합니다. 기본값은 `Color(0, 0, 0, 1.0f)`입니다. 색상 성분은 0–1을 기준으로 하지만 저장된 값을 제한하지 않습니다.\n- CPU Phong과 GPU PBR에서 사용하며 알파는 무시합니다."
                 },
                 {
                     "name": "getConstantAttenuation",
@@ -40875,9 +43635,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the attached IES photometric profile.",
-                    "details": "- Returns the stored `const IesProfile*`, or `nullptr` if no profile is attached; the default is `nullptr`.\n- The light does not own the profile. Keep it alive while attached and in use.\n- GPU PBR rendering uses the first registered light with an attached profile for its single IES slot; further attached profiles are ignored with a warning.",
-                    "details_ja": "- 保存されている `const IesProfile*` を返し、プロファイルが設定されていなければ `nullptr` を返します。既定値は `nullptr` です。\n- ライトはプロファイルを所有しません。設定されて使用されている間は、プロファイルを破棄しないでください。\n- GPU PBR 描画の IES 枠は 1 つで、プロファイルが設定された最初の登録済みライトに使います。それ以降のプロファイルは警告を出して無視します。",
-                    "details_ko": "- 저장된 `const IesProfile*`를 반환하며 프로파일이 연결되지 않았으면 `nullptr`을 반환합니다. 기본값은 `nullptr`입니다.\n- 조명은 프로파일을 소유하지 않습니다. 연결하여 사용하는 동안 프로파일을 유지해야 합니다.\n- GPU PBR 렌더링의 IES 슬롯은 하나이며, 프로파일이 연결된 첫 번째 등록 조명에 사용합니다. 이후의 프로파일은 경고를 출력하고 무시합니다."
+                    "details": "- Disabled lights neither occupy these GPU slots nor cause overflow warnings; selection follows registration order among enabled lights.\n- Returns the stored `const IesProfile*`, or `nullptr` if no profile is attached; the default is `nullptr`.\n- The light does not own the profile. Keep it alive while attached and in use.\n- GPU PBR rendering uses the first enabled registered light with an attached profile for its single IES slot; further attached profiles are ignored with a warning.",
+                    "details_ja": "- 無効な光源はこれらの GPU スロットを占有せず、超過警告の原因にもなりません。有効な光源の登録順で選択します。\n- 保存されている `const IesProfile*` を返し、プロファイルが設定されていなければ `nullptr` を返します。既定値は `nullptr` です。\n- ライトはプロファイルを所有しません。設定されて使用されている間は、プロファイルを破棄しないでください。\n- GPU PBR 描画の IES 枠は 1 つで、プロファイルが設定された最初の有効な登録済みライトに使います。それ以降のプロファイルは警告を出して無視します。",
+                    "details_ko": "- 비활성 광원은 이 GPU 슬롯을 차지하지 않으며 초과 경고도 유발하지 않습니다. 활성 광원의 등록 순서로 선택합니다.\n- 저장된 `const IesProfile*`를 반환하며 프로파일이 연결되지 않았으면 `nullptr`을 반환합니다. 기본값은 `nullptr`입니다.\n- 조명은 프로파일을 소유하지 않습니다. 연결하여 사용하는 동안 프로파일을 유지해야 합니다.\n- GPU PBR 렌더링의 IES 슬롯은 하나이며, 프로파일이 연결된 첫 번째 활성 등록 조명에 사용합니다. 이후의 프로파일은 경고를 출력하고 무시합니다."
                 },
                 {
                     "name": "getIntensity",
@@ -40978,9 +43738,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the projection texture.",
-                    "details": "- Returns the stored gobo texture as `const Texture*`, or `nullptr` if none is attached; the default is `nullptr`.\n- The light does not own the texture. Keep it alive while attached and in use.\n- GPU PBR rendering projects a texture only for the first registered spot light with an attached texture. Further textured spot lights render as ordinary spot lights with a warning.",
-                    "details_ja": "- 保存されているゴボ用テクスチャを `const Texture*` で返し、設定されていなければ `nullptr` を返します。既定値は `nullptr` です。\n- ライトはテクスチャを所有しません。設定されて使用されている間は、テクスチャを破棄しないでください。\n- GPU PBR 描画は、テクスチャが設定された最初の登録済みスポットライトだけでテクスチャを投影します。それ以降のテクスチャ付きスポットライトは警告を出し、通常のスポットライトとして描画します。",
-                    "details_ko": "- 저장된 고보 텍스처를 `const Texture*`로 반환하며 연결된 텍스처가 없으면 `nullptr`을 반환합니다. 기본값은 `nullptr`입니다.\n- 조명은 텍스처를 소유하지 않습니다. 연결하여 사용하는 동안 텍스처를 유지해야 합니다.\n- GPU PBR 렌더링은 텍스처가 연결된 첫 번째 등록 스포트라이트에서만 텍스처를 투영합니다. 이후의 텍스처가 연결된 스포트라이트는 경고를 출력하고 일반 스포트라이트로 렌더링합니다."
+                    "details": "- Disabled lights neither occupy these GPU slots nor cause overflow warnings; selection follows registration order among enabled lights.\n- Returns the stored gobo texture as `const Texture*`, or `nullptr` if none is attached; the default is `nullptr`.\n- The light does not own the texture. Keep it alive while attached and in use.\n- GPU PBR rendering projects a texture only for the first enabled registered spot light with an attached texture. Further textured spot lights render as ordinary spot lights with a warning.",
+                    "details_ja": "- 無効な光源はこれらの GPU スロットを占有せず、超過警告の原因にもなりません。有効な光源の登録順で選択します。\n- 保存されているゴボ用テクスチャを `const Texture*` で返し、設定されていなければ `nullptr` を返します。既定値は `nullptr` です。\n- ライトはテクスチャを所有しません。設定されて使用されている間は、テクスチャを破棄しないでください。\n- GPU PBR 描画は、テクスチャが設定された最初の有効な登録済みスポットライトだけでテクスチャを投影します。それ以降のテクスチャ付きスポットライトは警告を出し、通常のスポットライトとして描画します。",
+                    "details_ko": "- 비활성 광원은 이 GPU 슬롯을 차지하지 않으며 초과 경고도 유발하지 않습니다. 활성 광원의 등록 순서로 선택합니다.\n- 저장된 고보 텍스처를 `const Texture*`로 반환하며 연결된 텍스처가 없으면 `nullptr`을 반환합니다. 기본값은 `nullptr`입니다.\n- 조명은 텍스처를 소유하지 않습니다. 연결하여 사용하는 동안 텍스처를 유지해야 합니다.\n- GPU PBR 렌더링은 텍스처가 연결된 첫 번째 활성 등록 스포트라이트에서만 텍스처를 투영합니다. 이후의 텍스처가 연결된 스포트라이트는 경고를 출력하고 일반 스포트라이트로 렌더링합니다."
                 },
                 {
                     "name": "getProjectorAspect",
@@ -41095,9 +43855,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the specular light color.",
-                    "details": "- Returns the stored color as `const Color&`; the default is white, `Color(1, 1, 1, 1)`.\n- Used by CPU Phong lighting; the GPU PBR path does not read this color.",
-                    "details_ja": "- 保存されている色を `const Color&` で返します。既定値は白の `Color(1, 1, 1, 1)` です。\n- CPU Phong ライティングで使います。GPU PBR 描画ではこの色を読み取りません。",
-                    "details_ko": "- 저장된 색상을 `const Color&`로 반환하며 기본값은 흰색인 `Color(1, 1, 1, 1)`입니다.\n- CPU Phong 라이팅에서 사용하며 GPU PBR 경로에서는 이 색상을 읽지 않습니다."
+                    "details": "- Returns the stored color as `const Color&`; the default is white, `Color(1, 1, 1, 1)`.\n- Used by CPU Phong lighting and GPU PBR; alpha is ignored.",
+                    "details_ja": "- 保存されている色を `const Color&` で返します。既定値は白の `Color(1, 1, 1, 1)` です。\n- CPU Phong と GPU PBR で使います。アルファ値は無視します。",
+                    "details_ko": "- 저장된 색상을 `const Color&`로 반환하며 기본값은 흰색인 `Color(1, 1, 1, 1)`입니다.\n- CPU Phong과 GPU PBR에서 사용하며 알파는 무시합니다."
                 },
                 {
                     "name": "getSpotInnerCos",
@@ -41157,9 +43917,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reports whether an IES profile pointer is attached.",
-                    "details": "- Returns `true` when the stored profile pointer is not `nullptr`; the initial result is `false`.\n- Does not check whether the profile is loaded or receives the GPU's IES slot. See `Light::setIesProfile` for attachment and lifetime rules.",
-                    "details_ja": "- 保存されたプロファイルのポインターが `nullptr` でなければ `true` を返します。初期値は `false` です。\n- プロファイルの読み込み状態や、GPU の IES スロットが割り当てられるかは確認しません。設定方法と寿命の扱いは `Light::setIesProfile` を参照してください。",
-                    "details_ko": "- 저장된 프로파일 포인터가 `nullptr`이 아니면 `true`를 반환합니다. 초기값은 `false`입니다.\n- 프로파일의 로드 상태나 GPU IES 슬롯 할당 여부는 확인하지 않습니다. 설정 방법과 수명 규칙은 `Light::setIesProfile`을 참조하세요.",
+                    "details": "- Disabled lights neither occupy these GPU slots nor cause overflow warnings; selection follows registration order among enabled lights.\n- Returns `true` when the stored profile pointer is not `nullptr`; the initial result is `false`.\n- Does not check whether the profile is loaded or receives the GPU's IES slot. See `Light::setIesProfile` for attachment and lifetime rules.",
+                    "details_ja": "- 無効な光源はこれらの GPU スロットを占有せず、超過警告の原因にもなりません。有効な光源の登録順で選択します。\n- 保存されたプロファイルのポインターが `nullptr` でなければ `true` を返します。初期値は `false` です。\n- プロファイルの読み込み状態や、GPU の IES スロットが割り当てられるかは確認しません。設定方法と寿命の扱いは `Light::setIesProfile` を参照してください。",
+                    "details_ko": "- 비활성 광원은 이 GPU 슬롯을 차지하지 않으며 초과 경고도 유발하지 않습니다. 활성 광원의 등록 순서로 선택합니다.\n- 저장된 프로파일 포인터가 `nullptr`이 아니면 `true`를 반환합니다. 초기값은 `false`입니다.\n- 프로파일의 로드 상태나 GPU IES 슬롯 할당 여부는 확인하지 않습니다. 설정 방법과 수명 규칙은 `Light::setIesProfile`을 참조하세요.",
                     "related": [
                         "Light::setIesProfile",
                         "Light::getIesProfile"
@@ -41174,9 +43934,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reports whether a projection texture pointer is attached.",
-                    "details": "- Returns `true` when the stored texture pointer is not `nullptr`; the initial result is `false`.\n- Does not check the texture's GPU resources, light type, or projector slot allocation. See `Light::setProjectionTexture` for projection and lifetime rules.",
-                    "details_ja": "- 保存されたテクスチャのポインターが `nullptr` でなければ `true` を返します。初期値は `false` です。\n- テクスチャの GPU リソース、光源の種類、投影スロットの割り当ては確認しません。投影と寿命の扱いは `Light::setProjectionTexture` を参照してください。",
-                    "details_ko": "- 저장된 텍스처 포인터가 `nullptr`이 아니면 `true`를 반환합니다. 초기값은 `false`입니다.\n- 텍스처의 GPU 리소스, 조명 유형, 프로젝터 슬롯 할당은 확인하지 않습니다. 투영과 수명 규칙은 `Light::setProjectionTexture`를 참조하세요.",
+                    "details": "- Disabled lights neither occupy these GPU slots nor cause overflow warnings; selection follows registration order among enabled lights.\n- Returns `true` when the stored texture pointer is not `nullptr`; the initial result is `false`.\n- Does not check the texture's GPU resources, light type, or projector slot allocation. See `Light::setProjectionTexture` for projection and lifetime rules.",
+                    "details_ja": "- 無効な光源はこれらの GPU スロットを占有せず、超過警告の原因にもなりません。有効な光源の登録順で選択します。\n- 保存されたテクスチャのポインターが `nullptr` でなければ `true` を返します。初期値は `false` です。\n- テクスチャの GPU リソース、光源の種類、投影スロットの割り当ては確認しません。投影と寿命の扱いは `Light::setProjectionTexture` を参照してください。",
+                    "details_ko": "- 비활성 광원은 이 GPU 슬롯을 차지하지 않으며 초과 경고도 유발하지 않습니다. 활성 광원의 등록 순서로 선택합니다.\n- 저장된 텍스처 포인터가 `nullptr`이 아니면 `true`를 반환합니다. 초기값은 `false`입니다.\n- 텍스처의 GPU 리소스, 조명 유형, 프로젝터 슬롯 할당은 확인하지 않습니다. 투영과 수명 규칙은 `Light::setProjectionTexture`를 참조하세요.",
                     "related": [
                         "Light::setProjectionTexture",
                         "Light::getProjectionTexture"
@@ -41191,9 +43951,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the light's enabled flag.",
-                    "details": "- Returns the flag controlled by `Light::enable` and `Light::disable`; it is initially `true`.\n- CPU lighting checks this flag, but GPU PBR rendering currently uses registered lights without checking it.\n- The flag does not indicate whether the light is registered with `addLight`.",
-                    "details_ja": "- `Light::enable` と `Light::disable` で変更するフラグを返します。初期値は `true` です。\n- CPU のライティング計算はこのフラグを確認しますが、現在の GPU PBR 描画はフラグを確認せずに登録済みの光源を使用します。\n- このフラグは、光源が `addLight` で登録されているかを表すものではありません。",
-                    "details_ko": "- `Light::enable`과 `Light::disable`로 변경하는 플래그를 반환합니다. 초기값은 `true`입니다.\n- CPU 조명 계산은 이 플래그를 확인하지만, 현재 GPU PBR 렌더링은 플래그를 확인하지 않고 등록된 조명을 사용합니다.\n- 이 플래그는 조명이 `addLight`로 등록되어 있는지를 나타내지 않습니다.",
+                    "details": "- Returns the flag controlled by `Light::enable` and `Light::disable`; it is initially `true`.\n- CPU lighting and GPU PBR both check this flag.\n- The flag does not indicate whether the light is registered with `addLight`.",
+                    "details_ja": "- `Light::enable` と `Light::disable` で変更するフラグを返します。初期値は `true` です。\n- CPU のライティング計算と GPU PBR は両方このフラグを確認します。\n- このフラグは、光源が `addLight` で登録されているかを表すものではありません。",
+                    "details_ko": "- `Light::enable`과 `Light::disable`로 변경하는 플래그를 반환합니다. 초기값은 `true`입니다.\n- CPU 조명 계산과 GPU PBR 모두 이 플래그를 확인합니다.\n- 이 플래그는 조명이 `addLight`로 등록되어 있는지를 나타내지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    static Light light; addLight(light); light.enable();\n}\n",
                     "related": [
                         "Light::enable",
                         "Light::disable",
@@ -41209,9 +43970,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the light's shadow enabled flag.",
-                    "details": "- Returns the flag controlled by `Light::enableShadow` and `Light::disableShadow`; it is initially `false`.\n- `beginShadowPass` currently does not check this flag. Shadow maps are rendered through explicit shadow passes; see `beginShadowPass` for supported light types and pass requirements.",
-                    "details_ja": "- `Light::enableShadow` と `Light::disableShadow` で変更するフラグを返します。初期値は `false` です。\n- 現在の `beginShadowPass` はこのフラグを確認しません。シャドウマップは明示的なシャドウパスで描画します。対応する光源の種類とパスの条件は `beginShadowPass` を参照してください。",
-                    "details_ko": "- `Light::enableShadow`와 `Light::disableShadow`로 변경하는 플래그를 반환합니다. 초기값은 `false`입니다.\n- 현재 `beginShadowPass`는 이 플래그를 확인하지 않습니다. 그림자 맵은 명시적인 그림자 패스로 렌더링합니다. 지원하는 조명 유형과 패스 조건은 `beginShadowPass`를 참조하세요.",
+                    "details": "- Returns the flag controlled by `Light::enableShadow` and `Light::disableShadow`; it is initially `false`.\n- `beginShadowPass()` skips lights unless both `isEnabled()` and `isShadowEnabled()` are true. Render casters explicitly with the shadow-pass functions.",
+                    "details_ja": "- `Light::enableShadow` と `Light::disableShadow` で変更するフラグを返します。初期値は `false` です。\n- `beginShadowPass()` は `isEnabled()` と `isShadowEnabled()` が両方 true の場合のみ実行します。影を落とすメッシュはシャドウパス内で明示的に描画します。",
+                    "details_ko": "- `Light::enableShadow`와 `Light::disableShadow`로 변경하는 플래그를 반환합니다. 초기값은 `false`입니다.\n- `beginShadowPass()`는 `isEnabled()`와 `isShadowEnabled()`가 모두 true일 때만 실행합니다. 그림자를 만드는 메시를 그림자 패스 안에서 명시적으로 그리세요.",
                     "related": [
                         "Light::enableShadow",
                         "Light::disableShadow",
@@ -41231,9 +43992,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the ambient light color.",
-                    "details": "- Accepts a `Color` or `r, g, b, a` components, with `a` defaulting to `1.0f`. The initial color is `Color(0.2f, 0.2f, 0.2f, 1.0f)`; component units follow `Light::setDiffuse`.\n- CPU Phong lighting uses RGB for the ambient contribution, independently of intensity and distance attenuation; alpha is ignored.\n- GPU PBR rendering does not use this color.",
-                    "details_ja": "- `Color` または `r, g, b, a` 成分を指定します。`a` の省略値は `1.0f`、初期色は `Color(0.2f, 0.2f, 0.2f, 1.0f)` です。成分の単位は `Light::setDiffuse` を参照してください。\n- CPU の Phong 計算は RGB を環境光の寄与に使います。強度と距離減衰の影響は受けず、アルファ値は使いません。\n- GPU PBR 描画ではこの色を使いません。",
-                    "details_ko": "- `Color` 또는 `r, g, b, a` 성분을 지정합니다. `a`의 기본 인수는 `1.0f`이며 초기 색상은 `Color(0.2f, 0.2f, 0.2f, 1.0f)`입니다. 성분 단위는 `Light::setDiffuse`를 참조하세요.\n- CPU Phong 계산은 RGB를 앰비언트 기여에 사용합니다. 강도와 거리 감쇠의 영향을 받지 않으며 알파는 사용하지 않습니다.\n- GPU PBR 렌더링은 이 색상을 사용하지 않습니다.",
+                    "details": "- Ambient also applies on the GPU PBR path; opt in with `light.setAmbient(0.1f, 0.1f, 0.1f);`.\n- Accepts a `Color` or `r, g, b, a` components, with `a` defaulting to `1.0f`. The initial color is `Color(0, 0, 0, 1.0f)`; component units follow `Light::setDiffuse`.\n- CPU Phong lighting uses RGB for the ambient contribution, independently of intensity and distance attenuation; alpha is ignored.\n- GPU PBR adds `RGB * baseColor * 0.2 * ao`, independently of intensity, attenuation and shadows; alpha is ignored.",
+                    "details_ja": "- 環境光は GPU PBR パスにも適用されます。`light.setAmbient(0.1f, 0.1f, 0.1f);` で設定します。\n- `Color` または `r, g, b, a` 成分を指定します。`a` の省略値は `1.0f`、初期色は `Color(0, 0, 0, 1.0f)` です。成分の単位は `Light::setDiffuse` を参照してください。\n- CPU の Phong 計算は RGB を環境光の寄与に使います。強度と距離減衰の影響は受けず、アルファ値は使いません。\n- GPU PBR は `RGB * baseColor * 0.2 * ao` を加算し、強度・減衰・影の影響を受けません。アルファ値は無視します。",
+                    "details_ko": "- 주변광은 GPU PBR 경로에도 적용됩니다. `light.setAmbient(0.1f, 0.1f, 0.1f);`로 설정하세요.\n- `Color` 또는 `r, g, b, a` 성분을 지정합니다. `a`의 기본 인수는 `1.0f`이며 초기 색상은 `Color(0, 0, 0, 1.0f)`입니다. 성분 단위는 `Light::setDiffuse`를 참조하세요.\n- CPU Phong 계산은 RGB를 앰비언트 기여에 사용합니다. 강도와 거리 감쇠의 영향을 받지 않으며 알파는 사용하지 않습니다.\n- GPU PBR은 `RGB * baseColor * 0.2 * ao`를 더하며 강도, 감쇠, 그림자의 영향을 받지 않습니다. 알파는 무시합니다.",
                     "related": [
                         "Light::getAmbient",
                         "Light::setDiffuse",
@@ -41271,9 +44032,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the main light color.",
-                    "details": "- Accepts a `Color` or floating-point `r, g, b, a` components on the 0–1 color scale, with `a` defaulting to `1.0f`. The initial color is white, `Color(1, 1, 1, 1)`.\n- Stores the components without clamping or color-space conversion. The same component convention applies to `Light::setAmbient` and `Light::setSpecular`.\n- GPU PBR uses RGB as the light color for both diffuse and specular reflection. CPU Phong lighting uses RGB for diffuse reflection only; both paths ignore the light color's alpha.",
-                    "details_ja": "- `Color` または 0〜1 の色成分を表す浮動小数点の `r, g, b, a` を指定します。`a` の省略値は `1.0f`、初期色は白の `Color(1, 1, 1, 1)` です。\n- 成分を範囲制限や色空間変換なしで保存します。`Light::setAmbient` と `Light::setSpecular` も同じ成分の指定方法を使います。\n- GPU PBR は RGB を拡散反射と鏡面反射の両方の光源色に使います。CPU の Phong 計算は拡散反射だけに使います。どちらも光源色のアルファ値は使いません。",
-                    "details_ko": "- `Color` 또는 0~1 색상 척도의 부동소수점 `r, g, b, a` 성분을 지정합니다. `a`의 기본 인수는 `1.0f`이며 초기 색상은 흰색인 `Color(1, 1, 1, 1)`입니다.\n- 범위 제한이나 색 공간 변환 없이 성분을 저장합니다. `Light::setAmbient`와 `Light::setSpecular`도 같은 성분 지정 방식을 사용합니다.\n- GPU PBR은 RGB를 확산 반사와 정반사 양쪽의 조명 색상으로 사용합니다. CPU Phong 계산은 확산 반사에만 사용합니다. 두 경로 모두 조명 색상의 알파는 사용하지 않습니다.",
+                    "details": "- Accepts a `Color` or floating-point `r, g, b, a` components on the 0–1 color scale, with `a` defaulting to `1.0f`. The initial color is white, `Color(1, 1, 1, 1)`.\n- Stores the components without clamping or color-space conversion. The same component convention applies to `Light::setAmbient` and `Light::setSpecular`.\n- GPU PBR and CPU Phong use RGB for diffuse reflection; specular color comes from `setSpecular()`. Alpha is ignored.",
+                    "details_ja": "- `Color` または 0〜1 の色成分を表す浮動小数点の `r, g, b, a` を指定します。`a` の省略値は `1.0f`、初期色は白の `Color(1, 1, 1, 1)` です。\n- 成分を範囲制限や色空間変換なしで保存します。`Light::setAmbient` と `Light::setSpecular` も同じ成分の指定方法を使います。\n- GPU PBR と CPU Phong は RGB を拡散反射に使い、鏡面反射色は `setSpecular()` で指定します。アルファ値は無視します。",
+                    "details_ko": "- `Color` 또는 0~1 색상 척도의 부동소수점 `r, g, b, a` 성분을 지정합니다. `a`의 기본 인수는 `1.0f`이며 초기 색상은 흰색인 `Color(1, 1, 1, 1)`입니다.\n- 범위 제한이나 색 공간 변환 없이 성분을 저장합니다. `Light::setAmbient`와 `Light::setSpecular`도 같은 성분 지정 방식을 사용합니다.\n- GPU PBR과 CPU Phong은 RGB를 확산 반사에 사용하며 정반사색은 `setSpecular()`로 지정합니다. 알파는 무시합니다.",
                     "snippet": "class tcApp : public App {\n    Light light;\n    void setup() override {\n        light.setDirectional(0.0f, -1.0f, 0.0f);\n        light.setDiffuse(1.0f, 0.8f, 0.6f);\n        addLight(light);\n    }\n};\n",
                     "related": [
                         "Light::getDiffuse",
@@ -41314,9 +44075,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Attaches an IES angular intensity profile.",
-                    "details": "- GPU PBR uses the profile to modulate Point and Spot light intensity by the angle from the light's stored direction, independently of projection texture color. CPU lighting does not use the profile.\n- Pass a pointer to a loaded `IesProfile`, or `nullptr` to detach it; initially no profile is attached. The setter does not check loading state.\n- The pointer is non-owning: keep the profile alive while the light uses it, or detach it before destruction.\n- The GPU has one IES slot, assigned to the first registered light with a profile. Further profiles are ignored with a one-time warning; a Directional light can occupy this slot even though its lighting is not modulated by IES.",
-                    "details_ja": "- GPU PBR は、光源に保存された方向からの角度に応じて Point と Spot の光の強度を変化させます。投影テクスチャの色とは独立して作用し、CPU のライティング計算では使いません。\n- 読み込み済みの `IesProfile` へのポインターを渡します。`nullptr` で解除でき、初期状態では未設定です。設定時に読み込み状態は確認しません。\n- ポインターの所有権は取得しません。光源が使っている間はプロファイルを生存させるか、破棄する前に設定を解除してください。\n- GPU の IES スロットは 1 つで、プロファイルを持つ登録済み光源のうち最初のものに割り当てます。後続のプロファイルは無視され、警告を一度だけ出します。Directional の光源もこのスロットを占有できますが、IES による光の変化は適用されません。",
-                    "details_ko": "- GPU PBR은 조명에 저장된 방향과 이루는 각도에 따라 Point와 Spot 조명의 강도를 조절합니다. 투영 텍스처 색상과 독립적으로 작용하며 CPU 조명 계산에서는 사용하지 않습니다.\n- 로드된 `IesProfile`의 포인터를 전달합니다. `nullptr`로 해제할 수 있으며 초기 상태에는 프로파일이 없습니다. 설정 시 로드 상태를 확인하지 않습니다.\n- 포인터의 소유권을 갖지 않습니다. 조명이 사용하는 동안 프로파일을 유지하거나 소멸 전에 연결을 해제해야 합니다.\n- GPU IES 슬롯은 하나이며 프로파일이 있는 등록된 조명 중 첫 번째 조명에 할당합니다. 이후 프로파일은 무시하고 경고를 한 번 출력합니다. Directional 조명도 이 슬롯을 차지할 수 있지만 IES에 의한 조명 변화는 적용되지 않습니다.",
+                    "details": "- Disabled lights neither occupy these GPU slots nor cause overflow warnings; selection follows registration order among enabled lights.\n- GPU PBR uses the profile to modulate Point and Spot light intensity by the angle from the light's stored direction, independently of projection texture color. CPU lighting does not use the profile.\n- Pass a pointer to a loaded `IesProfile`, or `nullptr` to detach it; initially no profile is attached. The setter does not check loading state.\n- The pointer is non-owning: keep the profile alive while the light uses it, or detach it before destruction.\n- The GPU has one IES slot, assigned to the first enabled registered light with a profile. Further profiles are ignored with a one-time warning; a Directional light can occupy this slot even though its lighting is not modulated by IES.",
+                    "details_ja": "- 無効な光源はこれらの GPU スロットを占有せず、超過警告の原因にもなりません。有効な光源の登録順で選択します。\n- GPU PBR は、光源に保存された方向からの角度に応じて Point と Spot の光の強度を変化させます。投影テクスチャの色とは独立して作用し、CPU のライティング計算では使いません。\n- 読み込み済みの `IesProfile` へのポインターを渡します。`nullptr` で解除でき、初期状態では未設定です。設定時に読み込み状態は確認しません。\n- ポインターの所有権は取得しません。光源が使っている間はプロファイルを生存させるか、破棄する前に設定を解除してください。\n- GPU の IES スロットは 1 つで、プロファイルを持つ有効な登録済み光源のうち最初のものに割り当てます。後続のプロファイルは無視され、警告を一度だけ出します。Directional の光源もこのスロットを占有できますが、IES による光の変化は適用されません。",
+                    "details_ko": "- 비활성 광원은 이 GPU 슬롯을 차지하지 않으며 초과 경고도 유발하지 않습니다. 활성 광원의 등록 순서로 선택합니다.\n- GPU PBR은 조명에 저장된 방향과 이루는 각도에 따라 Point와 Spot 조명의 강도를 조절합니다. 투영 텍스처 색상과 독립적으로 작용하며 CPU 조명 계산에서는 사용하지 않습니다.\n- 로드된 `IesProfile`의 포인터를 전달합니다. `nullptr`로 해제할 수 있으며 초기 상태에는 프로파일이 없습니다. 설정 시 로드 상태를 확인하지 않습니다.\n- 포인터의 소유권을 갖지 않습니다. 조명이 사용하는 동안 프로파일을 유지하거나 소멸 전에 연결을 해제해야 합니다.\n- GPU IES 슬롯은 하나이며 프로파일이 있는 등록된 활성 조명 중 첫 번째 조명에 할당합니다. 이후 프로파일은 무시하고 경고를 한 번 출력합니다. Directional 조명도 이 슬롯을 차지할 수 있지만 IES에 의한 조명 변화는 적용되지 않습니다.",
                     "related": [
                         "IesProfile",
                         "Light::hasIesProfile",
@@ -41333,9 +44094,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the light intensity multiplier.",
-                    "details": "- Stores the dimensionless multiplier `i` without clamping; its initial value is `1.0f`.\n- Multiplies direct lighting in GPU PBR and the diffuse and specular contributions in CPU Phong lighting. The CPU ambient contribution is unaffected.",
-                    "details_ja": "- 単位を持たない倍率 `i` を範囲制限なしで保存します。初期値は `1.0f` です。\n- GPU PBR の直接光と、CPU の Phong 計算の拡散反射・鏡面反射に掛けます。CPU の環境光の寄与は変化しません。",
-                    "details_ko": "- 단위가 없는 배율 `i`를 범위 제한 없이 저장합니다. 초기값은 `1.0f`입니다.\n- GPU PBR의 직접광과 CPU Phong 계산의 확산 반사 및 정반사 기여에 곱합니다. CPU 앰비언트 기여에는 영향을 주지 않습니다.",
+                    "details": "- Stores the dimensionless multiplier `i` without clamping; its initial value is `1.0f`.\n- Multiplies direct lighting in GPU PBR and the diffuse and specular contributions in CPU Phong lighting. Ambient contributions are unaffected in both paths.",
+                    "details_ja": "- 単位を持たない倍率 `i` を範囲制限なしで保存します。初期値は `1.0f` です。\n- GPU PBR の直接光と、CPU の Phong 計算の拡散反射・鏡面反射に掛けます。両経路の環境光の寄与は変化しません。",
+                    "details_ko": "- 단위가 없는 배율 `i`를 범위 제한 없이 저장합니다. 초기값은 `1.0f`입니다.\n- GPU PBR의 직접광과 CPU Phong 계산의 확산 반사 및 정반사 기여에 곱합니다. 두 경로의 앰비언트 기여에는 영향을 주지 않습니다.",
                     "related": [
                         "Light::getIntensity",
                         "Light::setDiffuse",
@@ -41393,9 +44154,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Attaches a texture for projector-style lighting.",
-                    "details": "- GPU PBR projects the texture through a Spot light and multiplies its light color by the sampled RGB; texture alpha is ignored. Projection uses the rectangular frustum instead of ordinary spot cone falloff, and contributes no light outside that frustum.\n- Pass a pointer to a usable `Texture`, or `nullptr` to detach it; initially no texture is attached. The pointer is non-owning, so keep the texture alive while the light uses it or detach it before destruction.\n- The GPU has one projector slot, assigned to the first registered Spot light with a texture. Further textured Spot lights illuminate as ordinary spots and trigger a one-time warning.\n- CPU lighting does not use this texture. Use `Light::setProjectorAspect` and `Light::setLensShift` to control the projection.",
-                    "details_ja": "- GPU PBR は Spot の光源からテクスチャを投影し、サンプリングした RGB を光源色に掛けます。テクスチャのアルファ値は使いません。通常のスポット円錐の減衰に代わって矩形の投影錐台を使い、その外側は照らしません。\n- 使用可能な `Texture` へのポインターを渡します。`nullptr` で解除でき、初期状態では未設定です。ポインターの所有権は取得しないため、光源が使っている間はテクスチャを生存させるか、破棄する前に設定を解除してください。\n- GPU の投影スロットは 1 つで、テクスチャを持つ登録済み Spot 光源のうち最初のものに割り当てます。後続のテクスチャ付き Spot 光源は通常のスポットとして照らし、警告を一度だけ出します。\n- CPU のライティング計算ではこのテクスチャを使いません。投影の調整には `Light::setProjectorAspect` と `Light::setLensShift` を使います。",
-                    "details_ko": "- GPU PBR은 Spot 조명에서 텍스처를 투영하고 샘플링한 RGB를 조명 색상에 곱합니다. 텍스처 알파는 사용하지 않습니다. 일반 스포트 원뿔 감쇠 대신 직사각형 투영 절두체를 사용하며 그 바깥에는 빛을 비추지 않습니다.\n- 사용 가능한 `Texture`의 포인터를 전달합니다. `nullptr`로 해제할 수 있으며 초기 상태에는 텍스처가 없습니다. 포인터의 소유권을 갖지 않으므로 조명이 사용하는 동안 텍스처를 유지하거나 소멸 전에 연결을 해제해야 합니다.\n- GPU 프로젝터 슬롯은 하나이며 텍스처가 있는 등록된 Spot 조명 중 첫 번째 조명에 할당합니다. 이후 텍스처가 있는 Spot 조명은 일반 스포트라이트로 비추고 경고를 한 번 출력합니다.\n- CPU 조명 계산에서는 이 텍스처를 사용하지 않습니다. 투영은 `Light::setProjectorAspect`와 `Light::setLensShift`로 조절합니다.",
+                    "details": "- Disabled lights neither occupy these GPU slots nor cause overflow warnings; selection follows registration order among enabled lights.\n- GPU PBR projects the texture through a Spot light and multiplies its direct diffuse and specular lighting by the sampled RGB; texture alpha is ignored. Projection uses the rectangular frustum instead of ordinary spot cone falloff, and contributes no direct lighting outside that frustum. Per-light ambient remains additive outside it.\n- Pass a pointer to a usable `Texture`, or `nullptr` to detach it; initially no texture is attached. The pointer is non-owning, so keep the texture alive while the light uses it or detach it before destruction.\n- The GPU has one projector slot, assigned to the first enabled registered Spot light with a texture. Further textured Spot lights illuminate as ordinary spots and trigger a one-time warning.\n- CPU lighting does not use this texture. Use `Light::setProjectorAspect` and `Light::setLensShift` to control the projection.",
+                    "details_ja": "- 無効な光源はこれらの GPU スロットを占有せず、超過警告の原因にもなりません。有効な光源の登録順で選択します。\n- GPU PBR は Spot の光源からテクスチャを投影し、サンプリングした RGB を直接光の拡散・鏡面反射成分に掛けます。テクスチャのアルファ値は使いません。通常のスポット円錐の減衰に代わって矩形の投影錐台を使い、その外側には直接光を適用しません。光源ごとの環境光は外側にも加算します。\n- 使用可能な `Texture` へのポインターを渡します。`nullptr` で解除でき、初期状態では未設定です。ポインターの所有権は取得しないため、光源が使っている間はテクスチャを生存させるか、破棄する前に設定を解除してください。\n- GPU の投影スロットは 1 つで、テクスチャを持つ有効な登録済み Spot 光源のうち最初のものに割り当てます。後続のテクスチャ付き Spot 光源は通常のスポットとして照らし、警告を一度だけ出します。\n- CPU のライティング計算ではこのテクスチャを使いません。投影の調整には `Light::setProjectorAspect` と `Light::setLensShift` を使います。",
+                    "details_ko": "- 비활성 광원은 이 GPU 슬롯을 차지하지 않으며 초과 경고도 유발하지 않습니다. 활성 광원의 등록 순서로 선택합니다.\n- GPU PBR은 Spot 조명에서 텍스처를 투영하고 샘플링한 RGB를 직접광의 확산 및 정반사 성분에 곱합니다. 텍스처 알파는 사용하지 않습니다. 일반 스포트 원뿔 감쇠 대신 직사각형 투영 절두체를 사용하며 그 바깥에는 직접광을 비추지 않습니다. 광원별 주변광은 바깥에도 더해집니다.\n- 사용 가능한 `Texture`의 포인터를 전달합니다. `nullptr`로 해제할 수 있으며 초기 상태에는 텍스처가 없습니다. 포인터의 소유권을 갖지 않으므로 조명이 사용하는 동안 텍스처를 유지하거나 소멸 전에 연결을 해제해야 합니다.\n- GPU 프로젝터 슬롯은 하나이며 텍스처가 있는 등록된 활성 Spot 조명 중 첫 번째 조명에 할당합니다. 이후 텍스처가 있는 Spot 조명은 일반 스포트라이트로 비추고 경고를 한 번 출력합니다.\n- CPU 조명 계산에서는 이 텍스처를 사용하지 않습니다. 투영은 `Light::setProjectorAspect`와 `Light::setLensShift`로 조절합니다.",
                     "related": [
                         "Texture",
                         "Light::hasProjectionTexture",
@@ -41504,9 +44265,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the specular light color.",
-                    "details": "- Accepts a `Color` or `r, g, b, a` components, with `a` defaulting to `1.0f`. The initial color is white, `Color(1, 1, 1, 1)`; component units follow `Light::setDiffuse`.\n- CPU Phong lighting uses RGB for specular reflection and ignores alpha.\n- GPU PBR does not use this separate color; its specular reflection uses the color from `Light::setDiffuse`.",
-                    "details_ja": "- `Color` または `r, g, b, a` 成分を指定します。`a` の省略値は `1.0f`、初期色は白の `Color(1, 1, 1, 1)` です。成分の単位は `Light::setDiffuse` を参照してください。\n- CPU の Phong 計算は RGB を鏡面反射に使い、アルファ値は使いません。\n- GPU PBR はこの独立した色を使わず、`Light::setDiffuse` の色を鏡面反射にも使います。",
-                    "details_ko": "- `Color` 또는 `r, g, b, a` 성분을 지정합니다. `a`의 기본 인수는 `1.0f`이며 초기 색상은 흰색인 `Color(1, 1, 1, 1)`입니다. 성분 단위는 `Light::setDiffuse`를 참조하세요.\n- CPU Phong 계산은 RGB를 정반사에 사용하며 알파는 사용하지 않습니다.\n- GPU PBR은 이 별도 색상을 사용하지 않고 `Light::setDiffuse`의 색상을 정반사에도 사용합니다.",
+                    "details": "- Accepts a `Color` or `r, g, b, a` components, with `a` defaulting to `1.0f`. The initial color is white, `Color(1, 1, 1, 1)`; component units follow `Light::setDiffuse`.\n- CPU Phong lighting uses RGB for specular reflection and ignores alpha.\n- GPU PBR uses RGB to tint direct specular reflection independently of the diffuse color; alpha is ignored.",
+                    "details_ja": "- `Color` または `r, g, b, a` 成分を指定します。`a` の省略値は `1.0f`、初期色は白の `Color(1, 1, 1, 1)` です。成分の単位は `Light::setDiffuse` を参照してください。\n- CPU の Phong 計算は RGB を鏡面反射に使い、アルファ値は使いません。\n- GPU PBR は拡散色から独立した RGB で直接光の鏡面反射を着色します。アルファ値は無視します。",
+                    "details_ko": "- `Color` 또는 `r, g, b, a` 성분을 지정합니다. `a`의 기본 인수는 `1.0f`이며 초기 색상은 흰색인 `Color(1, 1, 1, 1)`입니다. 성분 단위는 `Light::setDiffuse`를 참조하세요.\n- CPU Phong 계산은 RGB를 정반사에 사용하며 알파는 사용하지 않습니다.\n- GPU PBR은 확산색과 독립적인 RGB로 직접광 정반사를 착색합니다. 알파는 무시합니다.",
                     "related": [
                         "Light::getSpecular",
                         "Light::setDiffuse",
@@ -43813,9 +46574,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh.",
-                    "details": "- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- With no arguments, uses `drawGpuPoints()` for `PrimitiveMode::Points`; otherwise uses `drawGpuPbr()` when a material is active and the mesh has at least one normal per vertex, or `drawNoLighting()` when those conditions are not met.\n- The `const Texture&` and `const Image&` overloads use `drawNoLightingWithTexture()` regardless of the active material or primitive mode.\n- All overloads return without drawing when the vertex array is empty.\n- GPU paths retain mesh-owned buffers and reuse unchanged uploads. Mesh editing functions and non-const array getters mark the data changed; the next corresponding GPU draw rebuilds its buffers. Later writes through a reference retained across draws require `markGpuDirty()`.\n- Clearing CPU arrays does not immediately release GPU buffers. After clearing all vertices, direct calls to `drawGpuPbr()` or `drawGpuPoints()` can still draw previously uploaded data.\n- GPU PBR and point draws capture their state when called and execute later in layer submission order, sharing the render target's depth buffer with 2D drawing.",
-                    "details_ja": "- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- 引数なしでは、`PrimitiveMode::Points` に `drawGpuPoints()` を使います。それ以外では、マテリアルが設定され、各頂点に少なくとも 1 個の法線がある場合に `drawGpuPbr()` を使い、条件を満たさない場合は `drawNoLighting()` を使います。\n- `const Texture&` と `const Image&` のオーバーロードは、設定中のマテリアルやプリミティブモードにかかわらず `drawNoLightingWithTexture()` を使います。\n- すべてのオーバーロードは、頂点配列が空の場合は描画せずに戻ります。\n- GPU 描画ではメッシュが所有するバッファを保持し、変更のないアップロード済みデータを再利用します。メッシュの編集関数と非 const の配列取得関数はデータを変更済みにし、次の対応する GPU 描画でバッファを作り直します。描画をまたいで保持した参照から後で書き込む場合は、`markGpuDirty()` が必要です。\n- CPU 側の配列を空にしても GPU バッファはすぐには解放しません。全頂点を削除したあとに `drawGpuPbr()` や `drawGpuPoints()` を直接呼ぶと、以前アップロードしたデータが描画される場合があります。\n- GPU PBR 描画と点の描画は呼び出し時の状態を記録し、あとでレイヤーへの登録順に実行します。2D 描画と描画先の深度バッファを共有します。",
-                    "details_ko": "- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- 인수가 없으면 `PrimitiveMode::Points`에 `drawGpuPoints()`를 사용합니다. 그 외에는 머티리얼이 설정되어 있고 정점마다 법선이 하나 이상 있으면 `drawGpuPbr()`를 사용하며, 조건을 만족하지 않으면 `drawNoLighting()`을 사용합니다.\n- `const Texture&`와 `const Image&` 오버로드는 설정된 머티리얼이나 프리미티브 모드에 관계없이 `drawNoLightingWithTexture()`를 사용합니다.\n- 모든 오버로드는 정점 배열이 비어 있으면 그리지 않고 반환합니다.\n- GPU 그리기는 메시가 소유한 버퍼를 유지하고 변경되지 않은 업로드 데이터를 재사용합니다. 메시 편집 함수와 비 const 배열 접근 함수는 데이터를 변경된 것으로 표시하며, 다음 해당 GPU 그리기에서 버퍼를 다시 만듭니다. 그리기를 거쳐 유지한 참조로 나중에 값을 변경하면 `markGpuDirty()`가 필요합니다.\n- CPU 배열을 비워도 GPU 버퍼는 즉시 해제되지 않습니다. 모든 정점을 삭제한 후 `drawGpuPbr()`나 `drawGpuPoints()`를 직접 호출하면 이전에 업로드한 데이터가 그려질 수 있습니다.\n- GPU PBR 그리기와 점 그리기는 호출 시점의 상태를 기록하고 나중에 레이어 제출 순서대로 실행합니다. 2D 그리기와 그리기 대상의 깊이 버퍼를 공유합니다.",
+                    "details": "- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- With no arguments, uses `drawGpuPoints()` for `PrimitiveMode::Points`; otherwise uses `drawGpuPbr()` when a material is active and the mesh has at least one normal per vertex, or `drawNoLighting()` when those conditions are not met.\n- The `const Texture&` and `const Image&` overloads retain unlit point rendering for `PrimitiveMode::Points`; other modes use GPU PBR when a material is active and each vertex has a normal. The supplied texture replaces the base color texture for this draw only: material color × texture × vertex color, lit; `setColor()` does not tint it. The Material itself is unchanged. Unavailable explicit textures use an identity texture contribution. Otherwise they keep the unlit `drawNoLightingWithTexture()` behavior.\n- All overloads return without drawing when the vertex array is empty.\n- GPU paths retain mesh-owned buffers and reuse unchanged uploads. Mesh editing functions and non-const array getters mark the data changed; the next corresponding GPU draw rebuilds its buffers. Later writes through a reference retained across draws require `markGpuDirty()`.\n```cpp\nvoid tcApp::draw() { mesh.markGpuDirty(); mesh.draw(); }\n```\n- Clearing CPU arrays does not immediately release GPU buffers. After clearing all vertices, direct calls to `drawGpuPbr()` or `drawGpuPoints()` can still draw previously uploaded data.\n```cpp\nvoid tcApp::draw() { mesh.draw(); }\n```\n- GPU PBR and point draws capture their state when called and execute later in layer submission order, sharing the render target's depth buffer with 2D drawing.",
+                    "details_ja": "- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- 引数なしでは、`PrimitiveMode::Points` に `drawGpuPoints()` を使います。それ以外では、マテリアルが設定され、各頂点に少なくとも 1 個の法線がある場合に `drawGpuPbr()` を使い、条件を満たさない場合は `drawNoLighting()` を使います。\n- `const Texture&` と `const Image&` のオーバーロードは、`PrimitiveMode::Points` では従来のライティングなしの点描画を維持します。他のモードではマテリアルが設定され、各頂点に法線がある場合に GPU PBR を使います。渡したテクスチャはその描画だけのベースカラーテクスチャとなり、マテリアル色 × テクスチャ × 頂点色にライティングを適用します。`setColor()` は影響せず、Material 自体も変更しません。渡したテクスチャが利用できない場合は、テクスチャの寄与を白として扱います。それ以外は従来どおり `drawNoLightingWithTexture()` で描画します。\n- すべてのオーバーロードは、頂点配列が空の場合は描画せずに戻ります。\n- GPU 描画ではメッシュが所有するバッファを保持し、変更のないアップロード済みデータを再利用します。メッシュの編集関数と非 const の配列取得関数はデータを変更済みにし、次の対応する GPU 描画でバッファを作り直します。描画をまたいで保持した参照から後で書き込む場合は、`markGpuDirty()` が必要です。\n```cpp\nvoid tcApp::draw() { mesh.markGpuDirty(); mesh.draw(); }\n```\n- CPU 側の配列を空にしても GPU バッファはすぐには解放しません。全頂点を削除したあとに `drawGpuPbr()` や `drawGpuPoints()` を直接呼ぶと、以前アップロードしたデータが描画される場合があります。\n```cpp\nvoid tcApp::draw() { mesh.draw(); }\n```\n- GPU PBR 描画と点の描画は呼び出し時の状態を記録し、あとでレイヤーへの登録順に実行します。2D 描画と描画先の深度バッファを共有します。",
+                    "details_ko": "- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- 인수가 없으면 `PrimitiveMode::Points`에 `drawGpuPoints()`를 사용합니다. 그 외에는 머티리얼이 설정되어 있고 정점마다 법선이 하나 이상 있으면 `drawGpuPbr()`를 사용하며, 조건을 만족하지 않으면 `drawNoLighting()`을 사용합니다.\n- `const Texture&`와 `const Image&` 오버로드는 `PrimitiveMode::Points`에서 기존의 조명 없는 점 그리기를 유지합니다. 다른 모드에서는 재질이 설정되어 있고 각 정점에 법선이 있으면 GPU PBR을 사용합니다. 전달한 텍스처는 해당 그리기의 기본 색상 텍스처를 대체하며, 재질 색상 × 텍스처 × 정점 색상에 조명을 적용합니다. `setColor()`는 영향을 주지 않으며 Material 자체도 변경하지 않습니다. 전달한 텍스처를 사용할 수 없으면 텍스처 기여를 흰색으로 처리합니다. 그 외에는 기존의 `drawNoLightingWithTexture()` 동작을 유지합니다.\n- 모든 오버로드는 정점 배열이 비어 있으면 그리지 않고 반환합니다.\n- GPU 그리기는 메시가 소유한 버퍼를 유지하고 변경되지 않은 업로드 데이터를 재사용합니다. 메시 편집 함수와 비 const 배열 접근 함수는 데이터를 변경된 것으로 표시하며, 다음 해당 GPU 그리기에서 버퍼를 다시 만듭니다. 그리기를 거쳐 유지한 참조로 나중에 값을 변경하면 `markGpuDirty()`가 필요합니다.\n```cpp\nvoid tcApp::draw() { mesh.markGpuDirty(); mesh.draw(); }\n```\n- CPU 배열을 비워도 GPU 버퍼는 즉시 해제되지 않습니다. 모든 정점을 삭제한 후 `drawGpuPbr()`나 `drawGpuPoints()`를 직접 호출하면 이전에 업로드한 데이터가 그려질 수 있습니다.\n```cpp\nvoid tcApp::draw() { mesh.draw(); }\n```\n- GPU PBR 그리기와 점 그리기는 호출 시점의 상태를 기록하고 나중에 레이어 제출 순서대로 실행합니다. 2D 그리기와 그리기 대상의 깊이 버퍼를 공유합니다.",
                     "snippet": "void tcApp::draw() {\n    Mesh mesh = createPlane(200, 200);\n    mesh.draw();\n}\n",
                     "keywords": [
                         "render",
@@ -43914,9 +46675,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh with a texture and no lighting.",
-                    "details": "- Accepts `const Texture&` and draws using the mesh's primitive mode without lighting; an empty vertex array produces no drawing.\n- Uses normalized texture coordinates only when there is at least one coordinate per vertex; otherwise every vertex uses `(0, 0)`.\n- Uses vertex colors when there is at least one color per vertex and otherwise uses the current drawing color; this color modulates the texture.\n- Uses indices when present and otherwise uses vertex order; out-of-range indices are skipped individually. Triangle fans with fewer than three indices use vertex order instead.\n- Binds the supplied texture only if it is allocated, then submits vertices from CPU arrays. An unallocated texture leaves the earlier texture state unchanged, so drawing may use an earlier binding or remain untextured. Unbinds afterward, disabling texture drawing rather than restoring an earlier binding.",
-                    "details_ja": "- `const Texture&` を受け取り、メッシュのプリミティブモードでライティングなしに描画します。頂点配列が空の場合は描画しません。\n- 各頂点に少なくとも 1 個の座標がある場合だけ正規化テクスチャ座標を使い、それ以外では全頂点が `(0, 0)` を使います。\n- 各頂点に少なくとも 1 個の色がある場合は頂点カラーを使い、それ以外は現在の描画色を使います。この色をテクスチャに乗算します。\n- インデックスがあればその順序を使い、なければ頂点順を使います。範囲外のインデックスは個別に飛ばします。三角形ファンのインデックスが 3 個未満の場合は、代わりに頂点順を使います。\n- 指定されたテクスチャが確保済みの場合だけバインドし、CPU 配列から頂点を送ります。未確保の場合は以前のテクスチャ状態を使うため、以前のバインドで描画するか、テクスチャなしで描画します。そのあとアンバインドし、以前のバインドは復元せず、テクスチャ描画を無効にします。",
-                    "details_ko": "- `const Texture&`를 받아 메시의 프리미티브 모드로 조명 없이 그립니다. 정점 배열이 비어 있으면 그리지 않습니다.\n- 정점마다 좌표가 하나 이상 있을 때만 정규화된 텍스처 좌표를 사용하며, 그렇지 않으면 모든 정점이 `(0, 0)`을 사용합니다.\n- 정점마다 색상이 하나 이상 있으면 정점 색상을 사용하고, 그렇지 않으면 현재 그리기 색상을 사용합니다. 이 색상을 텍스처에 곱합니다.\n- 인덱스가 있으면 인덱스 순서를 사용하고 없으면 정점 순서를 사용합니다. 범위를 벗어난 인덱스는 개별적으로 건너뜁니다. 삼각형 팬의 인덱스가 세 개 미만이면 대신 정점 순서를 사용합니다.\n- 지정된 텍스처가 할당된 경우에만 바인딩하고 CPU 배열에서 정점을 제출합니다. 할당되지 않은 텍스처는 이전 텍스처 상태를 유지하므로 이전 바인딩으로 그리거나 텍스처 없이 그립니다. 이후 바인딩을 해제하며, 이전 바인딩을 복원하지 않고 텍스처 그리기를 비활성화합니다.",
+                    "details": "- Under `pushShader()`, only `Triangles`, `TriangleStrip` and `TriangleFan` use the custom shader: they forward positions, colors and UVs without binding or unbinding the supplied texture. Select sampling with `Shader::setTexture()`; the shader controls color modulation and blending, ignoring the texture premultiplied-alpha flag. Lines, strips, loops and points retain the built-in textured path. The binding and modulation rules below apply to that built-in path.\n- Accepts `const Texture&` and draws using the mesh's primitive mode without lighting, even with an active Material. Use `draw(texture)` for material lighting. An empty vertex array produces no drawing.\n```cpp\nvoid tcApp::draw() { setMaterial(material); mesh.draw(texture); clearMaterial(); }\n```\n- Uses normalized texture coordinates only when there is at least one coordinate per vertex; otherwise every vertex uses `(0, 0)`.\n- Uses vertex colors when there is at least one color per vertex and otherwise uses the current drawing color; this color modulates the texture.\n- Uses indices when present and otherwise uses vertex order; out-of-range indices are skipped individually. Triangle fans with fewer than three indices use vertex order instead.\n- Binds the supplied texture only if it is allocated, then submits vertices from CPU arrays. An unallocated texture leaves the earlier texture state unchanged, so drawing may use an earlier binding or remain untextured. Unbinds afterward, disabling texture drawing rather than restoring an earlier binding.\n```cpp\nvoid tcApp::draw() { if (texture.isAllocated()) mesh.drawNoLightingWithTexture(texture); }\n```",
+                    "details_ja": "- `pushShader()` 中は `Triangles`、`TriangleStrip`、`TriangleFan` のみがカスタムシェーダーを使い、位置・色・UV を渡します。引数のテクスチャはバインドも解除もしません。サンプリングには `Shader::setTexture()` を使います。色の乗算とブレンドはシェーダーが制御し、テクスチャのアルファ乗算済みフラグは使いません。線・線ストリップ・ループ・点は組み込み経路を維持します。以下のバインドと乗算の規則は組み込み経路に適用されます。\n- `const Texture&` を受け取り、Material が設定されていてもメッシュのプリミティブモードでライティングなしに描画します。マテリアルのライティングには `draw(texture)` を使います。頂点配列が空の場合は描画しません。\n```cpp\nvoid tcApp::draw() { setMaterial(material); mesh.draw(texture); clearMaterial(); }\n```\n- 各頂点に少なくとも 1 個の座標がある場合だけ正規化テクスチャ座標を使い、それ以外では全頂点が `(0, 0)` を使います。\n- 各頂点に少なくとも 1 個の色がある場合は頂点カラーを使い、それ以外は現在の描画色を使います。この色をテクスチャに乗算します。\n- インデックスがあればその順序を使い、なければ頂点順を使います。範囲外のインデックスは個別に飛ばします。三角形ファンのインデックスが 3 個未満の場合は、代わりに頂点順を使います。\n- 指定されたテクスチャが確保済みの場合だけバインドし、CPU 配列から頂点を送ります。未確保の場合は以前のテクスチャ状態を使うため、以前のバインドで描画するか、テクスチャなしで描画します。そのあとアンバインドし、以前のバインドは復元せず、テクスチャ描画を無効にします。\n```cpp\nvoid tcApp::draw() { if (texture.isAllocated()) mesh.drawNoLightingWithTexture(texture); }\n```",
+                    "details_ko": "- `pushShader()` 안에서는 `Triangles`, `TriangleStrip`, `TriangleFan`만 커스텀 셰이더로 위치, 색상, UV를 전달하며 인수 텍스처를 바인딩하거나 해제하지 않습니다. 샘플링은 `Shader::setTexture()`로 지정합니다. 색상 곱셈과 블렌딩은 셰이더가 제어하며 텍스처의 알파 사전 곱셈 플래그는 사용하지 않습니다. 선, 선 스트립, 루프, 점은 내장 경로를 유지합니다. 아래 바인딩 및 곱셈 규칙은 내장 경로에 적용됩니다.\n- `const Texture&`를 받아 Material이 설정되어 있어도 메시의 프리미티브 모드로 조명 없이 그립니다. 재질 조명에는 `draw(texture)`를 사용합니다. 정점 배열이 비어 있으면 그리지 않습니다.\n```cpp\nvoid tcApp::draw() { setMaterial(material); mesh.draw(texture); clearMaterial(); }\n```\n- 정점마다 좌표가 하나 이상 있을 때만 정규화된 텍스처 좌표를 사용하며, 그렇지 않으면 모든 정점이 `(0, 0)`을 사용합니다.\n- 정점마다 색상이 하나 이상 있으면 정점 색상을 사용하고, 그렇지 않으면 현재 그리기 색상을 사용합니다. 이 색상을 텍스처에 곱합니다.\n- 인덱스가 있으면 인덱스 순서를 사용하고 없으면 정점 순서를 사용합니다. 범위를 벗어난 인덱스는 개별적으로 건너뜁니다. 삼각형 팬의 인덱스가 세 개 미만이면 대신 정점 순서를 사용합니다.\n- 지정된 텍스처가 할당된 경우에만 바인딩하고 CPU 배열에서 정점을 제출합니다. 할당되지 않은 텍스처는 이전 텍스처 상태를 유지하므로 이전 바인딩으로 그리거나 텍스처 없이 그립니다. 이후 바인딩을 해제하며, 이전 바인딩을 복원하지 않고 텍스처 그리기를 비활성화합니다.\n```cpp\nvoid tcApp::draw() { if (texture.isAllocated()) mesh.drawNoLightingWithTexture(texture); }\n```",
                     "keywords": [
                         "unlit",
                         "textured"
@@ -45008,9 +47769,9 @@ const TrussCAPI = {
                 "TweenMod",
                 "Node::addChild"
             ],
-            "details": "- Derive from `Mod`, override its lifecycle or input hooks, and attach it with `node->addMod<T>()`; the node owns it, and `getOwner()` returns the owning node.\n- Attachment sets the owner and registers the mod before calling `setup()` immediately; active nodes call `earlyUpdate()` before `Node::update()` and the mod's `update()` afterward.\n- During visible drawing, the mod's `draw()` runs after `Node::draw()` in the node's local coordinates; input hooks run after the node's corresponding handler, and returning `true` from a mouse hook counts as the node consuming the event.\n- `removeMod<T>()` and node destruction call `onDestroy()`; removal during `earlyUpdate()`, `update()`, `draw()`, or dispatched input hooks delays `onDestroy()` and deletion until the outermost mod dispatch finishes, so `removeSelf()` is safe inside those callbacks. This guarantee does not apply to `setup()` or `onDestroy()`; calling `removeSelf()` in `setup()` can destroy the mod immediately and leave `addMod()` returning a dangling pointer.\n- The current attachment implementation does not consult `isExclusive()` or `canAttachTo()`; adding the same template type replaces its existing instance without calling that instance's `onDestroy()`.\n- Use the main thread for attachment and scene operations; see `Node` for the scene graph's threading rules.",
-            "details_ja": "- `Mod` を継承してライフサイクルや入力のフックをオーバーライドし、`node->addMod<T>()` で取り付けます。ノードが所有し、`getOwner()` は所有元のノードを返します。\n- 取り付け時には所有元を設定して Mod を登録した後、直ちに `setup()` を呼びます。アクティブなノードでは、`Node::update()` の前に `earlyUpdate()`、後に Mod の `update()` を呼びます。\n- 表示中の描画では、`Node::draw()` の後にノードのローカル座標で Mod の `draw()` を呼びます。入力フックは対応するノードのハンドラの後に呼ばれ、マウスのフックが `true` を返すとノードがイベントを処理済みにしたものとして扱います。\n- `removeMod<T>()` とノードの破棄では `onDestroy()` を呼びます。`earlyUpdate()`、`update()`、`draw()`、またはイベントの呼び出し処理中の入力フック内で削除した場合は、一番外側の Mod の呼び出し処理が終わるまで `onDestroy()` と破棄を遅らせるため、これらのコールバック内で `removeSelf()` を使用できます。この保証は `setup()` と `onDestroy()` には適用されません。`setup()` 内で `removeSelf()` を呼ぶと Mod が直ちに破棄され、`addMod()` が破棄済みのオブジェクトへのポインタを返す場合があります。\n- 現在の取り付け処理は `isExclusive()` と `canAttachTo()` を確認しません。同じテンプレート型を追加すると、既存インスタンスの `onDestroy()` を呼ばずに置き換えます。\n- 取り付けやシーンの操作はメインスレッドで行ってください。シーングラフのスレッド規則は `Node` を参照してください。",
-            "details_ko": "- `Mod`를 상속해 수명 주기 또는 입력 훅을 오버라이드하고 `node->addMod<T>()`로 부착합니다. 노드가 소유하며 `getOwner()`는 소유 노드를 반환합니다.\n- 부착 시 소유 노드를 설정하고 Mod를 등록한 뒤 즉시 `setup()`을 호출합니다. 활성 노드는 `Node::update()` 전에 `earlyUpdate()`를 호출하고 그 후에 Mod의 `update()`를 호출합니다.\n- 표시되는 노드의 그리기에서는 `Node::draw()` 후에 노드의 로컬 좌표로 Mod의 `draw()`를 호출합니다. 입력 훅은 대응하는 노드 핸들러 이후에 호출되며 마우스 훅에서 `true`를 반환하면 노드가 이벤트를 처리한 것으로 간주합니다.\n- `removeMod<T>()`와 노드 소멸 시 `onDestroy()`를 호출합니다. `earlyUpdate()`, `update()`, `draw()` 또는 이벤트 전달 중 호출되는 입력 훅 안에서 제거하면 가장 바깥쪽 Mod 호출 처리가 끝날 때까지 `onDestroy()`와 소멸을 미루므로 이 콜백 안에서 `removeSelf()`를 사용할 수 있습니다. 이 보장은 `setup()`과 `onDestroy()`에는 적용되지 않습니다. `setup()` 안에서 `removeSelf()`를 호출하면 Mod가 즉시 소멸하여 `addMod()`가 이미 소멸한 객체의 포인터를 반환할 수 있습니다.\n- 현재 부착 구현은 `isExclusive()`와 `canAttachTo()`를 확인하지 않습니다. 같은 템플릿 타입을 추가하면 기존 인스턴스의 `onDestroy()`를 호출하지 않고 교체합니다.\n- 부착과 장면 조작은 메인 스레드에서 수행하세요. 장면 그래프의 스레드 규칙은 `Node`를 참조하세요.",
+            "details": "- Derive from `Mod`, override its lifecycle or input hooks, and attach it with `node->addMod<T>()`; the node owns it, and `getOwner()` returns the owning node.\n- Attachment sets the owner and registers the mod before calling `setup()` immediately; active nodes call `earlyUpdate()` before `Node::update()` and the mod's `update()` afterward.\n- During visible drawing, the mod's `draw()` runs after `Node::draw()` in the node's local coordinates; input hooks run after the node's corresponding handler, and returning `true` from a mouse hook counts as the node consuming the event.\n- `removeMod<T>()` and node destruction call `onDestroy()`; removal during `earlyUpdate()`, `update()`, `draw()`, or dispatched input hooks delays `onDestroy()` and deletion until the outermost mod dispatch finishes, so `removeSelf()` is safe inside those callbacks. This guarantee does not apply to `setup()` or `onDestroy()`; calling `removeSelf()` in `setup()` can destroy the mod immediately and leave `addMod()` returning a dangling pointer.\n- `addMod<T>()` checks `canAttachTo()` before setting the owner. Rejection or a duplicate exact type where either Mod is exclusive logs a warning, returns `nullptr`, and preserves existing Mods. Non-exclusive exact-type additions still replace the old instance without calling its `onDestroy()`. Use a compatible node and check the returned pointer.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- Use the main thread for attachment and scene operations; see `Node` for the scene graph's threading rules.",
+            "details_ja": "- `Mod` を継承してライフサイクルや入力のフックをオーバーライドし、`node->addMod<T>()` で取り付けます。ノードが所有し、`getOwner()` は所有元のノードを返します。\n- 取り付け時には所有元を設定して Mod を登録した後、直ちに `setup()` を呼びます。アクティブなノードでは、`Node::update()` の前に `earlyUpdate()`、後に Mod の `update()` を呼びます。\n- 表示中の描画では、`Node::draw()` の後にノードのローカル座標で Mod の `draw()` を呼びます。入力フックは対応するノードのハンドラの後に呼ばれ、マウスのフックが `true` を返すとノードがイベントを処理済みにしたものとして扱います。\n- `removeMod<T>()` とノードの破棄では `onDestroy()` を呼びます。`earlyUpdate()`、`update()`、`draw()`、またはイベントの呼び出し処理中の入力フック内で削除した場合は、一番外側の Mod の呼び出し処理が終わるまで `onDestroy()` と破棄を遅らせるため、これらのコールバック内で `removeSelf()` を使用できます。この保証は `setup()` と `onDestroy()` には適用されません。`setup()` 内で `removeSelf()` を呼ぶと Mod が直ちに破棄され、`addMod()` が破棄済みのオブジェクトへのポインタを返す場合があります。\n- `addMod<T>()` は所有元を設定する前に `canAttachTo()` を確認します。拒否された場合、または同じ型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換えます。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 取り付けやシーンの操作はメインスレッドで行ってください。シーングラフのスレッド規則は `Node` を参照してください。",
+            "details_ko": "- `Mod`를 상속해 수명 주기 또는 입력 훅을 오버라이드하고 `node->addMod<T>()`로 부착합니다. 노드가 소유하며 `getOwner()`는 소유 노드를 반환합니다.\n- 부착 시 소유 노드를 설정하고 Mod를 등록한 뒤 즉시 `setup()`을 호출합니다. 활성 노드는 `Node::update()` 전에 `earlyUpdate()`를 호출하고 그 후에 Mod의 `update()`를 호출합니다.\n- 표시되는 노드의 그리기에서는 `Node::draw()` 후에 노드의 로컬 좌표로 Mod의 `draw()`를 호출합니다. 입력 훅은 대응하는 노드 핸들러 이후에 호출되며 마우스 훅에서 `true`를 반환하면 노드가 이벤트를 처리한 것으로 간주합니다.\n- `removeMod<T>()`와 노드 소멸 시 `onDestroy()`를 호출합니다. `earlyUpdate()`, `update()`, `draw()` 또는 이벤트 전달 중 호출되는 입력 훅 안에서 제거하면 가장 바깥쪽 Mod 호출 처리가 끝날 때까지 `onDestroy()`와 소멸을 미루므로 이 콜백 안에서 `removeSelf()`를 사용할 수 있습니다. 이 보장은 `setup()`과 `onDestroy()`에는 적용되지 않습니다. `setup()` 안에서 `removeSelf()`를 호출하면 Mod가 즉시 소멸하여 `addMod()`가 이미 소멸한 객체의 포인터를 반환할 수 있습니다.\n- `addMod<T>()`는 소유자를 설정하기 전에 `canAttachTo()`를 확인합니다. 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체합니다. 호환되는 노드를 사용하고 반환 포인터를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 부착과 장면 조작은 메인 스레드에서 수행하세요. 장면 그래프의 스레드 규칙은 `Node`를 참조하세요.",
             "methods": [
                 {
                     "name": "getOwner",
@@ -45693,10 +48454,6 @@ const TrussCAPI = {
                 {
                     "name": "AllFeaturesExample",
                     "group": "tests"
-                },
-                {
-                    "name": "timerExample",
-                    "group": "utils"
                 }
             ],
             "related": [
@@ -45778,9 +48535,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Creates and attaches a Mod of type T.",
-                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
-                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
-                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
                     "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
                     "keywords": [
                         "behaviors",
@@ -46115,9 +48872,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Disables this node's event flag.",
-                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
-                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
-                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
                     "keywords": [
                         "input",
                         "hit test"
@@ -46174,9 +48931,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Enables this node's event flag.",
-                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
-                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
-                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
                     "keywords": [
                         "interactive",
@@ -46653,9 +49410,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the mouse X coordinate in this node's local space.",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -46677,9 +49434,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the mouse Y coordinate in this node's local space.",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -46722,9 +49479,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -46744,9 +49501,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -48131,6 +50888,56 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "Normalized",
+            "desc": "A rectangle in normalized destination coordinates, with a top-left origin.",
+            "keywords": [],
+            "desc_ja": "描画先を正規化した、左上原点の矩形です。",
+            "desc_ko": "왼쪽 위를 원점으로 하는 정규화된 대상 사각형입니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setViewport(Normalized(0, 0, 1, 1));\n}\n",
+            "constructor": {
+                "signatures": [
+                    "float x, float y, float width, float height"
+                ],
+                "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setViewport(Normalized(0, 0, 1, 1));\n}\n"
+            },
+            "properties": [
+                {
+                    "name": "height",
+                    "type": "float",
+                    "desc": "Normalized height.",
+                    "desc_ja": "正規化した高さです。",
+                    "desc_ko": "정규화된 높이입니다."
+                },
+                {
+                    "name": "width",
+                    "type": "float",
+                    "desc": "Normalized width.",
+                    "desc_ja": "正規化した幅です。",
+                    "desc_ko": "정규화된 너비입니다."
+                },
+                {
+                    "name": "x",
+                    "type": "float",
+                    "desc": "Normalized horizontal origin.",
+                    "desc_ja": "正規化した横方向の原点です。",
+                    "desc_ko": "정규화된 가로 원점입니다."
+                },
+                {
+                    "name": "y",
+                    "type": "float",
+                    "desc": "Normalized vertical origin.",
+                    "desc_ja": "正規化した縦方向の原点です。",
+                    "desc_ko": "정규화된 세로 원점입니다."
+                }
+            ]
+        },
+        {
             "name": "ObservedClass",
             "desc": "An owned observed class row; see getObservedClasses for scope and thread rules.",
             "keywords": [],
@@ -48285,6 +51092,310 @@ const TrussCAPI = {
                         "OnceGate",
                         "OnceGate::isFirstTime"
                     ]
+                }
+            ]
+        },
+        {
+            "name": "OrbitMod",
+            "desc": "Exclusive EasyCam-style controls for a CameraNode. Target and orbit pose use parent coordinates. Zoom scales the configured orthographic height with distance, like EasyCam.",
+            "keywords": [],
+            "desc_ja": "CameraNode 用の排他的な EasyCam 風操作です。ターゲットと周回姿勢は親の座標系です。平行投影では EasyCam と同様、設定済みの表示高さを距離に比例して拡大縮小します。",
+            "desc_ko": "CameraNode의 배타적인 EasyCam 방식 조작입니다. 타깃과 궤도 자세는 부모 좌표를 사용합니다. 직교 투영의 설정된 높이는 EasyCam처럼 거리에 비례하여 확대·축소됩니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "details": "Mouse input needs a camera that draws to the window in this version. Fbo cameras warn on enableMouseInput() and every press rejected because of the Fbo destination; screen-to-Fbo input mapping is unavailable. Call enableMouseInput() from the owning window lifecycle. Removal or destruction disconnects listeners. OrbitMod owns the camera local position and orientation: each application overwrites setPos()/setQuaternion() and cancels setMatrices(), warning if direct-matrix mode is active. Parent transforms remain effective.\n```cpp\nvoid tcApp::setup() {\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->enableMouseInput();\n}\n```",
+            "details_ja": "このバージョンのマウス入力にはウィンドウへ描画するカメラが必要です。Fbo カメラでは enableMouseInput() 時と Fbo が理由で押下を拒否するたびに警告します。画面から Fbo への入力マッピングは未対応です。所有ウィンドウのライフサイクルで enableMouseInput() を呼びます。削除・破棄時に購読を解除します。OrbitMod はカメラのローカル位置と向きを所有し、適用のたびに setPos()/setQuaternion() を上書きし setMatrices() を解除します。直接行列モードで適用すると警告します。親の変換は引き続き有効です。\n```cpp\nvoid tcApp::setup() {\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->enableMouseInput();\n}\n```",
+            "details_ko": "이 버전의 마우스 입력에는 창에 그리는 카메라가 필요합니다. Fbo 카메라는 enableMouseInput() 호출 시와 Fbo 대상 때문에 누름을 거부할 때마다 경고합니다. 화면에서 Fbo로의 입력 매핑은 지원하지 않습니다. 소유 창의 수명 주기에서 enableMouseInput()을 호출합니다. 제거나 소멸 시 리스너를 해제합니다. OrbitMod는 카메라의 로컬 위치와 방향을 소유하며 적용할 때마다 setPos()/setQuaternion()을 덮어쓰고 setMatrices()를 취소합니다. 직접 행렬 모드에서 적용하면 경고합니다. 부모 변환은 유지됩니다.\n```cpp\nvoid tcApp::setup() {\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->enableMouseInput();\n}\n```",
+            "snippet": "// tcApp.h\nclass tcApp : public App {\n    std::shared_ptr<CameraNode> camera = std::make_shared<CameraNode>();\npublic:\n    void setup() override {\n        auto* orbit = camera->addMod<OrbitMod>();\n        orbit->enableMouseInput();\n    }\n    void draw() override {\n        auto view = camera->scopedView();\n        if (view.active()) drawBox(80);\n    }\n};\n",
+            "methods": [
+                {
+                    "name": "disableMouseInput",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disconnects all window listeners and cancels active gestures without changing the orbit pose.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->disableMouseInput();\n}\n"
+                },
+                {
+                    "name": "enableMouseInput",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Subscribes to the current window, once. Like EasyCam, left drag orbits, middle drag pans and wheel up decreases distance. Buttons, modifiers and sensitivities use the same defaults and setters. Only unconsumed presses and scrolls inside the screen viewport are claimed. Drag ownership lasts until release. Input starts disabled.",
+                    "details": "Mouse input needs a camera that draws to the window in this version. Fbo cameras warn on enableMouseInput() and every press rejected because of the Fbo destination; screen-to-Fbo input mapping is unavailable. Call enableMouseInput() from the owning window lifecycle. Removal or destruction disconnects listeners. OrbitMod owns the camera local position and orientation: each application overwrites setPos()/setQuaternion() and cancels setMatrices(), warning if direct-matrix mode is active. Parent transforms remain effective.\n```cpp\nvoid tcApp::setup() {\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->enableMouseInput();\n}\n```",
+                    "details_ja": "このバージョンのマウス入力にはウィンドウへ描画するカメラが必要です。Fbo カメラでは enableMouseInput() 時と Fbo が理由で押下を拒否するたびに警告します。画面から Fbo への入力マッピングは未対応です。所有ウィンドウのライフサイクルで enableMouseInput() を呼びます。削除・破棄時に購読を解除します。OrbitMod はカメラのローカル位置と向きを所有し、適用のたびに setPos()/setQuaternion() を上書きし setMatrices() を解除します。直接行列モードで適用すると警告します。親の変換は引き続き有効です。\n```cpp\nvoid tcApp::setup() {\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->enableMouseInput();\n}\n```",
+                    "details_ko": "이 버전의 마우스 입력에는 창에 그리는 카메라가 필요합니다. Fbo 카메라는 enableMouseInput() 호출 시와 Fbo 대상 때문에 누름을 거부할 때마다 경고합니다. 화면에서 Fbo로의 입력 매핑은 지원하지 않습니다. 소유 창의 수명 주기에서 enableMouseInput()을 호출합니다. 제거나 소멸 시 리스너를 해제합니다. OrbitMod는 카메라의 로컬 위치와 방향을 소유하며 적용할 때마다 setPos()/setQuaternion()을 덮어쓰고 setMatrices()를 취소합니다. 직접 행렬 모드에서 적용하면 경고합니다. 부모 변환은 유지됩니다.\n```cpp\nvoid tcApp::setup() {\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->enableMouseInput();\n}\n```",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->enableMouseInput();\n}\n"
+                },
+                {
+                    "name": "getAzimuth",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns azimuth derived from the orientation, in radians.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    (void)orbit->getAzimuth();\n}\n"
+                },
+                {
+                    "name": "getDistance",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the orbit distance.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    (void)orbit->getDistance();\n}\n"
+                },
+                {
+                    "name": "getDragModifier",
+                    "signatures": [
+                        {
+                            "ret": "Modifier",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured EasyCam::Modifier.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    (void)orbit->getDragModifier();\n}\n"
+                },
+                {
+                    "name": "getElevation",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns elevation derived from the orientation, in radians.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    (void)orbit->getElevation();\n}\n"
+                },
+                {
+                    "name": "getOrbitMouseButton",
+                    "signatures": [
+                        {
+                            "ret": "MouseButton",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured orbit button.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    (void)orbit->getOrbitMouseButton();\n}\n"
+                },
+                {
+                    "name": "getOwner",
+                    "signatures": [
+                        {
+                            "ret": "Node *",
+                            "params": ""
+                        },
+                        {
+                            "ret": "const Node *",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node that owns this Mod.",
+                    "inherited": "Mod",
+                    "details": "- Returns `Node*`, or `const Node*` when called on a const Mod; an unattached Mod returns `nullptr`. Attachment sets the owner before calling `Mod::setup`.\n- The pointer does not transfer ownership or extend the node's lifetime. See `Node::addMod` for Mod ownership and threading rules.",
+                    "details_ja": "- `Node*` を返し、const の Mod から呼ぶ場合は `const Node*` を返します。未アタッチの Mod では `nullptr` です。アタッチ時には `Mod::setup` を呼ぶ前に所有ノードを設定します。\n- このポインタは所有権を移さず、ノードの寿命も延ばしません。Mod の所有関係とスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `Node*`를 반환하며 const Mod에서 호출하면 `const Node*`를 반환합니다. 부착되지 않은 Mod는 `nullptr`를 반환합니다. 부착 시 `Mod::setup`을 호출하기 전에 소유 노드를 설정합니다.\n- 이 포인터는 소유권을 이전하거나 노드의 수명을 연장하지 않습니다. Mod 소유 관계와 스레드 규칙은 `Node::addMod`를 참조하세요."
+                },
+                {
+                    "name": "getPanMouseButton",
+                    "signatures": [
+                        {
+                            "ret": "MouseButton",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured pan button.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    (void)orbit->getPanMouseButton();\n}\n"
+                },
+                {
+                    "name": "getTarget",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the orbit target in camera-parent coordinates.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    (void)orbit->getTarget();\n}\n"
+                },
+                {
+                    "name": "getUpAxis",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured up axis.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    (void)orbit->getUpAxis();\n}\n"
+                },
+                {
+                    "name": "isMouseInputEnabled",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether automatic window mouse listeners are enabled.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    (void)orbit->isMouseInputEnabled();\n}\n"
+                },
+                {
+                    "name": "reset",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Resets target to zero, distance to 400 and orientation to the configured up axis.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->reset();\n}\n"
+                },
+                {
+                    "name": "setAzimuth",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float radians"
+                        }
+                    ],
+                    "desc": "Sets azimuth in radians, preserving the current elevation, as in EasyCam.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setAzimuth(0.4f);\n}\n"
+                },
+                {
+                    "name": "setDistance",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float d"
+                        }
+                    ],
+                    "desc": "Sets orbit distance, clamped to at least 0.1; default 400.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setDistance(500);\n}\n"
+                },
+                {
+                    "name": "setDragModifier",
+                    "signatures": [
+                        {
+                            "ret": "OrbitMod &",
+                            "params": "Modifier m"
+                        }
+                    ],
+                    "desc": "Requires None (default), Shift, Ctrl, Alt or Super for presses and scrolls. An accepted drag continues until release even after the modifier is released.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setDragModifier(OrbitMod::Modifier::Shift);\n}\n"
+                },
+                {
+                    "name": "setElevation",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float radians"
+                        }
+                    ],
+                    "desc": "Sets elevation in radians, preserving azimuth. Pole views are supported without clamping.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setElevation(0.3f);\n}\n"
+                },
+                {
+                    "name": "setOrbitMouseButton",
+                    "signatures": [
+                        {
+                            "ret": "OrbitMod &",
+                            "params": "MouseButton button"
+                        }
+                    ],
+                    "desc": "Sets the orbit button; default Left. Returns this mod.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setOrbitMouseButton(MouseButton::Left);\n}\n"
+                },
+                {
+                    "name": "setPanMouseButton",
+                    "signatures": [
+                        {
+                            "ret": "OrbitMod &",
+                            "params": "MouseButton button"
+                        }
+                    ],
+                    "desc": "Sets the pan button; default Middle. Returns this mod.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setPanMouseButton(MouseButton::Middle);\n}\n"
+                },
+                {
+                    "name": "setPanSensitivity",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float s"
+                        }
+                    ],
+                    "desc": "Sets pan sensitivity; default 1, moving the target by 0.5 units per pixel in the camera plane.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setPanSensitivity(1);\n}\n"
+                },
+                {
+                    "name": "setSensitivity",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float s"
+                        }
+                    ],
+                    "desc": "Sets orbit and roll sensitivity; default 1. Interior orbit uses 0.01 radians per pixel at this default.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setSensitivity(1);\n}\n"
+                },
+                {
+                    "name": "setTarget",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & t"
+                        }
+                    ],
+                    "desc": "Sets the target in camera-parent coordinates, using a Vec3 or three floats.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setTarget(0, 0, 0);\n}\n"
+                },
+                {
+                    "name": "setUpAxis",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & up"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z"
+                        }
+                    ],
+                    "desc": "Sets the up axis (default Y-up) and rebuilds the initial orientation. Set it before the orbit angles.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setUpAxis(0, 0, 1);\n}\n"
+                },
+                {
+                    "name": "setZoomSensitivity",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float s"
+                        }
+                    ],
+                    "desc": "Sets wheel zoom sensitivity, like EasyCam; default 10 distance units per step.",
+                    "details": "Ignore non-finite or out-of-range scroll input. The unclamped distance must have magnitude at most sqrt(FLT_MAX)/4, leaving headroom for finite camera geometry. Accepted zoom keeps distance at least 0.1.",
+                    "details_ja": "非有限値や範囲外のスクロール入力は無視します。カメラ計算を有限に保つため、制限前の距離の絶対値は sqrt(FLT_MAX)/4 以下とします。受理したズームの最小距離は 0.1 です。",
+                    "details_ko": "유한하지 않거나 범위를 벗어난 스크롤 입력은 무시합니다. 카메라 계산을 유한하게 유지하기 위해 제한 전 거리의 절댓값은 sqrt(FLT_MAX)/4 이하여야 합니다. 허용된 줌의 최소 거리는 0.1입니다.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    auto camera = std::make_shared<CameraNode>();\n    auto* orbit = camera->addMod<OrbitMod>();\n    orbit->setZoomSensitivity(10);\n}\n"
                 }
             ]
         },
@@ -49384,10 +52495,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Saves CPU pixels to an image file.",
-                    "details": "- PNG encoding under real memory exhaustion is a known limitation of stb_image_write (the process may abort inside the encoder).\n- OOM recovery is supported in Release builds, or with iterator debugging off (`_ITERATOR_DEBUG_LEVEL=0` on MSVC). With iterator debugging enabled, even an empty `std::string` or container, including a move on return, can allocate a proxy; persistent allocation failure can terminate in a `noexcept` operation. Diagnostic text and logging are best effort under OOM.\n- Selects JPEG for `.jpg` or `.jpeg`, BMP for `.bmp`, and PNG for every other extension, ignoring extension case and preserving the requested filename. JPEG quality is 90.\n- Returns `SaveResult`; unallocated data, a null data pointer, or F32 format returns `SaveError::WriteFailed`.\n- Resolves relative paths through `getDataPath()`, leaves absolute paths unchanged, and creates missing parent directories. Paths inside the application bundle return `SaveError::AccessDenied`.\n- Encodes in memory before writing to `<file>.tmp`, checks writing, flushing, and closing, and then attempts atomic replacement by renaming the temporary file. On failure, preserves the previous destination and attempts to remove a temporary file that was opened.\n- Atomic replacement does not guarantee durability after power loss.",
-                    "details_ja": "- 実際のメモリ枯渇時の PNG エンコードには stb_image_write の既知の制約があり、エンコーダー内でプロセスが異常終了する場合があります。\n- OOM からの回復は Release ビルド、またはイテレータデバッグ無効時（MSVC では `_ITERATOR_DEBUG_LEVEL=0`）に対応します。イテレータデバッグが有効だと、空の `std::string` やコンテナ、返却時のムーブでもプロキシを確保するため、持続的なメモリ確保失敗は `noexcept` 操作内で終了を招く場合があります。OOM 時の診断文とログは可能な範囲で出力します。\n- 拡張子の大文字小文字を区別せず、`.jpg`・`.jpeg` は JPEG、`.bmp` は BMP、それ以外は PNG で保存し、指定したファイル名を保持します。JPEG の品質は 90 です。\n- `SaveResult` を返します。データが未確保、データポインタが null、または F32 形式の場合は `SaveError::WriteFailed` を返します。\n- 相対パスは `getDataPath()` で解決し、絶対パスはそのまま使い、存在しない親フォルダを作成します。アプリケーションのバンドル内のパスは `SaveError::AccessDenied` を返します。\n- メモリ上でエンコードしてから `<file>.tmp` に書き込み、書き込み、フラッシュ、クローズを確認した後、一時ファイルの名前変更によるアトミックな置き換えを試みます。失敗時は以前の保存先を保持し、開いた一時ファイルの削除を試みます。\n- アトミックな置き換えは、電源断時のデータの永続性を保証しません。",
-                    "details_ko": "- 실제 메모리 고갈 시 PNG 인코딩에는 stb_image_write의 알려진 제약이 있으며, 인코더 내부에서 프로세스가 중단될 수 있습니다.\n- OOM 복구는 Release 빌드 또는 반복자 디버깅을 끈 경우(MSVC의 `_ITERATOR_DEBUG_LEVEL=0`)에 지원합니다. 반복자 디버깅이 켜져 있으면 빈 `std::string`이나 컨테이너 및 반환 시 이동도 프록시를 할당할 수 있어 지속적인 할당 실패가 `noexcept` 연산에서 종료를 일으킬 수 있습니다. OOM 시 진단 메시지와 로그는 가능한 범위에서 출력합니다.\n- 확장자의 대소문자를 구분하지 않고 `.jpg`와 `.jpeg`는 JPEG, `.bmp`는 BMP, 그 외는 PNG로 저장하며 요청한 파일명을 유지합니다. JPEG 품질은 90입니다.\n- `SaveResult`를 반환합니다. 데이터가 할당되지 않았거나 데이터 포인터가 null이거나 F32 형식이면 `SaveError::WriteFailed`를 반환합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용하며, 없는 상위 폴더를 생성합니다. 애플리케이션 번들 내부 경로는 `SaveError::AccessDenied`를 반환합니다.\n- 메모리에서 인코딩한 뒤 `<file>.tmp`에 쓰고 쓰기, 플러시, 닫기를 확인한 다음 임시 파일의 이름 변경으로 원자적 교체를 시도합니다. 실패하면 이전 대상 파일을 보존하고 열린 임시 파일의 삭제를 시도합니다.\n- 원자적 교체는 전원 차단 시 데이터의 영속성을 보장하지 않습니다.",
-                    "snippet": "void tcApp::setup() {\n    Pixels pixels;\n    pixels.allocate(1, 1);\n    pixels.setColor(0, 0, Color(1.0f, 0.0f, 0.0f));\n    auto result = pixels.save(\"red.png\");\n}\n",
+                    "details": "- PNG encoding under real memory exhaustion is a known limitation of stb_image_write (the process may abort inside the encoder).\n- OOM recovery is supported in Release builds, or with iterator debugging off (`_ITERATOR_DEBUG_LEVEL=0` on MSVC). With iterator debugging enabled, even an empty `std::string` or container, including a move on return, can allocate a proxy; persistent allocation failure can terminate in a `noexcept` operation. Diagnostic text and logging are best effort under OOM.\n- Selects JPEG for `.jpg` or `.jpeg`, BMP for `.bmp`, TGA for `.tga`, and PNG for every other extension, ignoring extension case and preserving the requested filename. JPEG quality is 90.\n- Returns `SaveResult`; unallocated data, a null data pointer, or F32 format returns `SaveError::WriteFailed`.\n- Resolves relative paths through `getDataPath()`, leaves absolute paths unchanged, and creates missing parent directories. Paths inside the application bundle return `SaveError::AccessDenied`.\n- Encodes in memory before writing to `<file>.tmp`, checks writing, flushing, and closing, and then attempts atomic replacement by renaming the temporary file. On failure, preserves the previous destination and attempts to remove a temporary file that was opened.\n- Atomic replacement does not guarantee durability after power loss.",
+                    "details_ja": "- 実際のメモリ枯渇時の PNG エンコードには stb_image_write の既知の制約があり、エンコーダー内でプロセスが異常終了する場合があります。\n- OOM からの回復は Release ビルド、またはイテレータデバッグ無効時（MSVC では `_ITERATOR_DEBUG_LEVEL=0`）に対応します。イテレータデバッグが有効だと、空の `std::string` やコンテナ、返却時のムーブでもプロキシを確保するため、持続的なメモリ確保失敗は `noexcept` 操作内で終了を招く場合があります。OOM 時の診断文とログは可能な範囲で出力します。\n- 拡張子の大文字小文字を区別せず、`.jpg`・`.jpeg` は JPEG、`.bmp` は BMP、`.tga` は TGA、それ以外は PNG で保存し、指定したファイル名を保持します。JPEG の品質は 90 です。\n- `SaveResult` を返します。データが未確保、データポインタが null、または F32 形式の場合は `SaveError::WriteFailed` を返します。\n- 相対パスは `getDataPath()` で解決し、絶対パスはそのまま使い、存在しない親フォルダを作成します。アプリケーションのバンドル内のパスは `SaveError::AccessDenied` を返します。\n- メモリ上でエンコードしてから `<file>.tmp` に書き込み、書き込み、フラッシュ、クローズを確認した後、一時ファイルの名前変更によるアトミックな置き換えを試みます。失敗時は以前の保存先を保持し、開いた一時ファイルの削除を試みます。\n- アトミックな置き換えは、電源断時のデータの永続性を保証しません。",
+                    "details_ko": "- 실제 메모리 고갈 시 PNG 인코딩에는 stb_image_write의 알려진 제약이 있으며, 인코더 내부에서 프로세스가 중단될 수 있습니다.\n- OOM 복구는 Release 빌드 또는 반복자 디버깅을 끈 경우(MSVC의 `_ITERATOR_DEBUG_LEVEL=0`)에 지원합니다. 반복자 디버깅이 켜져 있으면 빈 `std::string`이나 컨테이너 및 반환 시 이동도 프록시를 할당할 수 있어 지속적인 할당 실패가 `noexcept` 연산에서 종료를 일으킬 수 있습니다. OOM 시 진단 메시지와 로그는 가능한 범위에서 출력합니다.\n- 확장자의 대소문자를 구분하지 않고 `.jpg`와 `.jpeg`는 JPEG, `.bmp`는 BMP, `.tga`는 TGA, 그 외는 PNG로 저장하며 요청한 파일명을 유지합니다. JPEG 품질은 90입니다.\n- `SaveResult`를 반환합니다. 데이터가 할당되지 않았거나 데이터 포인터가 null이거나 F32 형식이면 `SaveError::WriteFailed`를 반환합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용하며, 없는 상위 폴더를 생성합니다. 애플리케이션 번들 내부 경로는 `SaveError::AccessDenied`를 반환합니다.\n- 메모리에서 인코딩한 뒤 `<file>.tmp`에 쓰고 쓰기, 플러시, 닫기를 확인한 다음 임시 파일의 이름 변경으로 원자적 교체를 시도합니다. 실패하면 이전 대상 파일을 보존하고 열린 임시 파일의 삭제를 시도합니다.\n- 원자적 교체는 전원 차단 시 데이터의 영속성을 보장하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    Pixels pixels;\n    pixels.allocate(1, 1);\n    pixels.setColor(0, 0, Color(1.0f, 0.0f, 0.0f));\n    auto result = pixels.save(\"red.tga\");\n}\n",
                     "keywords": [
                         "write",
                         "export",
@@ -51659,9 +54770,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Creates and attaches a Mod of type T.",
                     "inherited": "Node",
-                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
-                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
-                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
                     "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
                     "keywords": [
                         "behaviors",
@@ -52008,9 +55119,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Disables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
-                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
-                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
                     "keywords": [
                         "input",
                         "hit test"
@@ -52051,9 +55162,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Enables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
-                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
-                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
                     "keywords": [
                         "interactive",
@@ -52616,9 +55727,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -52641,9 +55752,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -52688,9 +55799,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -52711,9 +55822,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -54521,9 +57632,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Creates and attaches a Mod of type T.",
                     "inherited": "Node",
-                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
-                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
-                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
                     "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
                     "keywords": [
                         "behaviors",
@@ -54870,9 +57981,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Disables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
-                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
-                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
                     "keywords": [
                         "input",
                         "hit test"
@@ -54908,9 +58019,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Enables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
-                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
-                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
                     "keywords": [
                         "interactive",
@@ -55476,9 +58587,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -55501,9 +58612,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -55548,9 +58659,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -55571,9 +58682,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -58152,9 +61263,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Creates and attaches a Mod of type T.",
                     "inherited": "Node",
-                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
-                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
-                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
                     "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
                     "keywords": [
                         "behaviors",
@@ -58501,9 +61612,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Disables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
-                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
-                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
                     "keywords": [
                         "input",
                         "hit test"
@@ -58525,9 +61636,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Enables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
-                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
-                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
                     "keywords": [
                         "interactive",
@@ -59154,9 +62265,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -59179,9 +62290,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -59244,9 +62355,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -59267,9 +62378,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -61145,9 +64256,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Creates and attaches a Mod of type T.",
                     "inherited": "Node",
-                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
-                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
-                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
                     "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
                     "keywords": [
                         "behaviors",
@@ -61494,9 +64605,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Disables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
-                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
-                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
                     "keywords": [
                         "input",
                         "hit test"
@@ -61538,9 +64649,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Enables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
-                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
-                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
                     "keywords": [
                         "interactive",
@@ -62192,9 +65303,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -62217,9 +65328,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -62264,9 +65375,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -62287,9 +65398,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -65097,12 +68208,12 @@ const TrussCAPI = {
                     "group": "shader"
                 },
                 {
-                    "name": "computeParticlesExample",
-                    "group": "compute"
-                },
-                {
                     "name": "AllFeaturesExample",
                     "group": "tests"
+                },
+                {
+                    "name": "computeParticlesExample",
+                    "group": "compute"
                 }
             ],
             "related": [
@@ -65179,23 +68290,31 @@ const TrussCAPI = {
                         {
                             "ret": "void",
                             "params": "int vertexCount, int instanceCount = 1"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const IndexBuffer & indices, int instanceCount = 1"
                         }
                     ],
-                    "desc": "Draws non-indexed triangles without uploading vertices or indices.",
-                    "details": "- Call `drawVertices(vertexCount, instanceCount = 1)` after loading a shader without vertex attributes. Use `gl_VertexIndex` and optionally `gl_InstanceIndex` to generate or pull vertices. Known attribute-consuming shaders are refused with a warning. Zero counts or an unloaded shader do nothing. Negative counts are refused on every call; negative-count and vertex-attribute warnings are each limited to once per second.\n- Selects a cached empty-layout, non-indexed variant of the loaded pipeline recipe for the current target, preserving blend/depth state and attachment compatibility. `load()` and `submitVertices()` keep their existing layouts. No vertex or index data is uploaded.\n- Reuses this shader's current `begin()`/`end()` scope on the same target activation. Otherwise it brackets the call with `begin()`/`end()` automatically. Records uniform bytes and texture/sampler/storage bindings in the ordinary deferred target queue; preceding draws run before a compute dispatch and later draws see its results.\n- Supply transforms and color explicitly through `setUniform()`; the drawing matrix and color are not applied to generated vertices. Inherited calls on FullscreenShader also use `setUniform()`, rather than `setParams()`.\n- Reading a storage buffer in a vertex shader needs GPU support; Raspberry Pi 5 (GLES 3.1, V3D) has none, but fragment and compute reads work.",
-                    "details_ja": "- 頂点属性のないシェーダーを読み込んだ後、`drawVertices(vertexCount, instanceCount = 1)` を呼びます。`gl_VertexIndex` と必要に応じて `gl_InstanceIndex` で頂点を生成・取得します。頂点属性を使うと判明しているシェーダーは警告を出して拒否します。個数が 0 または未読み込みなら何もしません。負の個数は毎回拒否します。負の個数と頂点属性の警告は、それぞれ毎秒 1 回までです。\n- 現在のターゲットに対応する、空の頂点レイアウトと非インデックス方式のパイプラインをキャッシュして選びます。読み込んだ設定のブレンド・深度状態とアタッチメントの互換性を保ちます。`load()` と `submitVertices()` のレイアウトは変えません。頂点・インデックスの転送はありません。\n- このシェーダーの `begin()`/`end()` スコープ内では、同じターゲットの有効化を確認してそのスコープを使います。それ以外では自動で `begin()`/`end()` で囲みます。uniform のバイト列と texture・sampler・storage の割り当てを通常の遅延描画キューに記録します。compute dispatch は先行する描画の後に実行し、後続の描画には結果が反映されます。\n- 変換と色は `setUniform()` で明示的に渡してください。描画用の行列と色は生成した頂点に適用しません。FullscreenShader で継承した呼び出しも `setParams()` ではなく `setUniform()` を使います。\n- 頂点シェーダーで storage buffer を読むには GPU の対応が必要です。Raspberry Pi 5（GLES 3.1、V3D）は非対応ですが、fragment と compute では読み取れます。",
-                    "details_ko": "- 정점 속성이 없는 셰이더를 로드한 후 `drawVertices(vertexCount, instanceCount = 1)`을 호출합니다. `gl_VertexIndex`와 필요에 따라 `gl_InstanceIndex`로 정점을 생성하거나 읽습니다. 정점 속성을 사용하는 것으로 확인된 셰이더는 경고 후 거부합니다. 개수가 0이거나 로드되지 않았으면 아무 작업도 하지 않습니다. 음수 개수는 매번 거부합니다. 음수 개수와 정점 속성 경고는 각각 초당 한 번으로 제한합니다.\n- 현재 타깃에 맞는 빈 정점 레이아웃과 비인덱스 파이프라인 변형을 캐시하여 선택합니다. 로드한 설정의 블렌드/깊이 상태와 어태치먼트 호환성을 유지합니다. `load()`와 `submitVertices()`의 레이아웃은 유지합니다. 정점이나 인덱스 데이터를 업로드하지 않습니다.\n- 이 셰이더의 `begin()`/`end()` 범위 안에서는 같은 타깃 활성화인지 확인하고 범위를 재사용합니다. 그 밖에서는 호출을 자동으로 `begin()`/`end()`로 감쌉니다. uniform 바이트와 texture/sampler/storage 바인딩을 일반 지연 타깃 큐에 기록합니다. compute dispatch는 앞선 그리기 후 실행되며 이후 그리기에 결과를 반영합니다.\n- 변환과 색상은 `setUniform()`으로 명시적으로 전달합니다. 그리기 행렬과 색상은 생성한 정점에 적용하지 않습니다. FullscreenShader에서 상속한 호출도 `setParams()` 대신 `setUniform()`을 사용합니다.\n- 정점 셰이더에서 storage buffer를 읽으려면 GPU 지원이 필요합니다. Raspberry Pi 5(GLES 3.1, V3D)는 지원하지 않지만 fragment와 compute에서는 읽을 수 있습니다.",
-                    "snippet": "shader.setUniform(UB_draw_params, params);\nshader.drawVertices(3, particleCount);",
+                    "desc": "Draws triangles generated in the vertex shader, without uploading vertices; optionally indexed by an IndexBuffer.",
+                    "details": "- Call `drawVertices(vertexCount, instanceCount = 1)` after loading a shader without vertex attributes. Use `gl_VertexIndex` and optionally `gl_InstanceIndex` to generate or pull vertices. Known attribute-consuming shaders are refused with a warning. Zero counts or an unloaded shader do nothing. Negative counts are refused on every call; negative-count and vertex-attribute warnings are each limited to once per second.\n- `drawVertices(const IndexBuffer& indices, instanceCount = 1)` draws every index of `indices` per instance (C++ only). `gl_VertexIndex` is the fetched index value (base vertex 0) on every sokol backend, so a vertex shared by several triangles is shaded once and reused from the post-transform cache. The index type (UInt16/UInt32) follows the data given to IndexBuffer::allocate(); UInt32 also works on WebGL2 and WebGPU. Order grid indices row by row for cache reuse. The same guards apply; an unallocated buffer draws nothing and warns at most once per second.\n- Selects a cached empty-layout variant of the loaded pipeline recipe for the current target (non-indexed, UInt16 or UInt32), preserving blend/depth state, the shader's own blend and attachment compatibility. `load()` and `submitVertices()` keep their existing layouts. No vertex data is uploaded; the indexed form only binds the caller's index buffer.\n- Reuses this shader's current `begin()`/`end()` scope on the same target activation. Otherwise it brackets the call with `begin()`/`end()` automatically. Records uniform bytes and texture/sampler/storage bindings in the ordinary deferred target queue; preceding draws run before a compute dispatch and later draws see its results.\n- Supply transforms and color explicitly through `setUniform()`; the drawing matrix and color are not applied to generated vertices. Inherited calls on FullscreenShader also use `setUniform()`, rather than `setParams()`.\n- Reading a storage buffer in a vertex shader needs GPU support; Raspberry Pi 5 (GLES 3.1, V3D) has none, but fragment and compute reads work.",
+                    "details_ja": "- 頂点属性のないシェーダーを読み込んだ後、`drawVertices(vertexCount, instanceCount = 1)` を呼びます。`gl_VertexIndex` と必要に応じて `gl_InstanceIndex` で頂点を生成・取得します。頂点属性を使うと判明しているシェーダーは警告を出して拒否します。個数が 0 または未読み込みなら何もしません。負の個数は毎回拒否します。負の個数と頂点属性の警告は、それぞれ毎秒 1 回までです。\n- `drawVertices(const IndexBuffer& indices, instanceCount = 1)` は、インスタンスごとに `indices` のすべての index を描画します（C++ 専用）。すべての sokol バックエンドで `gl_VertexIndex` は取り出した index の値（base vertex は 0）になるため、複数の三角形が共有する頂点は 1 回だけ shading され、post-transform cache から再利用されます。index の型（UInt16/UInt32）は IndexBuffer::allocate() に渡したデータで決まります。UInt32 は WebGL2 と WebGPU でも使えます。キャッシュを効かせるには、グリッドの index を行ごとに並べてください。ガードは同じです。未確保のバッファでは何も描画せず、警告は毎秒 1 回までです。\n- 現在のターゲットに対応する、空の頂点レイアウトのパイプライン（非インデックス、UInt16、UInt32）をキャッシュして選びます。読み込んだ設定のブレンド・深度状態、シェーダー独自のブレンド、アタッチメントの互換性を保ちます。`load()` と `submitVertices()` のレイアウトは変えません。頂点データの転送はなく、indexed 版は呼び出し側の index buffer を割り当てるだけです。\n- このシェーダーの `begin()`/`end()` スコープ内では、同じターゲットの有効化を確認してそのスコープを使います。それ以外では自動で `begin()`/`end()` で囲みます。uniform のバイト列と texture・sampler・storage の割り当てを通常の遅延描画キューに記録します。compute dispatch は先行する描画の後に実行し、後続の描画には結果が反映されます。\n- 変換と色は `setUniform()` で明示的に渡してください。描画用の行列と色は生成した頂点に適用しません。FullscreenShader で継承した呼び出しも `setParams()` ではなく `setUniform()` を使います。\n- 頂点シェーダーで storage buffer を読むには GPU の対応が必要です。Raspberry Pi 5（GLES 3.1、V3D）は非対応ですが、fragment と compute では読み取れます。",
+                    "details_ko": "- 정점 속성이 없는 셰이더를 로드한 후 `drawVertices(vertexCount, instanceCount = 1)`을 호출합니다. `gl_VertexIndex`와 필요에 따라 `gl_InstanceIndex`로 정점을 생성하거나 읽습니다. 정점 속성을 사용하는 것으로 확인된 셰이더는 경고 후 거부합니다. 개수가 0이거나 로드되지 않았으면 아무 작업도 하지 않습니다. 음수 개수는 매번 거부합니다. 음수 개수와 정점 속성 경고는 각각 초당 한 번으로 제한합니다.\n- `drawVertices(const IndexBuffer& indices, instanceCount = 1)`은 인스턴스마다 `indices`의 모든 인덱스를 그립니다(C++ 전용). 모든 sokol 백엔드에서 `gl_VertexIndex`는 가져온 인덱스 값(base vertex 0)이므로, 여러 삼각형이 공유하는 정점은 한 번만 셰이딩되고 post-transform cache에서 재사용됩니다. 인덱스 타입(UInt16/UInt32)은 IndexBuffer::allocate()에 전달한 데이터를 따릅니다. UInt32는 WebGL2와 WebGPU에서도 사용할 수 있습니다. 캐시 재사용을 위해 그리드 인덱스는 행 단위로 나열합니다. 같은 가드를 적용하며, 할당되지 않은 버퍼는 아무것도 그리지 않고 경고는 초당 한 번으로 제한합니다.\n- 현재 타깃에 맞는 빈 정점 레이아웃 파이프라인 변형(비인덱스, UInt16, UInt32)을 캐시하여 선택합니다. 로드한 설정의 블렌드/깊이 상태, 셰이더 자체 블렌드와 어태치먼트 호환성을 유지합니다. `load()`와 `submitVertices()`의 레이아웃은 유지합니다. 정점 데이터를 업로드하지 않으며, 인덱스 버전은 호출자의 index buffer만 바인딩합니다.\n- 이 셰이더의 `begin()`/`end()` 범위 안에서는 같은 타깃 활성화인지 확인하고 범위를 재사용합니다. 그 밖에서는 호출을 자동으로 `begin()`/`end()`로 감쌉니다. uniform 바이트와 texture/sampler/storage 바인딩을 일반 지연 타깃 큐에 기록합니다. compute dispatch는 앞선 그리기 후 실행되며 이후 그리기에 결과를 반영합니다.\n- 변환과 색상은 `setUniform()`으로 명시적으로 전달합니다. 그리기 행렬과 색상은 생성한 정점에 적용하지 않습니다. FullscreenShader에서 상속한 호출도 `setParams()` 대신 `setUniform()`을 사용합니다.\n- 정점 셰이더에서 storage buffer를 읽으려면 GPU 지원이 필요합니다. Raspberry Pi 5(GLES 3.1, V3D)는 지원하지 않지만 fragment와 compute에서는 읽을 수 있습니다.",
+                    "snippet": "shader.setUniform(UB_draw_params, params);\nshader.drawVertices(3, particleCount);\nshader.drawVertices(gridIndices, tileCount); // IndexBuffer: one grid per instance",
                     "keywords": [
                         "vertex pulling",
                         "procedural",
-                        "instancing"
+                        "instancing",
+                        "index buffer",
+                        "indexed draw"
                     ],
                     "related": [
                         "Shader::begin",
                         "Shader::setUniform",
                         "Shader::setStorageBuffer",
-                        "Shader::submitVertices"
+                        "Shader::submitVertices",
+                        "IndexBuffer",
+                        "IndexBuffer::allocate"
                     ]
                 },
                 {
@@ -66082,10 +69201,10 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Start playback from the beginning.",
-                    "details": "- Stops this `Sound`'s previous voice before starting a new voice at the beginning, using its stored volume, pan, speed, loop, mix mode, channel map, and channel gains. Use `resume()` to continue paused playback.\n- Returns `true` when a voice is created, or `false` when no source is loaded or the engine rejects playback. Voice creation alone does not validate an externally supplied buffer's PCM data.\n- The engine rejects playback when the `AudioSettings::maxPolyphony` cap (none by default) is reached, copies sharing a stream reach its `maxPolyphony`, the stream file cannot be reopened, or no output device is running. Rejections are logged as warnings and counted in `AudioEngine::getStats()`.\n- Copies share the current voice, so stopping or pausing through one copy affects the others, and restarting through one copy first stops that shared voice. Keep a `Sound` or a copy alive while it plays; destroying or overwriting its last handle stops the voice and frees its slot, including looping and one-shot playback.\n- Serialize application access to each `Sound`; its stored settings are not synchronized between application threads. Settings can be changed while the audio thread mixes the voice, but loading, playback control, and position access belong outside audio callbacks because they can allocate, perform file I/O, or take engine locks.",
-                    "details_ja": "- この `Sound` の前のボイスを停止してから、保存されている音量、パン、速度、ループ、ミックス方式、チャンネルマップ、チャンネルゲインを使って新しいボイスを先頭から再生します。一時停止から続ける場合は `resume()` を使います。\n- ボイスを作成すると `true`、音源が読み込まれていない場合やエンジンが再生を拒否した場合は `false` を返します。ボイスの作成だけでは、外部から渡したバッファの PCM データを検証しません。\n- `AudioSettings::maxPolyphony` の上限（既定では上限なし）に達した場合、ストリームを共有するコピーが `maxPolyphony` に達した場合、ストリームのファイルを開き直せない場合、出力デバイスが動作していない場合に、エンジンは再生を拒否します。拒否は警告として記録され、`AudioEngine::getStats()` で集計されます。\n- コピーは現在のボイスを共有するため、一つのコピーから停止や一時停止をすると他のコピーにも影響し、再生し直す場合も最初に共有ボイスを停止します。再生中は `Sound` またはそのコピーを保持してください。最後のハンドルを破棄または上書きすると、ループ再生でも一回再生でもボイスが停止し、スロットが解放されます。\n- 各 `Sound` へのアプリ側のアクセスは直列化してください。保存される設定はアプリのスレッド間では同期されません。オーディオスレッドがボイスをミックスしている間も設定を変更できますが、読み込み、再生制御、再生位置へのアクセスは、メモリ確保、ファイル I/O、エンジンのロック取得を行う場合があるため、オーディオコールバックの外で行ってください。",
-                    "details_ko": "- 이 `Sound`의 이전 보이스를 정지한 뒤 저장된 음량, 패닝, 속도, 반복, 믹싱 방식, 채널 맵, 채널 게인을 사용하여 새 보이스를 처음부터 재생합니다. 일시정지된 재생을 이어가려면 `resume()`을 사용합니다.\n- 보이스를 생성하면 `true`를 반환하며, 음원이 로드되지 않았거나 엔진이 재생을 거부하면 `false`를 반환합니다. 보이스 생성만으로 외부에서 전달한 버퍼의 PCM 데이터를 검증하지는 않습니다.\n- `AudioSettings::maxPolyphony` 상한(기본값은 상한 없음)에 도달하거나, 스트림을 공유하는 복사본이 `maxPolyphony`에 도달하거나, 스트림 파일을 다시 열 수 없거나, 출력 장치가 동작하지 않으면 엔진이 재생을 거부합니다. 거부는 경고로 기록되며 `AudioEngine::getStats()`에서 집계됩니다.\n- 복사본은 현재 보이스를 공유하므로 한 복사본에서 정지하거나 일시정지하면 다른 복사본에도 영향을 주며, 다시 재생할 때도 먼저 공유 보이스를 정지합니다. 재생하는 동안 `Sound` 또는 복사본을 유지해야 합니다. 마지막 핸들을 파괴하거나 덮어쓰면 반복 재생과 한 번 재생 모두 보이스가 정지하고 슬롯이 해제됩니다.\n- 각 `Sound`에 대한 앱의 접근은 직렬화해야 합니다. 저장된 설정은 앱 스레드 사이에서 동기화되지 않습니다. 오디오 스레드가 보이스를 믹싱하는 동안에도 설정을 변경할 수 있지만, 로드, 재생 제어, 재생 위치 접근은 메모리 할당, 파일 I/O, 엔진 잠금 획득을 수행할 수 있으므로 오디오 콜백 밖에서 해야 합니다.",
+                    "desc": "Start playback.",
+                    "details": "- A position set before `play()` is applied once via `setCurrentTime()`; later plain `play()` calls start from the beginning.\n- Stops this `Sound`'s previous voice before starting a new voice, using its stored volume, pan, speed, loop, mix mode, channel map, and channel gains. Use `resume()` to continue paused playback.\n- Returns `true` when a voice is created, or `false` when no source is loaded or the engine rejects playback. Voice creation alone does not validate an externally supplied buffer's PCM data.\n- The engine rejects playback when the `AudioSettings::maxPolyphony` cap (none by default) is reached, copies sharing a stream reach its `maxPolyphony`, the stream file cannot be reopened, or no output device is running. Rejections are logged as warnings and counted in `AudioEngine::getStats()`.\n- Copies share the current voice, so stopping or pausing through one copy affects the others, and restarting through one copy first stops that shared voice. Keep a `Sound` or a copy alive while it plays; destroying or overwriting its last handle stops the voice and frees its slot, including looping and one-shot playback.\n- Serialize application access to each `Sound`; its stored settings are not synchronized between application threads. Settings can be changed while the audio thread mixes the voice, but loading, playback control, and position access belong outside audio callbacks because they can allocate, perform file I/O, or take engine locks.",
+                    "details_ja": "- `play()` 前に指定した位置は `setCurrentTime()` を通して一度だけ適用し、その後の通常の `play()` は先頭から再生します。\n- この `Sound` の前のボイスを停止してから、保存されている音量、パン、速度、ループ、ミックス方式、チャンネルマップ、チャンネルゲインを使って新しいボイスを再生します。一時停止から続ける場合は `resume()` を使います。\n- ボイスを作成すると `true`、音源が読み込まれていない場合やエンジンが再生を拒否した場合は `false` を返します。ボイスの作成だけでは、外部から渡したバッファの PCM データを検証しません。\n- `AudioSettings::maxPolyphony` の上限（既定では上限なし）に達した場合、ストリームを共有するコピーが `maxPolyphony` に達した場合、ストリームのファイルを開き直せない場合、出力デバイスが動作していない場合に、エンジンは再生を拒否します。拒否は警告として記録され、`AudioEngine::getStats()` で集計されます。\n- コピーは現在のボイスを共有するため、一つのコピーから停止や一時停止をすると他のコピーにも影響し、再生し直す場合も最初に共有ボイスを停止します。再生中は `Sound` またはそのコピーを保持してください。最後のハンドルを破棄または上書きすると、ループ再生でも一回再生でもボイスが停止し、スロットが解放されます。\n- 各 `Sound` へのアプリ側のアクセスは直列化してください。保存される設定はアプリのスレッド間では同期されません。オーディオスレッドがボイスをミックスしている間も設定を変更できますが、読み込み、再生制御、再生位置へのアクセスは、メモリ確保、ファイル I/O、エンジンのロック取得を行う場合があるため、オーディオコールバックの外で行ってください。",
+                    "details_ko": "- `play()` 전에 지정한 위치는 `setCurrentTime()`을 통해 한 번 적용하며 이후 일반 `play()`는 처음부터 재생합니다.\n- 이 `Sound`의 이전 보이스를 정지한 뒤 저장된 음량, 패닝, 속도, 반복, 믹싱 방식, 채널 맵, 채널 게인을 사용하여 새 보이스를 재생합니다. 일시정지된 재생을 이어가려면 `resume()`을 사용합니다.\n- 보이스를 생성하면 `true`를 반환하며, 음원이 로드되지 않았거나 엔진이 재생을 거부하면 `false`를 반환합니다. 보이스 생성만으로 외부에서 전달한 버퍼의 PCM 데이터를 검증하지는 않습니다.\n- `AudioSettings::maxPolyphony` 상한(기본값은 상한 없음)에 도달하거나, 스트림을 공유하는 복사본이 `maxPolyphony`에 도달하거나, 스트림 파일을 다시 열 수 없거나, 출력 장치가 동작하지 않으면 엔진이 재생을 거부합니다. 거부는 경고로 기록되며 `AudioEngine::getStats()`에서 집계됩니다.\n- 복사본은 현재 보이스를 공유하므로 한 복사본에서 정지하거나 일시정지하면 다른 복사본에도 영향을 주며, 다시 재생할 때도 먼저 공유 보이스를 정지합니다. 재생하는 동안 `Sound` 또는 복사본을 유지해야 합니다. 마지막 핸들을 파괴하거나 덮어쓰면 반복 재생과 한 번 재생 모두 보이스가 정지하고 슬롯이 해제됩니다.\n- 각 `Sound`에 대한 앱의 접근은 직렬화해야 합니다. 저장된 설정은 앱 스레드 사이에서 동기화되지 않습니다. 오디오 스레드가 보이스를 믹싱하는 동안에도 설정을 변경할 수 있지만, 로드, 재생 제어, 재생 위치 접근은 메모리 할당, 파일 I/O, 엔진 잠금 획득을 수행할 수 있으므로 오디오 콜백 밖에서 해야 합니다.",
                     "snippet": "// tcApp member: Sound sound;\nvoid tcApp::setup() {\n    if (sound.load(\"hit.wav\")) {\n        if (!sound.play()) logWarning(\"Sound\") << \"Playback did not start\";\n    }\n}\n",
                     "keywords": [
                         "start",
@@ -66166,9 +69285,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Set explicit routing from source channels to output channels.",
-                    "details": "- The `vector<int>` overload assigns one zero-based source-channel index to each output channel; `-1` or any negative entry makes that output silent.\n- The `vector<vector<int>>` overload sums the listed source channels into each output without normalization. An empty inner list is silent, and out-of-range source indices contribute zero.\n- Outputs beyond the map's size are silent. A non-empty map overrides `MixMode`; an empty map clears explicit routing and restores the current mode.\n- For streamed audio, source indices refer to the decoder's stereo output, channels `0` and `1`, rather than the file's original channel layout.\n- Stores immutable routing settings and updates the current voice. For threading and shared voice rules, see `Sound::play`.",
-                    "details_ja": "- `vector<int>` 版は、各出力チャンネルにゼロ始まりの入力チャンネル番号を一つ割り当てます。`-1` を含む負の値は、その出力を無音にします。\n- `vector<vector<int>>` 版は、一覧内の入力チャンネルを正規化せずに各出力へ加算します。空の内側の一覧は無音になり、範囲外の入力チャンネル番号はゼロとして扱います。\n- マップの要素数を超える出力は無音になります。空でないマップは `MixMode` より優先され、空のマップは明示的なルーティングを解除して現在の方式に戻します。\n- ストリーミング音声の入力番号は、元のファイルのチャンネル構成ではなく、デコーダのステレオ出力のチャンネル `0` と `1` を指します。\n- 変更できないルーティング設定を保存し、現在のボイスを更新します。スレッドと共有ボイスの扱いについては `Sound::play` を参照してください。",
-                    "details_ko": "- `vector<int>` 오버로드는 각 출력 채널에 0부터 시작하는 입력 채널 번호 하나를 지정합니다. `-1`을 포함한 음수 값은 해당 출력을 무음으로 만듭니다.\n- `vector<vector<int>>` 오버로드는 목록의 입력 채널을 정규화 없이 각 출력에 합산합니다. 빈 내부 목록은 무음이며 범위를 벗어난 입력 채널 번호는 0으로 처리합니다.\n- 맵의 크기를 벗어난 출력은 무음입니다. 비어 있지 않은 맵은 `MixMode`보다 우선하며, 빈 맵은 명시적인 라우팅을 해제하고 현재 모드로 되돌립니다.\n- 스트리밍 오디오의 입력 번호는 파일의 원래 채널 구성이 아닌 디코더의 스테레오 출력 채널 `0`과 `1`을 가리킵니다.\n- 변경할 수 없는 라우팅 설정을 저장하고 현재 보이스를 갱신합니다. 스레드 및 공유 보이스 처리 규칙은 `Sound::play`를 참조하세요.",
+                    "details": "- The `vector<int>` overload assigns one zero-based source-channel index to each output channel; `-1` or any negative entry makes that output silent.\n- The `vector<vector<int>>` overload sums the listed source channels into each output without normalization. An empty inner list is silent, and out-of-range source indices contribute zero.\n- Outputs beyond the map's size are silent. A non-empty map overrides `MixMode`; an empty map clears explicit routing and restores the current mode.\n- Source indices address the file's original channels for both eager and streamed audio, including indices `2` and above for multichannel files.\n- Stores immutable routing settings and updates the current voice. For threading and shared voice rules, see `Sound::play`.",
+                    "details_ja": "- `vector<int>` 版は、各出力チャンネルにゼロ始まりの入力チャンネル番号を一つ割り当てます。`-1` を含む負の値は、その出力を無音にします。\n- `vector<vector<int>>` 版は、一覧内の入力チャンネルを正規化せずに各出力へ加算します。空の内側の一覧は無音になり、範囲外の入力チャンネル番号はゼロとして扱います。\n- マップの要素数を超える出力は無音になります。空でないマップは `MixMode` より優先され、空のマップは明示的なルーティングを解除して現在の方式に戻します。\n- 一括読み込みとストリーミングのどちらも、入力番号は元のファイルのチャンネルを指します。複数チャンネルのファイルでは `2` 以降も指定できます。\n- 変更できないルーティング設定を保存し、現在のボイスを更新します。スレッドと共有ボイスの扱いについては `Sound::play` を参照してください。",
+                    "details_ko": "- `vector<int>` 오버로드는 각 출력 채널에 0부터 시작하는 입력 채널 번호 하나를 지정합니다. `-1`을 포함한 음수 값은 해당 출력을 무음으로 만듭니다.\n- `vector<vector<int>>` 오버로드는 목록의 입력 채널을 정규화 없이 각 출력에 합산합니다. 빈 내부 목록은 무음이며 범위를 벗어난 입력 채널 번호는 0으로 처리합니다.\n- 맵의 크기를 벗어난 출력은 무음입니다. 비어 있지 않은 맵은 `MixMode`보다 우선하며, 빈 맵은 명시적인 라우팅을 해제하고 현재 모드로 되돌립니다.\n- 일괄 로딩과 스트리밍 모두 입력 번호는 파일의 원래 채널을 가리킵니다. 다채널 파일에서는 `2` 이상의 번호도 지정할 수 있습니다.\n- 변경할 수 없는 라우팅 설정을 저장하고 현재 보이스를 갱신합니다. 스레드 및 공유 보이스 처리 규칙은 `Sound::play`를 참조하세요.",
                     "keywords": [
                         "routing",
                         "output",
@@ -66192,10 +69311,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Seek to a playback time.",
-                    "details": "- `seconds` is an absolute time in seconds, rather than a normalized fraction. Requires a current voice and a loaded source; otherwise the call does nothing. Changing position does not start or resume playback.\n- Negative times are clamped to the beginning. For an eager buffer, times at or beyond the end are clamped to its last frame, or zero for an empty buffer; known-length streams also clamp to their available frames.\n- Eager playback changes position immediately. A stream changes audio position after the decoder seeks and the buffer refills; `getCurrentTime()` reports the requested position immediately, the latest pending request wins, and a paused stream plays from that position when resumed.\n- A stream with unknown length, reported by `getDuration()` as `0`, ignores the seek and logs a warning once per voice.\n- Measurements from the seek request to the first output callback containing post-seek audio were about 1.5 callbacks on average and about 2 at p95 on WASAPI/CoreAudio, with means of 13–16 ms for 10 ms callbacks; the main-branch PulseAudio measurement averaged 25.4 ms. These are callback timings rather than speaker/DAC latency or silence duration, and slow storage or an MP3 several hours long can take longer; see issue #550 for the measurements.\n- This call takes an engine lock; for threading and shared voice rules, see `Sound::play`.",
-                    "details_ja": "- `seconds` は正規化された割合ではなく、秒単位の絶対時刻です。現在のボイスと読み込まれた音源が必要で、どちらかがなければ何もしません。位置の変更では再生の開始や一時停止の解除は行いません。\n- 負の時刻は先頭に制限します。全体を読み込んだバッファでは、末尾以降の時刻を最後のフレームに制限し、空のバッファではゼロにします。長さが分かるストリームも、利用できるフレームの範囲に制限します。\n- 全体を読み込んだ音声は直ちに位置を変更します。ストリームではデコーダのシークとバッファの補充後に音が移ります。`getCurrentTime()` は要求した位置を直ちに返し、未完了の要求が複数ある場合は最後の要求が有効になり、一時停止中のストリームは再開時にその位置から再生します。\n- `getDuration()` が `0` を返す長さ不明のストリームでは、シークを無視し、ボイスごとに一度警告を記録します。\n- シーク要求からシーク先の音声を含む最初の出力コールバックまでの実測値は、WASAPI/CoreAudio で平均約 1.5 コールバック、p95 で約 2 コールバックで、10 ms 間隔の場合の平均は 13～16 ms でした。main ブランチの PulseAudio での測定は平均 25.4 ms でした。これはコールバック単位の時間で、スピーカーや DAC までの遅延や無音時間ではありません。遅いストレージや数時間の長さの MP3 ではさらに時間がかかる場合があります。測定については issue #550 を参照してください。\n- この呼び出しはエンジンのロックを取得します。スレッドと共有ボイスの扱いについては `Sound::play` を参照してください。",
-                    "details_ko": "- `seconds`는 정규화된 비율이 아닌 초 단위 절대 시각입니다. 현재 보이스와 로드된 음원이 필요하며, 둘 중 하나라도 없으면 아무 작업도 하지 않습니다. 위치를 변경해도 재생을 시작하거나 일시정지를 해제하지 않습니다.\n- 음수 시각은 처음으로 제한합니다. 전체를 로드한 버퍼에서는 끝 이후의 시각을 마지막 프레임으로 제한하며 빈 버퍼에서는 0으로 제한합니다. 길이를 아는 스트림도 사용 가능한 프레임 범위로 제한합니다.\n- 전체를 로드한 오디오는 즉시 위치를 변경합니다. 스트림은 디코더가 시크하고 버퍼를 보충한 뒤 소리가 이동합니다. `getCurrentTime()`은 요청한 위치를 즉시 반환하며, 완료되지 않은 요청이 여러 개이면 마지막 요청이 적용되고, 일시정지 중인 스트림은 재개할 때 해당 위치부터 재생합니다.\n- `getDuration()`이 `0`을 반환하는 길이 미상의 스트림은 시크를 무시하고 보이스마다 한 번 경고를 기록합니다.\n- 시크 요청부터 시크 이후 오디오를 포함하는 첫 출력 콜백까지의 측정값은 WASAPI/CoreAudio에서 평균 약 1.5콜백, p95에서 약 2콜백이었으며, 10 ms 간격 콜백에서 평균 13–16 ms였습니다. main 브랜치의 PulseAudio 측정값은 평균 25.4 ms였습니다. 이는 콜백 단위 시간이며 스피커나 DAC까지의 지연 또는 무음 시간이 아닙니다. 느린 저장소나 몇 시간 길이의 MP3에서는 더 오래 걸릴 수 있습니다. 측정에 대해서는 issue #550을 참조하세요.\n- 이 호출은 엔진 잠금을 획득합니다. 스레드 및 공유 보이스 처리 규칙은 `Sound::play`를 참조하세요.",
-                    "snippet": "// tcApp member: Sound sound;\nvoid tcApp::setup() {\n    if (sound.load(\"music.wav\") && sound.play()) {\n        sound.setCurrentTime(10.0f);\n    }\n}\n",
+                    "details": "- `seconds` is an absolute time in seconds, rather than a normalized fraction. Requires a loaded source; otherwise the call does nothing. With no voice, or after its voice has ended or been stopped through a copy, remembers the latest request for the next successful `play()` (eager or streaming). The request is consumed once applied, and `stop()` clears it. Changing position does not start or resume playback.\n- Negative times are clamped to the beginning. For an eager buffer, times at or beyond the end are clamped to its last frame, or zero for an empty buffer; known-length streams also clamp to their available frames.\n- Eager playback changes position immediately. A stream changes audio position after the decoder seeks and the buffer refills; `getCurrentTime()` reports the requested position immediately, the latest pending request wins, and a paused stream plays from that position when resumed.\n- A stream with unknown length, reported by `getDuration()` as `0`, ignores the seek and logs a warning once per voice.\n- Measurements from the seek request to the first output callback containing post-seek audio were about 1.5 callbacks on average and about 2 at p95 on WASAPI/CoreAudio, with means of 13–16 ms for 10 ms callbacks; the main-branch PulseAudio measurement averaged 25.4 ms. These are callback timings rather than speaker/DAC latency or silence duration, and slow storage or an MP3 several hours long can take longer; see issue #550 for the measurements.\n- This call takes an engine lock; for threading and shared voice rules, see `Sound::play`.",
+                    "details_ja": "- `seconds` は正規化された割合ではなく、秒単位の絶対時刻です。読み込まれた音源がなければ何もしません。ボイスがない場合や、自然終了またはコピーからの停止後は、最後の要求を次に成功する `play()` まで保持します（通常音源・ストリーム共通）。適用後は消費され、`stop()` でも消去します。位置の変更では再生の開始や一時停止の解除は行いません。\n- 負の時刻は先頭に制限します。全体を読み込んだバッファでは、末尾以降の時刻を最後のフレームに制限し、空のバッファではゼロにします。長さが分かるストリームも、利用できるフレームの範囲に制限します。\n- 全体を読み込んだ音声は直ちに位置を変更します。ストリームではデコーダのシークとバッファの補充後に音が移ります。`getCurrentTime()` は要求した位置を直ちに返し、未完了の要求が複数ある場合は最後の要求が有効になり、一時停止中のストリームは再開時にその位置から再生します。\n- `getDuration()` が `0` を返す長さ不明のストリームでは、シークを無視し、ボイスごとに一度警告を記録します。\n- シーク要求からシーク先の音声を含む最初の出力コールバックまでの実測値は、WASAPI/CoreAudio で平均約 1.5 コールバック、p95 で約 2 コールバックで、10 ms 間隔の場合の平均は 13～16 ms でした。main ブランチの PulseAudio での測定は平均 25.4 ms でした。これはコールバック単位の時間で、スピーカーや DAC までの遅延や無音時間ではありません。遅いストレージや数時間の長さの MP3 ではさらに時間がかかる場合があります。測定については issue #550 を参照してください。\n- この呼び出しはエンジンのロックを取得します。スレッドと共有ボイスの扱いについては `Sound::play` を参照してください。",
+                    "details_ko": "- `seconds`는 정규화된 비율이 아닌 초 단위 절대 시각입니다. 로드된 음원이 없으면 아무 작업도 하지 않습니다. 보이스가 없거나 자연 종료 또는 복사본에서 정지한 후에는 마지막 요청을 다음에 성공하는 `play()`까지 기억합니다(일반 음원과 스트림 공통). 적용 후 요청을 소비하며 `stop()`도 요청을 지웁니다. 위치를 변경해도 재생을 시작하거나 일시정지를 해제하지 않습니다.\n- 음수 시각은 처음으로 제한합니다. 전체를 로드한 버퍼에서는 끝 이후의 시각을 마지막 프레임으로 제한하며 빈 버퍼에서는 0으로 제한합니다. 길이를 아는 스트림도 사용 가능한 프레임 범위로 제한합니다.\n- 전체를 로드한 오디오는 즉시 위치를 변경합니다. 스트림은 디코더가 시크하고 버퍼를 보충한 뒤 소리가 이동합니다. `getCurrentTime()`은 요청한 위치를 즉시 반환하며, 완료되지 않은 요청이 여러 개이면 마지막 요청이 적용되고, 일시정지 중인 스트림은 재개할 때 해당 위치부터 재생합니다.\n- `getDuration()`이 `0`을 반환하는 길이 미상의 스트림은 시크를 무시하고 보이스마다 한 번 경고를 기록합니다.\n- 시크 요청부터 시크 이후 오디오를 포함하는 첫 출력 콜백까지의 측정값은 WASAPI/CoreAudio에서 평균 약 1.5콜백, p95에서 약 2콜백이었으며, 10 ms 간격 콜백에서 평균 13–16 ms였습니다. main 브랜치의 PulseAudio 측정값은 평균 25.4 ms였습니다. 이는 콜백 단위 시간이며 스피커나 DAC까지의 지연 또는 무음 시간이 아닙니다. 느린 저장소나 몇 시간 길이의 MP3에서는 더 오래 걸릴 수 있습니다. 측정에 대해서는 issue #550을 참조하세요.\n- 이 호출은 엔진 잠금을 획득합니다. 스레드 및 공유 보이스 처리 규칙은 `Sound::play`를 참조하세요.",
+                    "snippet": "void tcApp::setup() { // tcApp member: Sound sound;\n    if (sound.load(\"music.wav\")) { sound.setCurrentTime(10.0f); sound.play(); }\n}\n",
                     "keywords": [
                         "seek",
                         "jump",
@@ -66240,9 +69359,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Set the channel routing preset.",
-                    "details": "- `MixMode::Auto` is the default: mono sources are sent to every output channel, while multichannel sources use matching channel indices; extra outputs are silent and extra source channels are omitted.\n- `MixMode::DownmixMono` averages all source channels and sends the same result to every output channel. Streams use the decoder's stereo output as their source channels.\n- A non-empty channel map overrides the preset until cleared. Channel gains, pan, and overall volume still apply afterward.\n- Updates this `Sound`'s stored mode and its current voice. For threading and shared voice rules, see `Sound::play`.",
-                    "details_ja": "- 既定の `MixMode::Auto` は、モノラル音源をすべての出力チャンネルへ送り、複数チャンネルの音源は同じ番号のチャンネルへ送ります。余った出力は無音になり、余った入力チャンネルは使いません。\n- `MixMode::DownmixMono` は、すべての入力チャンネルの平均を取り、同じ結果をすべての出力チャンネルへ送ります。ストリームでは、デコーダのステレオ出力を入力チャンネルとして使います。\n- 空でないチャンネルマップは、解除するまでプリセットより優先されます。その後もチャンネルゲイン、パン、全体の音量が適用されます。\n- この `Sound` に保存する方式と現在のボイスを更新します。スレッドと共有ボイスの扱いについては `Sound::play` を参照してください。",
-                    "details_ko": "- 기본값인 `MixMode::Auto`는 모노 음원을 모든 출력 채널로 보내며, 다채널 음원은 같은 번호의 채널로 보냅니다. 남는 출력은 무음이며 남는 입력 채널은 사용하지 않습니다.\n- `MixMode::DownmixMono`는 모든 입력 채널의 평균을 구하고 같은 결과를 모든 출력 채널로 보냅니다. 스트림에서는 디코더의 스테레오 출력을 입력 채널로 사용합니다.\n- 비어 있지 않은 채널 맵은 해제할 때까지 프리셋보다 우선합니다. 그 뒤에도 채널 게인, 패닝, 전체 음량이 적용됩니다.\n- 이 `Sound`에 저장된 모드와 현재 보이스를 갱신합니다. 스레드 및 공유 보이스 처리 규칙은 `Sound::play`를 참조하세요.",
+                    "details": "- `MixMode::Auto` is the default: mono sources are sent to every output channel, while multichannel sources use matching channel indices; extra outputs are silent and extra source channels are omitted.\n- `MixMode::DownmixMono` averages all source channels and sends the same result to every output channel. Streaming preserves the file's channel count and uses the same routing rules as eager playback.\n- A non-empty channel map overrides the preset until cleared. Channel gains, pan, and overall volume still apply afterward.\n- Updates this `Sound`'s stored mode and its current voice. For threading and shared voice rules, see `Sound::play`.",
+                    "details_ja": "- 既定の `MixMode::Auto` は、モノラル音源をすべての出力チャンネルへ送り、複数チャンネルの音源は同じ番号のチャンネルへ送ります。余った出力は無音になり、余った入力チャンネルは使いません。\n- `MixMode::DownmixMono` は、すべての入力チャンネルの平均を取り、同じ結果をすべての出力チャンネルへ送ります。ストリーミングはファイルのチャンネル数を保持し、一括読み込みの再生と同じ割り当て規則を使います。\n- 空でないチャンネルマップは、解除するまでプリセットより優先されます。その後もチャンネルゲイン、パン、全体の音量が適用されます。\n- この `Sound` に保存する方式と現在のボイスを更新します。スレッドと共有ボイスの扱いについては `Sound::play` を参照してください。",
+                    "details_ko": "- 기본값인 `MixMode::Auto`는 모노 음원을 모든 출력 채널로 보내며, 다채널 음원은 같은 번호의 채널로 보냅니다. 남는 출력은 무음이며 남는 입력 채널은 사용하지 않습니다.\n- `MixMode::DownmixMono`는 모든 입력 채널의 평균을 구하고 같은 결과를 모든 출력 채널로 보냅니다. 스트리밍은 파일의 채널 수를 유지하며 일괄 로딩 재생과 같은 배분 규칙을 사용합니다.\n- 비어 있지 않은 채널 맵은 해제할 때까지 프리셋보다 우선합니다. 그 뒤에도 채널 게인, 패닝, 전체 음량이 적용됩니다.\n- 이 `Sound`에 저장된 모드와 현재 보이스를 갱신합니다. 스레드 및 공유 보이스 처리 규칙은 `Sound::play`를 참조하세요.",
                     "keywords": [
                         "routing",
                         "downmix",
@@ -66290,10 +69409,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Seeks to a playback position given as a fraction from 0 to 1.",
-                    "details": "- Clamps `fraction` to 0–1 and calls `setCurrentTime(fraction * getDuration())`. Like `setCurrentTime()`, it needs a current voice; when the duration is 0 or unknown, it does nothing.\n- To seek in seconds, use `setCurrentTime()`. See `Sound::setCurrentTime` for how a stream seeks.",
-                    "details_ja": "- `fraction` を 0〜1 に収め、`setCurrentTime(fraction * getDuration())` を呼びます。`setCurrentTime()` と同じく現在のボイスが必要です。長さが 0 または不明な場合は何もしません。\n- 秒で指定するなら `setCurrentTime()` を使ってください。ストリームでのシークの動作は `Sound::setCurrentTime` を参照してください。",
-                    "details_ko": "- `fraction`을 0~1 범위로 제한하고 `setCurrentTime(fraction * getDuration())`을 호출합니다. `setCurrentTime()`과 마찬가지로 현재 보이스가 필요하며, 길이가 0이거나 알 수 없으면 아무 작업도 하지 않습니다.\n- 초 단위로 지정하려면 `setCurrentTime()`을 사용하세요. 스트림의 시크 동작은 `Sound::setCurrentTime`을 참조하세요.",
-                    "snippet": "Sound sound; // tcApp member\nvoid tcApp::setup() {\n    if (sound.load(\"music.wav\") && sound.play()) {\n        sound.setPos(0.5f);\n    }\n}\n",
+                    "details": "- Clamps `fraction` to 0–1 and calls `setCurrentTime(fraction * getDuration())`. With a loaded source but no active voice (including after completion or a stop through a copy), remembers the position for the next successful `play()`, as described in `setCurrentTime()`; a duration of 0 or unknown cannot select a nonzero position.\n- To seek in seconds, use `setCurrentTime()`. See `Sound::setCurrentTime` for how a stream seeks.",
+                    "details_ja": "- `fraction` を 0〜1 に収め、`setCurrentTime(fraction * getDuration())` を呼びます。読み込んだ音源があり有効なボイスがない場合（自然終了やコピーからの停止後も含む）は、`setCurrentTime()` と同じく次に成功する `play()` の開始位置として保持します。長さが 0 または不明な場合はゼロ以外の位置を指定できません。\n- 秒で指定するなら `setCurrentTime()` を使ってください。ストリームでのシークの動作は `Sound::setCurrentTime` を参照してください。",
+                    "details_ko": "- `fraction`을 0~1 범위로 제한하고 `setCurrentTime(fraction * getDuration())`을 호출합니다. 로드된 음원이 있고 활성 보이스가 없으면(자연 종료 또는 복사본에서 정지한 후 포함) `setCurrentTime()`과 같이 다음에 성공하는 `play()`의 시작 위치로 기억합니다. 길이가 0이거나 알 수 없으면 0 이외의 위치를 지정할 수 없습니다.\n- 초 단위로 지정하려면 `setCurrentTime()`을 사용하세요. 스트림의 시크 동작은 `Sound::setCurrentTime`을 참조하세요.",
+                    "snippet": "void tcApp::setup() { // tcApp member: Sound sound;\n    if (sound.load(\"music.wav\")) { sound.setPos(0.5f); sound.play(); }\n}\n",
                     "related": [
                         "Sound::getPos",
                         "Sound::setCurrentTime",
@@ -66385,9 +69504,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Stops playback and releases the voice.",
-                    "details": "- Stops the current voice, clears its paused state, and frees its engine playback slot. Copies sharing the voice also observe it as stopped.\n- The loaded source and playback settings are retained, and the next `play()` starts from the beginning. Calling `stop()` again has no effect; use `pause()` and `resume()` to retain the playback position.\n- For a streaming voice, its decoder and file are also released. If the decoding worker is currently refilling that voice, they close when the worker releases its reference.",
-                    "details_ja": "- 現在のボイスを停止し、一時停止状態を解除して、エンジンの再生枠を空けます。同じボイスを共有するコピーからも停止した状態になります。\n- 読み込んだ音源と再生設定は保持され、次の `play()` は先頭から再生します。繰り返し `stop()` を呼んでも何も変わりません。再生位置を保つには `pause()` と `resume()` を使ってください。\n- ストリーミングのボイスでは、デコーダとファイルも解放します。デコード用のワーカーがそのボイスのデータを補充中の場合、ワーカーが参照を解放した時点で閉じられます。",
-                    "details_ko": "- 현재 보이스를 정지하고 일시 정지 상태를 해제하며 엔진의 재생 슬롯을 비웁니다. 같은 보이스를 공유하는 복사본에서도 정지 상태로 보입니다.\n- 로드된 소스와 재생 설정은 유지되며 다음 `play()`는 처음부터 재생합니다. `stop()`을 다시 호출해도 아무 변화가 없습니다. 재생 위치를 유지하려면 `pause()`와 `resume()`을 사용합니다.\n- 스트리밍 보이스는 디코더와 파일도 해제합니다. 디코딩 작업 스레드가 해당 보이스의 데이터를 보충 중이면 작업 스레드가 참조를 해제할 때 닫힙니다.",
+                    "details": "- Clears any start position remembered before `play()`.\n- Stops the current voice, clears its paused state, and frees its engine playback slot. Copies sharing the voice also observe it as stopped.\n- The loaded source and playback settings are retained, and the next `play()` starts from the beginning. Calling `stop()` again has no effect; use `pause()` and `resume()` to retain the playback position.\n- For a streaming voice, its decoder and file are also released. If the decoding worker is currently refilling that voice, they close when the worker releases its reference.",
+                    "details_ja": "- `play()` 前に保持した開始位置も消去します。\n- 現在のボイスを停止し、一時停止状態を解除して、エンジンの再生枠を空けます。同じボイスを共有するコピーからも停止した状態になります。\n- 読み込んだ音源と再生設定は保持され、次の `play()` は先頭から再生します。繰り返し `stop()` を呼んでも何も変わりません。再生位置を保つには `pause()` と `resume()` を使ってください。\n- ストリーミングのボイスでは、デコーダとファイルも解放します。デコード用のワーカーがそのボイスのデータを補充中の場合、ワーカーが参照を解放した時点で閉じられます。",
+                    "details_ko": "- `play()` 전에 기억한 시작 위치도 지웁니다.\n- 현재 보이스를 정지하고 일시 정지 상태를 해제하며 엔진의 재생 슬롯을 비웁니다. 같은 보이스를 공유하는 복사본에서도 정지 상태로 보입니다.\n- 로드된 소스와 재생 설정은 유지되며 다음 `play()`는 처음부터 재생합니다. `stop()`을 다시 호출해도 아무 변화가 없습니다. 재생 위치를 유지하려면 `pause()`와 `resume()`을 사용합니다.\n- 스트리밍 보이스는 디코더와 파일도 해제합니다. 디코딩 작업 스레드가 해당 보이스의 데이터를 보충 중이면 작업 스레드가 참조를 해제할 때 닫힙니다.",
                     "snippet": "// tcApp.h (inside class tcApp : public App)\nSound sound;\nvoid keyPressed(int key) override;\n\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == KEY_SPACE) sound.stop();\n}\n",
                     "keywords": [
                         "halt",
@@ -67124,9 +70243,9 @@ const TrussCAPI = {
                 "SoundBuffer",
                 "SoundSource"
             ],
-            "details": "- This `SoundSource` subclass suits long music or spoken audio. Loading probes and closes the file; each playing voice opens its own file and decoder, and a worker decodes into a ring buffer.\n- `loadStream(path, maxPolyphony)` supports WAV, MP3, and FLAC extensions without case sensitivity. The per-source voice limit defaults to 1 and values below 1 become 1; exceeding it rejects a new play.\n- The source inherits `channels`, `sampleRate`, and `kind()` and reports `SoundSource::Stream`. Its `sampleRate` metadata retains the engine rate used when loading; each voice decodes stereo float audio at the current engine rate, including after reinitialization at a different rate. `getDuration()` returns seconds.\n- Each opened voice uses a file handle, decoder, and a ring buffer of 16384 stereo float frames, or 128 KiB, instead of keeping the full decoded file in RAM.\n- Playback speed supports 0 through 10; negative speeds are treated as 0, and 0 holds the current sample. Seeking requires decoder seeking and a ring-buffer refill; `Sound::getCurrentTime()` reports the requested target while waiting. See `Sound::setCurrentTime()` for seek behavior.\n- A source with unknown duration reports 0 and cannot seek. Reinitializing the engine at a different sample rate restarts such a stream from the beginning.\n- On Web, `Sound::loadStream()` logs a warning and falls back to full decoding into a `SoundBuffer`. Playback ownership and audio-listener restrictions are described in `Sound` and `AudioEngine`.",
-            "details_ja": "- `SoundSource` を継承し、長い音楽や音声に適しています。読み込み時はファイルを調べて閉じます。再生する各ボイスが個別にファイルとデコーダを開き、ワーカーがリングバッファへデコードします。\n- `loadStream(path, maxPolyphony)` は大文字・小文字を区別せず WAV、MP3、FLAC の拡張子に対応します。音源ごとのボイス上限は既定で 1、1 未満の指定は 1 になります。上限を超える新しい再生は拒否されます。\n- `channels`、`sampleRate`、`kind()` を継承し、種別は `SoundSource::Stream` です。音源のメタデータである `sampleRate` は読み込み時のエンジンのサンプルレートを保持します。各ボイスは現在のエンジンのサンプルレートでステレオの float 音声にデコードし、異なるレートで再初期化したあとも新しいレートを使います。`getDuration()` は秒単位で返します。\n- 開いたボイスごとに、ファイルハンドル、デコーダ、16384 ステレオ float フレーム、つまり 128 KiB のリングバッファを使い、デコード済みのファイル全体を RAM に保持せずに再生します。\n- 再生速度は 0〜10 に対応します。負の速度は 0 として扱い、0 では現在のサンプルを保持します。シークにはデコーダのシークとリングバッファの補充が必要です。待機中の `Sound::getCurrentTime()` は要求した位置を返します。シークの動作は `Sound::setCurrentTime()` を参照してください。\n- 長さが不明な音源は長さとして 0 を返し、シークできません。エンジンを異なるサンプルレートで再初期化すると、そのストリームは先頭から再開します。\n- Web の `Sound::loadStream()` は警告を出し、`SoundBuffer` への全体デコードに切り替わります。再生の所有権とオーディオのリスナー内での制約は、`Sound` と `AudioEngine` を参照してください。",
-            "details_ko": "- `SoundSource`를 상속하며 긴 음악이나 음성에 적합합니다. 로딩 시 파일을 조사한 뒤 닫습니다. 재생하는 각 보이스가 파일과 디코더를 별도로 열고 작업 스레드가 링 버퍼로 디코딩합니다.\n- `loadStream(path, maxPolyphony)`는 대소문자를 구분하지 않고 WAV, MP3, FLAC 확장자를 지원합니다. 음원별 보이스 제한은 기본 1이며 1보다 작은 값은 1이 됩니다. 제한을 초과하는 새 재생은 거부합니다.\n- `channels`, `sampleRate`, `kind()`를 상속하며 종류는 `SoundSource::Stream`입니다. 음원의 `sampleRate` 메타데이터는 로딩 시 엔진 샘플레이트를 유지합니다. 각 보이스는 현재 엔진 샘플레이트의 스테레오 float 오디오로 디코딩하며 다른 레이트로 재초기화한 뒤에도 새 레이트를 사용합니다. `getDuration()`은 초 단위로 반환합니다.\n- 연 보이스마다 파일 핸들, 디코더, 16384 스테레오 float 프레임, 즉 128 KiB의 링 버퍼를 사용하며 디코딩한 전체 파일을 RAM에 보관하지 않고 재생합니다.\n- 재생 속도는 0~10을 지원합니다. 음수 속도는 0으로 처리하며 0에서는 현재 샘플을 유지합니다. 탐색에는 디코더 탐색과 링 버퍼 재충전이 필요합니다. 대기 중 `Sound::getCurrentTime()`은 요청한 위치를 반환합니다. 탐색 동작은 `Sound::setCurrentTime()`을 참조하세요.\n- 길이를 알 수 없는 음원은 길이로 0을 반환하며 탐색할 수 없습니다. 엔진을 다른 샘플레이트로 재초기화하면 해당 스트림은 처음부터 다시 시작합니다.\n- Web의 `Sound::loadStream()`은 경고를 기록하고 `SoundBuffer`로 전체 디코딩하는 방식으로 전환합니다. 재생 소유권과 오디오 리스너 내부의 제약은 `Sound`와 `AudioEngine`을 참조하세요.",
+            "details": "- This `SoundSource` subclass suits long music or spoken audio. Loading probes and closes the file; each playing voice opens its own file and decoder, and a worker decodes into a ring buffer.\n- `loadStream(path, maxPolyphony)` supports WAV, MP3, and FLAC extensions without case sensitivity. The per-source voice limit defaults to 1 and values below 1 become 1; exceeding it rejects a new play.\n- The source inherits `channels`, `sampleRate`, and `kind()` and reports `SoundSource::Stream`. Each voice preserves the file's channel count and decodes float audio at the current engine rate. `sampleRate` follows rate changes for playing streams and at the next `play()` for other streams. `getDuration()` returns seconds.\n- Each opened voice uses a file handle, decoder, and a ring buffer of 16384 frames with the file's channel count (`16384 * channels * sizeof(float)` bytes), instead of keeping the full decoded file in RAM.\n- Playback speed supports 0 through 10; negative speeds are treated as 0, and 0 holds the current sample. Seeking requires decoder seeking and a ring-buffer refill; `Sound::getCurrentTime()` reports the requested target while waiting. See `Sound::setCurrentTime()` for seek behavior.\n- A source with unknown duration reports 0 and cannot seek. Reinitializing the engine at a different sample rate restarts such a stream from the beginning.\n- On Web, `Sound::loadStream()` logs a warning and falls back to full decoding into a `SoundBuffer`. Playback ownership and audio-listener restrictions are described in `Sound` and `AudioEngine`.",
+            "details_ja": "- `SoundSource` を継承し、長い音楽や音声に適しています。読み込み時はファイルを調べて閉じます。再生する各ボイスが個別にファイルとデコーダを開き、ワーカーがリングバッファへデコードします。\n- `loadStream(path, maxPolyphony)` は大文字・小文字を区別せず WAV、MP3、FLAC の拡張子に対応します。音源ごとのボイス上限は既定で 1、1 未満の指定は 1 になります。上限を超える新しい再生は拒否されます。\n- `channels`、`sampleRate`、`kind()` を継承し、種別は `SoundSource::Stream` です。各ボイスはファイルのチャンネル数を保持し、現在のエンジンのレートで float 音声にデコードします。レート変更時、再生中のストリームの `sampleRate` は更新され、それ以外では次の `play()` で更新されます。`getDuration()` は秒単位で返します。\n- 開いたボイスごとに、ファイルハンドル、デコーダ、ファイルのチャンネル数を持つ 16384 フレームのリングバッファ（`16384 * channels * sizeof(float)` バイト）を使い、デコード済みのファイル全体を RAM に保持せずに再生します。\n- 再生速度は 0〜10 に対応します。負の速度は 0 として扱い、0 では現在のサンプルを保持します。シークにはデコーダのシークとリングバッファの補充が必要です。待機中の `Sound::getCurrentTime()` は要求した位置を返します。シークの動作は `Sound::setCurrentTime()` を参照してください。\n- 長さが不明な音源は長さとして 0 を返し、シークできません。エンジンを異なるサンプルレートで再初期化すると、そのストリームは先頭から再開します。\n- Web の `Sound::loadStream()` は警告を出し、`SoundBuffer` への全体デコードに切り替わります。再生の所有権とオーディオのリスナー内での制約は、`Sound` と `AudioEngine` を参照してください。",
+            "details_ko": "- `SoundSource`를 상속하며 긴 음악이나 음성에 적합합니다. 로딩 시 파일을 조사한 뒤 닫습니다. 재생하는 각 보이스가 파일과 디코더를 별도로 열고 작업 스레드가 링 버퍼로 디코딩합니다.\n- `loadStream(path, maxPolyphony)`는 대소문자를 구분하지 않고 WAV, MP3, FLAC 확장자를 지원합니다. 음원별 보이스 제한은 기본 1이며 1보다 작은 값은 1이 됩니다. 제한을 초과하는 새 재생은 거부합니다.\n- `channels`, `sampleRate`, `kind()`를 상속하며 종류는 `SoundSource::Stream`입니다. 각 보이스는 파일의 채널 수를 유지하고 현재 엔진 레이트의 float 오디오로 디코딩합니다. 레이트 변경 시 재생 중인 스트림의 `sampleRate`가 갱신되며 그 외에는 다음 `play()`에서 갱신됩니다. `getDuration()`은 초 단위로 반환합니다.\n- 연 보이스마다 파일 핸들, 디코더, 파일의 채널 수를 갖는 16384 프레임의 링 버퍼(`16384 * channels * sizeof(float)` 바이트)를 사용하며 디코딩한 전체 파일을 RAM에 보관하지 않고 재생합니다.\n- 재생 속도는 0~10을 지원합니다. 음수 속도는 0으로 처리하며 0에서는 현재 샘플을 유지합니다. 탐색에는 디코더 탐색과 링 버퍼 재충전이 필요합니다. 대기 중 `Sound::getCurrentTime()`은 요청한 위치를 반환합니다. 탐색 동작은 `Sound::setCurrentTime()`을 참조하세요.\n- 길이를 알 수 없는 음원은 길이로 0을 반환하며 탐색할 수 없습니다. 엔진을 다른 샘플레이트로 재초기화하면 해당 스트림은 처음부터 다시 시작합니다.\n- Web의 `Sound::loadStream()`은 경고를 기록하고 `SoundBuffer`로 전체 디코딩하는 방식으로 전환합니다. 재생 소유권과 오디오 리스너 내부의 제약은 `Sound`와 `AudioEngine`을 참조하세요.",
             "constructor": {
                 "signatures": [
                     ""
@@ -67229,9 +70348,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Prepares an audio file for streaming playback.",
-                    "details": "- TrussC adds no channel-count or sample-rate ceiling and no decoder memory budget. Supported formats still depend on the decoder; Vorbis retains its fixed channel-array bound.\n- `loadStream(path, maxPolyphony = 1)` synchronously opens and probes WAV, MP3, or FLAC files, selecting the format from the extension without regard to case. OGG and AAC/M4A are unsupported by this entry point.\n- Relative paths resolve through `getDataPath`; absolute paths pass through unchanged. Returns a `LoadResult` that converts to `true` on success and `false` on failure.\n- On success, `channels` becomes `2`, `sampleRate` becomes the audio engine's current rate in Hz, and the duration is recorded in seconds. These fields describe the converted output at load time; after the engine re-initializes at another rate, `sampleRate` follows the new rate for a stream that is playing, and for any other stream at its next `play()`. This function does not initialize the audio engine.\n- `maxPolyphony` limits simultaneous voices sharing this source, defaults to `1`, and is raised to `1` if smaller. Additional playback is rejected when the limit is reached; per-voice decoders and ring buffers are created when playback starts.\n- Loading probes and closes the file; later playback reopens it and a worker decodes audio on demand. MP3 loading also scans frame headers to prepare a seek table shared by the voices.\n- Failure includes unreadable files, unsupported formats, decoder or MP3 seek-table preparation errors, and files with no audio frames (`LoadError::DecodeFailed`). Failure clears the recorded path but preserves previously stored channels, sample rate, duration, and polyphony limit.\n- Files with unknown length can still load successfully; see `SoundStream::getDuration` for their seek and engine reinitialization behavior.",
-                    "details_ja": "- TrussC独自のチャンネル数・サンプルレートの上限や、デコーダーのメモリ予算はありません。対応する形式はデコーダーによって異なり、Vorbisの固定チャンネル配列の制約は残ります。\n- `loadStream(path, maxPolyphony = 1)` は WAV、MP3、FLAC ファイルを同期的に開いて調べ、拡張子の大文字・小文字を区別せず形式を選びます。この入口では OGG と AAC/M4A に対応しません。\n- 相対パスは `getDataPath` で解決し、絶対パスはそのまま使用します。成功時に `true`、失敗時に `false` に変換される `LoadResult` を返します。\n- 成功すると `channels` は `2`、`sampleRate` はオーディオエンジンの現在の Hz 単位のレートになり、長さを秒単位で記録します。これらのフィールドは読み込み時の変換後の出力を表します。エンジンが別のレートで再初期化されると、再生中のストリームの `sampleRate` は新しいレートに更新され、それ以外のストリームでは次の `play()` で更新されます。この関数はオーディオエンジンを初期化しません。\n- `maxPolyphony` はこのソースを共有する同時再生数を制限し、既定値は `1` です。`1` 未満を指定すると `1` になります。上限に達すると追加の再生を拒否し、再生ごとのデコーダーとリングバッファーは再生開始時に作成します。\n- 読み込み時はファイルを調べて閉じ、再生時に開き直してワーカーが必要に応じてデコードします。MP3 では読み込み時にフレームヘッダーも走査し、各再生で共有するシークテーブルを準備します。\n- 読めないファイル、非対応形式、デコーダーや MP3 シークテーブルの準備エラー、音声フレームのないファイル（`LoadError::DecodeFailed`）では失敗します。失敗すると記録されたパスを消去しますが、以前のチャンネル数、サンプルレート、長さ、同時再生数の上限は保持します。\n- 長さが不明なファイルも読み込めます。その場合のシークとエンジン再初期化時の動作は `SoundStream::getDuration` を参照してください。",
-                    "details_ko": "- TrussC 자체의 채널 수·샘플레이트 상한이나 디코더 메모리 예산은 없습니다. 지원 형식은 디코더에 따라 다르며 Vorbis의 고정 채널 배열 한도는 유지됩니다.\n- `loadStream(path, maxPolyphony = 1)`은 WAV, MP3, FLAC 파일을 동기적으로 열어 조사하며 확장자의 대소문자를 구분하지 않고 형식을 선택합니다. 이 진입점은 OGG와 AAC/M4A를 지원하지 않습니다.\n- 상대 경로는 `getDataPath`로 해석하며 절대 경로는 그대로 사용합니다. 성공 시 `true`, 실패 시 `false`로 변환되는 `LoadResult`를 반환합니다.\n- 성공하면 `channels`는 `2`, `sampleRate`는 오디오 엔진의 현재 Hz 단위 레이트가 되며 길이를 초 단위로 기록합니다. 이 필드들은 로드 시 변환된 출력을 나타내며, 엔진이 다른 레이트로 재초기화되면 재생 중인 스트림의 `sampleRate`는 새 레이트로 갱신되고 그 외의 스트림은 다음 `play()`에서 갱신됩니다. 이 함수는 오디오 엔진을 초기화하지 않습니다.\n- `maxPolyphony`는 이 소스를 공유하는 동시 재생 수를 제한하며 기본값은 `1`입니다. `1` 미만을 지정하면 `1`로 올립니다. 제한에 도달하면 추가 재생을 거부하며, 재생별 디코더와 링 버퍼는 재생 시작 시 생성합니다.\n- 로드 시 파일을 조사한 뒤 닫으며, 이후 재생 시 다시 열어 워커가 필요에 따라 디코딩합니다. MP3 로드에서는 프레임 헤더도 검사하여 각 재생이 공유하는 탐색 테이블을 준비합니다.\n- 읽을 수 없는 파일, 지원하지 않는 형식, 디코더 또는 MP3 탐색 테이블 준비 오류, 오디오 프레임이 없는 파일(`LoadError::DecodeFailed`)은 실패합니다. 실패하면 기록된 경로를 지우지만 기존 채널 수, 샘플레이트, 길이, 동시 재생 수 제한은 유지합니다.\n- 길이를 알 수 없는 파일도 로드할 수 있습니다. 이 경우의 탐색과 엔진 재초기화 동작은 `SoundStream::getDuration`을 참조하세요.",
+                    "details": "- TrussC adds no channel-count or sample-rate ceiling and no decoder memory budget. Supported formats still depend on the decoder; Vorbis retains its fixed channel-array bound.\n- `loadStream(path, maxPolyphony = 1)` synchronously opens and probes WAV, MP3, or FLAC files, selecting the format from the extension without regard to case. OGG and AAC/M4A are unsupported by this entry point.\n- Relative paths resolve through `getDataPath`; absolute paths pass through unchanged. Returns a `LoadResult` that converts to `true` on success and `false` on failure.\n- On success, `channels` becomes the file's channel count, `sampleRate` becomes the audio engine's current rate in Hz, and the duration is recorded in seconds. The sample rate describes the converted output at load time; after the engine re-initializes at another rate, `sampleRate` follows the new rate for a stream that is playing, and for any other stream at its next `play()`. This function does not initialize the audio engine.\n- `maxPolyphony` limits simultaneous voices sharing this source, defaults to `1`, and is raised to `1` if smaller. Additional playback is rejected when the limit is reached; per-voice decoders and ring buffers are created when playback starts.\n- Loading probes and closes the file; later playback reopens it and a worker decodes audio on demand. MP3 loading also scans frame headers to prepare a seek table shared by the voices.\n- Failure includes unreadable files, unsupported formats, decoder or MP3 seek-table preparation errors, and files with no audio frames (`LoadError::DecodeFailed`). Failure clears the recorded path but preserves previously stored channels, sample rate, duration, and polyphony limit.\n- Files with unknown length can still load successfully; see `SoundStream::getDuration` for their seek and engine reinitialization behavior.",
+                    "details_ja": "- TrussC独自のチャンネル数・サンプルレートの上限や、デコーダーのメモリ予算はありません。対応する形式はデコーダーによって異なり、Vorbisの固定チャンネル配列の制約は残ります。\n- `loadStream(path, maxPolyphony = 1)` は WAV、MP3、FLAC ファイルを同期的に開いて調べ、拡張子の大文字・小文字を区別せず形式を選びます。この入口では OGG と AAC/M4A に対応しません。\n- 相対パスは `getDataPath` で解決し、絶対パスはそのまま使用します。成功時に `true`、失敗時に `false` に変換される `LoadResult` を返します。\n- 成功すると `channels` はファイルのチャンネル数、`sampleRate` はオーディオエンジンの現在の Hz 単位のレートになり、長さを秒単位で記録します。サンプルレートは読み込み時の変換後の出力を表します。エンジンが別のレートで再初期化されると、再生中のストリームの `sampleRate` は新しいレートに更新され、それ以外のストリームでは次の `play()` で更新されます。この関数はオーディオエンジンを初期化しません。\n- `maxPolyphony` はこのソースを共有する同時再生数を制限し、既定値は `1` です。`1` 未満を指定すると `1` になります。上限に達すると追加の再生を拒否し、再生ごとのデコーダーとリングバッファーは再生開始時に作成します。\n- 読み込み時はファイルを調べて閉じ、再生時に開き直してワーカーが必要に応じてデコードします。MP3 では読み込み時にフレームヘッダーも走査し、各再生で共有するシークテーブルを準備します。\n- 読めないファイル、非対応形式、デコーダーや MP3 シークテーブルの準備エラー、音声フレームのないファイル（`LoadError::DecodeFailed`）では失敗します。失敗すると記録されたパスを消去しますが、以前のチャンネル数、サンプルレート、長さ、同時再生数の上限は保持します。\n- 長さが不明なファイルも読み込めます。その場合のシークとエンジン再初期化時の動作は `SoundStream::getDuration` を参照してください。",
+                    "details_ko": "- TrussC 자체의 채널 수·샘플레이트 상한이나 디코더 메모리 예산은 없습니다. 지원 형식은 디코더에 따라 다르며 Vorbis의 고정 채널 배열 한도는 유지됩니다.\n- `loadStream(path, maxPolyphony = 1)`은 WAV, MP3, FLAC 파일을 동기적으로 열어 조사하며 확장자의 대소문자를 구분하지 않고 형식을 선택합니다. 이 진입점은 OGG와 AAC/M4A를 지원하지 않습니다.\n- 상대 경로는 `getDataPath`로 해석하며 절대 경로는 그대로 사용합니다. 성공 시 `true`, 실패 시 `false`로 변환되는 `LoadResult`를 반환합니다.\n- 성공하면 `channels`는 파일의 채널 수, `sampleRate`는 오디오 엔진의 현재 Hz 단위 레이트가 되며 길이를 초 단위로 기록합니다. 샘플레이트는 로드 시 변환된 출력을 나타내며, 엔진이 다른 레이트로 재초기화되면 재생 중인 스트림의 `sampleRate`는 새 레이트로 갱신되고 그 외의 스트림은 다음 `play()`에서 갱신됩니다. 이 함수는 오디오 엔진을 초기화하지 않습니다.\n- `maxPolyphony`는 이 소스를 공유하는 동시 재생 수를 제한하며 기본값은 `1`입니다. `1` 미만을 지정하면 `1`로 올립니다. 제한에 도달하면 추가 재생을 거부하며, 재생별 디코더와 링 버퍼는 재생 시작 시 생성합니다.\n- 로드 시 파일을 조사한 뒤 닫으며, 이후 재생 시 다시 열어 워커가 필요에 따라 디코딩합니다. MP3 로드에서는 프레임 헤더도 검사하여 각 재생이 공유하는 탐색 테이블을 준비합니다.\n- 읽을 수 없는 파일, 지원하지 않는 형식, 디코더 또는 MP3 탐색 테이블 준비 오류, 오디오 프레임이 없는 파일(`LoadError::DecodeFailed`)은 실패합니다. 실패하면 기록된 경로를 지우지만 기존 채널 수, 샘플레이트, 길이, 동시 재생 수 제한은 유지합니다.\n- 길이를 알 수 없는 파일도 로드할 수 있습니다. 이 경우의 탐색과 엔진 재초기화 동작은 `SoundStream::getDuration`을 참조하세요.",
                     "snippet": "void tcApp::setup() {\n    AudioEngine::getInstance().init();\n    static auto stream = make_shared<SoundStream>();\n    if (stream->loadStream(\"music.flac\", 2)) {\n        AudioEngine::getInstance().play(stream);\n    }\n}\n",
                     "related": [
                         "SoundStream",
@@ -69785,9 +72904,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Allocates GPU texture storage.",
-                    "details": "- Replaces the previous allocation with storage sized in pixels, using dimensions or a `Pixels` buffer; the channel-count overload defaults to four channels.\n- The `TextureFormat` overload selects the GPU format explicitly; the channel-count overload selects RGBA8 only for four channels and R8 for every other channel count, without converting the supplied data.\n- Usage defaults to `TextureUsage::Immutable`; `allocate(pixels)` uploads its initial data, and later `loadData` calls cannot update it. The dimension-based overloads provide no initial data, so their default Immutable usage fails sokol validation.\n- Choose `TextureUsage::Dynamic` for periodic uploads or `TextureUsage::Stream` for uploads every frame; both initially allocate empty storage, including when passed `Pixels`, so call `loadData` afterward. `TextureUsage::RenderTarget` creates attachment storage for off-screen rendering; see `Fbo::begin`.\n- Floating-point `Pixels` select RGBA32F; other `Pixels` use the channel-count format selection. See `TextureFormat` for format and channel definitions.\n- For `Pixels`, `mipmaps` defaults to `false`; Immutable generates the mip chain during allocation only for four-channel pixels, Dynamic regenerates it through `loadData(pixels)`, and Stream and RenderTarget ignore this option. Generated mip counts are limited to the GPU descriptor capacity.\n- Dimension-based overloads default `sampleCount` to 1; for RenderTarget usage, values above 1 currently fail validation. Use `Fbo::allocate` for multisampling. The format overload also accepts `mipLevels`, defaults it to 1, clamps values below 1 to 1, and allocates the requested chain for RenderTarget usage; it does not generate mip contents.\n- Returns no value; check `isAllocated` for success. Missing graphics initialization leaves it false; exceeding the device size limit or a recoverable GPU image creation failure logs an error and leaves it false. Validation errors terminate the process by default in validation-enabled builds. Requested dimensions and channel count remain stored.\n- Filter, wrap, and premultiplied-alpha settings survive reallocation; see `Texture` for GPU resource rules.\n- Known behavior: on OpenGL backends, running out of GPU memory while the texture is created is not detected, and `isAllocated()` is still true.",
-                    "details_ja": "- ピクセル単位の幅と高さ、または `Pixels` バッファを指定して、以前の領域を新しい領域に置き換えます。チャンネル数を指定する版の既定値は 4 です。\n- `TextureFormat` を指定する版では GPU 形式を明示的に選べます。チャンネル数を指定する版は 4 チャンネルだけを RGBA8、それ以外を R8 とし、渡されたデータの変換は行いません。\n- 用途の既定値は `TextureUsage::Immutable` です。`allocate(pixels)` は初期データを転送し、その後の `loadData` では更新できません。幅と高さを指定する版は初期データを渡さないため、既定の Immutable では sokol の検証に失敗します。\n- 定期的に転送する場合は `TextureUsage::Dynamic`、毎フレーム転送する場合は `TextureUsage::Stream` を指定してください。どちらも `Pixels` を渡した場合を含めて空の領域を確保するため、その後に `loadData` が必要です。`TextureUsage::RenderTarget` は画面外描画用のアタッチメント領域を作成します。`Fbo::begin` を参照してください。\n- 浮動小数点の `Pixels` は RGBA32F を選び、それ以外の `Pixels` はチャンネル数による形式選択を使用します。形式とチャンネルの定義は `TextureFormat` を参照してください。\n- `Pixels` 版の `mipmaps` の既定値は `false` です。Immutable は 4 チャンネルの場合だけ確保時にミップチェーンを生成し、Dynamic は `loadData(pixels)` で再生成します。Stream と RenderTarget はこの指定を無視します。生成するミップ数は GPU 記述子の上限に制限されます。\n- 幅と高さを指定する版の `sampleCount` の既定値は 1 です。現在、RenderTarget で 1 を超える値を指定すると検証に失敗します。マルチサンプリングには `Fbo::allocate` を使用してください。形式を指定する版では `mipLevels` も指定でき、既定値は 1、1 未満は 1 になります。RenderTarget では指定したミップチェーンの領域を確保しますが、その内容は生成しません。\n- 戻り値はありません。成功は `isAllocated` で確認してください。グラフィックスが未初期化の場合は false のままです。デバイスのサイズ上限を超えた場合や、復帰可能な GPU 画像の作成失敗ではエラーを記録し、false のままになります。検証が有効なビルドでは、既定で検証エラーによりプロセスが終了します。指定した幅、高さ、チャンネル数は保持されます。\n- フィルタ、ラップ、アルファ乗算済みの設定は再確保後も保持されます。GPU リソースの扱いは `Texture` を参照してください。\n- 確認されている現象として、OpenGL のバックエンドでは、テクスチャの作成中に GPU メモリが不足しても検出されず、`isAllocated()` は true になります。",
-                    "details_ko": "- 픽셀 단위의 너비와 높이 또는 `Pixels` 버퍼를 지정하여 기존 할당을 새 저장 공간으로 교체합니다. 채널 수를 받는 오버로드의 기본값은 4입니다.\n- `TextureFormat` 오버로드는 GPU 형식을 명시적으로 선택합니다. 채널 수 오버로드는 4채널일 때만 RGBA8을 선택하고 나머지는 R8을 선택하며, 전달된 데이터를 변환하지 않습니다.\n- 용도의 기본값은 `TextureUsage::Immutable`입니다. `allocate(pixels)`는 초기 데이터를 업로드하며 이후 `loadData`로 갱신할 수 없습니다. 크기를 받는 오버로드는 초기 데이터를 제공하지 않으므로 기본 Immutable 용도로 호출하면 sokol 검증에 실패합니다.\n- 주기적으로 업로드할 때는 `TextureUsage::Dynamic`, 매 프레임 업로드할 때는 `TextureUsage::Stream`을 선택합니다. 두 용도 모두 `Pixels`를 전달해도 빈 저장 공간을 할당하므로 이후 `loadData`를 호출해야 합니다. `TextureUsage::RenderTarget`은 화면 밖 렌더링용 부착 저장 공간을 생성합니다. `Fbo::begin`을 참조하세요.\n- 부동소수점 `Pixels`는 RGBA32F를 선택하며, 나머지 `Pixels`는 채널 수에 따른 형식 선택을 사용합니다. 형식과 채널 정의는 `TextureFormat`을 참조하세요.\n- `Pixels` 오버로드의 `mipmaps` 기본값은 `false`입니다. Immutable은 4채널일 때만 할당 시 밉 체인을 생성하고 Dynamic은 `loadData(pixels)`로 다시 생성합니다. Stream과 RenderTarget은 이 옵션을 무시합니다. 생성되는 밉 수는 GPU 기술자의 용량으로 제한됩니다.\n- 크기를 받는 오버로드의 `sampleCount` 기본값은 1입니다. 현재 RenderTarget 용도에서 1을 초과하는 값을 지정하면 검증에 실패합니다. 멀티샘플링에는 `Fbo::allocate`를 사용합니다. 형식 오버로드는 `mipLevels`도 받으며 기본값은 1이고 1 미만의 값은 1로 조정합니다. RenderTarget에서는 요청한 밉 체인의 공간을 할당하지만 내용을 생성하지 않습니다.\n- 반환값은 없습니다. 성공 여부는 `isAllocated`로 확인합니다. 그래픽이 초기화되지 않으면 false로 남습니다. 장치 크기 제한을 초과하거나 복구 가능한 GPU 이미지 생성 실패가 발생하면 오류를 기록하고 false로 남습니다. 검증이 활성화된 빌드에서는 기본적으로 검증 오류가 프로세스를 종료합니다. 요청한 크기와 채널 수는 저장됩니다.\n- 필터, 래핑, 알파 사전 곱셈 설정은 재할당 후에도 유지됩니다. GPU 리소스 규칙은 `Texture`를 참조하세요.\n- 확인된 현상으로, OpenGL 백엔드에서는 텍스처를 만드는 중에 GPU 메모리가 부족해도 감지되지 않고 `isAllocated()`는 true가 됩니다.",
+                    "details": "- Replaces the previous allocation with storage sized in pixels, using dimensions or a `Pixels` buffer; the channel-count overload defaults to four channels.\n- The `TextureFormat` overload selects the GPU format explicitly; the channel-count overload selects RGBA8 only for four channels and R8 for every other channel count, without converting the supplied data.\n- Usage defaults to `TextureUsage::Immutable`; `allocate(pixels)` uploads its initial data, and later `loadData` calls cannot update it. The dimension-based overloads provide no initial data, so their default Immutable usage fails sokol validation.\n- Choose `TextureUsage::Dynamic` for periodic uploads or `TextureUsage::Stream` for uploads every frame; both initially allocate empty storage, including when passed `Pixels`, so call `loadData` afterward. `TextureUsage::RenderTarget` creates attachment storage for off-screen rendering; see `Fbo::begin`.\n- `Pixels` select R8 / RG8 / RGBA8 for U8 and R32F / RG32F / RGBA32F for F32 (one / two / four GPU channels). Three-channel RGB is expanded to RGBA with alpha 255 / 1.0; the source stays unchanged. R / RG components retain their values. `getChannels()` reports the GPU channel count.\n- R8 / R32F textures draw red with the normal texture shader. To draw one-channel data as gray, expand to four channels before upload; `Pixels::getColor()` already returns gray for one-channel data. For data textures kept as R, a custom shader can read `.r` and use `vec4(vec3(value), 1.0)`.\n\n```cpp\nPixels gray;\ngray.allocate(heights.getWidth(), heights.getHeight(), 4);\nfor (int y = 0; y < heights.getHeight(); y++) {\n    for (int x = 0; x < heights.getWidth(); x++) {\n        gray.setColor(x, y, heights.getColor(x, y));\n    }\n}\ntexture.allocate(gray);\n```\n\n- For `Pixels`, `mipmaps` defaults to `false`; Immutable generates the mip chain during allocation for four GPU channels (including expanded RGB), Dynamic regenerates it through `loadData(pixels)`, and Stream and RenderTarget ignore this option. Generated mip counts are limited to the GPU descriptor capacity.\n- Dimension-based overloads default `sampleCount` to 1; for RenderTarget usage, values above 1 currently fail validation. Use `Fbo::allocate` for multisampling. The format overload also accepts `mipLevels`, defaults it to 1, clamps values below 1 to 1, and allocates the requested chain for RenderTarget usage; it does not generate mip contents.\n- Returns no value; check `isAllocated` for success. Missing graphics initialization leaves it false; exceeding the device size limit or a recoverable GPU image creation failure logs an error and leaves it false. Validation errors terminate the process by default in validation-enabled builds. Requested dimensions and channel count remain stored.\n- Filter, wrap, and premultiplied-alpha settings survive reallocation; see `Texture` for GPU resource rules.\n- Known behavior: on OpenGL backends, running out of GPU memory while the texture is created is not detected, and `isAllocated()` is still true.",
+                    "details_ja": "- ピクセル単位の幅と高さ、または `Pixels` バッファを指定して、以前の領域を新しい領域に置き換えます。チャンネル数を指定する版の既定値は 4 です。\n- `TextureFormat` を指定する版では GPU 形式を明示的に選べます。チャンネル数を指定する版は 4 チャンネルだけを RGBA8、それ以外を R8 とし、渡されたデータの変換は行いません。\n- 用途の既定値は `TextureUsage::Immutable` です。`allocate(pixels)` は初期データを転送し、その後の `loadData` では更新できません。幅と高さを指定する版は初期データを渡さないため、既定の Immutable では sokol の検証に失敗します。\n- 定期的に転送する場合は `TextureUsage::Dynamic`、毎フレーム転送する場合は `TextureUsage::Stream` を指定してください。どちらも `Pixels` を渡した場合を含めて空の領域を確保するため、その後に `loadData` が必要です。`TextureUsage::RenderTarget` は画面外描画用のアタッチメント領域を作成します。`Fbo::begin` を参照してください。\n- `Pixels` は U8 で R8 / RG8 / RGBA8、F32 で R32F / RG32F / RGBA32F（GPU の 1 / 2 / 4 チャンネル）を選びます。3 チャンネルの RGB はアルファ 255 / 1.0 を追加して RGBA に変換し、元のデータは変更しません。R / RG の成分値は保持されます。`getChannels()` は GPU のチャンネル数を返します。\n- R8 / R32F テクスチャは通常のテクスチャシェーダーでは赤く描画されます。1 チャンネルのデータをグレーで描画するには、転送前に 4 チャンネルへ展開してください。`Pixels::getColor()` は 1 チャンネルのデータをグレーとして返します。データ用テクスチャを R のまま保持する場合は、カスタムシェーダーで `.r` を読み、`vec4(vec3(value), 1.0)` として使えます。\n\n```cpp\nPixels gray;\ngray.allocate(heights.getWidth(), heights.getHeight(), 4);\nfor (int y = 0; y < heights.getHeight(); y++) {\n    for (int x = 0; x < heights.getWidth(); x++) {\n        gray.setColor(x, y, heights.getColor(x, y));\n    }\n}\ntexture.allocate(gray);\n```\n\n- `Pixels` 版の `mipmaps` の既定値は `false` です。Immutable は GPU が 4 チャンネルの場合（RGB 変換後を含む）に確保時にミップチェーンを生成し、Dynamic は `loadData(pixels)` で再生成します。Stream と RenderTarget はこの指定を無視します。生成するミップ数は GPU 記述子の上限に制限されます。\n- 幅と高さを指定する版の `sampleCount` の既定値は 1 です。現在、RenderTarget で 1 を超える値を指定すると検証に失敗します。マルチサンプリングには `Fbo::allocate` を使用してください。形式を指定する版では `mipLevels` も指定でき、既定値は 1、1 未満は 1 になります。RenderTarget では指定したミップチェーンの領域を確保しますが、その内容は生成しません。\n- 戻り値はありません。成功は `isAllocated` で確認してください。グラフィックスが未初期化の場合は false のままです。デバイスのサイズ上限を超えた場合や、復帰可能な GPU 画像の作成失敗ではエラーを記録し、false のままになります。検証が有効なビルドでは、既定で検証エラーによりプロセスが終了します。指定した幅、高さ、チャンネル数は保持されます。\n- フィルタ、ラップ、アルファ乗算済みの設定は再確保後も保持されます。GPU リソースの扱いは `Texture` を参照してください。\n- 確認されている現象として、OpenGL のバックエンドでは、テクスチャの作成中に GPU メモリが不足しても検出されず、`isAllocated()` は true になります。",
+                    "details_ko": "- 픽셀 단위의 너비와 높이 또는 `Pixels` 버퍼를 지정하여 기존 할당을 새 저장 공간으로 교체합니다. 채널 수를 받는 오버로드의 기본값은 4입니다.\n- `TextureFormat` 오버로드는 GPU 형식을 명시적으로 선택합니다. 채널 수 오버로드는 4채널일 때만 RGBA8을 선택하고 나머지는 R8을 선택하며, 전달된 데이터를 변환하지 않습니다.\n- 용도의 기본값은 `TextureUsage::Immutable`입니다. `allocate(pixels)`는 초기 데이터를 업로드하며 이후 `loadData`로 갱신할 수 없습니다. 크기를 받는 오버로드는 초기 데이터를 제공하지 않으므로 기본 Immutable 용도로 호출하면 sokol 검증에 실패합니다.\n- 주기적으로 업로드할 때는 `TextureUsage::Dynamic`, 매 프레임 업로드할 때는 `TextureUsage::Stream`을 선택합니다. 두 용도 모두 `Pixels`를 전달해도 빈 저장 공간을 할당하므로 이후 `loadData`를 호출해야 합니다. `TextureUsage::RenderTarget`은 화면 밖 렌더링용 부착 저장 공간을 생성합니다. `Fbo::begin`을 참조하세요.\n- `Pixels`는 U8에서 R8 / RG8 / RGBA8, F32에서 R32F / RG32F / RGBA32F(GPU 1 / 2 / 4채널)를 선택합니다. 3채널 RGB는 알파 255 / 1.0을 추가하여 RGBA로 변환하며 원본은 변경하지 않습니다. R / RG 성분 값은 유지됩니다. `getChannels()`는 GPU 채널 수를 반환합니다.\n- R8 / R32F 텍스처는 일반 텍스처 셰이더에서 빨갛게 그려집니다. 1채널 데이터를 회색으로 그리려면 업로드 전에 4채널로 확장하세요. `Pixels::getColor()`는 1채널 데이터를 회색으로 반환합니다. 데이터 텍스처를 R로 유지하려면 커스텀 셰이더에서 `.r`을 읽고 `vec4(vec3(value), 1.0)`으로 사용할 수 있습니다.\n\n```cpp\nPixels gray;\ngray.allocate(heights.getWidth(), heights.getHeight(), 4);\nfor (int y = 0; y < heights.getHeight(); y++) {\n    for (int x = 0; x < heights.getWidth(); x++) {\n        gray.setColor(x, y, heights.getColor(x, y));\n    }\n}\ntexture.allocate(gray);\n```\n\n- `Pixels` 오버로드의 `mipmaps` 기본값은 `false`입니다. Immutable은 GPU가 4채널인 경우(RGB 변환 후 포함) 할당 시 밉 체인을 생성하고 Dynamic은 `loadData(pixels)`로 다시 생성합니다. Stream과 RenderTarget은 이 옵션을 무시합니다. 생성되는 밉 수는 GPU 기술자의 용량으로 제한됩니다.\n- 크기를 받는 오버로드의 `sampleCount` 기본값은 1입니다. 현재 RenderTarget 용도에서 1을 초과하는 값을 지정하면 검증에 실패합니다. 멀티샘플링에는 `Fbo::allocate`를 사용합니다. 형식 오버로드는 `mipLevels`도 받으며 기본값은 1이고 1 미만의 값은 1로 조정합니다. RenderTarget에서는 요청한 밉 체인의 공간을 할당하지만 내용을 생성하지 않습니다.\n- 반환값은 없습니다. 성공 여부는 `isAllocated`로 확인합니다. 그래픽이 초기화되지 않으면 false로 남습니다. 장치 크기 제한을 초과하거나 복구 가능한 GPU 이미지 생성 실패가 발생하면 오류를 기록하고 false로 남습니다. 검증이 활성화된 빌드에서는 기본적으로 검증 오류가 프로세스를 종료합니다. 요청한 크기와 채널 수는 저장됩니다.\n- 필터, 래핑, 알파 사전 곱셈 설정은 재할당 후에도 유지됩니다. GPU 리소스 규칙은 `Texture`를 참조하세요.\n- 확인된 현상으로, OpenGL 백엔드에서는 텍스처를 만드는 중에 GPU 메모리가 부족해도 감지되지 않고 `isAllocated()`는 true가 됩니다.",
                     "snippet": "// tcApp.h: Texture texture;\nvoid tcApp::setup() {\n    Pixels pixels;\n    pixels.allocate(1, 1);\n    pixels.setColor(0, 0, Color(1.0f, 0.0f, 0.0f));\n    texture.allocate(pixels);\n}\nvoid tcApp::draw() { texture.draw(20, 20, 256, 256); }\n",
                     "related": [
                         "Texture",
@@ -69893,9 +73012,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the texture as a rectangle.",
-                    "details": "- `draw(x, y)` draws the whole texture at its pixel width and height; `draw(x, y, w, h)` stretches it to the requested size without preserving its aspect ratio.\n- `(x, y)` is the rectangle origin in the current drawing coordinates, and `w` and `h` use the same units; the current drawing transform applies.\n- Multiplies the texture by the current drawing color; use `setColor(1.0f)` for an untinted draw. Under `BlendMode::Alpha`, the premultiplied-alpha flag selects the blending behavior on both windows and Fbos; other blend modes take priority.\n- Does nothing when unallocated, requires no explicit `bind`, and disables texturing afterward rather than restoring a previous binding. See `Texture` for GPU resource rules.",
-                    "details_ja": "- `draw(x, y)` はテクスチャ全体を元のピクセル幅と高さで描画します。`draw(x, y, w, h)` は縦横比を維持せず、指定した大きさに引き伸ばします。\n- `(x, y)` は現在の描画座標での矩形の原点で、`w` と `h` も同じ単位です。現在の描画変換が適用されます。\n- テクスチャに現在の描画色を乗算します。色を付けずに描く場合は `setColor(1.0f)` を使用してください。`BlendMode::Alpha` ではウィンドウと Fbo の両方でアルファ乗算済みのフラグに応じたブレンドを使用し、それ以外のブレンドモードを指定している場合はそちらを優先します。\n- 未確保の場合は何もしません。明示的な `bind` は不要で、描画後は以前のバインドを復元せずテクスチャ描画を無効にします。GPU リソースの扱いは `Texture` を参照してください。",
-                    "details_ko": "- `draw(x, y)`는 텍스처 전체를 원래 픽셀 너비와 높이로 그립니다. `draw(x, y, w, h)`는 종횡비를 유지하지 않고 지정한 크기로 늘립니다.\n- `(x, y)`는 현재 그리기 좌표에서 사각형의 원점이며 `w`와 `h`도 같은 단위를 사용합니다. 현재 그리기 변환이 적용됩니다.\n- 텍스처에 현재 그리기 색을 곱합니다. 색을 입히지 않으려면 `setColor(1.0f)`를 사용합니다. `BlendMode::Alpha`에서는 창과 Fbo 모두 알파 사전 곱셈 플래그에 따라 블렌딩하며, 다른 블렌드 모드를 지정하면 해당 모드가 우선합니다.\n- 할당되지 않았으면 아무 작업도 수행하지 않습니다. 명시적인 `bind`는 필요 없으며, 그린 뒤에는 이전 바인딩을 복원하지 않고 텍스처링을 비활성화합니다. GPU 리소스 규칙은 `Texture`를 참조하세요.",
+                    "details": "- Under `pushShader()`, Texture/Image/Fbo draws supply quad positions, UVs and the current color to the custom shader. Bind sampling resources explicitly with `Shader::setTexture()`; the draw does not bind or unbind this texture. The shader controls sampling, color modulation and blending, without selecting a blend pipeline from this texture's premultiplied-alpha flag. The modulation, blending and binding rules below apply only without an active shader.\n- `draw(x, y)` draws the whole texture at its pixel width and height; `draw(x, y, w, h)` stretches it to the requested size without preserving its aspect ratio.\n- `(x, y)` is the rectangle origin in the current drawing coordinates, and `w` and `h` use the same units; the current drawing transform applies.\n- Multiplies the texture by the current drawing color; use `setColor(1.0f)` for an untinted draw. Under `BlendMode::Alpha`, the premultiplied-alpha flag selects the blending behavior on both windows and Fbos; other blend modes take priority.\n- Does nothing when unallocated, requires no explicit `bind`, and disables texturing afterward rather than restoring a previous binding. See `Texture` for GPU resource rules.",
+                    "details_ja": "- `pushShader()` 中は Texture/Image/Fbo の矩形の位置・UV・現在の色をカスタムシェーダーへ渡します。サンプリング用リソースは `Shader::setTexture()` で明示します。描画はこのテクスチャをバインドも解除もしません。サンプリング・色の乗算・ブレンドはシェーダーが制御し、このテクスチャのアルファ乗算済みフラグからブレンドを選びません。以下の乗算・ブレンド・バインドの規則はシェーダーが無効な場合のみ適用されます。\n- `draw(x, y)` はテクスチャ全体を元のピクセル幅と高さで描画します。`draw(x, y, w, h)` は縦横比を維持せず、指定した大きさに引き伸ばします。\n- `(x, y)` は現在の描画座標での矩形の原点で、`w` と `h` も同じ単位です。現在の描画変換が適用されます。\n- テクスチャに現在の描画色を乗算します。色を付けずに描く場合は `setColor(1.0f)` を使用してください。`BlendMode::Alpha` ではウィンドウと Fbo の両方でアルファ乗算済みのフラグに応じたブレンドを使用し、それ以外のブレンドモードを指定している場合はそちらを優先します。\n- 未確保の場合は何もしません。明示的な `bind` は不要で、描画後は以前のバインドを復元せずテクスチャ描画を無効にします。GPU リソースの扱いは `Texture` を参照してください。",
+                    "details_ko": "- `pushShader()` 안에서는 Texture/Image/Fbo의 사각형 위치, UV, 현재 색상을 커스텀 셰이더에 전달합니다. 샘플링 리소스는 `Shader::setTexture()`로 명시하며 이 텍스처를 바인딩하거나 해제하지 않습니다. 샘플링, 색상 곱셈, 블렌딩은 셰이더가 제어하며 이 텍스처의 알파 사전 곱셈 플래그로 블렌드 파이프라인을 선택하지 않습니다. 아래 곱셈, 블렌딩, 바인딩 규칙은 활성 셰이더가 없을 때만 적용됩니다.\n- `draw(x, y)`는 텍스처 전체를 원래 픽셀 너비와 높이로 그립니다. `draw(x, y, w, h)`는 종횡비를 유지하지 않고 지정한 크기로 늘립니다.\n- `(x, y)`는 현재 그리기 좌표에서 사각형의 원점이며 `w`와 `h`도 같은 단위를 사용합니다. 현재 그리기 변환이 적용됩니다.\n- 텍스처에 현재 그리기 색을 곱합니다. 색을 입히지 않으려면 `setColor(1.0f)`를 사용합니다. `BlendMode::Alpha`에서는 창과 Fbo 모두 알파 사전 곱셈 플래그에 따라 블렌딩하며, 다른 블렌드 모드를 지정하면 해당 모드가 우선합니다.\n- 할당되지 않았으면 아무 작업도 수행하지 않습니다. 명시적인 `bind`는 필요 없으며, 그린 뒤에는 이전 바인딩을 복원하지 않고 텍스처링을 비활성화합니다. GPU 리소스 규칙은 `Texture`를 참조하세요.",
                     "snippet": "// tcApp.h: Texture texture;\nvoid tcApp::setup() {\n    Pixels pixels;\n    if (pixels.load(\"image.png\")) texture.allocate(pixels);\n}\nvoid tcApp::draw() {\n    setColor(1.0f);\n    texture.draw(20, 20, 256, 256);\n}\n",
                     "related": [
                         "Texture",
@@ -70349,9 +73468,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Uploads pixel data to an allocated texture.",
-                    "details": "- Staging sizes and row/slice pitches must fit sokol's signed integer representation; an unrepresentable transfer logs an error.\n- Use after allocating a Dynamic or Stream texture and whenever its CPU data changes; accepts `Pixels` or a data pointer with width, height, and channel count, and replaces the whole texture rather than a subsection.\n- Width, height, and channel count must match the allocation exactly; mismatches, an unallocated texture, Immutable or Storage usage, or missing graphics initialization return without uploading. The function returns no value and does not resize or convert the input.\n- Pointer data must be tightly packed in the allocated GPU format and remain valid during the call; the byte count is computed from the explicit format, or from the stored channel count for channel-count allocations, and the pointer overload does not receive a buffer length. `Pixels` uploads do not validate that the component type matches the texture.\n- With channel-count allocations of two or three channels, the GPU format is R8 although the CPU byte count uses two or three bytes per pixel; this does not describe matching pixel data. Use explicit `TextureFormat::R8` for single-channel data or `TextureFormat::RG8` for two-channel data.\n- Copies immediately through staging storage, including repeated uploads in one device frame. During a render pass, flushes pending drawing, suspends the pass, copies, and resumes with its contents preserved; the next draw sees the new pixels.\n- With Dynamic mipmaps, `loadData(pixels)` rebuilds lower mip levels on the CPU and copies them into the existing GPU image. The image and view keep their identity. The pointer overload updates only the base level.\n- For RGBA16, the current upload byte count is four bytes per pixel rather than eight, so sokol validation rejects the incomplete data when enabled.\n- See `Texture` for GPU resource rules and upload costs.",
-                    "details_ja": "- ステージング領域のサイズと行・スライスの間隔は sokol の符号付き整数で表せる必要があり、表せない転送はエラーを記録します。\n- Dynamic または Stream のテクスチャを確保した後や、CPU のデータを変更したときに呼び出します。`Pixels`、またはデータポインタと幅、高さ、チャンネル数を受け取り、一部分ではなくテクスチャ全体を置き換えます。\n- 幅、高さ、チャンネル数は確保時と完全に一致させてください。不一致、未確保、Immutable・Storage、グラフィックス未初期化の場合は転送せずに戻ります。戻り値はなく、入力のサイズ変更や形式変換も行いません。\n- ポインタのデータは確保した GPU 形式で隙間なく並べ、呼び出し中は有効に保ってください。バイト数は明示的に指定した形式から計算し、チャンネル数を指定して確保した場合は保持しているチャンネル数を使用します。ポインタ版はバッファ長を受け取りません。`Pixels` 版も成分の型がテクスチャと一致するかは検証しません。\n- チャンネル数を 2 または 3 として確保した場合、GPU 形式は R8 ですが、CPU のバイト数は 1 ピクセルあたり 2 または 3 バイトとして計算され、ピクセル形式が一致しません。1 チャンネルのデータには `TextureFormat::R8`、2 チャンネルのデータには `TextureFormat::RG8` を明示的に指定してください。\n- ステージング領域経由で直ちにコピーし、同じデバイスフレーム内でも繰り返し転送できます。描画パス中では記録済みの描画を実行してパスを中断し、コピー後に内容を保持して再開します。直後の描画には新しいピクセルが使われます。\n- Dynamic のミップマップ付きテクスチャでは、`loadData(pixels)` が CPU で下位ミップを生成し、既存の GPU 画像へコピーします。画像とビューのハンドルは維持されます。ポインタ版は基本レベルのみを更新します。\n- RGBA16 の現在の転送バイト数は、本来の 1 ピクセル 8 バイトではなく 4 バイトです。そのため、sokol の検証が有効な場合は不完全なデータとして拒否されます。\n- GPU リソースの扱いと転送コストは `Texture` を参照してください。",
-                    "details_ko": "- 스테이징 크기와 행·슬라이스 간격은 sokol의 부호 있는 정수로 표현할 수 있어야 하며, 표현할 수 없는 전송은 오류를 기록합니다.\n- Dynamic 또는 Stream 텍스처를 할당한 뒤나 CPU 데이터를 변경했을 때 호출합니다. `Pixels` 또는 데이터 포인터와 너비, 높이, 채널 수를 받으며, 일부 영역이 아니라 텍스처 전체를 교체합니다.\n- 너비, 높이, 채널 수는 할당한 값과 정확히 일치해야 합니다. 값이 다르거나 텍스처가 할당되지 않았거나 Immutable 또는 Storage이거나 그래픽이 초기화되지 않았으면 업로드 없이 반환합니다. 반환값은 없으며 입력의 크기나 형식을 변환하지 않습니다.\n- 포인터 데이터는 할당된 GPU 형식으로 빈틈없이 배치되어야 하며 호출 중 유효해야 합니다. 바이트 수는 명시적으로 지정한 형식으로 계산하며, 채널 수로 할당한 경우에는 저장된 채널 수를 사용합니다. 포인터 오버로드는 버퍼 길이를 받지 않습니다. `Pixels` 업로드도 성분 자료형이 텍스처와 일치하는지 검증하지 않습니다.\n- 채널 수를 2 또는 3으로 지정하여 할당하면 GPU 형식은 R8이지만 CPU 바이트 수는 픽셀당 2 또는 3바이트로 계산되므로 픽셀 형식이 일치하지 않습니다. 단일 채널 데이터에는 `TextureFormat::R8`, 2채널 데이터에는 `TextureFormat::RG8`을 명시적으로 지정합니다.\n- 스테이징 저장소를 통해 즉시 복사하며 같은 디바이스 프레임에서도 반복 업로드할 수 있습니다. 렌더 패스 중에는 대기 중인 그리기를 실행하고 패스를 중단한 뒤 복사하고 내용을 보존하여 재개합니다. 바로 다음 그리기는 새 픽셀을 사용합니다.\n- Dynamic 밉맵 텍스처에서는 `loadData(pixels)`가 CPU에서 하위 밉을 생성하고 기존 GPU 이미지로 복사합니다. 이미지와 뷰의 핸들은 유지됩니다. 포인터 오버로드는 기본 레벨만 갱신합니다.\n- RGBA16의 현재 업로드 바이트 수는 픽셀당 8바이트가 아니라 4바이트입니다. 따라서 sokol 검증이 활성화되어 있으면 불완전한 데이터로 거부합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`를 참조하세요.",
+                    "details": "- Staging sizes and row/slice pitches must fit sokol's signed integer representation; an unrepresentable transfer logs an error.\n- Use after allocating a Dynamic or Stream texture and whenever its CPU data changes; accepts `Pixels` or a data pointer with width, height, and channel count, and replaces the whole texture rather than a subsection.\n- Width, height, and GPU channel count (after RGB expansion for `Pixels`) must match the allocation exactly; mismatches, an unallocated texture, Immutable or Storage usage, or missing graphics initialization return without uploading. The function returns no value. The `Pixels` overload expands three-channel RGB to four-channel RGBA with opaque alpha; the pointer overload requires the GPU channel count.\n- Pointer data must be tightly packed in the allocated GPU format and remain valid during the call; the byte count is computed from the explicit format, or from the stored channel count for channel-count allocations, and the pointer overload does not receive a buffer length. `Pixels` uploads do not validate that the component type matches the texture.\n- With channel-count allocations of two or three channels, the GPU format is R8 although the CPU byte count uses two or three bytes per pixel; this does not describe matching pixel data. Use explicit `TextureFormat::R8` for single-channel data or `TextureFormat::RG8` for two-channel data.\n- Copies immediately through staging storage, including repeated uploads in one device frame. During a render pass, flushes pending drawing, suspends the pass, copies, and resumes with its contents preserved; the next draw sees the new pixels.\n- With Dynamic mipmaps, `loadData(pixels)` rebuilds lower mip levels on the CPU and copies them into the existing GPU image. The image and view keep their identity. The pointer overload updates only the base level.\n- For RGBA16, the current upload byte count is four bytes per pixel rather than eight, so sokol validation rejects the incomplete data when enabled.\n- See `Texture` for GPU resource rules and upload costs.",
+                    "details_ja": "- ステージング領域のサイズと行・スライスの間隔は sokol の符号付き整数で表せる必要があり、表せない転送はエラーを記録します。\n- Dynamic または Stream のテクスチャを確保した後や、CPU のデータを変更したときに呼び出します。`Pixels`、またはデータポインタと幅、高さ、チャンネル数を受け取り、一部分ではなくテクスチャ全体を置き換えます。\n- 幅、高さ、GPU のチャンネル数（`Pixels` 版では RGB 変換後）は確保時と完全に一致させてください。不一致、未確保、Immutable・Storage、グラフィックス未初期化の場合は転送せずに戻ります。戻り値はありません。`Pixels` 版は 3 チャンネル RGB を不透明なアルファ付き RGBA に変換します。ポインタ版には GPU のチャンネル数を渡してください。\n- ポインタのデータは確保した GPU 形式で隙間なく並べ、呼び出し中は有効に保ってください。バイト数は明示的に指定した形式から計算し、チャンネル数を指定して確保した場合は保持しているチャンネル数を使用します。ポインタ版はバッファ長を受け取りません。`Pixels` 版も成分の型がテクスチャと一致するかは検証しません。\n- チャンネル数を 2 または 3 として確保した場合、GPU 形式は R8 ですが、CPU のバイト数は 1 ピクセルあたり 2 または 3 バイトとして計算され、ピクセル形式が一致しません。1 チャンネルのデータには `TextureFormat::R8`、2 チャンネルのデータには `TextureFormat::RG8` を明示的に指定してください。\n- ステージング領域経由で直ちにコピーし、同じデバイスフレーム内でも繰り返し転送できます。描画パス中では記録済みの描画を実行してパスを中断し、コピー後に内容を保持して再開します。直後の描画には新しいピクセルが使われます。\n- Dynamic のミップマップ付きテクスチャでは、`loadData(pixels)` が CPU で下位ミップを生成し、既存の GPU 画像へコピーします。画像とビューのハンドルは維持されます。ポインタ版は基本レベルのみを更新します。\n- RGBA16 の現在の転送バイト数は、本来の 1 ピクセル 8 バイトではなく 4 バイトです。そのため、sokol の検証が有効な場合は不完全なデータとして拒否されます。\n- GPU リソースの扱いと転送コストは `Texture` を参照してください。",
+                    "details_ko": "- 스테이징 크기와 행·슬라이스 간격은 sokol의 부호 있는 정수로 표현할 수 있어야 하며, 표현할 수 없는 전송은 오류를 기록합니다.\n- Dynamic 또는 Stream 텍스처를 할당한 뒤나 CPU 데이터를 변경했을 때 호출합니다. `Pixels` 또는 데이터 포인터와 너비, 높이, 채널 수를 받으며, 일부 영역이 아니라 텍스처 전체를 교체합니다.\n- 너비, 높이, GPU 채널 수(`Pixels`의 RGB 변환 후)는 할당한 값과 정확히 일치해야 합니다. 값이 다르거나 텍스처가 할당되지 않았거나 Immutable 또는 Storage이거나 그래픽이 초기화되지 않았으면 업로드 없이 반환합니다. 반환값은 없습니다. `Pixels` 오버로드는 3채널 RGB를 불투명 알파가 있는 RGBA로 변환합니다. 포인터 오버로드에는 GPU 채널 수를 전달합니다.\n- 포인터 데이터는 할당된 GPU 형식으로 빈틈없이 배치되어야 하며 호출 중 유효해야 합니다. 바이트 수는 명시적으로 지정한 형식으로 계산하며, 채널 수로 할당한 경우에는 저장된 채널 수를 사용합니다. 포인터 오버로드는 버퍼 길이를 받지 않습니다. `Pixels` 업로드도 성분 자료형이 텍스처와 일치하는지 검증하지 않습니다.\n- 채널 수를 2 또는 3으로 지정하여 할당하면 GPU 형식은 R8이지만 CPU 바이트 수는 픽셀당 2 또는 3바이트로 계산되므로 픽셀 형식이 일치하지 않습니다. 단일 채널 데이터에는 `TextureFormat::R8`, 2채널 데이터에는 `TextureFormat::RG8`을 명시적으로 지정합니다.\n- 스테이징 저장소를 통해 즉시 복사하며 같은 디바이스 프레임에서도 반복 업로드할 수 있습니다. 렌더 패스 중에는 대기 중인 그리기를 실행하고 패스를 중단한 뒤 복사하고 내용을 보존하여 재개합니다. 바로 다음 그리기는 새 픽셀을 사용합니다.\n- Dynamic 밉맵 텍스처에서는 `loadData(pixels)`가 CPU에서 하위 밉을 생성하고 기존 GPU 이미지로 복사합니다. 이미지와 뷰의 핸들은 유지됩니다. 포인터 오버로드는 기본 레벨만 갱신합니다.\n- RGBA16의 현재 업로드 바이트 수는 픽셀당 8바이트가 아니라 4바이트입니다. 따라서 sokol 검증이 활성화되어 있으면 불완전한 데이터로 거부합니다.\n- GPU 리소스 규칙과 업로드 비용은 `Texture`를 참조하세요.",
                     "snippet": "// tcApp.h: Texture texture;\nvoid tcApp::setup() {\n    Pixels pixels;\n    pixels.allocate(1, 1);\n    pixels.setColor(0, 0, Color(1.0f, 0.0f, 0.0f));\n    texture.allocate(pixels, TextureUsage::Dynamic);\n    texture.loadData(pixels);\n}\nvoid tcApp::draw() { texture.draw(20, 20, 256, 256); }\n",
                     "related": [
                         "Texture",
@@ -70636,9 +73755,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Creates and attaches a Mod of type T.",
                     "inherited": "Node",
-                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
-                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
-                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
                     "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
                     "keywords": [
                         "behaviors",
@@ -70985,9 +74104,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Disables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
-                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
-                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
                     "keywords": [
                         "input",
                         "hit test"
@@ -71022,9 +74141,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Enables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
-                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
-                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
                     "keywords": [
                         "interactive",
@@ -71601,9 +74720,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -71626,9 +74745,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -71673,9 +74792,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -71696,9 +74815,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -78511,9 +81630,9 @@ const TrussCAPI = {
                 "ios",
                 "web"
             ],
-            "platformNote": "- Playback uses AVFoundation on macOS and iOS, Media Foundation on Windows, FFmpeg on Linux, and an HTML5 video element with canvas copying on Web.\n- Android playback is unimplemented: the backend load operation logs a warning and fails, and playback hooks perform no work.\n",
-            "platformNote_ja": "- 再生には macOS と iOS で AVFoundation、Windows で Media Foundation、Linux で FFmpeg、Web で HTML5 の video 要素と canvas 経由のコピーを使用します。\n- Android の再生は未実装です。バックエンドの読み込みは警告を出して失敗し、再生処理は何もしません。\n",
-            "platformNote_ko": "- 재생에는 macOS와 iOS에서 AVFoundation, Windows에서 Media Foundation, Linux에서 FFmpeg, Web에서 HTML5 video 요소와 canvas를 통한 복사를 사용합니다.\n- Android 재생은 미구현입니다. 백엔드 불러오기는 경고를 출력하고 실패하며 재생 처리는 아무 작업도 하지 않습니다.\n",
+            "platformNote": "- On Web, each player owns its video element, canvas, and playback state; multiple players can play, seek, draw, and close independently.\n- Playback uses AVFoundation on macOS and iOS, Media Foundation on Windows, FFmpeg on Linux, and an HTML5 video element with canvas copying on Web.\n- Android playback is unimplemented: the backend load operation logs a warning and fails, and playback hooks perform no work.\n",
+            "platformNote_ja": "- Web では各プレーヤーが video 要素、canvas、再生状態を個別に所有し、複数のプレーヤーを独立して再生、シーク、描画、終了できます。\n- 再生には macOS と iOS で AVFoundation、Windows で Media Foundation、Linux で FFmpeg、Web で HTML5 の video 要素と canvas 経由のコピーを使用します。\n- Android の再生は未実装です。バックエンドの読み込みは警告を出して失敗し、再生処理は何もしません。\n",
+            "platformNote_ko": "- Web에서는 각 플레이어가 video 요소, canvas와 재생 상태를 개별적으로 소유하므로 여러 플레이어를 독립적으로 재생, 탐색, 그리기, 닫기 할 수 있습니다.\n- 재생에는 macOS와 iOS에서 AVFoundation, Windows에서 Media Foundation, Linux에서 FFmpeg, Web에서 HTML5 video 요소와 canvas를 통한 복사를 사용합니다.\n- Android 재생은 미구현입니다. 백엔드 불러오기는 경고를 출력하고 실패하며 재생 처리는 아무 작업도 하지 않습니다.\n",
             "constructor": {
                 "signatures": [
                     ""
@@ -82712,9 +85831,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Creates and attaches a Mod of type T.",
                     "inherited": "Node",
-                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- Only one Mod is stored per exact C++ type. Adding that type again destroys and replaces the previous instance without calling its `onDestroy()`; its old pointers become invalid. Attachment does not check `isExclusive()` or `canAttachTo()`.\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
-                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 同じ C++ の型の Mod は 1 個だけ保持します。同じ型を再び追加すると、以前のインスタンスを `onDestroy()` を呼ばずに破棄して置き換え、以前のポインタは無効になります。取り付け時に `isExclusive()` や `canAttachTo()` は確認しません。\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
-                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 정확히 같은 C++ 타입의 Mod는 하나만 저장합니다. 같은 타입을 다시 추가하면 이전 인스턴스를 `onDestroy()` 호출 없이 소멸시키고 교체하며 이전 포인터는 무효가 됩니다. 부착 시 `isExclusive()`나 `canAttachTo()`는 확인하지 않습니다.\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
                     "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
                     "keywords": [
                         "behaviors",
@@ -83061,9 +86180,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Disables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; `RectNode` then rejects direct hits, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
-                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。`RectNode` 自身はヒットしなくなりますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
-                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 이후 `RectNode` 자체는 히트하지 않지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
                     "keywords": [
                         "input",
                         "hit test"
@@ -83105,9 +86224,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Enables this node's event flag.",
                     "inherited": "Node",
-                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- `RectNode` checks this flag when testing hits; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
-                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- `RectNode` はヒット判定時にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
-                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- `RectNode`는 히트 검사 시 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
                     "keywords": [
                         "interactive",
@@ -83673,9 +86792,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. For camera-aware hit positions, use `Node::findHitNodeFromScreen` and its result's `localPoint`; see `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の X 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置には `Node::findHitNodeFromScreen` の結果の `localPoint` を使用してください。座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치에는 `Node::findHitNodeFromScreen` 결과의 `localPoint`를 사용하세요. 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -83698,9 +86817,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` as a `float`, using the current window's mouse position.\n- Uses the current node transform without camera unprojection. See `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウのマウス位置を使い、`globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))` の Y 成分を `float` で返します。\n- 現在のノード変換を使用し、カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalMouseX(), getGlobalMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 현재 노드 변환을 사용하며 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
                     "keywords": [
                         "cursor",
@@ -83745,9 +86864,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the X component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の X 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 X 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"
@@ -83768,9 +86887,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
                     "inherited": "Node",
-                    "details": "- Returns the Y component of `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` as a `float`, using the current window's saved previous-frame mouse position.\n- Applies the current node transform, not the transform from the previous frame.\n- Does not unproject through a camera; see `Node::getMouseX` for camera-aware hit positions and `Node::localToGlobal` for coordinate spaces.",
-                    "details_ja": "- 現在のウィンドウに保存された前フレームのマウス位置を使い、`globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))` の Y 成分を `float` で返します。\n- 前フレームの変換ではなく、現在のノード変換を適用します。\n- カメラによる逆投影は行いません。カメラを考慮したヒット位置については `Node::getMouseX`、座標系については `Node::localToGlobal` を参照してください。",
-                    "details_ko": "- 현재 창에 저장된 이전 프레임의 마우스 위치를 사용하여 `globalToLocal(Vec3(getGlobalPMouseX(), getGlobalPMouseY(), 0))`의 Y 성분을 `float`로 반환합니다.\n- 이전 프레임의 변환이 아닌 현재 노드 변환을 적용합니다.\n- 카메라 역투영은 수행하지 않습니다. 카메라를 고려한 히트 위치는 `Node::getMouseX`를, 좌표계는 `Node::localToGlobal`을 참조하세요.",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
                     "keywords": [
                         "previous",
                         "local"

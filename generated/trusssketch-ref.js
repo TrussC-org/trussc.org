@@ -11677,6 +11677,1196 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "CameraNode",
+            "desc": "A camera node. Local -Z is forward and +Y is up. The default lens is perspective with fov TAU / 8, clips 0.1 and 10000. scopedView() explicitly activates drawing; ordinary tree drawing does not activate a camera.",
+            "keywords": [],
+            "desc_ja": "カメラのノードです。ローカル -Z が前方、+Y が上です。初期値は透視投影、視野角 TAU / 8、クリップ距離 0.1 と 10000 です。scopedView() で明示的に描画を開始します。通常のツリー描画ではカメラを有効にしません。",
+            "desc_ko": "카메라 노드입니다. 로컬 -Z가 앞, +Y가 위입니다. 기본값은 원근 투영, 시야각 TAU / 8, 클립 거리 0.1과 10000입니다. scopedView()로 명시적으로 그리기를 시작합니다. 일반 트리 그리기는 카메라를 활성화하지 않습니다.",
+            "properties": [
+                {
+                    "name": "cameraNode.localMatrixChanged",
+                    "type": "Event",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "cameraNode:addChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "desc_ja": "子ノードを末尾に追加する。",
+                    "desc_ko": "자식 노드를 끝에 추가한다."
+                },
+                {
+                    "name": "cameraNode:callAfter",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "delay, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "desc_ja": "指定した時間のあとにコールバックを一度実行するよう予約する。",
+                    "desc_ko": "지정한 시간이 지난 뒤 콜백을 한 번 실행하도록 예약한다."
+                },
+                {
+                    "name": "cameraNode:callEvery",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "desc_ja": "指定した間隔でコールバックを繰り返し実行するよう予約する。",
+                    "desc_ko": "지정한 간격으로 콜백을 반복 실행하도록 예약한다."
+                },
+                {
+                    "name": "cameraNode:callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback, maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "desc_ja": "遅れた間隔分も実行する繰り返しコールバックを予約する。",
+                    "desc_ko": "놓친 간격의 호출도 실행하는 반복 콜백을 예약한다."
+                },
+                {
+                    "name": "cameraNode:cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "desc_ja": "このノードのすべてのフレームタイマーをキャンセルする。",
+                    "desc_ko": "이 노드의 모든 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "cameraNode:cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "desc_ja": "ID を指定してフレームタイマーをキャンセルする。",
+                    "desc_ko": "ID로 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "cameraNode:cleanup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "desc_ja": "destroy() したノードがツリーから外されるときと、App が終わるときにその App のすべてのノードで呼ばれる（子が先）。",
+                    "desc_ko": "destroy()한 노드가 트리에서 제거될 때와, App이 끝날 때 그 App의 모든 노드에서 호출된다(자식이 먼저)."
+                },
+                {
+                    "name": "cameraNode:destroy",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "desc_ja": "このノードの削除を予約する。",
+                    "desc_ko": "이 노드를 지연 제거 대상으로 표시한다."
+                },
+                {
+                    "name": "cameraNode:disableClear",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Preserves both color and depth at scope entry.",
+                    "desc_ja": "スコープ開始時に色と深度の両方を保持します。",
+                    "desc_ko": "스코프 시작 시 색과 깊이를 모두 유지합니다."
+                },
+                {
+                    "name": "cameraNode:disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを無効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 비활성화한다."
+                },
+                {
+                    "name": "cameraNode:draw",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on each drawn frame to draw the node, in its own local coordinates and starting from the default style.",
+                    "desc_ja": "描画するフレームごとに呼ばれて、ノードを描く。座標はノード自身のローカル座標で、スタイルはデフォルトから始まる。",
+                    "desc_ko": "그리는 프레임마다 호출되어 노드를 그린다. 좌표는 노드 자신의 로컬 좌표이고 스타일은 기본값에서 시작한다."
+                },
+                {
+                    "name": "cameraNode:enableClear",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables color and depth clearing inside this viewport only, at scope entry. Enabled by default.",
+                    "desc_ja": "スコープ開始時に、この viewport 内だけ色と深度を消去します。初期状態では有効です。",
+                    "desc_ko": "스코프 시작 시 이 viewport 안에서만 색과 깊이를 지웁니다. 기본적으로 켜져 있습니다."
+                },
+                {
+                    "name": "cameraNode:enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを有効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 활성화한다."
+                },
+                {
+                    "name": "cameraNode:findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "desc_ja": "このサブツリー内のノードをインスタンス ID で検索する。",
+                    "desc_ko": "이 하위 트리에서 인스턴스 ID로 노드를 찾는다."
+                },
+                {
+                    "name": "cameraNode:findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "desc_ja": "グローバル座標のレイがヒットするノードを探す。",
+                    "desc_ko": "전역 좌표의 레이가 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "cameraNode:findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "screenX, screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "desc_ja": "画面上の位置にヒットするノードを探す。",
+                    "desc_ko": "화면 위치에 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "cameraNode:getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "shared_ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "desc_ja": "このノードに保存されたカメラコンテキストを返す。",
+                    "desc_ko": "이 노드에 저장된 카메라 컨텍스트를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "desc_ja": "直接の子の数を返す。",
+                    "desc_ko": "직접 자식의 수를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "desc_ja": "親の子リスト内でのこのノードの位置を返す。",
+                    "desc_ko": "부모의 자식 목록에서 이 노드의 위치를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getChildren",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "desc_ja": "子リストのコピーを返す。",
+                    "desc_ko": "자식 목록의 복사본을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "desc_ja": "短い型名を基にした表示ラベルを返す。",
+                    "desc_ko": "짧은 타입 이름을 바탕으로 표시 라벨을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "desc_ja": "ローカル回転をラジアンのオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 라디안 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "cameraNode:getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "desc_ja": "ローカル回転を度のオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 도 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "cameraNode:getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列の逆行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬의 역행렬을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "desc_ja": "このノードの原点をグローバル座標で返す。",
+                    "desc_ko": "이 노드의 원점을 글로벌 좌표로 반환한다."
+                },
+                {
+                    "name": "cameraNode:getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "desc_ja": "このノードのインスタンス ID を返す。",
+                    "desc_ko": "이 노드의 인스턴스 ID를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "desc_ja": "このノードのローカル変換行列を返す。",
+                    "desc_ko": "이 노드의 로컬 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "desc_ja": "短い型名で取り付け済み Mod を検索する。",
+                    "desc_ko": "짧은 타입 이름으로 부착된 Mod를 찾는다."
+                },
+                {
+                    "name": "cameraNode:getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "desc_ja": "このノードに取り付けた Mod の短い型名を返す。",
+                    "desc_ko": "이 노드에 부착된 Mod의 짧은 타입 이름을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getMods",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "desc_ja": "このノードに取り付けたすべての Mod のポインタを返す。",
+                    "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "desc_ja": "任意に設定するインスタンス名を返す。",
+                    "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "desc_ja": "親ノードを返す。",
+                    "desc_ko": "부모 노드를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "desc_ja": "ローカル位置を返す。",
+                    "desc_ko": "로컬 위치를 반환한다."
+                },
+                {
+                    "name": "cameraNode:getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "Quaternion",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "desc_ja": "ローカル回転のクォータニオンを返す。",
+                    "desc_ko": "로컬 회전의 쿼터니언을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getRot",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "desc_ja": "ローカル回転の Z オイラー角をラジアンで返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 라디안으로 반환한다."
+                },
+                {
+                    "name": "cameraNode:getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "desc_ja": "ローカル回転の Z オイラー角を度で返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 도 단위로 반환한다."
+                },
+                {
+                    "name": "cameraNode:getScale",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "desc_ja": "ローカルスケールを返す。",
+                    "desc_ko": "로컬 배율을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を返す。",
+                    "desc_ko": "로컬 배율의 X 성분을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を返す。",
+                    "desc_ko": "로컬 배율의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を返す。",
+                    "desc_ko": "로컬 배율의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "desc_ja": "ノードの C++ クラス名を返す。",
+                    "desc_ko": "노드의 C++ 클래스 이름을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を返す。",
+                    "desc_ko": "로컬 위치의 X 성분을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を返す。",
+                    "desc_ko": "로컬 위치의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を返す。",
+                    "desc_ko": "로컬 위치의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "cameraNode:globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "global"
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "desc_ja": "グローバル位置をこのノードのローカル座標に変換する。",
+                    "desc_ko": "글로벌 위치를 이 노드의 로컬 좌표로 변환한다."
+                },
+                {
+                    "name": "cameraNode:hasName",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "desc_ja": "インスタンス名が空でないかを返す。",
+                    "desc_ko": "인스턴스 이름이 비어 있지 않은지 반환한다."
+                },
+                {
+                    "name": "cameraNode:insertChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "index, child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "desc_ja": "指定した位置に子ノードを挿入する。",
+                    "desc_ko": "지정한 위치에 자식 노드를 삽입한다."
+                },
+                {
+                    "name": "cameraNode:isActive",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "desc_ja": "ノードのアクティブフラグを返す。",
+                    "desc_ko": "노드의 활성 플래그를 반환한다."
+                },
+                {
+                    "name": "cameraNode:isDead",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "desc_ja": "このノードが削除予約済みかを返す。",
+                    "desc_ko": "이 노드가 제거 대상으로 표시되었는지 반환한다."
+                },
+                {
+                    "name": "cameraNode:isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "desc_ja": "このノードのイベントフラグを返す。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 반환한다."
+                },
+                {
+                    "name": "cameraNode:isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "desc_ja": "このノードが現在のホバーノードかどうかを返す。",
+                    "desc_ko": "이 노드가 현재 호버된 노드인지 반환한다."
+                },
+                {
+                    "name": "cameraNode:isVisible",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "desc_ja": "ノードの表示フラグを返す。",
+                    "desc_ko": "노드의 표시 플래그를 반환한다."
+                },
+                {
+                    "name": "cameraNode:localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "local"
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "desc_ja": "ローカル位置をグローバル座標に変換する。",
+                    "desc_ko": "로컬 위치를 글로벌 좌표로 변환한다."
+                },
+                {
+                    "name": "cameraNode:moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "desc_ja": "兄弟リストの先頭にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 처음으로 이동한다."
+                },
+                {
+                    "name": "cameraNode:moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "desc_ja": "兄弟リストの末尾にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 끝으로 이동한다."
+                },
+                {
+                    "name": "cameraNode:onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "desc_ja": "直接の子が追加されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 추가되었을 때 호출된다."
+                },
+                {
+                    "name": "cameraNode:onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "desc_ja": "直接の子が取り外されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 분리되었을 때 호출된다."
+                },
+                {
+                    "name": "cameraNode:removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "desc_ja": "すべての直接の子ノードを親から外す。",
+                    "desc_ko": "모든 직접 자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "cameraNode:removeChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "desc_ja": "子ノードを親から外す。",
+                    "desc_ko": "자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "cameraNode:resetFbo",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Selects the destination active at scope entry.",
+                    "desc_ja": "スコープ開始時に有効な描画先を選びます。",
+                    "desc_ko": "스코프 시작 시 활성화된 그리기 대상을 선택합니다。"
+                },
+                {
+                    "name": "cameraNode:setActive",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "desc_ja": "ノードのアクティブ状態を設定する。",
+                    "desc_ko": "노드의 활성 상태를 설정한다."
+                },
+                {
+                    "name": "cameraNode:setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "desc_ja": "このノードに保存するカメラコンテキストを設定する。",
+                    "desc_ko": "이 노드에 저장할 카메라 컨텍스트를 설정한다."
+                },
+                {
+                    "name": "cameraNode:setClearColor",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "color"
+                        }
+                    ],
+                    "desc": "Sets the viewport clear color. Transparent by default. Color is premultiplied when written to the destination.",
+                    "desc_ja": "viewport を消去する色を設定します。初期値は透明です。描画先には乗算済みアルファで書き込みます。",
+                    "desc_ko": "viewport를 지울 색을 설정합니다. 기본값은 투명입니다. 대상에는 미리 곱한 알파로 기록합니다."
+                },
+                {
+                    "name": "cameraNode:setEuler",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "euler"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "pitch, yaw, roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "desc_ja": "ラジアンのオイラー角からローカル回転を設定する。",
+                    "desc_ko": "라디안 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "desc_ja": "度のオイラー角からローカル回転を設定する。",
+                    "desc_ko": "도 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setFarClip",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "farClip"
+                        }
+                    ],
+                    "desc": "Updates the stored far clip. Requires a finite value greater than the stored near clip.",
+                    "desc_ja": "保存した遠クリップ距離を更新します。有限で保存した近クリップ距離より大きい値が必要です。",
+                    "desc_ko": "저장된 먼 클립 거리를 갱신합니다. 유한하며 저장된 가까운 클립 거리보다 커야 합니다."
+                },
+                {
+                    "name": "cameraNode:setFbo",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "fbo"
+                        }
+                    ],
+                    "desc": "Borrows an Fbo with its lifetime token. An expired borrow warns once and skips the pass. Rebind with setFbo() or select the current destination with resetFbo(). Display the Fbo explicitly after the scope.",
+                    "desc_ja": "寿命トークンを使って Fbo を借用します。借用先が失効すると一度警告してパスをスキップします。setFbo() で再設定するか resetFbo() で現在の描画先を選びます。Fbo の表示はスコープの後で明示的に行います。",
+                    "desc_ko": "수명 토큰으로 Fbo를 빌립니다. 대상이 만료되면 한 번 경고하고 패스를 건너뜁니다. setFbo()로 다시 연결하거나 resetFbo()로 현재 그리기 대상을 선택합니다. 스코프 뒤에서 Fbo를 명시적으로 표시합니다."
+                },
+                {
+                    "name": "cameraNode:setFov",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "fovRadians"
+                        }
+                    ],
+                    "desc": "Updates the stored perspective fov in radians without changing projection mode. Accepts finite values in (0, TAU / 2).",
+                    "desc_ja": "投影モードを変えず、保存した透視投影の視野角をラジアンで更新します。有限の (0, TAU / 2) の値を受け取ります。",
+                    "desc_ko": "투영 모드를 바꾸지 않고 저장된 원근 시야각을 라디안으로 갱신합니다. 유한한 (0, TAU / 2) 값을 받습니다."
+                },
+                {
+                    "name": "cameraNode:setFovDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "fovDegrees"
+                        }
+                    ],
+                    "desc": "Updates the stored perspective fov in degrees without changing projection mode. Accepts finite values in (0, 180).",
+                    "desc_ja": "投影モードを変えず、保存した透視投影の視野角を度で更新します。有限の (0, 180) の値を受け取ります。",
+                    "desc_ko": "투영 모드를 바꾸지 않고 저장된 원근 시야각을 도 단위로 갱신합니다. 유한한 (0, 180) 값을 받습니다."
+                },
+                {
+                    "name": "cameraNode:setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "global"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "desc_ja": "このノードの位置をグローバル座標で設定する。",
+                    "desc_ko": "이 노드의 위치를 글로벌 좌표로 설정한다."
+                },
+                {
+                    "name": "cameraNode:setMatrices",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "view, projection"
+                        }
+                    ],
+                    "desc": "Selects direct world-view and GL clip-Z [-1, 1] projection matrices. The projection is converted once to the backend convention per scope. The lighting eye comes from inverse(view). Singular or non-finite input retains the previous settings. Direct matrices override node and parent pose.",
+                    "desc_ja": "ワールドビュー行列と GL clip-Z [-1, 1] の投影行列を直接指定します。投影行列はスコープごとに一度だけバックエンド規約へ変換します。照明用の視点は inverse(view) から求めます。特異または非有限の入力では前の設定を保持します。直接行列はノードと親の姿勢より優先します。",
+                    "desc_ko": "월드 뷰 및 GL clip-Z [-1, 1] 투영 행렬을 직접 선택합니다. 투영 행렬은 스코프마다 한 번 백엔드 규약으로 변환합니다. 조명 시점은 inverse(view)에서 구합니다. 특이하거나 유한하지 않은 입력은 이전 설정을 유지합니다. 직접 행렬은 노드와 부모 자세보다 우선합니다."
+                },
+                {
+                    "name": "cameraNode:setName",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "desc_ja": "任意のインスタンス名を設定する。",
+                    "desc_ko": "선택적인 인스턴스 이름을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setNearClip",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "nearClip"
+                        }
+                    ],
+                    "desc": "Updates the stored near clip. Requires a finite positive value less than the stored far clip.",
+                    "desc_ja": "保存した近クリップ距離を更新します。有限で正の値、かつ保存した遠クリップ距離未満が必要です。",
+                    "desc_ko": "저장된 가까운 클립 거리를 갱신합니다. 유한한 양수이며 저장된 먼 클립 거리보다 작아야 합니다."
+                },
+                {
+                    "name": "cameraNode:setOrtho",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "viewHeight, nearClip, farClip"
+                        }
+                    ],
+                    "desc": "Stores an orthographic lens with a positive finite world-space view height. Width follows the viewport aspect, independent of camera distance. Clips follow setPerspective(). Direct matrix mode remains active until useNodePose().",
+                    "desc_ja": "有限で正のワールド座標の表示高さを持つ平行投影を保存します。幅は viewport の縦横比から決まり、カメラ距離には依存しません。クリップ距離は setPerspective() と同じです。直接行列モードは useNodePose() まで有効です。",
+                    "desc_ko": "유한한 양수의 월드 공간 높이로 직교 렌즈를 저장합니다. 너비는 viewport 비율을 따르며 카메라 거리와 무관합니다. 클립 거리는 setPerspective()와 같습니다. 직접 행렬 모드는 useNodePose()까지 유지됩니다."
+                },
+                {
+                    "name": "cameraNode:setPerspective",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "fovRadians, nearClip, farClip"
+                        }
+                    ],
+                    "desc": "Stores the perspective lens. Fov is in radians, greater than zero and less than TAU / 2. Clips must be finite with 0 < nearClip < farClip. Invalid input retains the previous settings. In direct matrix mode, call useNodePose() to use the stored lens.",
+                    "desc_ja": "透視投影を保存します。視野角はラジアンで 0 より大きく TAU / 2 未満です。クリップ距離は有限で 0 < nearClip < farClip が必要です。不正な入力では前の設定を保持します。直接行列モードでは useNodePose() で保存したレンズを使います。",
+                    "desc_ko": "원근 렌즈를 저장합니다. 시야각은 라디안이며 0보다 크고 TAU / 2보다 작아야 합니다. 클립 거리는 유한하며 0 < nearClip < farClip이어야 합니다. 잘못된 입력은 이전 설정을 유지합니다. 직접 행렬 모드에서는 useNodePose()로 저장한 렌즈를 사용합니다."
+                },
+                {
+                    "name": "cameraNode:setPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "pos"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "desc_ja": "ローカル位置を設定する。",
+                    "desc_ko": "로컬 위치를 설정한다."
+                },
+                {
+                    "name": "cameraNode:setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "desc_ja": "クォータニオンからローカル回転を設定する。",
+                    "desc_ko": "쿼터니언으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setRot",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "desc_ja": "Z 軸まわりのローカル回転を設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "desc_ja": "Z 軸まわりのローカル回転を度で設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 도 단위로 설정한다."
+                },
+                {
+                    "name": "cameraNode:setScale",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "uniform"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx, sy, sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "desc_ja": "ローカルスケールを設定する。",
+                    "desc_ko": "로컬 배율을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を設定する。",
+                    "desc_ko": "로컬 배율의 X 성분을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setViewport",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "viewport"
+                        }
+                    ],
+                    "desc": "Sets a normalized rectangle within the full destination, independent of the inherited viewport. The default is (0, 0, 1, 1). Finite coordinates within [0, 1] and positive extents are required; invalid input retains the previous rectangle.",
+                    "desc_ja": "親の viewport に依存せず、描画先全体に対する正規化矩形を設定します。初期値は (0, 0, 1, 1) です。座標は有限の [0, 1] 内、幅と高さは正の値が必要です。不正な値では前の矩形を保持します。",
+                    "desc_ko": "상속된 viewport와 관계없이 전체 대상 안의 정규화 사각형을 설정합니다. 기본값은 (0, 0, 1, 1)입니다. 좌표는 유한한 [0, 1] 범위여야 하며 크기는 양수여야 합니다. 잘못된 입력은 이전 사각형을 유지합니다."
+                },
+                {
+                    "name": "cameraNode:setVisible",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "desc_ja": "ノードの表示状態を設定する。",
+                    "desc_ko": "노드의 표시 상태를 설정한다."
+                },
+                {
+                    "name": "cameraNode:setX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を設定する。",
+                    "desc_ko": "로컬 위치의 X 성분을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "cameraNode:setup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "desc_ja": "ノードが実行中の App のツリーに加わったときに、一度だけ呼ばれる。子ノードやタイマーはここで作る。",
+                    "desc_ko": "노드가 실행 중인 App의 트리에 들어갈 때 한 번만 호출된다. 자식 노드와 타이머는 여기서 만든다."
+                },
+                {
+                    "name": "cameraNode:update",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "desc_ja": "ノードがアクティブな間、update のたびに呼ばれる。mod や子の update より先に実行される。",
+                    "desc_ko": "노드가 활성인 동안 update 단계마다 호출된다. mod와 자식의 update보다 먼저 실행된다."
+                },
+                {
+                    "name": "cameraNode:useNodePose",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; check active() before drawing.",
+                    "desc_ja": "保存したレンズと親を含むノード姿勢に戻します。親のスケールは視点位置に反映しますがレンズのズームには使わず、前方と上方向を正規直交化します。退化した姿勢ではパスをスキップするため、描画前に active() を確認します。",
+                    "desc_ko": "저장된 렌즈와 상속된 노드 자세로 돌아갑니다. 부모 배율은 시점에 적용되지만 렌즈를 확대하지 않으며 앞과 위 방향을 정규 직교화합니다. 퇴화한 자세는 패스를 건너뛰므로 그리기 전에 active()를 확인합니다."
+                }
+            ]
+        },
+        {
             "name": "CharEventArgs",
             "desc": "One typed Unicode scalar, with repeat, modifier, and injection information.",
             "keywords": [],
@@ -15192,11 +16382,15 @@ const TrussCAPI = {
                         {
                             "ret": "(nothing)",
                             "params": "vertexCount, instanceCount = 1"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "indices, instanceCount = 1"
                         }
                     ],
-                    "desc": "Draws non-indexed triangles without uploading vertices or indices.",
-                    "desc_ja": "頂点やインデックスを転送せず、非インデックス方式の三角形を描画します。",
-                    "desc_ko": "정점이나 인덱스를 업로드하지 않고 비인덱스 삼각형을 그립니다."
+                    "desc": "Draws triangles generated in the vertex shader, without uploading vertices; optionally indexed by an IndexBuffer.",
+                    "desc_ja": "頂点を転送せず vertex shader で生成した三角形を描画します。IndexBuffer による indexed 描画もできます。",
+                    "desc_ko": "정점을 업로드하지 않고 vertex shader에서 생성한 삼각형을 그립니다. IndexBuffer로 인덱스 그리기도 할 수 있습니다."
                 },
                 {
                     "name": "fullscreenShader:end",
@@ -22987,6 +24181,48 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "Normalized",
+            "desc": "A rectangle in normalized destination coordinates, with a top-left origin.",
+            "keywords": [],
+            "desc_ja": "描画先を正規化した、左上原点の矩形です。",
+            "desc_ko": "왼쪽 위를 원점으로 하는 정규화된 대상 사각형입니다.",
+            "constructor": {
+                "signatures": [
+                    "x, y, width, height"
+                ]
+            },
+            "properties": [
+                {
+                    "name": "normalized.height",
+                    "type": "number",
+                    "desc": "Normalized height.",
+                    "desc_ja": "正規化した高さです。",
+                    "desc_ko": "정규화된 높이입니다."
+                },
+                {
+                    "name": "normalized.width",
+                    "type": "number",
+                    "desc": "Normalized width.",
+                    "desc_ja": "正規化した幅です。",
+                    "desc_ko": "정규화된 너비입니다."
+                },
+                {
+                    "name": "normalized.x",
+                    "type": "number",
+                    "desc": "Normalized horizontal origin.",
+                    "desc_ja": "正規化した横方向の原点です。",
+                    "desc_ko": "정규화된 가로 원점입니다."
+                },
+                {
+                    "name": "normalized.y",
+                    "type": "number",
+                    "desc": "Normalized vertical origin.",
+                    "desc_ja": "正規化した縦方向の原点です。",
+                    "desc_ko": "정규화된 세로 원점입니다."
+                }
+            ]
+        },
+        {
             "name": "OccludedEventArgs",
             "desc": "Describes a change in window visibility.",
             "keywords": [],
@@ -23059,6 +24295,315 @@ const TrussCAPI = {
                     "desc": "Restores the gate to its initial state.",
                     "desc_ja": "ゲートを初期状態に戻す。",
                     "desc_ko": "게이트를 초기 상태로 되돌린다."
+                }
+            ]
+        },
+        {
+            "name": "OrbitMod",
+            "desc": "Exclusive EasyCam-style controls for a CameraNode. Target and orbit pose use parent coordinates. Zoom scales the configured orthographic height with distance, like EasyCam.",
+            "keywords": [],
+            "desc_ja": "CameraNode 用の排他的な EasyCam 風操作です。ターゲットと周回姿勢は親の座標系です。平行投影では EasyCam と同様、設定済みの表示高さを距離に比例して拡大縮小します。",
+            "desc_ko": "CameraNode의 배타적인 EasyCam 방식 조작입니다. 타깃과 궤도 자세는 부모 좌표를 사용합니다. 직교 투영의 설정된 높이는 EasyCam처럼 거리에 비례하여 확대·축소됩니다.",
+            "methods": [
+                {
+                    "name": "orbitMod:disableMouseInput",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disconnects all window listeners and cancels active gestures without changing the orbit pose.",
+                    "desc_ja": "全ウィンドウ listener を解除し、姿勢を変えずに進行中の操作を終了します。",
+                    "desc_ko": "모든 창 리스너를 해제하고 궤도 자세를 바꾸지 않으며 진행 중 동작을 취소합니다."
+                },
+                {
+                    "name": "orbitMod:enableMouseInput",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Subscribes to the current window, once. Like EasyCam, left drag orbits, middle drag pans and wheel up decreases distance. Buttons, modifiers and sensitivities use the same defaults and setters. Only unconsumed presses and scrolls inside the screen viewport are claimed. Drag ownership lasts until release. Input starts disabled.",
+                    "desc_ja": "現在のウィンドウに一度だけ購読します。EasyCam と同じく左ドラッグで周回、中でパン、上スクロールで距離減少。ボタン・修飾キー・感度の初期値と setter も同じです。画面 viewport 内の未消費の押下とスクロールだけを取得し、ドラッグは解放まで保持します。初期状態では無効です。",
+                    "desc_ko": "현재 창에 한 번 구독합니다. EasyCam처럼 왼쪽 드래그는 궤도, 가운데는 팬, 위 스크롤은 거리 감소입니다. 버튼, 수정자 키, 감도의 기본값과 setter도 같습니다. 화면 viewport 안의 미소비 누름과 스크롤만 수락하고 드래그는 해제까지 유지합니다. 초기에는 비활성입니다."
+                },
+                {
+                    "name": "orbitMod:getAzimuth",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns azimuth derived from the orientation, in radians.",
+                    "desc_ja": "姿勢から求めた方位角をラジアンで返します。",
+                    "desc_ko": "방향에서 계산한 방위각을 라디안으로 반환합니다."
+                },
+                {
+                    "name": "orbitMod:getDistance",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the orbit distance.",
+                    "desc_ja": "周回距離を返します。",
+                    "desc_ko": "궤도 거리를 반환합니다."
+                },
+                {
+                    "name": "orbitMod:getDragModifier",
+                    "signatures": [
+                        {
+                            "ret": "Modifier",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured EasyCam::Modifier.",
+                    "desc_ja": "設定された EasyCam::Modifier を返します。",
+                    "desc_ko": "설정된 EasyCam::Modifier를 반환합니다."
+                },
+                {
+                    "name": "orbitMod:getElevation",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns elevation derived from the orientation, in radians.",
+                    "desc_ja": "姿勢から求めた仰角をラジアンで返します。",
+                    "desc_ko": "방향에서 계산한 고도각을 라디안으로 반환합니다."
+                },
+                {
+                    "name": "orbitMod:getOrbitMouseButton",
+                    "signatures": [
+                        {
+                            "ret": "MouseButton",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured orbit button.",
+                    "desc_ja": "設定された回転ボタンを返します。",
+                    "desc_ko": "설정된 궤도 버튼을 반환합니다."
+                },
+                {
+                    "name": "orbitMod:getOwner",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": ""
+                        },
+                        {
+                            "ret": "Node",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node that owns this Mod.",
+                    "desc_ja": "この Mod を所有するノードを返す。",
+                    "desc_ko": "이 Mod를 소유하는 노드를 반환한다."
+                },
+                {
+                    "name": "orbitMod:getPanMouseButton",
+                    "signatures": [
+                        {
+                            "ret": "MouseButton",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured pan button.",
+                    "desc_ja": "設定されたパンボタンを返します。",
+                    "desc_ko": "설정된 팬 버튼을 반환합니다."
+                },
+                {
+                    "name": "orbitMod:getTarget",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the orbit target in camera-parent coordinates.",
+                    "desc_ja": "親の座標系の周回ターゲットを返します。",
+                    "desc_ko": "부모 좌표의 궤도 타깃을 반환합니다."
+                },
+                {
+                    "name": "orbitMod:getUpAxis",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured up axis.",
+                    "desc_ja": "設定された上方向を返します。",
+                    "desc_ko": "설정된 위쪽 축을 반환합니다."
+                },
+                {
+                    "name": "orbitMod:isMouseInputEnabled",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether automatic window mouse listeners are enabled.",
+                    "desc_ja": "ウィンドウのマウス自動購読が有効か返します。",
+                    "desc_ko": "창 마우스 자동 리스너가 활성인지 반환합니다."
+                },
+                {
+                    "name": "orbitMod:reset",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Resets target to zero, distance to 400 and orientation to the configured up axis.",
+                    "desc_ja": "ターゲットを原点、距離を400、姿勢を設定済みの上方向の初期姿勢に戻します。",
+                    "desc_ko": "타깃을 원점, 거리를 400, 방향을 설정된 위쪽 축의 초기 자세로 되돌립니다."
+                },
+                {
+                    "name": "orbitMod:setAzimuth",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "radians"
+                        }
+                    ],
+                    "desc": "Sets azimuth in radians, preserving the current elevation, as in EasyCam.",
+                    "desc_ja": "EasyCam と同じく、仰角を保持して方位角をラジアンで設定します。",
+                    "desc_ko": "EasyCam처럼 현재 고도각을 유지하며 방위각을 라디안으로 설정합니다."
+                },
+                {
+                    "name": "orbitMod:setDistance",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "d"
+                        }
+                    ],
+                    "desc": "Sets orbit distance, clamped to at least 0.1; default 400.",
+                    "desc_ja": "周回距離を設定します。下限は0.1、初期値は400です。",
+                    "desc_ko": "궤도 거리를 설정합니다. 최솟값은 0.1, 기본값은 400입니다."
+                },
+                {
+                    "name": "orbitMod:setDragModifier",
+                    "signatures": [
+                        {
+                            "ret": "OrbitMod",
+                            "params": "m"
+                        }
+                    ],
+                    "desc": "Requires None (default), Shift, Ctrl, Alt or Super for presses and scrolls. An accepted drag continues until release even after the modifier is released.",
+                    "desc_ja": "押下とスクロールに None（初期値）、Shift、Ctrl、Alt、Super を要求します。取得したドラッグは修飾キーを離してもボタンを離すまで続きます。",
+                    "desc_ko": "누름과 스크롤에 None(기본), Shift, Ctrl, Alt, Super를 요구합니다. 수락된 드래그는 수정자 키를 놓아도 버튼 해제까지 계속됩니다."
+                },
+                {
+                    "name": "orbitMod:setElevation",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "radians"
+                        }
+                    ],
+                    "desc": "Sets elevation in radians, preserving azimuth. Pole views are supported without clamping.",
+                    "desc_ja": "方位角を保持して仰角をラジアンで設定します。極方向の視点にも対応し制限しません。",
+                    "desc_ko": "방위각을 유지하며 고도각을 라디안으로 설정합니다. 극점 시점도 제한 없이 지원합니다."
+                },
+                {
+                    "name": "orbitMod:setOrbitMouseButton",
+                    "signatures": [
+                        {
+                            "ret": "OrbitMod",
+                            "params": "button"
+                        }
+                    ],
+                    "desc": "Sets the orbit button; default Left. Returns this mod.",
+                    "desc_ja": "回転ボタンを設定します。初期値は Left。この Mod を返します。",
+                    "desc_ko": "궤도 버튼을 설정합니다. 기본값은 Left이며 이 Mod를 반환합니다."
+                },
+                {
+                    "name": "orbitMod:setPanMouseButton",
+                    "signatures": [
+                        {
+                            "ret": "OrbitMod",
+                            "params": "button"
+                        }
+                    ],
+                    "desc": "Sets the pan button; default Middle. Returns this mod.",
+                    "desc_ja": "パンボタンを設定します。初期値は Middle。この Mod を返します。",
+                    "desc_ko": "팬 버튼을 설정합니다. 기본값은 Middle이며 이 Mod를 반환합니다."
+                },
+                {
+                    "name": "orbitMod:setPanSensitivity",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        }
+                    ],
+                    "desc": "Sets pan sensitivity; default 1, moving the target by 0.5 units per pixel in the camera plane.",
+                    "desc_ja": "パン感度を設定します。初期値1ではカメラ平面で1pxあたりターゲットを0.5移動します。",
+                    "desc_ko": "팬 감도를 설정합니다. 기본값 1에서 카메라 평면의 픽셀당 타깃을 0.5 이동합니다."
+                },
+                {
+                    "name": "orbitMod:setSensitivity",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        }
+                    ],
+                    "desc": "Sets orbit and roll sensitivity; default 1. Interior orbit uses 0.01 radians per pixel at this default.",
+                    "desc_ja": "回転とロールの感度を設定します。初期値1では内部の周回は1pxあたり0.01ラジアンです。",
+                    "desc_ko": "궤도와 롤 감도를 설정합니다. 기본값 1에서 내부 궤도는 픽셀당 0.01라디안입니다."
+                },
+                {
+                    "name": "orbitMod:setTarget",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "t"
+                        }
+                    ],
+                    "desc": "Sets the target in camera-parent coordinates, using a Vec3 or three floats.",
+                    "desc_ja": "親の座標系でターゲットを Vec3 または3つの float で設定します。",
+                    "desc_ko": "카메라 부모 좌표에서 타깃을 Vec3 또는 float 세 개로 설정합니다."
+                },
+                {
+                    "name": "orbitMod:setUpAxis",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "up"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z"
+                        }
+                    ],
+                    "desc": "Sets the up axis (default Y-up) and rebuilds the initial orientation. Set it before the orbit angles.",
+                    "desc_ja": "上方向（初期値 Y-up）を設定し初期姿勢を再構築します。周回角度の前に設定してください。",
+                    "desc_ko": "위쪽 축(기본 Y-up)을 설정하고 초기 방향을 재구성합니다. 궤도 각도보다 먼저 설정합니다."
+                },
+                {
+                    "name": "orbitMod:setZoomSensitivity",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        }
+                    ],
+                    "desc": "Sets wheel zoom sensitivity, like EasyCam; default 10 distance units per step.",
+                    "desc_ja": "EasyCam と同じホイールズーム感度を設定します。初期値は1ステップあたり距離10です。",
+                    "desc_ko": "EasyCam과 같은 휠 줌 감도를 설정합니다. 기본값은 단계당 거리 10입니다."
                 }
             ]
         },
@@ -31035,11 +32580,12 @@ const TrussCAPI = {
                     "name": "shader:drawVertices",
                     "return": "(nothing)",
                     "signatures": [
-                        "vertexCount, instanceCount = 1"
+                        "vertexCount, instanceCount = 1",
+                        "indices, instanceCount = 1"
                     ],
-                    "desc": "Draws non-indexed triangles without uploading vertices or indices.",
-                    "desc_ja": "頂点やインデックスを転送せず、非インデックス方式の三角形を描画します。",
-                    "desc_ko": "정점이나 인덱스를 업로드하지 않고 비인덱스 삼각형을 그립니다."
+                    "desc": "Draws triangles generated in the vertex shader, without uploading vertices; optionally indexed by an IndexBuffer.",
+                    "desc_ja": "頂点を転送せず vertex shader で生成した三角形を描画します。IndexBuffer による indexed 描画もできます。",
+                    "desc_ko": "정점을 업로드하지 않고 vertex shader에서 생성한 삼각형을 그립니다. IndexBuffer로 인덱스 그리기도 할 수 있습니다."
                 }
             ]
         },
@@ -31411,9 +32957,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Start playback from the beginning.",
-                    "desc_ja": "先頭から再生を開始する。",
-                    "desc_ko": "처음부터 재생을 시작한다."
+                    "desc": "Start playback.",
+                    "desc_ja": "再生を開始する。",
+                    "desc_ko": "재생을 시작한다."
                 },
                 {
                     "name": "sound:resume",
