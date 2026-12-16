@@ -8364,16 +8364,6 @@ const TrussCAPI = {
                     "desc_ko": "실행 중인 프로세스 전체를 나타내는 객체를 반환한다."
                 },
                 {
-                    "name": "saveScreenshotAsync",
-                    "params": "path",
-                    "params_typed": "path",
-                    "return_type": "(nothing)",
-                    "desc": "Requests an asynchronous screenshot save.",
-                    "keywords": [],
-                    "desc_ja": "スクリーンショットの非同期保存を要求する。",
-                    "desc_ko": "스크린샷의 비동기 저장을 요청한다."
-                },
-                {
                     "name": "setAndroidForegroundService",
                     "params": "enabled",
                     "params_typed": "enabled",
@@ -29172,6 +29162,7 @@ const TrussCAPI = {
             "desc_ja": "非同期スクリーンショット要求の結果を保持する。",
             "desc_ko": "비동기 스크린샷 요청의 결과를 담는다.",
             "related": [
+                "saveScreenshot",
                 "saveScreenshotAsync",
                 "onScreenshotSave",
                 "SaveResult"

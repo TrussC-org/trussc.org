@@ -1472,11 +1472,6 @@ const TrussSketchAPI = {
      "desc": "Returns the object that represents the whole running process."
     },
     {
-     "name": "saveScreenshotAsync",
-     "snippet": "saveScreenshotAsync(${1:path})",
-     "desc": "Requests an asynchronous screenshot save."
-    },
-    {
      "name": "setAndroidForegroundService",
      "snippet": "setAndroidForegroundService(${1:enabled})",
      "desc": "Opts in to Android mediaPlayback foreground service for background playback; visible opt-in requests notification permission on Android 13+ without delaying the service. No wake lock is acquired."
