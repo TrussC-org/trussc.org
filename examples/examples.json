@@ -503,6 +503,12 @@
           "webSupported": true
         },
         {
+          "name": "rectNodeButtonExample",
+          "width": 960,
+          "height": 600,
+          "webSupported": true
+        },
+        {
           "name": "customModExample",
           "width": 960,
           "height": 600,

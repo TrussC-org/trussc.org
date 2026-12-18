@@ -157,8 +157,8 @@
       "group": "3d",
       "name": "3DPrimitivesExample",
       "title": "3D Primitives",
-      "description": "Draw and rebuild lit 3D primitive meshes.",
-      "controls": "Compare primitive shapes and materials with direct lighting in screen coordinates. The scene uses Y-down coordinates and does not use cubemap lighting.",
+      "description": "The ready-made 3D shapes, each one a Mesh from a create...() function.",
+      "controls": "Round shapes are built from flat triangles. The last arguments of the create...() functions say how many: more of them look smoother and cost more. 1-4 changes how finely the shapes are divided. W shows or hides the triangles. Drag to turn the camera.",
       "width": 960,
       "height": 600,
       "webSupported": true
@@ -179,8 +179,8 @@
       "group": "3d",
       "name": "meshTextureExample",
       "title": "Mesh Texture",
-      "description": "Compare texture mapping on six 3D primitives with Mesh::draw(Texture&).",
-      "controls": "Demonstrates how to apply textures to 3D primitives using Mesh::draw(Texture&). TEXTURE COORDINATE LAYOUT FOR EACH PRIMITIVE: 1. PLANE (createPlane) Simple UV mapping. Texture stretches across the entire plane. (0,0)-----------(1,0) |               | |   Texture     | |   Image       | |               | (0,1)-----------(1,1) 2. BOX (createBox) Each face has independent UV coordinates (0,0)-(1,1). The SAME texture is applied to all 6 faces. This is NOT a UV unwrap/cross layout. +-------+ /|  Top /|      Each face: / |     / |      (0,0)---(1,0) +-------+  |        |       | |  +---|--+         |  Tex  | | /Back|  /         |       | |/     | /        (0,1)---(1,1) +-------+ Front Face orientation (texture appears correctly when viewed from outside): - Front  (Z+): left-to-right = U, bottom-to-top = V - Back   (Z-): mirrored horizontally - Top    (Y+): looking down, left-to-right = U, front-to-back = V - Bottom (Y-): looking up, left-to-right = U, back-to-front = V - Right  (X+): front-to-back = U, bottom-to-top = V - Left   (X-): back-to-front = U, bottom-to-top = V 3. SPHERE (createSphere) Equirectangular (latitude-longitude) mapping. Same projection used for world maps and 360° photos. U (horizontal) = longitude: 0.0 = 0°, 1.0 = 360° (wraps around) V (vertical)   = latitude:  0.0 = North Pole, 1.0 = South Pole Texture image layout: (0,0)=========================(1,0) |                             |     <- North Pole (top edge) |      +----+                 | |     /      \\                |     <- Equator (middle) |    +        +               | |     \\      /                | |      +----+                 |     <- South Pole (bottom edge) (0,1)=========================(1,1) ^                       ^ 0° lon                  360° lon (same as 0°) NOTE: Poles will have texture distortion (singularity). For seamless wrapping, texture left edge must match right edge. 4. CYLINDER (createCylinder) Side: U wraps around circumference (0.0 = 0°, 1.0 = 360°) V = 0.0 at top, V = 1.0 at bottom Caps: Circular mapping centered at (0.5, 0.5) 5. CONE (createCone) Side: U wraps around circumference, V = 0.0 at apex, V = 1.0 at base Bottom cap: Circular mapping centered at (0.5, 0.5) 6. TORUS (createTorus) U = angle around the torus (0.0 = 0°, 1.0 = 360°) V = angle around the tube (0.0 = 0°, 1.0 = 360°) NOTE: createIcoSphere has no UV coordinates",
+      "description": "Put a picture on a 3D shape with Mesh::draw(texture).",
+      "controls": "Every corner of a mesh has a texture coordinate (u, v): the place in the picture that belongs there. u runs from 0 to 1 across the picture, v from 0 to 1 down it. The picture on the left is made so that you can read them: more red means a larger u, more green a larger v, and the white corner is (0, 0). How each shape made by create...() spreads the picture: plane     the whole picture, once box       the whole picture on each of the six sides sphere    like a world map: u goes around, v from the top pole to the bottom cylinder  u goes around the side, v from top to bottom cone      u goes around, v from the tip to the base torus     u goes around the ring, v around the tube (createIcoSphere() has no texture coordinates.)",
       "width": 960,
       "height": 600,
       "webSupported": true
@@ -190,8 +190,8 @@
       "group": "3d",
       "name": "meshAppendExample",
       "title": "Mesh Append",
-      "description": "View a rotating space station built from transformed primitives with Mesh::append().",
-      "controls": "Demonstrates Mesh::append() and transform methods (translate, rotate, scale). This example builds a 3D space station by combining multiple primitives (sphere, torus, cylinder, box, cone) into a single Mesh. Each primitive is transformed before being appended, allowing complex models to be constructed from simple building blocks. Key features demonstrated: - Mesh::append()   : Combine multiple meshes into one - Mesh::translate(): Move a mesh in 3D space - Mesh::rotateX/Y/Z(): Rotate a mesh around an axis - createSphere(), createTorus(), createCylinder(), createBox(), createCone()",
+      "description": "Build one mesh out of simple shapes with Mesh::append().",
+      "controls": "A tree is a trunk and three cones appended into one mesh. The forest is that tree appended again and again, each copy moved and turned by the mesh's own scale() / rotateY() / translate(). In the end everything is a single mesh, drawn with one draw() call. The colours are vertex colours, so they stay with each part when the meshes are appended.",
       "width": 960,
       "height": 600,
       "webSupported": true
@@ -267,8 +267,8 @@
       "group": "3d",
       "name": "depthTestExample",
       "title": "Depth Test",
-      "description": "Compare depth testing with blended drawing.",
-      "controls": "Blended pipelines disable depth testing; restore it before drawing opaque 3D geometry.",
+      "description": "Let near things hide far things, whatever the drawing order.",
+      "controls": "The stairs are drawn from the nearest step to the farthest one. With the depth test on, every pixel remembers how far away it is, and a farther step cannot paint over a nearer one. With the depth test off, whatever is drawn last ends up on top: the far steps cover the near ones. SPACE switches the depth test. Drag to turn the camera.",
       "width": 960,
       "height": 600,
       "webSupported": true
@@ -937,6 +937,17 @@
     {
       "type": "examples",
       "group": "node",
+      "name": "rectNodeButtonExample",
+      "title": "Rect Node Button",
+      "description": "The ready-made button.",
+      "controls": "RectNodeButton is a RectNode that draws a background and a centered label, and changes color while the mouse is over it or pressing it. This example shows what you can set on it: - the corner shape: cornerType, cornerRadius, superellipseN - the colors: normalColor, hoverColor, pressColor, disabledColor - the label: labelScale and labelColor for the bitmap font, or setFont() - its size, like any RectNode - setEnabled(false): drawn dimmed, and it does not react and the two events to listen to: clicked and doubleClicked.",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "examples",
+      "group": "node",
       "name": "customModExample",
       "title": "Custom Mod",
       "description": "Drag and shake shapes and watch a circle follow the mouse using custom Mods.",
@@ -1177,7 +1188,7 @@
       "name": "colorToolExample",
       "title": "Color Tool",
       "description": "Convert a hex color to TrussC's normalized RGB values.",
-      "controls": "Run ./bin/colorToolExample ff8000 to print RGB values and exit (0 on success, 1 for invalid arguments). With no arguments, open a small GUI; Escape exits. main.cpp only forwards argc/argv; argument handling stays here because TrussC has no app argument accessor. Color::fromHex does the conversion without a window or runtime. The no-arguments GUI pattern also appears in tools/src/main.cpp, in trusscli's main(). See README.md for build commands.",
+      "controls": "Run ./bin/colorToolExample ff8000 to print RGB values and exit (0 on success, 1 for invalid arguments). With no arguments, open a small GUI; Escape exits. main.cpp only forwards argc/argv; argument handling stays here because TrussC has no app argument accessor. Color::fromHex does the conversion without a window or runtime. The no-arguments GUI pattern also appears in tools/trusscli/src/main.cpp, in trusscli's main(). See README.md for build commands.",
       "width": 640,
       "height": 200,
       "webSupported": false
