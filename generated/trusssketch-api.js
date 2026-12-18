@@ -1193,7 +1193,7 @@ const TrussSketchAPI = {
    "functions": [
     {
      "name": "fbm",
-     "snippet": "fbm(${1:x}, ${2:y})",
+     "snippet": "fbm(${1:p})",
      "desc": "Combines Perlin noise layers into fractal Brownian motion noise."
     },
     {
@@ -4582,6 +4582,12 @@ const TrussSketchAPI = {
      "desc": "Returns a copy of the child list."
     },
     {
+     "name": "getClearColor",
+     "snippet": "getClearColor()",
+     "return": "Color",
+     "desc": "Returns the stored clear color."
+    },
+    {
      "name": "getDisplayName",
      "snippet": "getDisplayName()",
      "return": "std::string",
@@ -4598,6 +4604,24 @@ const TrussSketchAPI = {
      "snippet": "getEulerDeg()",
      "return": "Vec3",
      "desc": "Returns the local rotation as Euler angles in degrees."
+    },
+    {
+     "name": "getFarClip",
+     "snippet": "getFarClip()",
+     "return": "float",
+     "desc": "Returns the stored far clip distance."
+    },
+    {
+     "name": "getFov",
+     "snippet": "getFov()",
+     "return": "float",
+     "desc": "Returns the stored perspective field of view in radians."
+    },
+    {
+     "name": "getFovDeg",
+     "snippet": "getFovDeg()",
+     "return": "float",
+     "desc": "Returns the stored perspective field of view in degrees."
     },
     {
      "name": "getGlobalMatrix",
@@ -4664,6 +4688,18 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getNearClip",
+     "snippet": "getNearClip()",
+     "return": "float",
+     "desc": "Returns the stored near clip distance."
+    },
+    {
+     "name": "getOrthoHeight",
+     "snippet": "getOrthoHeight()",
+     "return": "float",
+     "desc": "Returns the stored orthographic view height in world units."
     },
     {
      "name": "getPMouseX",
@@ -4738,6 +4774,12 @@ const TrussSketchAPI = {
      "desc": "Returns the node's C++ class name."
     },
     {
+     "name": "getViewportNormalized",
+     "snippet": "getViewportNormalized()",
+     "return": "Rect",
+     "desc": "Returns the stored normalized destination rectangle."
+    },
+    {
      "name": "getX",
      "snippet": "getX()",
      "return": "float",
@@ -4762,6 +4804,12 @@ const TrussSketchAPI = {
      "desc": "Converts a global position to this node's local space."
     },
     {
+     "name": "hasFbo",
+     "snippet": "hasFbo()",
+     "return": "bool",
+     "desc": "Returns whether an Fbo destination is selected, including an expired borrow; resetFbo() clears the selection."
+    },
+    {
      "name": "hasName",
      "snippet": "hasName()",
      "return": "bool",
@@ -4780,6 +4828,12 @@ const TrussSketchAPI = {
      "desc": "Returns the node's active flag."
     },
     {
+     "name": "isClearEnabled",
+     "snippet": "isClearEnabled()",
+     "return": "bool",
+     "desc": "Returns whether clearing is enabled."
+    },
+    {
      "name": "isDead",
      "snippet": "isDead()",
      "return": "bool",
@@ -4796,6 +4850,12 @@ const TrussSketchAPI = {
      "snippet": "isMouseOver()",
      "return": "bool",
      "desc": "Returns whether this node is the current hovered node."
+    },
+    {
+     "name": "isOrtho",
+     "snippet": "isOrtho()",
+     "return": "bool",
+     "desc": "Returns whether the stored lens is orthographic."
     },
     {
      "name": "isVisible",
@@ -4990,10 +5050,10 @@ const TrussSketchAPI = {
      "desc": "Sets the local Z scale."
     },
     {
-     "name": "setViewport",
-     "snippet": "setViewport(${1:viewport})",
+     "name": "setViewportNormalized",
+     "snippet": "setViewportNormalized(${1:viewport})",
      "return": "void",
-     "desc": "Sets a normalized rectangle within the full destination, independent of the inherited viewport. The default is (0, 0, 1, 1). Finite coordinates within [0, 1] and positive extents are required; invalid input retains the previous rectangle."
+     "desc": "Sets a normalized rectangle with a top-left origin within the full destination, independent of the inherited viewport. The default is (0, 0, 1, 1). Finite coordinates within [0, 1] and positive extents are required; invalid input retains the previous rectangle."
     },
     {
      "name": "setVisible",
@@ -5035,7 +5095,7 @@ const TrussSketchAPI = {
      "name": "useNodePose",
      "snippet": "useNodePose()",
      "return": "void",
-     "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; check active() before drawing."
+     "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; use an if condition or check active() before drawing."
     }
    ]
   },
@@ -6703,6 +6763,30 @@ const TrussSketchAPI = {
      "name": "windowResized",
      "type": "Event<ResizeEventArgs>",
      "desc": "Fired when the window size changes."
+    }
+   ]
+  },
+  {
+   "name": "CornerType",
+   "desc": "Selects the corner shape of a RectNodeButton background.",
+   "static_methods": [
+    {
+     "name": "Round",
+     "snippet": "Round",
+     "return": "CornerType",
+     "desc": "= 0"
+    },
+    {
+     "name": "Squircle",
+     "snippet": "Squircle",
+     "return": "CornerType",
+     "desc": "= 1"
+    },
+    {
+     "name": "Superellipse",
+     "snippet": "Superellipse",
+     "return": "CornerType",
+     "desc": "= 2"
     }
    ]
   },
@@ -12406,35 +12490,6 @@ const TrussSketchAPI = {
    ]
   },
   {
-   "name": "Normalized",
-   "desc": "A rectangle in normalized destination coordinates, with a top-left origin.",
-   "constructor": {
-    "snippet": "Normalized(${1:x}, ${2:y}, ${3:width}, ${4:height})"
-   },
-   "properties": [
-    {
-     "name": "height",
-     "type": "float",
-     "desc": "Normalized height."
-    },
-    {
-     "name": "width",
-     "type": "float",
-     "desc": "Normalized width."
-    },
-    {
-     "name": "x",
-     "type": "float",
-     "desc": "Normalized horizontal origin."
-    },
-    {
-     "name": "y",
-     "type": "float",
-     "desc": "Normalized vertical origin."
-    }
-   ]
-  },
-  {
    "name": "OccludedEventArgs",
    "desc": "Describes a change in window visibility.",
    "properties": [
@@ -14198,11 +14253,41 @@ const TrussSketchAPI = {
   },
   {
    "name": "RectNodeButton",
-   "desc": "Provides a rectangular button with hover and press feedback.",
+   "desc": "Provides a rectangular button with click events, hover and press feedback, and a disabled state.",
    "constructor": {
     "snippet": "RectNodeButton()"
    },
    "properties": [
+    {
+     "name": "clicked",
+     "type": "Event<MouseEventArgs>",
+     "desc": "An event notified when the button is clicked."
+    },
+    {
+     "name": "cornerRadius",
+     "type": "float",
+     "desc": "Stores the corner radius used by the Round and Squircle corner types."
+    },
+    {
+     "name": "cornerType",
+     "type": "CornerType",
+     "desc": "Stores which corner shape the button background uses."
+    },
+    {
+     "name": "disabledColor",
+     "type": "Color",
+     "desc": "Stores the button background color used while disabled."
+    },
+    {
+     "name": "doubleClickInterval",
+     "type": "double",
+     "desc": "Stores the longest time between the two clicks of a double click."
+    },
+    {
+     "name": "doubleClicked",
+     "type": "Event<MouseEventArgs>",
+     "desc": "An event notified when the button is double-clicked."
+    },
     {
      "name": "hoverColor",
      "type": "Color",
@@ -14212,6 +14297,21 @@ const TrussSketchAPI = {
      "name": "label",
      "type": "std::string",
      "desc": "Stores the text displayed on the button."
+    },
+    {
+     "name": "labelColor",
+     "type": "Color",
+     "desc": "Stores the color of the button's label."
+    },
+    {
+     "name": "labelScale",
+     "type": "float",
+     "desc": "Stores the scale of the button's bitmap label."
+    },
+    {
+     "name": "labelScreenFixed",
+     "type": "bool",
+     "desc": "Stores whether the button's bitmap label is fixed to the screen."
     },
     {
      "name": "localMatrixChanged",
@@ -14247,6 +14347,11 @@ const TrussSketchAPI = {
      "name": "pressColor",
      "type": "Color",
      "desc": "Stores the button background color used while pressed."
+    },
+    {
+     "name": "superellipseN",
+     "type": "float",
+     "desc": "Stores the exponent n used by the Superellipse corner type."
     }
    ],
    "methods": [
@@ -14291,6 +14396,12 @@ const TrussSketchAPI = {
      "snippet": "cleanup()",
      "return": "void",
      "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first)."
+    },
+    {
+     "name": "clearFont",
+     "snippet": "clearFont()",
+     "return": "void",
+     "desc": "Removes the label font and returns to the bitmap label."
     },
     {
      "name": "destroy",
@@ -14381,6 +14492,12 @@ const TrussSketchAPI = {
      "snippet": "getEulerDeg()",
      "return": "Vec3",
      "desc": "Returns the local rotation as Euler angles in degrees."
+    },
+    {
+     "name": "getFont",
+     "snippet": "getFont()",
+     "return": "const Font &",
+     "desc": "Returns the Font the button draws its label with."
     },
     {
      "name": "getGlobalMatrix",
@@ -14617,6 +14734,12 @@ const TrussSketchAPI = {
      "desc": "Returns whether this node is marked dead."
     },
     {
+     "name": "isEnabled",
+     "snippet": "isEnabled()",
+     "return": "bool",
+     "desc": "Returns whether the button is enabled."
+    },
+    {
      "name": "isEventsEnabled",
      "snippet": "isEventsEnabled()",
      "return": "bool",
@@ -14701,6 +14824,12 @@ const TrussSketchAPI = {
      "desc": "Enables or disables rectangle clipping."
     },
     {
+     "name": "setEnabled",
+     "snippet": "setEnabled(${1:enabled})",
+     "return": "void",
+     "desc": "Enables or disables the button."
+    },
+    {
      "name": "setEuler",
      "snippet": "setEuler(${1:euler})",
      "return": "void",
@@ -14711,6 +14840,12 @@ const TrussSketchAPI = {
      "snippet": "setEulerDeg(${1:deg})",
      "return": "void",
      "desc": "Sets the local rotation from Euler angles in degrees."
+    },
+    {
+     "name": "setFont",
+     "snippet": "setFont(${1:font})",
+     "return": "void",
+     "desc": "Sets the Font used to draw the button's label."
     },
     {
      "name": "setGlobalPos",

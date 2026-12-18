@@ -949,10 +949,10 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- For the `(x, y)` forms, size, alignment, and following the transform are three separate settings. By default (`screenFixed = true`) the text is fixed to the screen: only the position moves with the current matrix, and the glyphs stay upright at their pixel size, ignoring any rotation or scale from `pushMatrix`. Pass `screenFixed = false` as the last argument to make the text rotate and scale together with the current transform.\n- `scale` only multiplies the glyph size. `(text, x, y, scale)` is screen-fixed like the other forms and draws the glyphs at `scale` times their pixel size; `(text, x, y, scale, false)` follows the transform. Earlier versions made the scale form always follow the transform, so pass `false` where a scaled text inside a rotated or scaled drawing relied on that. Write `scale` as a `float` such as `2.0f`: with exactly four arguments an `int` or `double` literal (`2`, `2.0`) is ambiguous between `scale` and `screenFixed` and does not compile.\n- To align one call without `setTextAlign()`, pass `Direction h, Direction v`: `(text, x, y, h, v)`, or `(text, x, y, scale, h, v)` together with a scale. Both take an optional `screenFixed` at the end. The alignment offset is scaled with the glyphs, so centered text stays centered at any `scale`.\n- Screen-fixed text is aligned on screen: only the anchor (x, y) goes through the current matrix, and the alignment offset is then applied in screen pixels. Centered text is therefore centered on the transformed anchor under any rotation or scale, whether the alignment comes from `setTextAlign()` or from `h` and `v`. With `screenFixed = false` the alignment is applied in local coordinates and turns with the text. Earlier versions also rotated and scaled the offset of screen-fixed text with the matrix, which moved aligned labels off their anchor inside rotated or scaled drawings; code that corrected for that by hand should drop the correction.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- For the forms without `h` and `v`, the anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance. The `(text, Vec3 pos, scale)` overload always uses this distance-dependent size multiplied by `scale`; it has no `screenFixed` argument, unlike the `(x, y)` scale form.\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- `(x, y)` を取る形式では、大きさ、揃え、変形への追従の 3 つを別々に指定します。デフォルト（`screenFixed = true`）では、テキストは画面に固定されます。位置だけが現在の行列に従って移動し、グリフはピクセル単位の大きさのまま正立して、`pushMatrix` による回転や拡大縮小の影響を受けません。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、最後の引数に `screenFixed = false` を指定してください。\n- `scale` はグリフの大きさだけを変えます。`(text, x, y, scale)` もほかの形式と同じく画面に固定され、グリフをピクセル単位の大きさの `scale` 倍で描画します。変形に追従させるには `(text, x, y, scale, false)` とします。以前のバージョンでは scale 付きの形式は常に変形に追従していたため、回転や拡大縮小の中で拡大したテキストを描いていてその動作に頼っていた箇所では `false` を渡してください。`scale` は `2.0f` のように `float` で書いてください。引数がちょうど 4 つのとき、`int` や `double` のリテラル（`2`、`2.0`）は `scale` と `screenFixed` のどちらとも解釈できるため、コンパイルできません。\n- `setTextAlign()` を使わずに 1 回の呼び出しだけ揃えたい場合は、`Direction h, Direction v` を渡します。`(text, x, y, h, v)`、または scale と合わせた `(text, x, y, scale, h, v)` が使えます。どちらも最後に `screenFixed` を指定できます。揃えのオフセットはグリフと一緒に拡大されるので、中央揃えのテキストはどの `scale` でも中央に揃います。\n- 画面に固定されたテキストは、画面上で揃えます。現在の行列を通るのは基準点 (x, y) だけで、揃えのオフセットはそのあと画面のピクセル単位で適用します。そのため、`setTextAlign()` で揃えた場合も `h` と `v` を渡した場合も、中央揃えのテキストはどんな回転や拡大縮小の下でも変換後の基準点の中央に来ます。`screenFixed = false` のときは、揃えをローカル座標で適用し、テキストと一緒に回転します。以前のバージョンでは、画面に固定されたテキストでも揃えのオフセットが行列で回転・拡大縮小されていたため、回転や拡大縮小の中では揃えたラベルが基準点からずれていました。そのずれを手作業で補正していたコードでは、補正を取り除いてください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- `h` と `v` を取らない形式では、(x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます。`(text, Vec3 pos, scale)` のオーバーロードは、常にこの距離に応じた大きさに `scale` を掛けて描画します。`(x, y)` の scale 付きの形式と違い、`screenFixed` 引数はありません。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- `(x, y)`를 받는 형식에서는 크기, 정렬, 변환 추종의 세 가지를 따로 지정합니다. 기본값(`screenFixed = true`)에서는 텍스트가 화면에 고정됩니다. 위치만 현재 행렬을 따라 이동하고 글리프는 픽셀 단위 크기 그대로 똑바로 서며 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 마지막 인자에 `screenFixed = false`를 지정하세요.\n- `scale`은 글리프 크기만 바꿉니다. `(text, x, y, scale)`도 다른 형식과 같이 화면에 고정되며 글리프를 픽셀 단위 크기의 `scale`배로 그립니다. 변환을 따르게 하려면 `(text, x, y, scale, false)`로 호출합니다. 이전 버전에서는 scale이 있는 형식이 항상 변환을 따랐으므로 회전이나 확대/축소 안에서 확대한 텍스트를 그리면서 그 동작에 의존하던 곳에서는 `false`를 전달하세요. `scale`은 `2.0f`처럼 `float`로 쓰세요. 인자가 정확히 네 개일 때 `int`나 `double` 리터럴(`2`, `2.0`)은 `scale`과 `screenFixed` 어느 쪽으로도 해석될 수 있어 컴파일되지 않습니다.\n- `setTextAlign()` 없이 한 번의 호출만 정렬하려면 `Direction h, Direction v`를 전달합니다. `(text, x, y, h, v)` 또는 scale과 함께 쓰는 `(text, x, y, scale, h, v)`를 사용할 수 있습니다. 둘 다 마지막에 `screenFixed`를 지정할 수 있습니다. 정렬 오프셋은 글리프와 함께 확대되므로 가운데 정렬한 텍스트는 어떤 `scale`에서도 가운데에 맞습니다.\n- 화면에 고정된 텍스트는 화면에서 정렬합니다. 현재 행렬을 거치는 것은 기준점 (x, y)뿐이며 정렬 오프셋은 그다음 화면 픽셀 단위로 적용합니다. 따라서 `setTextAlign()`으로 정렬하든 `h`와 `v`를 전달하든 가운데 정렬한 텍스트는 어떤 회전이나 확대/축소에서도 변환된 기준점의 가운데에 옵니다. `screenFixed = false`이면 정렬을 로컬 좌표에서 적용하며 텍스트와 함께 회전합니다. 이전 버전에서는 화면에 고정된 텍스트에서도 정렬 오프셋이 행렬에 의해 회전·확대/축소되어 회전이나 확대/축소 안에서는 정렬한 라벨이 기준점에서 벗어났습니다. 그 어긋남을 직접 보정하던 코드에서는 보정을 제거하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- `h`와 `v`를 받지 않는 형식에서는 (x, y)의 기준점을 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다. `(text, Vec3 pos, scale)` 오버로드는 항상 이 거리에 따른 크기에 `scale`을 곱해 그립니다. `(x, y)`의 scale 형식과 달리 `screenFixed` 인자가 없습니다.\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n\n    // Twice the size, centered on the window; still fixed to the screen.\n    drawBitmapString(\"PAUSED\", getWidth() / 2.0f, getHeight() / 2.0f, 2.0f,\n                     Direction::Center, Direction::Center);\n}\n",
                     "examples": [
                         {
                             "name": "fontExample",
@@ -983,10 +983,10 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- For the `(x, y)` forms, size, alignment, and following the transform are three separate settings. By default (`screenFixed = true`) the text is fixed to the screen: only the position moves with the current matrix, and the glyphs stay upright at their pixel size, ignoring any rotation or scale from `pushMatrix`. Pass `screenFixed = false` as the last argument to make the text rotate and scale together with the current transform.\n- `scale` only multiplies the glyph size. `(text, x, y, scale)` is screen-fixed like the other forms and draws the glyphs at `scale` times their pixel size; `(text, x, y, scale, false)` follows the transform. Earlier versions made the scale form always follow the transform, so pass `false` where a scaled text inside a rotated or scaled drawing relied on that. Write `scale` as a `float` such as `2.0f`: with exactly four arguments an `int` or `double` literal (`2`, `2.0`) is ambiguous between `scale` and `screenFixed` and does not compile.\n- To align one call without `setTextAlign()`, pass `Direction h, Direction v`: `(text, x, y, h, v)`, or `(text, x, y, scale, h, v)` together with a scale. Both take an optional `screenFixed` at the end. The alignment offset is scaled with the glyphs, so centered text stays centered at any `scale`.\n- Screen-fixed text is aligned on screen: only the anchor (x, y) goes through the current matrix, and the alignment offset is then applied in screen pixels. Centered text is therefore centered on the transformed anchor under any rotation or scale, whether the alignment comes from `setTextAlign()` or from `h` and `v`. With `screenFixed = false` the alignment is applied in local coordinates and turns with the text. Earlier versions also rotated and scaled the offset of screen-fixed text with the matrix, which moved aligned labels off their anchor inside rotated or scaled drawings; code that corrected for that by hand should drop the correction.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- For the forms without `h` and `v`, the anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance. The `(text, Vec3 pos, scale)` overload always uses this distance-dependent size multiplied by `scale`; it has no `screenFixed` argument, unlike the `(x, y)` scale form.\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- `(x, y)` を取る形式では、大きさ、揃え、変形への追従の 3 つを別々に指定します。デフォルト（`screenFixed = true`）では、テキストは画面に固定されます。位置だけが現在の行列に従って移動し、グリフはピクセル単位の大きさのまま正立して、`pushMatrix` による回転や拡大縮小の影響を受けません。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、最後の引数に `screenFixed = false` を指定してください。\n- `scale` はグリフの大きさだけを変えます。`(text, x, y, scale)` もほかの形式と同じく画面に固定され、グリフをピクセル単位の大きさの `scale` 倍で描画します。変形に追従させるには `(text, x, y, scale, false)` とします。以前のバージョンでは scale 付きの形式は常に変形に追従していたため、回転や拡大縮小の中で拡大したテキストを描いていてその動作に頼っていた箇所では `false` を渡してください。`scale` は `2.0f` のように `float` で書いてください。引数がちょうど 4 つのとき、`int` や `double` のリテラル（`2`、`2.0`）は `scale` と `screenFixed` のどちらとも解釈できるため、コンパイルできません。\n- `setTextAlign()` を使わずに 1 回の呼び出しだけ揃えたい場合は、`Direction h, Direction v` を渡します。`(text, x, y, h, v)`、または scale と合わせた `(text, x, y, scale, h, v)` が使えます。どちらも最後に `screenFixed` を指定できます。揃えのオフセットはグリフと一緒に拡大されるので、中央揃えのテキストはどの `scale` でも中央に揃います。\n- 画面に固定されたテキストは、画面上で揃えます。現在の行列を通るのは基準点 (x, y) だけで、揃えのオフセットはそのあと画面のピクセル単位で適用します。そのため、`setTextAlign()` で揃えた場合も `h` と `v` を渡した場合も、中央揃えのテキストはどんな回転や拡大縮小の下でも変換後の基準点の中央に来ます。`screenFixed = false` のときは、揃えをローカル座標で適用し、テキストと一緒に回転します。以前のバージョンでは、画面に固定されたテキストでも揃えのオフセットが行列で回転・拡大縮小されていたため、回転や拡大縮小の中では揃えたラベルが基準点からずれていました。そのずれを手作業で補正していたコードでは、補正を取り除いてください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- `h` と `v` を取らない形式では、(x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます。`(text, Vec3 pos, scale)` のオーバーロードは、常にこの距離に応じた大きさに `scale` を掛けて描画します。`(x, y)` の scale 付きの形式と違い、`screenFixed` 引数はありません。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- `(x, y)`를 받는 형식에서는 크기, 정렬, 변환 추종의 세 가지를 따로 지정합니다. 기본값(`screenFixed = true`)에서는 텍스트가 화면에 고정됩니다. 위치만 현재 행렬을 따라 이동하고 글리프는 픽셀 단위 크기 그대로 똑바로 서며 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 마지막 인자에 `screenFixed = false`를 지정하세요.\n- `scale`은 글리프 크기만 바꿉니다. `(text, x, y, scale)`도 다른 형식과 같이 화면에 고정되며 글리프를 픽셀 단위 크기의 `scale`배로 그립니다. 변환을 따르게 하려면 `(text, x, y, scale, false)`로 호출합니다. 이전 버전에서는 scale이 있는 형식이 항상 변환을 따랐으므로 회전이나 확대/축소 안에서 확대한 텍스트를 그리면서 그 동작에 의존하던 곳에서는 `false`를 전달하세요. `scale`은 `2.0f`처럼 `float`로 쓰세요. 인자가 정확히 네 개일 때 `int`나 `double` 리터럴(`2`, `2.0`)은 `scale`과 `screenFixed` 어느 쪽으로도 해석될 수 있어 컴파일되지 않습니다.\n- `setTextAlign()` 없이 한 번의 호출만 정렬하려면 `Direction h, Direction v`를 전달합니다. `(text, x, y, h, v)` 또는 scale과 함께 쓰는 `(text, x, y, scale, h, v)`를 사용할 수 있습니다. 둘 다 마지막에 `screenFixed`를 지정할 수 있습니다. 정렬 오프셋은 글리프와 함께 확대되므로 가운데 정렬한 텍스트는 어떤 `scale`에서도 가운데에 맞습니다.\n- 화면에 고정된 텍스트는 화면에서 정렬합니다. 현재 행렬을 거치는 것은 기준점 (x, y)뿐이며 정렬 오프셋은 그다음 화면 픽셀 단위로 적용합니다. 따라서 `setTextAlign()`으로 정렬하든 `h`와 `v`를 전달하든 가운데 정렬한 텍스트는 어떤 회전이나 확대/축소에서도 변환된 기준점의 가운데에 옵니다. `screenFixed = false`이면 정렬을 로컬 좌표에서 적용하며 텍스트와 함께 회전합니다. 이전 버전에서는 화면에 고정된 텍스트에서도 정렬 오프셋이 행렬에 의해 회전·확대/축소되어 회전이나 확대/축소 안에서는 정렬한 라벨이 기준점에서 벗어났습니다. 그 어긋남을 직접 보정하던 코드에서는 보정을 제거하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- `h`와 `v`를 받지 않는 형식에서는 (x, y)의 기준점을 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다. `(text, Vec3 pos, scale)` 오버로드는 항상 이 거리에 따른 크기에 `scale`을 곱해 그립니다. `(x, y)`의 scale 형식과 달리 `screenFixed` 인자가 없습니다.\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n\n    // Twice the size, centered on the window; still fixed to the screen.\n    drawBitmapString(\"PAUSED\", getWidth() / 2.0f, getHeight() / 2.0f, 2.0f,\n                     Direction::Center, Direction::Center);\n}\n",
                     "examples": [
                         {
                             "name": "fontExample",
@@ -1017,10 +1017,10 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- For the `(x, y)` forms, size, alignment, and following the transform are three separate settings. By default (`screenFixed = true`) the text is fixed to the screen: only the position moves with the current matrix, and the glyphs stay upright at their pixel size, ignoring any rotation or scale from `pushMatrix`. Pass `screenFixed = false` as the last argument to make the text rotate and scale together with the current transform.\n- `scale` only multiplies the glyph size. `(text, x, y, scale)` is screen-fixed like the other forms and draws the glyphs at `scale` times their pixel size; `(text, x, y, scale, false)` follows the transform. Earlier versions made the scale form always follow the transform, so pass `false` where a scaled text inside a rotated or scaled drawing relied on that. Write `scale` as a `float` such as `2.0f`: with exactly four arguments an `int` or `double` literal (`2`, `2.0`) is ambiguous between `scale` and `screenFixed` and does not compile.\n- To align one call without `setTextAlign()`, pass `Direction h, Direction v`: `(text, x, y, h, v)`, or `(text, x, y, scale, h, v)` together with a scale. Both take an optional `screenFixed` at the end. The alignment offset is scaled with the glyphs, so centered text stays centered at any `scale`.\n- Screen-fixed text is aligned on screen: only the anchor (x, y) goes through the current matrix, and the alignment offset is then applied in screen pixels. Centered text is therefore centered on the transformed anchor under any rotation or scale, whether the alignment comes from `setTextAlign()` or from `h` and `v`. With `screenFixed = false` the alignment is applied in local coordinates and turns with the text. Earlier versions also rotated and scaled the offset of screen-fixed text with the matrix, which moved aligned labels off their anchor inside rotated or scaled drawings; code that corrected for that by hand should drop the correction.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- For the forms without `h` and `v`, the anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance. The `(text, Vec3 pos, scale)` overload always uses this distance-dependent size multiplied by `scale`; it has no `screenFixed` argument, unlike the `(x, y)` scale form.\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- `(x, y)` を取る形式では、大きさ、揃え、変形への追従の 3 つを別々に指定します。デフォルト（`screenFixed = true`）では、テキストは画面に固定されます。位置だけが現在の行列に従って移動し、グリフはピクセル単位の大きさのまま正立して、`pushMatrix` による回転や拡大縮小の影響を受けません。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、最後の引数に `screenFixed = false` を指定してください。\n- `scale` はグリフの大きさだけを変えます。`(text, x, y, scale)` もほかの形式と同じく画面に固定され、グリフをピクセル単位の大きさの `scale` 倍で描画します。変形に追従させるには `(text, x, y, scale, false)` とします。以前のバージョンでは scale 付きの形式は常に変形に追従していたため、回転や拡大縮小の中で拡大したテキストを描いていてその動作に頼っていた箇所では `false` を渡してください。`scale` は `2.0f` のように `float` で書いてください。引数がちょうど 4 つのとき、`int` や `double` のリテラル（`2`、`2.0`）は `scale` と `screenFixed` のどちらとも解釈できるため、コンパイルできません。\n- `setTextAlign()` を使わずに 1 回の呼び出しだけ揃えたい場合は、`Direction h, Direction v` を渡します。`(text, x, y, h, v)`、または scale と合わせた `(text, x, y, scale, h, v)` が使えます。どちらも最後に `screenFixed` を指定できます。揃えのオフセットはグリフと一緒に拡大されるので、中央揃えのテキストはどの `scale` でも中央に揃います。\n- 画面に固定されたテキストは、画面上で揃えます。現在の行列を通るのは基準点 (x, y) だけで、揃えのオフセットはそのあと画面のピクセル単位で適用します。そのため、`setTextAlign()` で揃えた場合も `h` と `v` を渡した場合も、中央揃えのテキストはどんな回転や拡大縮小の下でも変換後の基準点の中央に来ます。`screenFixed = false` のときは、揃えをローカル座標で適用し、テキストと一緒に回転します。以前のバージョンでは、画面に固定されたテキストでも揃えのオフセットが行列で回転・拡大縮小されていたため、回転や拡大縮小の中では揃えたラベルが基準点からずれていました。そのずれを手作業で補正していたコードでは、補正を取り除いてください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- `h` と `v` を取らない形式では、(x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます。`(text, Vec3 pos, scale)` のオーバーロードは、常にこの距離に応じた大きさに `scale` を掛けて描画します。`(x, y)` の scale 付きの形式と違い、`screenFixed` 引数はありません。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- `(x, y)`를 받는 형식에서는 크기, 정렬, 변환 추종의 세 가지를 따로 지정합니다. 기본값(`screenFixed = true`)에서는 텍스트가 화면에 고정됩니다. 위치만 현재 행렬을 따라 이동하고 글리프는 픽셀 단위 크기 그대로 똑바로 서며 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 마지막 인자에 `screenFixed = false`를 지정하세요.\n- `scale`은 글리프 크기만 바꿉니다. `(text, x, y, scale)`도 다른 형식과 같이 화면에 고정되며 글리프를 픽셀 단위 크기의 `scale`배로 그립니다. 변환을 따르게 하려면 `(text, x, y, scale, false)`로 호출합니다. 이전 버전에서는 scale이 있는 형식이 항상 변환을 따랐으므로 회전이나 확대/축소 안에서 확대한 텍스트를 그리면서 그 동작에 의존하던 곳에서는 `false`를 전달하세요. `scale`은 `2.0f`처럼 `float`로 쓰세요. 인자가 정확히 네 개일 때 `int`나 `double` 리터럴(`2`, `2.0`)은 `scale`과 `screenFixed` 어느 쪽으로도 해석될 수 있어 컴파일되지 않습니다.\n- `setTextAlign()` 없이 한 번의 호출만 정렬하려면 `Direction h, Direction v`를 전달합니다. `(text, x, y, h, v)` 또는 scale과 함께 쓰는 `(text, x, y, scale, h, v)`를 사용할 수 있습니다. 둘 다 마지막에 `screenFixed`를 지정할 수 있습니다. 정렬 오프셋은 글리프와 함께 확대되므로 가운데 정렬한 텍스트는 어떤 `scale`에서도 가운데에 맞습니다.\n- 화면에 고정된 텍스트는 화면에서 정렬합니다. 현재 행렬을 거치는 것은 기준점 (x, y)뿐이며 정렬 오프셋은 그다음 화면 픽셀 단위로 적용합니다. 따라서 `setTextAlign()`으로 정렬하든 `h`와 `v`를 전달하든 가운데 정렬한 텍스트는 어떤 회전이나 확대/축소에서도 변환된 기준점의 가운데에 옵니다. `screenFixed = false`이면 정렬을 로컬 좌표에서 적용하며 텍스트와 함께 회전합니다. 이전 버전에서는 화면에 고정된 텍스트에서도 정렬 오프셋이 행렬에 의해 회전·확대/축소되어 회전이나 확대/축소 안에서는 정렬한 라벨이 기준점에서 벗어났습니다. 그 어긋남을 직접 보정하던 코드에서는 보정을 제거하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- `h`와 `v`를 받지 않는 형식에서는 (x, y)의 기준점을 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다. `(text, Vec3 pos, scale)` 오버로드는 항상 이 거리에 따른 크기에 `scale`을 곱해 그립니다. `(x, y)`의 scale 형식과 달리 `screenFixed` 인자가 없습니다.\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n\n    // Twice the size, centered on the window; still fixed to the screen.\n    drawBitmapString(\"PAUSED\", getWidth() / 2.0f, getHeight() / 2.0f, 2.0f,\n                     Direction::Center, Direction::Center);\n}\n",
                     "examples": [
                         {
                             "name": "fontExample",
@@ -1034,8 +1034,8 @@ const TrussCAPI = {
                 },
                 {
                     "name": "drawBitmapString",
-                    "params": "text, x, y, scale",
-                    "params_typed": "const std::string & text, float x, float y, float scale",
+                    "params": "text, x, y, scale, screenFixed",
+                    "params_typed": "const std::string & text, float x, float y, float scale, bool screenFixed = true",
                     "return_type": "void",
                     "desc": "Draw fixed-size bitmap text at a 2D position, or as a screen-facing label in 3D space.",
                     "keywords": [
@@ -1051,10 +1051,10 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- For the `(x, y)` forms, size, alignment, and following the transform are three separate settings. By default (`screenFixed = true`) the text is fixed to the screen: only the position moves with the current matrix, and the glyphs stay upright at their pixel size, ignoring any rotation or scale from `pushMatrix`. Pass `screenFixed = false` as the last argument to make the text rotate and scale together with the current transform.\n- `scale` only multiplies the glyph size. `(text, x, y, scale)` is screen-fixed like the other forms and draws the glyphs at `scale` times their pixel size; `(text, x, y, scale, false)` follows the transform. Earlier versions made the scale form always follow the transform, so pass `false` where a scaled text inside a rotated or scaled drawing relied on that. Write `scale` as a `float` such as `2.0f`: with exactly four arguments an `int` or `double` literal (`2`, `2.0`) is ambiguous between `scale` and `screenFixed` and does not compile.\n- To align one call without `setTextAlign()`, pass `Direction h, Direction v`: `(text, x, y, h, v)`, or `(text, x, y, scale, h, v)` together with a scale. Both take an optional `screenFixed` at the end. The alignment offset is scaled with the glyphs, so centered text stays centered at any `scale`.\n- Screen-fixed text is aligned on screen: only the anchor (x, y) goes through the current matrix, and the alignment offset is then applied in screen pixels. Centered text is therefore centered on the transformed anchor under any rotation or scale, whether the alignment comes from `setTextAlign()` or from `h` and `v`. With `screenFixed = false` the alignment is applied in local coordinates and turns with the text. Earlier versions also rotated and scaled the offset of screen-fixed text with the matrix, which moved aligned labels off their anchor inside rotated or scaled drawings; code that corrected for that by hand should drop the correction.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- For the forms without `h` and `v`, the anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance. The `(text, Vec3 pos, scale)` overload always uses this distance-dependent size multiplied by `scale`; it has no `screenFixed` argument, unlike the `(x, y)` scale form.\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- `(x, y)` を取る形式では、大きさ、揃え、変形への追従の 3 つを別々に指定します。デフォルト（`screenFixed = true`）では、テキストは画面に固定されます。位置だけが現在の行列に従って移動し、グリフはピクセル単位の大きさのまま正立して、`pushMatrix` による回転や拡大縮小の影響を受けません。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、最後の引数に `screenFixed = false` を指定してください。\n- `scale` はグリフの大きさだけを変えます。`(text, x, y, scale)` もほかの形式と同じく画面に固定され、グリフをピクセル単位の大きさの `scale` 倍で描画します。変形に追従させるには `(text, x, y, scale, false)` とします。以前のバージョンでは scale 付きの形式は常に変形に追従していたため、回転や拡大縮小の中で拡大したテキストを描いていてその動作に頼っていた箇所では `false` を渡してください。`scale` は `2.0f` のように `float` で書いてください。引数がちょうど 4 つのとき、`int` や `double` のリテラル（`2`、`2.0`）は `scale` と `screenFixed` のどちらとも解釈できるため、コンパイルできません。\n- `setTextAlign()` を使わずに 1 回の呼び出しだけ揃えたい場合は、`Direction h, Direction v` を渡します。`(text, x, y, h, v)`、または scale と合わせた `(text, x, y, scale, h, v)` が使えます。どちらも最後に `screenFixed` を指定できます。揃えのオフセットはグリフと一緒に拡大されるので、中央揃えのテキストはどの `scale` でも中央に揃います。\n- 画面に固定されたテキストは、画面上で揃えます。現在の行列を通るのは基準点 (x, y) だけで、揃えのオフセットはそのあと画面のピクセル単位で適用します。そのため、`setTextAlign()` で揃えた場合も `h` と `v` を渡した場合も、中央揃えのテキストはどんな回転や拡大縮小の下でも変換後の基準点の中央に来ます。`screenFixed = false` のときは、揃えをローカル座標で適用し、テキストと一緒に回転します。以前のバージョンでは、画面に固定されたテキストでも揃えのオフセットが行列で回転・拡大縮小されていたため、回転や拡大縮小の中では揃えたラベルが基準点からずれていました。そのずれを手作業で補正していたコードでは、補正を取り除いてください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- `h` と `v` を取らない形式では、(x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます。`(text, Vec3 pos, scale)` のオーバーロードは、常にこの距離に応じた大きさに `scale` を掛けて描画します。`(x, y)` の scale 付きの形式と違い、`screenFixed` 引数はありません。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- `(x, y)`를 받는 형식에서는 크기, 정렬, 변환 추종의 세 가지를 따로 지정합니다. 기본값(`screenFixed = true`)에서는 텍스트가 화면에 고정됩니다. 위치만 현재 행렬을 따라 이동하고 글리프는 픽셀 단위 크기 그대로 똑바로 서며 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 마지막 인자에 `screenFixed = false`를 지정하세요.\n- `scale`은 글리프 크기만 바꿉니다. `(text, x, y, scale)`도 다른 형식과 같이 화면에 고정되며 글리프를 픽셀 단위 크기의 `scale`배로 그립니다. 변환을 따르게 하려면 `(text, x, y, scale, false)`로 호출합니다. 이전 버전에서는 scale이 있는 형식이 항상 변환을 따랐으므로 회전이나 확대/축소 안에서 확대한 텍스트를 그리면서 그 동작에 의존하던 곳에서는 `false`를 전달하세요. `scale`은 `2.0f`처럼 `float`로 쓰세요. 인자가 정확히 네 개일 때 `int`나 `double` 리터럴(`2`, `2.0`)은 `scale`과 `screenFixed` 어느 쪽으로도 해석될 수 있어 컴파일되지 않습니다.\n- `setTextAlign()` 없이 한 번의 호출만 정렬하려면 `Direction h, Direction v`를 전달합니다. `(text, x, y, h, v)` 또는 scale과 함께 쓰는 `(text, x, y, scale, h, v)`를 사용할 수 있습니다. 둘 다 마지막에 `screenFixed`를 지정할 수 있습니다. 정렬 오프셋은 글리프와 함께 확대되므로 가운데 정렬한 텍스트는 어떤 `scale`에서도 가운데에 맞습니다.\n- 화면에 고정된 텍스트는 화면에서 정렬합니다. 현재 행렬을 거치는 것은 기준점 (x, y)뿐이며 정렬 오프셋은 그다음 화면 픽셀 단위로 적용합니다. 따라서 `setTextAlign()`으로 정렬하든 `h`와 `v`를 전달하든 가운데 정렬한 텍스트는 어떤 회전이나 확대/축소에서도 변환된 기준점의 가운데에 옵니다. `screenFixed = false`이면 정렬을 로컬 좌표에서 적용하며 텍스트와 함께 회전합니다. 이전 버전에서는 화면에 고정된 텍스트에서도 정렬 오프셋이 행렬에 의해 회전·확대/축소되어 회전이나 확대/축소 안에서는 정렬한 라벨이 기준점에서 벗어났습니다. 그 어긋남을 직접 보정하던 코드에서는 보정을 제거하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- `h`와 `v`를 받지 않는 형식에서는 (x, y)의 기준점을 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다. `(text, Vec3 pos, scale)` 오버로드는 항상 이 거리에 따른 크기에 `scale`을 곱해 그립니다. `(x, y)`의 scale 형식과 달리 `screenFixed` 인자가 없습니다.\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n\n    // Twice the size, centered on the window; still fixed to the screen.\n    drawBitmapString(\"PAUSED\", getWidth() / 2.0f, getHeight() / 2.0f, 2.0f,\n                     Direction::Center, Direction::Center);\n}\n",
                     "examples": [
                         {
                             "name": "fontExample",
@@ -1068,8 +1068,8 @@ const TrussCAPI = {
                 },
                 {
                     "name": "drawBitmapString",
-                    "params": "text, pos, h, v",
-                    "params_typed": "const std::string & text, Vec3 pos, Direction h, Direction v",
+                    "params": "text, pos, h, v, screenFixed",
+                    "params_typed": "const std::string & text, Vec3 pos, Direction h, Direction v, bool screenFixed = true",
                     "return_type": "void",
                     "desc": "Draw fixed-size bitmap text at a 2D position, or as a screen-facing label in 3D space.",
                     "keywords": [
@@ -1085,10 +1085,10 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- For the `(x, y)` forms, size, alignment, and following the transform are three separate settings. By default (`screenFixed = true`) the text is fixed to the screen: only the position moves with the current matrix, and the glyphs stay upright at their pixel size, ignoring any rotation or scale from `pushMatrix`. Pass `screenFixed = false` as the last argument to make the text rotate and scale together with the current transform.\n- `scale` only multiplies the glyph size. `(text, x, y, scale)` is screen-fixed like the other forms and draws the glyphs at `scale` times their pixel size; `(text, x, y, scale, false)` follows the transform. Earlier versions made the scale form always follow the transform, so pass `false` where a scaled text inside a rotated or scaled drawing relied on that. Write `scale` as a `float` such as `2.0f`: with exactly four arguments an `int` or `double` literal (`2`, `2.0`) is ambiguous between `scale` and `screenFixed` and does not compile.\n- To align one call without `setTextAlign()`, pass `Direction h, Direction v`: `(text, x, y, h, v)`, or `(text, x, y, scale, h, v)` together with a scale. Both take an optional `screenFixed` at the end. The alignment offset is scaled with the glyphs, so centered text stays centered at any `scale`.\n- Screen-fixed text is aligned on screen: only the anchor (x, y) goes through the current matrix, and the alignment offset is then applied in screen pixels. Centered text is therefore centered on the transformed anchor under any rotation or scale, whether the alignment comes from `setTextAlign()` or from `h` and `v`. With `screenFixed = false` the alignment is applied in local coordinates and turns with the text. Earlier versions also rotated and scaled the offset of screen-fixed text with the matrix, which moved aligned labels off their anchor inside rotated or scaled drawings; code that corrected for that by hand should drop the correction.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- For the forms without `h` and `v`, the anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance. The `(text, Vec3 pos, scale)` overload always uses this distance-dependent size multiplied by `scale`; it has no `screenFixed` argument, unlike the `(x, y)` scale form.\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- `(x, y)` を取る形式では、大きさ、揃え、変形への追従の 3 つを別々に指定します。デフォルト（`screenFixed = true`）では、テキストは画面に固定されます。位置だけが現在の行列に従って移動し、グリフはピクセル単位の大きさのまま正立して、`pushMatrix` による回転や拡大縮小の影響を受けません。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、最後の引数に `screenFixed = false` を指定してください。\n- `scale` はグリフの大きさだけを変えます。`(text, x, y, scale)` もほかの形式と同じく画面に固定され、グリフをピクセル単位の大きさの `scale` 倍で描画します。変形に追従させるには `(text, x, y, scale, false)` とします。以前のバージョンでは scale 付きの形式は常に変形に追従していたため、回転や拡大縮小の中で拡大したテキストを描いていてその動作に頼っていた箇所では `false` を渡してください。`scale` は `2.0f` のように `float` で書いてください。引数がちょうど 4 つのとき、`int` や `double` のリテラル（`2`、`2.0`）は `scale` と `screenFixed` のどちらとも解釈できるため、コンパイルできません。\n- `setTextAlign()` を使わずに 1 回の呼び出しだけ揃えたい場合は、`Direction h, Direction v` を渡します。`(text, x, y, h, v)`、または scale と合わせた `(text, x, y, scale, h, v)` が使えます。どちらも最後に `screenFixed` を指定できます。揃えのオフセットはグリフと一緒に拡大されるので、中央揃えのテキストはどの `scale` でも中央に揃います。\n- 画面に固定されたテキストは、画面上で揃えます。現在の行列を通るのは基準点 (x, y) だけで、揃えのオフセットはそのあと画面のピクセル単位で適用します。そのため、`setTextAlign()` で揃えた場合も `h` と `v` を渡した場合も、中央揃えのテキストはどんな回転や拡大縮小の下でも変換後の基準点の中央に来ます。`screenFixed = false` のときは、揃えをローカル座標で適用し、テキストと一緒に回転します。以前のバージョンでは、画面に固定されたテキストでも揃えのオフセットが行列で回転・拡大縮小されていたため、回転や拡大縮小の中では揃えたラベルが基準点からずれていました。そのずれを手作業で補正していたコードでは、補正を取り除いてください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- `h` と `v` を取らない形式では、(x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます。`(text, Vec3 pos, scale)` のオーバーロードは、常にこの距離に応じた大きさに `scale` を掛けて描画します。`(x, y)` の scale 付きの形式と違い、`screenFixed` 引数はありません。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- `(x, y)`를 받는 형식에서는 크기, 정렬, 변환 추종의 세 가지를 따로 지정합니다. 기본값(`screenFixed = true`)에서는 텍스트가 화면에 고정됩니다. 위치만 현재 행렬을 따라 이동하고 글리프는 픽셀 단위 크기 그대로 똑바로 서며 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 마지막 인자에 `screenFixed = false`를 지정하세요.\n- `scale`은 글리프 크기만 바꿉니다. `(text, x, y, scale)`도 다른 형식과 같이 화면에 고정되며 글리프를 픽셀 단위 크기의 `scale`배로 그립니다. 변환을 따르게 하려면 `(text, x, y, scale, false)`로 호출합니다. 이전 버전에서는 scale이 있는 형식이 항상 변환을 따랐으므로 회전이나 확대/축소 안에서 확대한 텍스트를 그리면서 그 동작에 의존하던 곳에서는 `false`를 전달하세요. `scale`은 `2.0f`처럼 `float`로 쓰세요. 인자가 정확히 네 개일 때 `int`나 `double` 리터럴(`2`, `2.0`)은 `scale`과 `screenFixed` 어느 쪽으로도 해석될 수 있어 컴파일되지 않습니다.\n- `setTextAlign()` 없이 한 번의 호출만 정렬하려면 `Direction h, Direction v`를 전달합니다. `(text, x, y, h, v)` 또는 scale과 함께 쓰는 `(text, x, y, scale, h, v)`를 사용할 수 있습니다. 둘 다 마지막에 `screenFixed`를 지정할 수 있습니다. 정렬 오프셋은 글리프와 함께 확대되므로 가운데 정렬한 텍스트는 어떤 `scale`에서도 가운데에 맞습니다.\n- 화면에 고정된 텍스트는 화면에서 정렬합니다. 현재 행렬을 거치는 것은 기준점 (x, y)뿐이며 정렬 오프셋은 그다음 화면 픽셀 단위로 적용합니다. 따라서 `setTextAlign()`으로 정렬하든 `h`와 `v`를 전달하든 가운데 정렬한 텍스트는 어떤 회전이나 확대/축소에서도 변환된 기준점의 가운데에 옵니다. `screenFixed = false`이면 정렬을 로컬 좌표에서 적용하며 텍스트와 함께 회전합니다. 이전 버전에서는 화면에 고정된 텍스트에서도 정렬 오프셋이 행렬에 의해 회전·확대/축소되어 회전이나 확대/축소 안에서는 정렬한 라벨이 기준점에서 벗어났습니다. 그 어긋남을 직접 보정하던 코드에서는 보정을 제거하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- `h`와 `v`를 받지 않는 형식에서는 (x, y)의 기준점을 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다. `(text, Vec3 pos, scale)` 오버로드는 항상 이 거리에 따른 크기에 `scale`을 곱해 그립니다. `(x, y)`의 scale 형식과 달리 `screenFixed` 인자가 없습니다.\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n\n    // Twice the size, centered on the window; still fixed to the screen.\n    drawBitmapString(\"PAUSED\", getWidth() / 2.0f, getHeight() / 2.0f, 2.0f,\n                     Direction::Center, Direction::Center);\n}\n",
                     "examples": [
                         {
                             "name": "fontExample",
@@ -1102,8 +1102,8 @@ const TrussCAPI = {
                 },
                 {
                     "name": "drawBitmapString",
-                    "params": "text, x, y, h, v",
-                    "params_typed": "const std::string & text, float x, float y, Direction h, Direction v",
+                    "params": "text, x, y, h, v, screenFixed",
+                    "params_typed": "const std::string & text, float x, float y, Direction h, Direction v, bool screenFixed = true",
                     "return_type": "void",
                     "desc": "Draw fixed-size bitmap text at a 2D position, or as a screen-facing label in 3D space.",
                     "keywords": [
@@ -1119,10 +1119,44 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- By default (`screenFixed = true`, used by `(text, x, y)` and `(text, x, y, screenFixed)`), the glyph size stays fixed in pixels and ignores any rotation or scale from `pushMatrix`; only the position moves with the current matrix. Pass `screenFixed = false`, or use the `(text, x, y, scale)` overload, to make the text rotate and scale together with the current transform.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- The anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance (an extra `scale` multiplies this size in that overload).\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- デフォルト（`screenFixed = true`。`(text, x, y)` と `(text, x, y, screenFixed)` で使用）では、グリフのサイズはピクセル単位で固定され、`pushMatrix` による回転や拡大縮小の影響を受けません。位置だけが現在の行列に従って移動します。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、`screenFixed = false` を指定するか、`(text, x, y, scale)` オーバーロードを使用してください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- (x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます（このオーバーロードでは、この大きさに `scale` を掛け合わせます）。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- 기본값(`screenFixed = true`, `(text, x, y)` 및 `(text, x, y, screenFixed)`에서 사용)에서는 글리프 크기가 픽셀 단위로 고정되어 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 위치만 현재 행렬을 따라 이동합니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 `screenFixed = false`를 지정하거나 `(text, x, y, scale)` 오버로드를 사용하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- (x, y)의 기준점은 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다(이 오버로드에서는 이 크기에 `scale`을 곱합니다).\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
-                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n}\n",
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- For the `(x, y)` forms, size, alignment, and following the transform are three separate settings. By default (`screenFixed = true`) the text is fixed to the screen: only the position moves with the current matrix, and the glyphs stay upright at their pixel size, ignoring any rotation or scale from `pushMatrix`. Pass `screenFixed = false` as the last argument to make the text rotate and scale together with the current transform.\n- `scale` only multiplies the glyph size. `(text, x, y, scale)` is screen-fixed like the other forms and draws the glyphs at `scale` times their pixel size; `(text, x, y, scale, false)` follows the transform. Earlier versions made the scale form always follow the transform, so pass `false` where a scaled text inside a rotated or scaled drawing relied on that. Write `scale` as a `float` such as `2.0f`: with exactly four arguments an `int` or `double` literal (`2`, `2.0`) is ambiguous between `scale` and `screenFixed` and does not compile.\n- To align one call without `setTextAlign()`, pass `Direction h, Direction v`: `(text, x, y, h, v)`, or `(text, x, y, scale, h, v)` together with a scale. Both take an optional `screenFixed` at the end. The alignment offset is scaled with the glyphs, so centered text stays centered at any `scale`.\n- Screen-fixed text is aligned on screen: only the anchor (x, y) goes through the current matrix, and the alignment offset is then applied in screen pixels. Centered text is therefore centered on the transformed anchor under any rotation or scale, whether the alignment comes from `setTextAlign()` or from `h` and `v`. With `screenFixed = false` the alignment is applied in local coordinates and turns with the text. Earlier versions also rotated and scaled the offset of screen-fixed text with the matrix, which moved aligned labels off their anchor inside rotated or scaled drawings; code that corrected for that by hand should drop the correction.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- For the forms without `h` and `v`, the anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance. The `(text, Vec3 pos, scale)` overload always uses this distance-dependent size multiplied by `scale`; it has no `screenFixed` argument, unlike the `(x, y)` scale form.\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- `(x, y)` を取る形式では、大きさ、揃え、変形への追従の 3 つを別々に指定します。デフォルト（`screenFixed = true`）では、テキストは画面に固定されます。位置だけが現在の行列に従って移動し、グリフはピクセル単位の大きさのまま正立して、`pushMatrix` による回転や拡大縮小の影響を受けません。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、最後の引数に `screenFixed = false` を指定してください。\n- `scale` はグリフの大きさだけを変えます。`(text, x, y, scale)` もほかの形式と同じく画面に固定され、グリフをピクセル単位の大きさの `scale` 倍で描画します。変形に追従させるには `(text, x, y, scale, false)` とします。以前のバージョンでは scale 付きの形式は常に変形に追従していたため、回転や拡大縮小の中で拡大したテキストを描いていてその動作に頼っていた箇所では `false` を渡してください。`scale` は `2.0f` のように `float` で書いてください。引数がちょうど 4 つのとき、`int` や `double` のリテラル（`2`、`2.0`）は `scale` と `screenFixed` のどちらとも解釈できるため、コンパイルできません。\n- `setTextAlign()` を使わずに 1 回の呼び出しだけ揃えたい場合は、`Direction h, Direction v` を渡します。`(text, x, y, h, v)`、または scale と合わせた `(text, x, y, scale, h, v)` が使えます。どちらも最後に `screenFixed` を指定できます。揃えのオフセットはグリフと一緒に拡大されるので、中央揃えのテキストはどの `scale` でも中央に揃います。\n- 画面に固定されたテキストは、画面上で揃えます。現在の行列を通るのは基準点 (x, y) だけで、揃えのオフセットはそのあと画面のピクセル単位で適用します。そのため、`setTextAlign()` で揃えた場合も `h` と `v` を渡した場合も、中央揃えのテキストはどんな回転や拡大縮小の下でも変換後の基準点の中央に来ます。`screenFixed = false` のときは、揃えをローカル座標で適用し、テキストと一緒に回転します。以前のバージョンでは、画面に固定されたテキストでも揃えのオフセットが行列で回転・拡大縮小されていたため、回転や拡大縮小の中では揃えたラベルが基準点からずれていました。そのずれを手作業で補正していたコードでは、補正を取り除いてください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- `h` と `v` を取らない形式では、(x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます。`(text, Vec3 pos, scale)` のオーバーロードは、常にこの距離に応じた大きさに `scale` を掛けて描画します。`(x, y)` の scale 付きの形式と違い、`screenFixed` 引数はありません。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- `(x, y)`를 받는 형식에서는 크기, 정렬, 변환 추종의 세 가지를 따로 지정합니다. 기본값(`screenFixed = true`)에서는 텍스트가 화면에 고정됩니다. 위치만 현재 행렬을 따라 이동하고 글리프는 픽셀 단위 크기 그대로 똑바로 서며 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 마지막 인자에 `screenFixed = false`를 지정하세요.\n- `scale`은 글리프 크기만 바꿉니다. `(text, x, y, scale)`도 다른 형식과 같이 화면에 고정되며 글리프를 픽셀 단위 크기의 `scale`배로 그립니다. 변환을 따르게 하려면 `(text, x, y, scale, false)`로 호출합니다. 이전 버전에서는 scale이 있는 형식이 항상 변환을 따랐으므로 회전이나 확대/축소 안에서 확대한 텍스트를 그리면서 그 동작에 의존하던 곳에서는 `false`를 전달하세요. `scale`은 `2.0f`처럼 `float`로 쓰세요. 인자가 정확히 네 개일 때 `int`나 `double` 리터럴(`2`, `2.0`)은 `scale`과 `screenFixed` 어느 쪽으로도 해석될 수 있어 컴파일되지 않습니다.\n- `setTextAlign()` 없이 한 번의 호출만 정렬하려면 `Direction h, Direction v`를 전달합니다. `(text, x, y, h, v)` 또는 scale과 함께 쓰는 `(text, x, y, scale, h, v)`를 사용할 수 있습니다. 둘 다 마지막에 `screenFixed`를 지정할 수 있습니다. 정렬 오프셋은 글리프와 함께 확대되므로 가운데 정렬한 텍스트는 어떤 `scale`에서도 가운데에 맞습니다.\n- 화면에 고정된 텍스트는 화면에서 정렬합니다. 현재 행렬을 거치는 것은 기준점 (x, y)뿐이며 정렬 오프셋은 그다음 화면 픽셀 단위로 적용합니다. 따라서 `setTextAlign()`으로 정렬하든 `h`와 `v`를 전달하든 가운데 정렬한 텍스트는 어떤 회전이나 확대/축소에서도 변환된 기준점의 가운데에 옵니다. `screenFixed = false`이면 정렬을 로컬 좌표에서 적용하며 텍스트와 함께 회전합니다. 이전 버전에서는 화면에 고정된 텍스트에서도 정렬 오프셋이 행렬에 의해 회전·확대/축소되어 회전이나 확대/축소 안에서는 정렬한 라벨이 기준점에서 벗어났습니다. 그 어긋남을 직접 보정하던 코드에서는 보정을 제거하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- `h`와 `v`를 받지 않는 형식에서는 (x, y)의 기준점을 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다. `(text, Vec3 pos, scale)` 오버로드는 항상 이 거리에 따른 크기에 `scale`을 곱해 그립니다. `(x, y)`의 scale 형식과 달리 `screenFixed` 인자가 없습니다.\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n\n    // Twice the size, centered on the window; still fixed to the screen.\n    drawBitmapString(\"PAUSED\", getWidth() / 2.0f, getHeight() / 2.0f, 2.0f,\n                     Direction::Center, Direction::Center);\n}\n",
+                    "examples": [
+                        {
+                            "name": "fontExample",
+                            "group": "font"
+                        },
+                        {
+                            "name": "bitmapStringExample",
+                            "group": "font"
+                        }
+                    ]
+                },
+                {
+                    "name": "drawBitmapString",
+                    "params": "text, x, y, scale, h, v, screenFixed",
+                    "params_typed": "const std::string & text, float x, float y, float scale, Direction h, Direction v, bool screenFixed = true",
+                    "return_type": "void",
+                    "desc": "Draw fixed-size bitmap text at a 2D position, or as a screen-facing label in 3D space.",
+                    "keywords": [
+                        "text",
+                        "label",
+                        "print",
+                        "ofdrawbitmapstring"
+                    ],
+                    "desc_ja": "2D座標に固定サイズのビットマップテキストを描画する。3D空間では画面に正対するラベルとして描画する。",
+                    "desc_ko": "2D 좌표에 고정 크기 비트맵 텍스트를 그린다. 3D 공간에서는 화면을 향하는 라벨로 그린다.",
+                    "related": [
+                        "drawBitmapStringHighlight",
+                        "Font::drawString",
+                        "setTextAlign"
+                    ],
+                    "details": "- Draws `text` using the built-in bitmap font. Each ASCII character occupies an 8x16 pixel cell (a 13-pixel-tall glyph plus padding); non-ASCII characters use their own registered width, falling back to a half-width placeholder glyph when not registered. The position (x, y) follows the same coordinate conventions as other 2D drawing — see `drawRect` for the basics.\n- Printable ASCII (`U+0020`–`U+007E`) always uses the built-in glyphs, even after `bitmapfont::registerGlyph()`; use a non-ASCII codepoint such as `U+E000` for a custom glyph.\n- For the `(x, y)` forms, size, alignment, and following the transform are three separate settings. By default (`screenFixed = true`) the text is fixed to the screen: only the position moves with the current matrix, and the glyphs stay upright at their pixel size, ignoring any rotation or scale from `pushMatrix`. Pass `screenFixed = false` as the last argument to make the text rotate and scale together with the current transform.\n- `scale` only multiplies the glyph size. `(text, x, y, scale)` is screen-fixed like the other forms and draws the glyphs at `scale` times their pixel size; `(text, x, y, scale, false)` follows the transform. Earlier versions made the scale form always follow the transform, so pass `false` where a scaled text inside a rotated or scaled drawing relied on that. Write `scale` as a `float` such as `2.0f`: with exactly four arguments an `int` or `double` literal (`2`, `2.0`) is ambiguous between `scale` and `screenFixed` and does not compile.\n- To align one call without `setTextAlign()`, pass `Direction h, Direction v`: `(text, x, y, h, v)`, or `(text, x, y, scale, h, v)` together with a scale. Both take an optional `screenFixed` at the end. The alignment offset is scaled with the glyphs, so centered text stays centered at any `scale`.\n- Screen-fixed text is aligned on screen: only the anchor (x, y) goes through the current matrix, and the alignment offset is then applied in screen pixels. Centered text is therefore centered on the transformed anchor under any rotation or scale, whether the alignment comes from `setTextAlign()` or from `h` and `v`. With `screenFixed = false` the alignment is applied in local coordinates and turns with the text. Earlier versions also rotated and scaled the offset of screen-fixed text with the matrix, which moved aligned labels off their anchor inside rotated or scaled drawings; code that corrected for that by hand should drop the correction.\n- A newline (`\\n`) starts a new line. The spacing between lines defaults to the font height (`getBitmapFontHeight()`) and can be changed with `setBitmapLineHeight()`. A tab (`\\t`) advances by 8 character widths.\n- For the forms without `h` and `v`, the anchor point used for (x, y) is controlled by `setTextAlign()`; see that entry for the available alignments and what they affect.\n- Fill and stroke settings have no effect on bitmap text: it is always drawn filled, using the current drawing color set by `setColor()`.\n- For multi-line text, `Center` centers each line on x and `Right` aligns each line’s right edge to x, just like horizontal `Font::drawString`. Vertical alignment still applies to the whole block.\n- The `Vec3` overloads project the position through the current camera (an `EasyCam` scope or the default screen) and draw the label as a screen-facing billboard with no depth test, so it is always drawn on top of the 3D scene. On the default screen, `z = 0` lines up exactly with the 2D coordinates. A point behind the camera draws nothing. `screenFixed = true` keeps a constant pixel size regardless of distance; `screenFixed = false` scales the label in world units at its depth, so it shrinks with distance. The `(text, Vec3 pos, scale)` overload always uses this distance-dependent size multiplied by `scale`; it has no `screenFixed` argument, unlike the `(x, y)` scale form.\n- The first draw of a character that has not been used before updates the shared font atlas texture; later draws of the same characters are cheap.\n- The old `bitmapfont` names are deprecated and will be removed in v1.0.0. Use `GLYPH_WIDTH_HALF` for `GLYPH_WIDTH`, `CELL_W`/`CELL_H` for `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`, `CELLS_PER_ROW` for `CHARS_PER_ROW`, `TEX_CELL_W`/`TEX_CELL_H` for `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`, and `asciiGlyph()` for `getCharBitmap()`. Replace `getCharTexCoord()` with `lookupGlyph()` and the cell size, as below. These ratios are for the full 512x512 atlas from `generateAtlasPixels()`; there is no public API for the renderer's current UV coordinates, so draw text with `drawBitmapString()`.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ja": "- `text` を組み込みのビットマップフォントで描画します。ASCII 文字は 8x16 ピクセルのセル（13ピクセルの高さのグリフにパディングを加えたもの）を占め、ASCII 以外の文字は登録済みの幅を使用し、未登録の場合は半角相当のプレースホルダーグリフになります。位置 (x, y) の座標の考え方は他の2D描画と同じです。基本的な考え方は `drawRect` を参照してください。\n- 表示可能な ASCII（`U+0020`〜`U+007E`）は、`bitmapfont::registerGlyph()` で登録しても常に組み込みの字形を使います。独自の字形には `U+E000` など ASCII 以外のコードポイントを使ってください。\n- `(x, y)` を取る形式では、大きさ、揃え、変形への追従の 3 つを別々に指定します。デフォルト（`screenFixed = true`）では、テキストは画面に固定されます。位置だけが現在の行列に従って移動し、グリフはピクセル単位の大きさのまま正立して、`pushMatrix` による回転や拡大縮小の影響を受けません。テキストを現在の変形と一緒に回転・拡大縮小させたい場合は、最後の引数に `screenFixed = false` を指定してください。\n- `scale` はグリフの大きさだけを変えます。`(text, x, y, scale)` もほかの形式と同じく画面に固定され、グリフをピクセル単位の大きさの `scale` 倍で描画します。変形に追従させるには `(text, x, y, scale, false)` とします。以前のバージョンでは scale 付きの形式は常に変形に追従していたため、回転や拡大縮小の中で拡大したテキストを描いていてその動作に頼っていた箇所では `false` を渡してください。`scale` は `2.0f` のように `float` で書いてください。引数がちょうど 4 つのとき、`int` や `double` のリテラル（`2`、`2.0`）は `scale` と `screenFixed` のどちらとも解釈できるため、コンパイルできません。\n- `setTextAlign()` を使わずに 1 回の呼び出しだけ揃えたい場合は、`Direction h, Direction v` を渡します。`(text, x, y, h, v)`、または scale と合わせた `(text, x, y, scale, h, v)` が使えます。どちらも最後に `screenFixed` を指定できます。揃えのオフセットはグリフと一緒に拡大されるので、中央揃えのテキストはどの `scale` でも中央に揃います。\n- 画面に固定されたテキストは、画面上で揃えます。現在の行列を通るのは基準点 (x, y) だけで、揃えのオフセットはそのあと画面のピクセル単位で適用します。そのため、`setTextAlign()` で揃えた場合も `h` と `v` を渡した場合も、中央揃えのテキストはどんな回転や拡大縮小の下でも変換後の基準点の中央に来ます。`screenFixed = false` のときは、揃えをローカル座標で適用し、テキストと一緒に回転します。以前のバージョンでは、画面に固定されたテキストでも揃えのオフセットが行列で回転・拡大縮小されていたため、回転や拡大縮小の中では揃えたラベルが基準点からずれていました。そのずれを手作業で補正していたコードでは、補正を取り除いてください。\n- 改行文字 (`\\n`) で次の行に移ります。行の間隔はデフォルトでフォントの高さ（`getBitmapFontHeight()` の値）になり、`setBitmapLineHeight()` で変更できます。タブ文字 (`\\t`) は半角文字8個分だけ進みます。\n- `h` と `v` を取らない形式では、(x, y) の基準点は `setTextAlign()` で設定します。利用できる配置の種類と影響範囲はそちらを参照してください。\n- 塗り（fill）やストローク（stroke）の設定はビットマップテキストには影響しません。常に塗りで描画され、`setColor()` で設定した現在の描画色が使われます。\n- 複数行のテキストでは、横書きの `Font::drawString` と同じく、`Center` は各行の中央を x に、`Right` は各行の右端を x に揃えます。垂直方向の揃えはブロック全体に適用されます。\n- `Vec3` 版のオーバーロードは、現在のカメラ（`EasyCam` のスコープ、またはデフォルトの画面）を通して位置を投影し、深度テストなしで画面に正対するビルボードとしてラベルを描画します。そのため常に3Dシーンの手前に描画されます。デフォルトの画面では `z = 0` が2D座標とそのまま一致します。カメラの後ろにある点は描画されません。`screenFixed = true` のときは距離に関わらずピクセルサイズが一定になり、`screenFixed = false` のときはラベルの奥行きにおけるワールド単位でサイズが決まるため、距離が遠くなるほど小さく見えます。`(text, Vec3 pos, scale)` のオーバーロードは、常にこの距離に応じた大きさに `scale` を掛けて描画します。`(x, y)` の scale 付きの形式と違い、`screenFixed` 引数はありません。\n- まだ使われていない文字を初めて描画するときは、共有のフォントアトラステクスチャが更新されます。同じ文字を描画する以降の呼び出しは軽量です。\n- 旧 `bitmapfont` の名前は非推奨で、v1.0.0 で削除されます。`GLYPH_WIDTH` は `GLYPH_WIDTH_HALF`、`CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT` は `CELL_W`/`CELL_H`、`CHARS_PER_ROW` は `CELLS_PER_ROW`、`TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT` は `TEX_CELL_W`/`TEX_CELL_H`、`getCharBitmap()` は `asciiGlyph()` に置き換えてください。`getCharTexCoord()` は、下のように `lookupGlyph()` とセルの寸法で置き換えます。この比率は `generateAtlasPixels()` が返す 512x512 のアトラス全体に対するものです。レンダラーが今使っている UV 座標を得る公開 API はないので、テキストは `drawBitmapString()` で描画してください。\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "details_ko": "- `text`를 내장된 비트맵 폰트로 그립니다. ASCII 문자는 8x16 픽셀 셀(13픽셀 높이의 글리프에 여백을 더한 것)을 차지하며, ASCII가 아닌 문자는 등록된 고유 너비를 사용하고, 등록되지 않은 경우 반각 크기의 대체 글리프가 사용됩니다. 위치 (x, y)의 좌표 개념은 다른 2D 드로잉과 동일합니다. 기본 개념은 `drawRect`를 참조하세요.\n- 출력 가능한 ASCII(`U+0020`–`U+007E`)는 `bitmapfont::registerGlyph()`로 등록해도 항상 내장 글리프를 사용합니다. 사용자 정의 글리프에는 `U+E000`처럼 ASCII가 아닌 코드 포인트를 사용합니다.\n- `(x, y)`를 받는 형식에서는 크기, 정렬, 변환 추종의 세 가지를 따로 지정합니다. 기본값(`screenFixed = true`)에서는 텍스트가 화면에 고정됩니다. 위치만 현재 행렬을 따라 이동하고 글리프는 픽셀 단위 크기 그대로 똑바로 서며 `pushMatrix`에 의한 회전이나 크기 조절의 영향을 받지 않습니다. 텍스트를 현재 변환과 함께 회전·확대/축소하려면 마지막 인자에 `screenFixed = false`를 지정하세요.\n- `scale`은 글리프 크기만 바꿉니다. `(text, x, y, scale)`도 다른 형식과 같이 화면에 고정되며 글리프를 픽셀 단위 크기의 `scale`배로 그립니다. 변환을 따르게 하려면 `(text, x, y, scale, false)`로 호출합니다. 이전 버전에서는 scale이 있는 형식이 항상 변환을 따랐으므로 회전이나 확대/축소 안에서 확대한 텍스트를 그리면서 그 동작에 의존하던 곳에서는 `false`를 전달하세요. `scale`은 `2.0f`처럼 `float`로 쓰세요. 인자가 정확히 네 개일 때 `int`나 `double` 리터럴(`2`, `2.0`)은 `scale`과 `screenFixed` 어느 쪽으로도 해석될 수 있어 컴파일되지 않습니다.\n- `setTextAlign()` 없이 한 번의 호출만 정렬하려면 `Direction h, Direction v`를 전달합니다. `(text, x, y, h, v)` 또는 scale과 함께 쓰는 `(text, x, y, scale, h, v)`를 사용할 수 있습니다. 둘 다 마지막에 `screenFixed`를 지정할 수 있습니다. 정렬 오프셋은 글리프와 함께 확대되므로 가운데 정렬한 텍스트는 어떤 `scale`에서도 가운데에 맞습니다.\n- 화면에 고정된 텍스트는 화면에서 정렬합니다. 현재 행렬을 거치는 것은 기준점 (x, y)뿐이며 정렬 오프셋은 그다음 화면 픽셀 단위로 적용합니다. 따라서 `setTextAlign()`으로 정렬하든 `h`와 `v`를 전달하든 가운데 정렬한 텍스트는 어떤 회전이나 확대/축소에서도 변환된 기준점의 가운데에 옵니다. `screenFixed = false`이면 정렬을 로컬 좌표에서 적용하며 텍스트와 함께 회전합니다. 이전 버전에서는 화면에 고정된 텍스트에서도 정렬 오프셋이 행렬에 의해 회전·확대/축소되어 회전이나 확대/축소 안에서는 정렬한 라벨이 기준점에서 벗어났습니다. 그 어긋남을 직접 보정하던 코드에서는 보정을 제거하세요.\n- 줄바꿈 문자(`\\n`)로 다음 줄로 넘어갑니다. 줄 간격은 기본적으로 폰트 높이(`getBitmapFontHeight()` 값)이며, `setBitmapLineHeight()`로 변경할 수 있습니다. 탭 문자(`\\t`)는 반각 문자 8개 너비만큼 이동합니다.\n- `h`와 `v`를 받지 않는 형식에서는 (x, y)의 기준점을 `setTextAlign()`으로 설정합니다. 사용 가능한 정렬 종류와 영향 범위는 해당 항목을 참조하세요.\n- 채우기(fill)와 선(stroke) 설정은 비트맵 텍스트에 영향을 주지 않습니다. 항상 채워진 상태로 그려지며, `setColor()`로 설정한 현재 드로잉 색상이 사용됩니다.\n- 여러 줄 텍스트에서는 가로쓰기 `Font::drawString`과 같이 `Center`는 각 줄의 중앙을 x에, `Right`는 각 줄의 오른쪽 끝을 x에 맞춥니다. 수직 정렬은 블록 전체에 적용됩니다.\n- `Vec3` 오버로드는 현재 카메라(`EasyCam` 스코프 또는 기본 화면)를 통해 위치를 투영하고, 깊이 테스트 없이 화면을 향하는 빌보드로 라벨을 그립니다. 그래서 항상 3D 장면 위에 그려집니다. 기본 화면에서는 `z = 0`이 2D 좌표와 정확히 일치합니다. 카메라 뒤에 있는 점은 그려지지 않습니다. `screenFixed = true`이면 거리와 관계없이 픽셀 크기가 일정하게 유지되고, `screenFixed = false`이면 라벨의 깊이에서의 월드 단위로 크기가 정해져 거리가 멀어질수록 작아집니다. `(text, Vec3 pos, scale)` 오버로드는 항상 이 거리에 따른 크기에 `scale`을 곱해 그립니다. `(x, y)`의 scale 형식과 달리 `screenFixed` 인자가 없습니다.\n- 아직 사용되지 않은 문자를 처음 그릴 때는 공유 폰트 아틀라스 텍스처가 업데이트됩니다. 이후 같은 문자를 그리는 호출은 가볍습니다.\n- 이전 `bitmapfont` 이름은 사용 중단되었으며 v1.0.0에서 제거됩니다. `GLYPH_WIDTH`는 `GLYPH_WIDTH_HALF`, `CHAR_TEX_WIDTH`/`CHAR_TEX_HEIGHT`는 `CELL_W`/`CELL_H`, `CHARS_PER_ROW`는 `CELLS_PER_ROW`, `TEX_CHAR_WIDTH`/`TEX_CHAR_HEIGHT`는 `TEX_CELL_W`/`TEX_CELL_H`, `getCharBitmap()`은 `asciiGlyph()`로 바꾸세요. `getCharTexCoord()`는 아래처럼 `lookupGlyph()`와 셀 크기로 바꿉니다. 이 비율은 `generateAtlasPixels()`가 반환하는 512x512 아틀라스 전체에 대한 값입니다. 렌더러가 현재 사용하는 UV 좌표를 얻는 공개 API는 없으므로 텍스트는 `drawBitmapString()`으로 그리세요.\n```cpp\nvoid tcApp::setup() {\n    auto cell = bitmapfont::lookupGlyph('A');\n    float u = cell.atlasCellX * bitmapfont::TEX_CELL_W;\n    float v = cell.atlasCellY * bitmapfont::TEX_CELL_H;\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    setColor(1, 1, 1);\n    drawBitmapString(\"FPS: \" + to_string(getFrameRate()), 10, 10);\n\n    // Twice the size, centered on the window; still fixed to the screen.\n    drawBitmapString(\"PAUSED\", getWidth() / 2.0f, getHeight() / 2.0f, 2.0f,\n                     Direction::Center, Direction::Center);\n}\n",
                     "examples": [
                         {
                             "name": "fontExample",
@@ -1153,9 +1187,9 @@ const TrussCAPI = {
                         "Font::drawString",
                         "setTextAlign"
                     ],
-                    "details": "- Draws `text` the same way as `drawBitmapString`, but first fills a solid rectangle behind it so the text stays readable over any background. `background` defaults to black and `foreground` to white; pass your own `Color` values to change either.\n- The background rectangle is sized to the text's measured width and height (adding horizontal padding only, so adjacent lines do not overlap) and is positioned using the same alignment currently set by `setTextAlign()`.\n- Unlike `drawBitmapString`, this function has no `Vec3`, `screenFixed` or `scale` overload: it always draws in screen-fixed 2D, at (x, y) in the current coordinate space.\n- It saves and restores your drawing style internally (equivalent to `pushStyle()`/`popStyle()`), so calling it does not change your current fill/stroke state or color afterward.",
-                    "details_ja": "- `drawBitmapString` と同じ方法で `text` を描画しますが、その前に背景の矩形を塗りつぶして描くため、どんな背景の上でもテキストが読みやすくなります。`background` の既定値は黒、`foreground` の既定値は白です。それぞれ独自の `Color` を渡すことで変更できます。\n- 背景の矩形は、テキストの幅と高さに合わせたサイズになります（水平方向のみパディングを加えるため、隣接する行とは重なりません）。位置は現在 `setTextAlign()` で設定されている配置に合わせて決まります。\n- `drawBitmapString` と異なり、この関数には `Vec3` 版、`screenFixed`、`scale` のオーバーロードはありません。常に画面に固定された2Dとして、現在の座標空間の (x, y) に描画されます。\n- 内部で描画スタイルを保存・復元します（`pushStyle()` / `popStyle()` と同等）。そのため呼び出し後も、現在の塗り・ストロークの状態や色は変わりません。",
-                    "details_ko": "- `drawBitmapString`와 같은 방식으로 `text`를 그리지만, 그 전에 배경 사각형을 채워 그리므로 어떤 배경 위에서도 텍스트를 읽기 쉽게 유지합니다. `background`의 기본값은 검정색, `foreground`의 기본값은 흰색입니다. 각각에 원하는 `Color` 값을 전달해 바꿀 수 있습니다.\n- 배경 사각형은 텍스트의 측정된 너비와 높이에 맞춰 크기가 정해집니다(가로 방향에만 여백을 추가하므로 인접한 줄과 겹치지 않습니다). 위치는 현재 `setTextAlign()`으로 설정된 정렬에 맞춰 결정됩니다.\n- `drawBitmapString`과 달리 이 함수에는 `Vec3`, `screenFixed`, `scale` 오버로드가 없습니다. 항상 화면에 고정된 2D로, 현재 좌표 공간의 (x, y)에 그려집니다.\n- 내부에서 그리기 스타일을 저장하고 복원합니다(`pushStyle()` / `popStyle()`과 동일). 따라서 호출 후에도 현재의 채우기·선 상태나 색상은 변경되지 않습니다.",
+                    "details": "- Draws `text` the same way as `drawBitmapString`, but first fills a solid rectangle behind it so the text stays readable over any background. `background` defaults to black and `foreground` to white; pass your own `Color` values to change either.\n- The background rectangle is sized to the text's measured width and height (adding horizontal padding only, so adjacent lines do not overlap) and is positioned using the same alignment currently set by `setTextAlign()`.\n- Unlike `drawBitmapString`, this function has no `Vec3`, `screenFixed` or `scale` overload: it always draws in screen-fixed 2D, at (x, y) in the current coordinate space. As with screen-fixed `drawBitmapString`, only (x, y) goes through the current matrix and the alignment is applied on screen, so the box and its text stay together on the transformed anchor under any rotation or scale.\n- It saves and restores your drawing style internally (equivalent to `pushStyle()`/`popStyle()`), so calling it does not change your current fill/stroke state or color afterward.",
+                    "details_ja": "- `drawBitmapString` と同じ方法で `text` を描画しますが、その前に背景の矩形を塗りつぶして描くため、どんな背景の上でもテキストが読みやすくなります。`background` の既定値は黒、`foreground` の既定値は白です。それぞれ独自の `Color` を渡すことで変更できます。\n- 背景の矩形は、テキストの幅と高さに合わせたサイズになります（水平方向のみパディングを加えるため、隣接する行とは重なりません）。位置は現在 `setTextAlign()` で設定されている配置に合わせて決まります。\n- `drawBitmapString` と異なり、この関数には `Vec3` 版、`screenFixed`、`scale` のオーバーロードはありません。常に画面に固定された2Dとして、現在の座標空間の (x, y) に描画されます。画面に固定された `drawBitmapString` と同じく、現在の行列を通るのは (x, y) だけで、揃えは画面上で適用します。そのため、どんな回転や拡大縮小の下でも、矩形とテキストは変換後の基準点に一緒に揃います。\n- 内部で描画スタイルを保存・復元します（`pushStyle()` / `popStyle()` と同等）。そのため呼び出し後も、現在の塗り・ストロークの状態や色は変わりません。",
+                    "details_ko": "- `drawBitmapString`와 같은 방식으로 `text`를 그리지만, 그 전에 배경 사각형을 채워 그리므로 어떤 배경 위에서도 텍스트를 읽기 쉽게 유지합니다. `background`의 기본값은 검정색, `foreground`의 기본값은 흰색입니다. 각각에 원하는 `Color` 값을 전달해 바꿀 수 있습니다.\n- 배경 사각형은 텍스트의 측정된 너비와 높이에 맞춰 크기가 정해집니다(가로 방향에만 여백을 추가하므로 인접한 줄과 겹치지 않습니다). 위치는 현재 `setTextAlign()`으로 설정된 정렬에 맞춰 결정됩니다.\n- `drawBitmapString`과 달리 이 함수에는 `Vec3`, `screenFixed`, `scale` 오버로드가 없습니다. 항상 화면에 고정된 2D로, 현재 좌표 공간의 (x, y)에 그려집니다. 화면에 고정된 `drawBitmapString`과 마찬가지로 현재 행렬을 거치는 것은 (x, y)뿐이며 정렬은 화면에서 적용합니다. 따라서 어떤 회전이나 확대/축소에서도 사각형과 텍스트가 변환된 기준점에 함께 맞습니다.\n- 내부에서 그리기 스타일을 저장하고 복원합니다(`pushStyle()` / `popStyle()`과 동일). 따라서 호출 후에도 현재의 채우기·선 상태나 색상은 변경되지 않습니다.",
                     "snippet": "void tcApp::draw() {\n    drawBitmapStringHighlight(\"Paused\", 20, 20, Color(0, 0, 0), Color(1, 1, 0));\n}\n",
                     "examples": [
                         {
@@ -3029,11 +3063,11 @@ const TrussCAPI = {
                     "snippet": "disableDepthTest();\ndrawBitmapString(\"score: 10\", 20, 20);\n",
                     "examples": [
                         {
-                            "name": "coordinateConversionExample",
+                            "name": "depthTestExample",
                             "group": "3d"
                         },
                         {
-                            "name": "depthTestExample",
+                            "name": "coordinateConversionExample",
                             "group": "3d"
                         },
                         {
@@ -3070,10 +3104,6 @@ const TrussCAPI = {
                     "examples": [
                         {
                             "name": "coordinateConversionExample",
-                            "group": "3d"
-                        },
-                        {
-                            "name": "depthTestExample",
                             "group": "3d"
                         },
                         {
@@ -3433,10 +3463,6 @@ const TrussCAPI = {
                     "details_ko": "- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 중립적인 값을 반환합니다. `Fbo`가 활성화된 동안에는 그 `Fbo` 자신의 상태와 크기가 사용됩니다.\n- 현재 타깃의 깊이 플래그를 반환합니다. 기본값은 `false`입니다.\n- `EasyCam::begin()`은 플래그를 켜고 명시적인 `disableDepthTest()`는 끕니다. `end()`는 시작 시 값을 복원합니다.\n- 화면 설정은 별도로 깊이 테스트를 사용하는 3D 파이프라인을 선택할 수 있습니다. 이 함수는 논리 플래그를 반환합니다.",
                     "examples": [
                         {
-                            "name": "depthTestExample",
-                            "group": "3d"
-                        },
-                        {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
@@ -3671,10 +3697,6 @@ const TrussCAPI = {
                             "group": "graphics"
                         },
                         {
-                            "name": "depthTestExample",
-                            "group": "3d"
-                        },
-                        {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
@@ -3796,8 +3818,8 @@ const TrussCAPI = {
                             "group": "graphics"
                         },
                         {
-                            "name": "depthTestExample",
-                            "group": "3d"
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
                         }
                     ]
                 },
@@ -4641,15 +4663,15 @@ const TrussCAPI = {
                     "details": "Rotates the current matrix around the X axis only (pitch). Angle is in radians; use `rotate(x, y, z)` for a combined Euler rotation, or `rotateXDeg()` for the same rotation in degrees.",
                     "examples": [
                         {
-                            "name": "depthTestExample",
-                            "group": "3d"
-                        },
-                        {
                             "name": "fboMipmapExample",
                             "group": "3d"
                         },
                         {
-                            "name": "meshAppendExample",
+                            "name": "3DPrimitivesExample",
+                            "group": "3d"
+                        },
+                        {
+                            "name": "projectorSimulationExample",
                             "group": "3d"
                         }
                     ]
@@ -4701,15 +4723,15 @@ const TrussCAPI = {
                     "details": "Rotates the current matrix around the Y axis only (yaw). Angle is in radians; use `rotate(x, y, z)` for a combined Euler rotation, or `rotateYDeg()` for the same rotation in degrees.",
                     "examples": [
                         {
-                            "name": "depthTestExample",
-                            "group": "3d"
-                        },
-                        {
                             "name": "fboMipmapExample",
                             "group": "3d"
                         },
                         {
                             "name": "projectorSimulationExample",
+                            "group": "3d"
+                        },
+                        {
+                            "name": "multiShadowExample",
                             "group": "3d"
                         }
                     ]
@@ -8015,9 +8037,9 @@ const TrussCAPI = {
                     ],
                     "desc_ja": "現在のローカル日時を文字列に整形して返す。",
                     "desc_ko": "현재 현지 날짜와 시각을 문자열로 형식화하여 반환한다.",
-                    "details": "- With no argument, uses `%Y-%m-%d-%H-%M-%S-%i`, producing a timestamp such as `2024-01-15-18-29-35-299`.\n- The string argument accepts `strftime` formatting plus `%i`, which is replaced with the millisecond component padded to at least three digits before `strftime` runs.\n- Returns an empty string when `strftime` returns zero, including when the formatted output does not fit in the 256-byte buffer.\n- This function and the calendar getters use local time. Each call reads the clock independently, so separate calls can cross a second or date boundary.\n- Windows uses `localtime_s`; other platforms use `localtime`, whose result uses shared storage. On those platforms, serialize concurrent local-time conversions, including this function and the calendar getters.",
-                    "details_ja": "- 引数を省略すると `%Y-%m-%d-%H-%M-%S-%i` を使い、`2024-01-15-18-29-35-299` のような文字列を返します。\n- 文字列の引数には `strftime` の書式と `%i` を使えます。`%i` は `strftime` の実行前に、少なくとも 3 桁になるようゼロ埋めしたミリ秒の部分に置換します。\n- 整形結果が 256 バイトのバッファに収まらない場合など、`strftime` がゼロを返すと空文字列を返します。\n- この関数と暦の各要素を返す関数はローカル時刻を使います。呼び出しごとに独立して時刻を読むため、別々の呼び出しの間に秒や日付が変わることがあります。\n- Windows では `localtime_s` を使い、それ以外では結果を共有領域に置く `localtime` を使います。後者のプラットフォームでは、この関数や暦の各要素を返す関数を含め、ローカル時刻への変換が同時に実行されないようにしてください。",
-                    "details_ko": "- 인수를 생략하면 `%Y-%m-%d-%H-%M-%S-%i`를 사용하며, `2024-01-15-18-29-35-299` 같은 문자열을 반환합니다.\n- 문자열 인수에는 `strftime` 서식과 `%i`를 사용할 수 있습니다. `%i`는 `strftime` 실행 전에 최소 세 자리가 되도록 0으로 채운 밀리초 부분으로 치환합니다.\n- 서식화 결과가 256바이트 버퍼에 들어가지 않는 경우 등 `strftime`이 0을 반환하면 빈 문자열을 반환합니다.\n- 이 함수와 달력 구성 요소를 반환하는 함수들은 현지 시각을 사용합니다. 호출마다 시계를 독립적으로 읽으므로, 별도 호출 사이에 초나 날짜가 바뀔 수 있습니다.\n- Windows에서는 `localtime_s`를 사용하고, 다른 플랫폼에서는 결과를 공유 저장 공간에 두는 `localtime`을 사용합니다. 후자의 플랫폼에서는 이 함수와 달력 구성 요소를 반환하는 함수들을 포함하여 현지 시각 변환이 동시에 실행되지 않도록 해야 합니다.",
+                    "details": "- With no argument, uses `%Y-%m-%d-%H-%M-%S-%i`, producing a timestamp such as `2024-01-15-18-29-35-299`.\n- The string argument accepts `strftime` formatting plus `%i`, which is replaced with the millisecond component padded to at least three digits before `strftime` runs.\n- Returns an empty string when `strftime` returns zero, including when the formatted output does not fit in the 256-byte buffer.\n- This function and the calendar getters use local time. Each call reads the clock independently, so separate calls can cross a second or date boundary.\n- This function and the calendar getters can be called from any thread. Windows uses `localtime_s`; POSIX platforms use `localtime_r`.",
+                    "details_ja": "- 引数を省略すると `%Y-%m-%d-%H-%M-%S-%i` を使い、`2024-01-15-18-29-35-299` のような文字列を返します。\n- 文字列の引数には `strftime` の書式と `%i` を使えます。`%i` は `strftime` の実行前に、少なくとも 3 桁になるようゼロ埋めしたミリ秒の部分に置換します。\n- 整形結果が 256 バイトのバッファに収まらない場合など、`strftime` がゼロを返すと空文字列を返します。\n- この関数と暦の各要素を返す関数はローカル時刻を使います。呼び出しごとに独立して時刻を読むため、別々の呼び出しの間に秒や日付が変わることがあります。\n- この関数と暦の各要素を返す関数は、どのスレッドからでも呼び出せます。Windows では `localtime_s`、POSIX プラットフォームでは `localtime_r` を使います。",
+                    "details_ko": "- 인수를 생략하면 `%Y-%m-%d-%H-%M-%S-%i`를 사용하며, `2024-01-15-18-29-35-299` 같은 문자열을 반환합니다.\n- 문자열 인수에는 `strftime` 서식과 `%i`를 사용할 수 있습니다. `%i`는 `strftime` 실행 전에 최소 세 자리가 되도록 0으로 채운 밀리초 부분으로 치환합니다.\n- 서식화 결과가 256바이트 버퍼에 들어가지 않는 경우 등 `strftime`이 0을 반환하면 빈 문자열을 반환합니다.\n- 이 함수와 달력 구성 요소를 반환하는 함수들은 현지 시각을 사용합니다. 호출마다 시계를 독립적으로 읽으므로, 별도 호출 사이에 초나 날짜가 바뀔 수 있습니다.\n- 이 함수와 달력 구성 요소를 반환하는 함수들은 어느 스레드에서나 호출할 수 있습니다. Windows에서는 `localtime_s`를, POSIX 플랫폼에서는 `localtime_r`를 사용합니다.",
                     "snippet": "void tcApp::setup() {\n    logNotice() << getTimestampString(\"%Y-%m-%d %H:%M:%S.%i\");\n}\n",
                     "examples": [
                         {
@@ -8048,9 +8070,9 @@ const TrussCAPI = {
                     ],
                     "desc_ja": "現在のローカル日時を文字列に整形して返す。",
                     "desc_ko": "현재 현지 날짜와 시각을 문자열로 형식화하여 반환한다.",
-                    "details": "- With no argument, uses `%Y-%m-%d-%H-%M-%S-%i`, producing a timestamp such as `2024-01-15-18-29-35-299`.\n- The string argument accepts `strftime` formatting plus `%i`, which is replaced with the millisecond component padded to at least three digits before `strftime` runs.\n- Returns an empty string when `strftime` returns zero, including when the formatted output does not fit in the 256-byte buffer.\n- This function and the calendar getters use local time. Each call reads the clock independently, so separate calls can cross a second or date boundary.\n- Windows uses `localtime_s`; other platforms use `localtime`, whose result uses shared storage. On those platforms, serialize concurrent local-time conversions, including this function and the calendar getters.",
-                    "details_ja": "- 引数を省略すると `%Y-%m-%d-%H-%M-%S-%i` を使い、`2024-01-15-18-29-35-299` のような文字列を返します。\n- 文字列の引数には `strftime` の書式と `%i` を使えます。`%i` は `strftime` の実行前に、少なくとも 3 桁になるようゼロ埋めしたミリ秒の部分に置換します。\n- 整形結果が 256 バイトのバッファに収まらない場合など、`strftime` がゼロを返すと空文字列を返します。\n- この関数と暦の各要素を返す関数はローカル時刻を使います。呼び出しごとに独立して時刻を読むため、別々の呼び出しの間に秒や日付が変わることがあります。\n- Windows では `localtime_s` を使い、それ以外では結果を共有領域に置く `localtime` を使います。後者のプラットフォームでは、この関数や暦の各要素を返す関数を含め、ローカル時刻への変換が同時に実行されないようにしてください。",
-                    "details_ko": "- 인수를 생략하면 `%Y-%m-%d-%H-%M-%S-%i`를 사용하며, `2024-01-15-18-29-35-299` 같은 문자열을 반환합니다.\n- 문자열 인수에는 `strftime` 서식과 `%i`를 사용할 수 있습니다. `%i`는 `strftime` 실행 전에 최소 세 자리가 되도록 0으로 채운 밀리초 부분으로 치환합니다.\n- 서식화 결과가 256바이트 버퍼에 들어가지 않는 경우 등 `strftime`이 0을 반환하면 빈 문자열을 반환합니다.\n- 이 함수와 달력 구성 요소를 반환하는 함수들은 현지 시각을 사용합니다. 호출마다 시계를 독립적으로 읽으므로, 별도 호출 사이에 초나 날짜가 바뀔 수 있습니다.\n- Windows에서는 `localtime_s`를 사용하고, 다른 플랫폼에서는 결과를 공유 저장 공간에 두는 `localtime`을 사용합니다. 후자의 플랫폼에서는 이 함수와 달력 구성 요소를 반환하는 함수들을 포함하여 현지 시각 변환이 동시에 실행되지 않도록 해야 합니다.",
+                    "details": "- With no argument, uses `%Y-%m-%d-%H-%M-%S-%i`, producing a timestamp such as `2024-01-15-18-29-35-299`.\n- The string argument accepts `strftime` formatting plus `%i`, which is replaced with the millisecond component padded to at least three digits before `strftime` runs.\n- Returns an empty string when `strftime` returns zero, including when the formatted output does not fit in the 256-byte buffer.\n- This function and the calendar getters use local time. Each call reads the clock independently, so separate calls can cross a second or date boundary.\n- This function and the calendar getters can be called from any thread. Windows uses `localtime_s`; POSIX platforms use `localtime_r`.",
+                    "details_ja": "- 引数を省略すると `%Y-%m-%d-%H-%M-%S-%i` を使い、`2024-01-15-18-29-35-299` のような文字列を返します。\n- 文字列の引数には `strftime` の書式と `%i` を使えます。`%i` は `strftime` の実行前に、少なくとも 3 桁になるようゼロ埋めしたミリ秒の部分に置換します。\n- 整形結果が 256 バイトのバッファに収まらない場合など、`strftime` がゼロを返すと空文字列を返します。\n- この関数と暦の各要素を返す関数はローカル時刻を使います。呼び出しごとに独立して時刻を読むため、別々の呼び出しの間に秒や日付が変わることがあります。\n- この関数と暦の各要素を返す関数は、どのスレッドからでも呼び出せます。Windows では `localtime_s`、POSIX プラットフォームでは `localtime_r` を使います。",
+                    "details_ko": "- 인수를 생략하면 `%Y-%m-%d-%H-%M-%S-%i`를 사용하며, `2024-01-15-18-29-35-299` 같은 문자열을 반환합니다.\n- 문자열 인수에는 `strftime` 서식과 `%i`를 사용할 수 있습니다. `%i`는 `strftime` 실행 전에 최소 세 자리가 되도록 0으로 채운 밀리초 부분으로 치환합니다.\n- 서식화 결과가 256바이트 버퍼에 들어가지 않는 경우 등 `strftime`이 0을 반환하면 빈 문자열을 반환합니다.\n- 이 함수와 달력 구성 요소를 반환하는 함수들은 현지 시각을 사용합니다. 호출마다 시계를 독립적으로 읽으므로, 별도 호출 사이에 초나 날짜가 바뀔 수 있습니다.\n- 이 함수와 달력 구성 요소를 반환하는 함수들은 어느 스레드에서나 호출할 수 있습니다. Windows에서는 `localtime_s`를, POSIX 플랫폼에서는 `localtime_r`를 사용합니다.",
                     "snippet": "void tcApp::setup() {\n    logNotice() << getTimestampString(\"%Y-%m-%d %H:%M:%S.%i\");\n}\n",
                     "examples": [
                         {
@@ -8308,8 +8330,8 @@ const TrussCAPI = {
             "functions": [
                 {
                     "name": "fbm",
-                    "params": "x, y, octaves, lacunarity, gain",
-                    "params_typed": "float x, float y, int octaves = 4, float lacunarity = 2.0, float gain = 0.5",
+                    "params": "p, octaves, lacunarity, gain",
+                    "params_typed": "const Vec2 & p, int octaves = 4, float lacunarity = 2.0, float gain = 0.5",
                     "return_type": "float",
                     "desc": "Combines Perlin noise layers into fractal Brownian motion noise.",
                     "keywords": [
@@ -8323,10 +8345,74 @@ const TrussCAPI = {
                         "noise",
                         "signedNoise"
                     ],
-                    "details": "- Supports 2D and 3D coordinates through `fbm(x, y, octaves, lacunarity, gain)` and `fbm(x, y, z, octaves, lacunarity, gain)`.\n- `octaves` is the number of layers and defaults to `4`. Frequency and amplitude start at `1.0f`; each successive layer multiplies them by `lacunarity` and `gain`, whose defaults are `2.0f` and `0.5f`.\n- Returns a `float` calculated as `(sum / amplitudeSum) * 0.5f + 0.5f`, where `sum` is the amplitude-weighted sum of signed noise samples. With nonnegative weights, the nominal output range is 0–1; the result is not clamped.\n- With three arguments, a `float` third argument selects the 3D coordinate overload, while an `int` third argument selects the 2D octave count: `fbm(0.1f, 0.2f, 4)` uses four 2D layers. A `double` third argument makes the call ambiguous; convert it to `float` or use a float literal, as in `fbm(0.1f, 0.2f, 0.3f)`.\n- Arguments are not validated. If `octaves <= 0`, normalization divides zero by zero; any other combination that produces a zero amplitude sum also causes division by zero.\n- Shared coordinate, determinism, and threading rules are described in `noise`. Each layer performs one CPU evaluation of `signedNoise`, so evaluation cost grows with `octaves`.",
-                    "details_ja": "- 2D 座標には `fbm(x, y, octaves, lacunarity, gain)`、3D 座標には `fbm(x, y, z, octaves, lacunarity, gain)` を使用できます。\n- `octaves` は重ねる層の数で、既定値は `4` です。周波数と振幅は `1.0f` から始まり、次の層ごとにそれぞれ `lacunarity` と `gain` を掛けます。既定値はそれぞれ `2.0f` と `0.5f` です。\n- 符号付きノイズに振幅を掛けて合計した値を `sum`、振幅の合計を `amplitudeSum` として、`(sum / amplitudeSum) * 0.5f + 0.5f` を `float` で返します。重みが非負の場合、出力範囲の目安は 0〜1 ですが、結果はクランプされません。\n- 引数が 3 個の場合、第 3 引数が `float` なら 3D 座標のオーバーロード、`int` なら 2D の層数を指定するオーバーロードが選ばれます。`fbm(0.1f, 0.2f, 4)` は 2D ノイズを 4 層重ねます。第 3 引数が `double` だと呼び出しが曖昧になるため、`float` に変換するか、`fbm(0.1f, 0.2f, 0.3f)` のように float リテラルを使用してください。\n- 引数は検証されません。`octaves <= 0` の場合、正規化で 0 を 0 で割ります。それ以外でも振幅の合計が 0 になる組み合わせではゼロ除算が発生します。\n- 共通の座標、再現性、スレッドの扱いは `noise` を参照してください。各層で CPU による `signedNoise` の計算を 1 回行うため、計算量は `octaves` に比例して増えます。",
-                    "details_ko": "- 2D 좌표에는 `fbm(x, y, octaves, lacunarity, gain)`, 3D 좌표에는 `fbm(x, y, z, octaves, lacunarity, gain)`을 사용할 수 있습니다.\n- `octaves`는 겹치는 층의 수이며 기본값은 `4`입니다. 주파수와 진폭은 `1.0f`에서 시작하고 다음 층마다 각각 `lacunarity`와 `gain`을 곱합니다. 기본값은 각각 `2.0f`와 `0.5f`입니다.\n- 부호 있는 노이즈에 진폭을 곱해 합산한 값을 `sum`, 진폭의 합을 `amplitudeSum`으로 하여 `(sum / amplitudeSum) * 0.5f + 0.5f`를 `float`로 반환합니다. 가중치가 음수가 아니면 명목상 출력 범위는 0~1이지만 결과를 클램프하지 않습니다.\n- 인수가 3개일 때 세 번째 인수가 `float`이면 3D 좌표 오버로드를 선택하고, `int`이면 2D의 층 수를 지정하는 오버로드를 선택합니다. `fbm(0.1f, 0.2f, 4)`는 2D 노이즈를 4층 겹칩니다. 세 번째 인수가 `double`이면 호출이 모호해지므로 `float`로 변환하거나 `fbm(0.1f, 0.2f, 0.3f)`처럼 float 리터럴을 사용하세요.\n- 인수를 검증하지 않습니다. `octaves <= 0`이면 정규화에서 0을 0으로 나눕니다. 그 밖에도 진폭의 합이 0이 되는 조합에서는 0으로 나누기가 발생합니다.\n- 공통 좌표, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요. 각 층에서 CPU로 `signedNoise`를 한 번 계산하므로 계산량은 `octaves`에 비례하여 증가합니다.",
-                    "snippet": "void tcApp::draw() {\n    float value = fbm(0.3f, 0.7f, getElapsedTimef() * 0.1f, 4, 2.0f, 0.5f);\n    setColor(value);\n    drawCircle(200.0f, 200.0f, 80.0f);\n}\n",
+                    "details": "- Pass coordinates as `Vec2` or `Vec3`: `fbm(Vec2(x, y), octaves, lacunarity, gain)` or `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)` still uses four 2D layers; the scalar 3D form remains available.\n- `octaves` is the number of layers and defaults to `4`. Frequency and amplitude start at `1.0f`; each successive layer multiplies them by `lacunarity` and `gain`, whose defaults are `2.0f` and `0.5f`.\n- Returns a `float` calculated as `(sum / amplitudeSum) * 0.5f + 0.5f`, where `sum` is the amplitude-weighted sum of signed noise samples. With nonnegative weights, the nominal output range is 0–1; the result is not clamped.\n- `fbm(x, y, int octaves, ...)` is deprecated until removal in v1.0.0. Use the vector form to make the coordinate dimension explicit:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- Arguments are not validated. If `octaves <= 0`, normalization divides zero by zero; any other combination that produces a zero amplitude sum also causes division by zero.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- Shared coordinate, determinism, and threading rules are described in `noise`. Each layer performs one CPU evaluation of `signedNoise`, so evaluation cost grows with `octaves`.",
+                    "details_ja": "- 座標を `Vec2` または `Vec3` で渡します: `fbm(Vec2(x, y), octaves, lacunarity, gain)` または `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`。`fbm(x, y)` は引き続き 2D の 4 層を使用し、スカラーの 3D 形式も利用できます。\n- `octaves` は重ねる層の数で、既定値は `4` です。周波数と振幅は `1.0f` から始まり、次の層ごとにそれぞれ `lacunarity` と `gain` を掛けます。既定値はそれぞれ `2.0f` と `0.5f` です。\n- 符号付きノイズに振幅を掛けて合計した値を `sum`、振幅の合計を `amplitudeSum` として、`(sum / amplitudeSum) * 0.5f + 0.5f` を `float` で返します。重みが非負の場合、出力範囲の目安は 0〜1 ですが、結果はクランプされません。\n- `fbm(x, y, int octaves, ...)` は非推奨で、v1.0.0 で削除予定です。座標の次元を明示するにはベクトル形式を使用してください:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 引数は検証されません。`octaves <= 0` の場合、正規化で 0 を 0 で割ります。それ以外でも振幅の合計が 0 になる組み合わせではゼロ除算が発生します。\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 共通の座標、再現性、スレッドの扱いは `noise` を参照してください。各層で CPU による `signedNoise` の計算を 1 回行うため、計算量は `octaves` に比例して増えます。",
+                    "details_ko": "- 좌표를 `Vec2` 또는 `Vec3`로 전달합니다: `fbm(Vec2(x, y), octaves, lacunarity, gain)` 또는 `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)`는 계속 2D의 4개 층을 사용하며 스칼라 3D 형식도 사용할 수 있습니다.\n- `octaves`는 겹치는 층의 수이며 기본값은 `4`입니다. 주파수와 진폭은 `1.0f`에서 시작하고 다음 층마다 각각 `lacunarity`와 `gain`을 곱합니다. 기본값은 각각 `2.0f`와 `0.5f`입니다.\n- 부호 있는 노이즈에 진폭을 곱해 합산한 값을 `sum`, 진폭의 합을 `amplitudeSum`으로 하여 `(sum / amplitudeSum) * 0.5f + 0.5f`를 `float`로 반환합니다. 가중치가 음수가 아니면 명목상 출력 범위는 0~1이지만 결과를 클램프하지 않습니다.\n- `fbm(x, y, int octaves, ...)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 좌표 차원을 명시하려면 벡터 형식을 사용하세요:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 인수를 검증하지 않습니다. `octaves <= 0`이면 정규화에서 0을 0으로 나눕니다. 그 밖에도 진폭의 합이 0이 되는 조합에서는 0으로 나누기가 발생합니다.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 공통 좌표, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요. 각 층에서 CPU로 `signedNoise`를 한 번 계산하므로 계산량은 `octaves`에 비례하여 증가합니다.",
+                    "snippet": "void tcApp::draw() {\n    const float x = 0.3f, y = 0.7f;\n    float a = fbm(Vec2(x, y) * 0.01f, 3);\n    float b = fbm(Vec3(x, y, getElapsedTimef()) * 0.01f);\n    setColor(a * b);\n    drawCircle(200.0f, 200.0f, 80.0f);\n}\n",
+                    "examples": [
+                        {
+                            "name": "noiseField2dExample",
+                            "group": "math"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "fbm",
+                    "params": "x, y",
+                    "params_typed": "float x, float y",
+                    "return_type": "float",
+                    "desc": "Combines Perlin noise layers into fractal Brownian motion noise.",
+                    "keywords": [
+                        "fractal",
+                        "perlin",
+                        "brownian"
+                    ],
+                    "desc_ja": "パーリンノイズを重ねてフラクタルブラウン運動ノイズを生成する。",
+                    "desc_ko": "Perlin 노이즈를 겹쳐 프랙탈 브라운 운동 노이즈를 생성한다.",
+                    "related": [
+                        "noise",
+                        "signedNoise"
+                    ],
+                    "details": "- Pass coordinates as `Vec2` or `Vec3`: `fbm(Vec2(x, y), octaves, lacunarity, gain)` or `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)` still uses four 2D layers; the scalar 3D form remains available.\n- `octaves` is the number of layers and defaults to `4`. Frequency and amplitude start at `1.0f`; each successive layer multiplies them by `lacunarity` and `gain`, whose defaults are `2.0f` and `0.5f`.\n- Returns a `float` calculated as `(sum / amplitudeSum) * 0.5f + 0.5f`, where `sum` is the amplitude-weighted sum of signed noise samples. With nonnegative weights, the nominal output range is 0–1; the result is not clamped.\n- `fbm(x, y, int octaves, ...)` is deprecated until removal in v1.0.0. Use the vector form to make the coordinate dimension explicit:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- Arguments are not validated. If `octaves <= 0`, normalization divides zero by zero; any other combination that produces a zero amplitude sum also causes division by zero.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- Shared coordinate, determinism, and threading rules are described in `noise`. Each layer performs one CPU evaluation of `signedNoise`, so evaluation cost grows with `octaves`.",
+                    "details_ja": "- 座標を `Vec2` または `Vec3` で渡します: `fbm(Vec2(x, y), octaves, lacunarity, gain)` または `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`。`fbm(x, y)` は引き続き 2D の 4 層を使用し、スカラーの 3D 形式も利用できます。\n- `octaves` は重ねる層の数で、既定値は `4` です。周波数と振幅は `1.0f` から始まり、次の層ごとにそれぞれ `lacunarity` と `gain` を掛けます。既定値はそれぞれ `2.0f` と `0.5f` です。\n- 符号付きノイズに振幅を掛けて合計した値を `sum`、振幅の合計を `amplitudeSum` として、`(sum / amplitudeSum) * 0.5f + 0.5f` を `float` で返します。重みが非負の場合、出力範囲の目安は 0〜1 ですが、結果はクランプされません。\n- `fbm(x, y, int octaves, ...)` は非推奨で、v1.0.0 で削除予定です。座標の次元を明示するにはベクトル形式を使用してください:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 引数は検証されません。`octaves <= 0` の場合、正規化で 0 を 0 で割ります。それ以外でも振幅の合計が 0 になる組み合わせではゼロ除算が発生します。\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 共通の座標、再現性、スレッドの扱いは `noise` を参照してください。各層で CPU による `signedNoise` の計算を 1 回行うため、計算量は `octaves` に比例して増えます。",
+                    "details_ko": "- 좌표를 `Vec2` 또는 `Vec3`로 전달합니다: `fbm(Vec2(x, y), octaves, lacunarity, gain)` 또는 `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)`는 계속 2D의 4개 층을 사용하며 스칼라 3D 형식도 사용할 수 있습니다.\n- `octaves`는 겹치는 층의 수이며 기본값은 `4`입니다. 주파수와 진폭은 `1.0f`에서 시작하고 다음 층마다 각각 `lacunarity`와 `gain`을 곱합니다. 기본값은 각각 `2.0f`와 `0.5f`입니다.\n- 부호 있는 노이즈에 진폭을 곱해 합산한 값을 `sum`, 진폭의 합을 `amplitudeSum`으로 하여 `(sum / amplitudeSum) * 0.5f + 0.5f`를 `float`로 반환합니다. 가중치가 음수가 아니면 명목상 출력 범위는 0~1이지만 결과를 클램프하지 않습니다.\n- `fbm(x, y, int octaves, ...)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 좌표 차원을 명시하려면 벡터 형식을 사용하세요:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 인수를 검증하지 않습니다. `octaves <= 0`이면 정규화에서 0을 0으로 나눕니다. 그 밖에도 진폭의 합이 0이 되는 조합에서는 0으로 나누기가 발생합니다.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 공통 좌표, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요. 각 층에서 CPU로 `signedNoise`를 한 번 계산하므로 계산량은 `octaves`에 비례하여 증가합니다.",
+                    "snippet": "void tcApp::draw() {\n    const float x = 0.3f, y = 0.7f;\n    float a = fbm(Vec2(x, y) * 0.01f, 3);\n    float b = fbm(Vec3(x, y, getElapsedTimef()) * 0.01f);\n    setColor(a * b);\n    drawCircle(200.0f, 200.0f, 80.0f);\n}\n",
+                    "examples": [
+                        {
+                            "name": "noiseField2dExample",
+                            "group": "math"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "fbm",
+                    "params": "x, y, octaves, lacunarity, gain",
+                    "params_typed": "float x, float y, int octaves, float lacunarity = 2.0, float gain = 0.5",
+                    "return_type": "float",
+                    "desc": "Combines Perlin noise layers into fractal Brownian motion noise.",
+                    "keywords": [
+                        "fractal",
+                        "perlin",
+                        "brownian"
+                    ],
+                    "desc_ja": "パーリンノイズを重ねてフラクタルブラウン運動ノイズを生成する。",
+                    "desc_ko": "Perlin 노이즈를 겹쳐 프랙탈 브라운 운동 노이즈를 생성한다.",
+                    "related": [
+                        "noise",
+                        "signedNoise"
+                    ],
+                    "details": "- Pass coordinates as `Vec2` or `Vec3`: `fbm(Vec2(x, y), octaves, lacunarity, gain)` or `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)` still uses four 2D layers; the scalar 3D form remains available.\n- `octaves` is the number of layers and defaults to `4`. Frequency and amplitude start at `1.0f`; each successive layer multiplies them by `lacunarity` and `gain`, whose defaults are `2.0f` and `0.5f`.\n- Returns a `float` calculated as `(sum / amplitudeSum) * 0.5f + 0.5f`, where `sum` is the amplitude-weighted sum of signed noise samples. With nonnegative weights, the nominal output range is 0–1; the result is not clamped.\n- `fbm(x, y, int octaves, ...)` is deprecated until removal in v1.0.0. Use the vector form to make the coordinate dimension explicit:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- Arguments are not validated. If `octaves <= 0`, normalization divides zero by zero; any other combination that produces a zero amplitude sum also causes division by zero.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- Shared coordinate, determinism, and threading rules are described in `noise`. Each layer performs one CPU evaluation of `signedNoise`, so evaluation cost grows with `octaves`.",
+                    "details_ja": "- 座標を `Vec2` または `Vec3` で渡します: `fbm(Vec2(x, y), octaves, lacunarity, gain)` または `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`。`fbm(x, y)` は引き続き 2D の 4 層を使用し、スカラーの 3D 形式も利用できます。\n- `octaves` は重ねる層の数で、既定値は `4` です。周波数と振幅は `1.0f` から始まり、次の層ごとにそれぞれ `lacunarity` と `gain` を掛けます。既定値はそれぞれ `2.0f` と `0.5f` です。\n- 符号付きノイズに振幅を掛けて合計した値を `sum`、振幅の合計を `amplitudeSum` として、`(sum / amplitudeSum) * 0.5f + 0.5f` を `float` で返します。重みが非負の場合、出力範囲の目安は 0〜1 ですが、結果はクランプされません。\n- `fbm(x, y, int octaves, ...)` は非推奨で、v1.0.0 で削除予定です。座標の次元を明示するにはベクトル形式を使用してください:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 引数は検証されません。`octaves <= 0` の場合、正規化で 0 を 0 で割ります。それ以外でも振幅の合計が 0 になる組み合わせではゼロ除算が発生します。\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 共通の座標、再現性、スレッドの扱いは `noise` を参照してください。各層で CPU による `signedNoise` の計算を 1 回行うため、計算量は `octaves` に比例して増えます。",
+                    "details_ko": "- 좌표를 `Vec2` 또는 `Vec3`로 전달합니다: `fbm(Vec2(x, y), octaves, lacunarity, gain)` 또는 `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)`는 계속 2D의 4개 층을 사용하며 스칼라 3D 형식도 사용할 수 있습니다.\n- `octaves`는 겹치는 층의 수이며 기본값은 `4`입니다. 주파수와 진폭은 `1.0f`에서 시작하고 다음 층마다 각각 `lacunarity`와 `gain`을 곱합니다. 기본값은 각각 `2.0f`와 `0.5f`입니다.\n- 부호 있는 노이즈에 진폭을 곱해 합산한 값을 `sum`, 진폭의 합을 `amplitudeSum`으로 하여 `(sum / amplitudeSum) * 0.5f + 0.5f`를 `float`로 반환합니다. 가중치가 음수가 아니면 명목상 출력 범위는 0~1이지만 결과를 클램프하지 않습니다.\n- `fbm(x, y, int octaves, ...)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 좌표 차원을 명시하려면 벡터 형식을 사용하세요:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 인수를 검증하지 않습니다. `octaves <= 0`이면 정규화에서 0을 0으로 나눕니다. 그 밖에도 진폭의 합이 0이 되는 조합에서는 0으로 나누기가 발생합니다.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 공통 좌표, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요. 각 층에서 CPU로 `signedNoise`를 한 번 계산하므로 계산량은 `octaves`에 비례하여 증가합니다.",
+                    "snippet": "void tcApp::draw() {\n    const float x = 0.3f, y = 0.7f;\n    float a = fbm(Vec2(x, y) * 0.01f, 3);\n    float b = fbm(Vec3(x, y, getElapsedTimef()) * 0.01f);\n    setColor(a * b);\n    drawCircle(200.0f, 200.0f, 80.0f);\n}\n",
                     "examples": [
                         {
                             "name": "noiseField2dExample",
@@ -8355,10 +8441,42 @@ const TrussCAPI = {
                         "noise",
                         "signedNoise"
                     ],
-                    "details": "- Supports 2D and 3D coordinates through `fbm(x, y, octaves, lacunarity, gain)` and `fbm(x, y, z, octaves, lacunarity, gain)`.\n- `octaves` is the number of layers and defaults to `4`. Frequency and amplitude start at `1.0f`; each successive layer multiplies them by `lacunarity` and `gain`, whose defaults are `2.0f` and `0.5f`.\n- Returns a `float` calculated as `(sum / amplitudeSum) * 0.5f + 0.5f`, where `sum` is the amplitude-weighted sum of signed noise samples. With nonnegative weights, the nominal output range is 0–1; the result is not clamped.\n- With three arguments, a `float` third argument selects the 3D coordinate overload, while an `int` third argument selects the 2D octave count: `fbm(0.1f, 0.2f, 4)` uses four 2D layers. A `double` third argument makes the call ambiguous; convert it to `float` or use a float literal, as in `fbm(0.1f, 0.2f, 0.3f)`.\n- Arguments are not validated. If `octaves <= 0`, normalization divides zero by zero; any other combination that produces a zero amplitude sum also causes division by zero.\n- Shared coordinate, determinism, and threading rules are described in `noise`. Each layer performs one CPU evaluation of `signedNoise`, so evaluation cost grows with `octaves`.",
-                    "details_ja": "- 2D 座標には `fbm(x, y, octaves, lacunarity, gain)`、3D 座標には `fbm(x, y, z, octaves, lacunarity, gain)` を使用できます。\n- `octaves` は重ねる層の数で、既定値は `4` です。周波数と振幅は `1.0f` から始まり、次の層ごとにそれぞれ `lacunarity` と `gain` を掛けます。既定値はそれぞれ `2.0f` と `0.5f` です。\n- 符号付きノイズに振幅を掛けて合計した値を `sum`、振幅の合計を `amplitudeSum` として、`(sum / amplitudeSum) * 0.5f + 0.5f` を `float` で返します。重みが非負の場合、出力範囲の目安は 0〜1 ですが、結果はクランプされません。\n- 引数が 3 個の場合、第 3 引数が `float` なら 3D 座標のオーバーロード、`int` なら 2D の層数を指定するオーバーロードが選ばれます。`fbm(0.1f, 0.2f, 4)` は 2D ノイズを 4 層重ねます。第 3 引数が `double` だと呼び出しが曖昧になるため、`float` に変換するか、`fbm(0.1f, 0.2f, 0.3f)` のように float リテラルを使用してください。\n- 引数は検証されません。`octaves <= 0` の場合、正規化で 0 を 0 で割ります。それ以外でも振幅の合計が 0 になる組み合わせではゼロ除算が発生します。\n- 共通の座標、再現性、スレッドの扱いは `noise` を参照してください。各層で CPU による `signedNoise` の計算を 1 回行うため、計算量は `octaves` に比例して増えます。",
-                    "details_ko": "- 2D 좌표에는 `fbm(x, y, octaves, lacunarity, gain)`, 3D 좌표에는 `fbm(x, y, z, octaves, lacunarity, gain)`을 사용할 수 있습니다.\n- `octaves`는 겹치는 층의 수이며 기본값은 `4`입니다. 주파수와 진폭은 `1.0f`에서 시작하고 다음 층마다 각각 `lacunarity`와 `gain`을 곱합니다. 기본값은 각각 `2.0f`와 `0.5f`입니다.\n- 부호 있는 노이즈에 진폭을 곱해 합산한 값을 `sum`, 진폭의 합을 `amplitudeSum`으로 하여 `(sum / amplitudeSum) * 0.5f + 0.5f`를 `float`로 반환합니다. 가중치가 음수가 아니면 명목상 출력 범위는 0~1이지만 결과를 클램프하지 않습니다.\n- 인수가 3개일 때 세 번째 인수가 `float`이면 3D 좌표 오버로드를 선택하고, `int`이면 2D의 층 수를 지정하는 오버로드를 선택합니다. `fbm(0.1f, 0.2f, 4)`는 2D 노이즈를 4층 겹칩니다. 세 번째 인수가 `double`이면 호출이 모호해지므로 `float`로 변환하거나 `fbm(0.1f, 0.2f, 0.3f)`처럼 float 리터럴을 사용하세요.\n- 인수를 검증하지 않습니다. `octaves <= 0`이면 정규화에서 0을 0으로 나눕니다. 그 밖에도 진폭의 합이 0이 되는 조합에서는 0으로 나누기가 발생합니다.\n- 공통 좌표, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요. 각 층에서 CPU로 `signedNoise`를 한 번 계산하므로 계산량은 `octaves`에 비례하여 증가합니다.",
-                    "snippet": "void tcApp::draw() {\n    float value = fbm(0.3f, 0.7f, getElapsedTimef() * 0.1f, 4, 2.0f, 0.5f);\n    setColor(value);\n    drawCircle(200.0f, 200.0f, 80.0f);\n}\n",
+                    "details": "- Pass coordinates as `Vec2` or `Vec3`: `fbm(Vec2(x, y), octaves, lacunarity, gain)` or `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)` still uses four 2D layers; the scalar 3D form remains available.\n- `octaves` is the number of layers and defaults to `4`. Frequency and amplitude start at `1.0f`; each successive layer multiplies them by `lacunarity` and `gain`, whose defaults are `2.0f` and `0.5f`.\n- Returns a `float` calculated as `(sum / amplitudeSum) * 0.5f + 0.5f`, where `sum` is the amplitude-weighted sum of signed noise samples. With nonnegative weights, the nominal output range is 0–1; the result is not clamped.\n- `fbm(x, y, int octaves, ...)` is deprecated until removal in v1.0.0. Use the vector form to make the coordinate dimension explicit:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- Arguments are not validated. If `octaves <= 0`, normalization divides zero by zero; any other combination that produces a zero amplitude sum also causes division by zero.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- Shared coordinate, determinism, and threading rules are described in `noise`. Each layer performs one CPU evaluation of `signedNoise`, so evaluation cost grows with `octaves`.",
+                    "details_ja": "- 座標を `Vec2` または `Vec3` で渡します: `fbm(Vec2(x, y), octaves, lacunarity, gain)` または `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`。`fbm(x, y)` は引き続き 2D の 4 層を使用し、スカラーの 3D 形式も利用できます。\n- `octaves` は重ねる層の数で、既定値は `4` です。周波数と振幅は `1.0f` から始まり、次の層ごとにそれぞれ `lacunarity` と `gain` を掛けます。既定値はそれぞれ `2.0f` と `0.5f` です。\n- 符号付きノイズに振幅を掛けて合計した値を `sum`、振幅の合計を `amplitudeSum` として、`(sum / amplitudeSum) * 0.5f + 0.5f` を `float` で返します。重みが非負の場合、出力範囲の目安は 0〜1 ですが、結果はクランプされません。\n- `fbm(x, y, int octaves, ...)` は非推奨で、v1.0.0 で削除予定です。座標の次元を明示するにはベクトル形式を使用してください:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 引数は検証されません。`octaves <= 0` の場合、正規化で 0 を 0 で割ります。それ以外でも振幅の合計が 0 になる組み合わせではゼロ除算が発生します。\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 共通の座標、再現性、スレッドの扱いは `noise` を参照してください。各層で CPU による `signedNoise` の計算を 1 回行うため、計算量は `octaves` に比例して増えます。",
+                    "details_ko": "- 좌표를 `Vec2` 또는 `Vec3`로 전달합니다: `fbm(Vec2(x, y), octaves, lacunarity, gain)` 또는 `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)`는 계속 2D의 4개 층을 사용하며 스칼라 3D 형식도 사용할 수 있습니다.\n- `octaves`는 겹치는 층의 수이며 기본값은 `4`입니다. 주파수와 진폭은 `1.0f`에서 시작하고 다음 층마다 각각 `lacunarity`와 `gain`을 곱합니다. 기본값은 각각 `2.0f`와 `0.5f`입니다.\n- 부호 있는 노이즈에 진폭을 곱해 합산한 값을 `sum`, 진폭의 합을 `amplitudeSum`으로 하여 `(sum / amplitudeSum) * 0.5f + 0.5f`를 `float`로 반환합니다. 가중치가 음수가 아니면 명목상 출력 범위는 0~1이지만 결과를 클램프하지 않습니다.\n- `fbm(x, y, int octaves, ...)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 좌표 차원을 명시하려면 벡터 형식을 사용하세요:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 인수를 검증하지 않습니다. `octaves <= 0`이면 정규화에서 0을 0으로 나눕니다. 그 밖에도 진폭의 합이 0이 되는 조합에서는 0으로 나누기가 발생합니다.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 공통 좌표, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요. 각 층에서 CPU로 `signedNoise`를 한 번 계산하므로 계산량은 `octaves`에 비례하여 증가합니다.",
+                    "snippet": "void tcApp::draw() {\n    const float x = 0.3f, y = 0.7f;\n    float a = fbm(Vec2(x, y) * 0.01f, 3);\n    float b = fbm(Vec3(x, y, getElapsedTimef()) * 0.01f);\n    setColor(a * b);\n    drawCircle(200.0f, 200.0f, 80.0f);\n}\n",
+                    "examples": [
+                        {
+                            "name": "noiseField2dExample",
+                            "group": "math"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "fbm",
+                    "params": "p, octaves, lacunarity, gain",
+                    "params_typed": "const Vec3 & p, int octaves = 4, float lacunarity = 2.0, float gain = 0.5",
+                    "return_type": "float",
+                    "desc": "Combines Perlin noise layers into fractal Brownian motion noise.",
+                    "keywords": [
+                        "fractal",
+                        "perlin",
+                        "brownian"
+                    ],
+                    "desc_ja": "パーリンノイズを重ねてフラクタルブラウン運動ノイズを生成する。",
+                    "desc_ko": "Perlin 노이즈를 겹쳐 프랙탈 브라운 운동 노이즈를 생성한다.",
+                    "related": [
+                        "noise",
+                        "signedNoise"
+                    ],
+                    "details": "- Pass coordinates as `Vec2` or `Vec3`: `fbm(Vec2(x, y), octaves, lacunarity, gain)` or `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)` still uses four 2D layers; the scalar 3D form remains available.\n- `octaves` is the number of layers and defaults to `4`. Frequency and amplitude start at `1.0f`; each successive layer multiplies them by `lacunarity` and `gain`, whose defaults are `2.0f` and `0.5f`.\n- Returns a `float` calculated as `(sum / amplitudeSum) * 0.5f + 0.5f`, where `sum` is the amplitude-weighted sum of signed noise samples. With nonnegative weights, the nominal output range is 0–1; the result is not clamped.\n- `fbm(x, y, int octaves, ...)` is deprecated until removal in v1.0.0. Use the vector form to make the coordinate dimension explicit:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- Arguments are not validated. If `octaves <= 0`, normalization divides zero by zero; any other combination that produces a zero amplitude sum also causes division by zero.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- Shared coordinate, determinism, and threading rules are described in `noise`. Each layer performs one CPU evaluation of `signedNoise`, so evaluation cost grows with `octaves`.",
+                    "details_ja": "- 座標を `Vec2` または `Vec3` で渡します: `fbm(Vec2(x, y), octaves, lacunarity, gain)` または `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`。`fbm(x, y)` は引き続き 2D の 4 層を使用し、スカラーの 3D 形式も利用できます。\n- `octaves` は重ねる層の数で、既定値は `4` です。周波数と振幅は `1.0f` から始まり、次の層ごとにそれぞれ `lacunarity` と `gain` を掛けます。既定値はそれぞれ `2.0f` と `0.5f` です。\n- 符号付きノイズに振幅を掛けて合計した値を `sum`、振幅の合計を `amplitudeSum` として、`(sum / amplitudeSum) * 0.5f + 0.5f` を `float` で返します。重みが非負の場合、出力範囲の目安は 0〜1 ですが、結果はクランプされません。\n- `fbm(x, y, int octaves, ...)` は非推奨で、v1.0.0 で削除予定です。座標の次元を明示するにはベクトル形式を使用してください:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 引数は検証されません。`octaves <= 0` の場合、正規化で 0 を 0 で割ります。それ以外でも振幅の合計が 0 になる組み合わせではゼロ除算が発生します。\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 共通の座標、再現性、スレッドの扱いは `noise` を参照してください。各層で CPU による `signedNoise` の計算を 1 回行うため、計算量は `octaves` に比例して増えます。",
+                    "details_ko": "- 좌표를 `Vec2` 또는 `Vec3`로 전달합니다: `fbm(Vec2(x, y), octaves, lacunarity, gain)` 또는 `fbm(Vec3(x, y, z), octaves, lacunarity, gain)`. `fbm(x, y)`는 계속 2D의 4개 층을 사용하며 스칼라 3D 형식도 사용할 수 있습니다.\n- `octaves`는 겹치는 층의 수이며 기본값은 `4`입니다. 주파수와 진폭은 `1.0f`에서 시작하고 다음 층마다 각각 `lacunarity`와 `gain`을 곱합니다. 기본값은 각각 `2.0f`와 `0.5f`입니다.\n- 부호 있는 노이즈에 진폭을 곱해 합산한 값을 `sum`, 진폭의 합을 `amplitudeSum`으로 하여 `(sum / amplitudeSum) * 0.5f + 0.5f`를 `float`로 반환합니다. 가중치가 음수가 아니면 명목상 출력 범위는 0~1이지만 결과를 클램프하지 않습니다.\n- `fbm(x, y, int octaves, ...)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 좌표 차원을 명시하려면 벡터 형식을 사용하세요:\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 3); }\n```\n- 인수를 검증하지 않습니다. `octaves <= 0`이면 정규화에서 0을 0으로 나눕니다. 그 밖에도 진폭의 합이 0이 되는 조합에서는 0으로 나누기가 발생합니다.\n```cpp\nvoid tcApp::draw() { (void)fbm(Vec2(0.1f, 0.2f), 4, 2.0f, 0.5f); }\n```\n- 공통 좌표, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요. 각 층에서 CPU로 `signedNoise`를 한 번 계산하므로 계산량은 `octaves`에 비례하여 증가합니다.",
+                    "snippet": "void tcApp::draw() {\n    const float x = 0.3f, y = 0.7f;\n    float a = fbm(Vec2(x, y) * 0.01f, 3);\n    float b = fbm(Vec3(x, y, getElapsedTimef()) * 0.01f);\n    setColor(a * b);\n    drawCircle(200.0f, 200.0f, 80.0f);\n}\n",
                     "examples": [
                         {
                             "name": "noiseField2dExample",
@@ -8389,9 +8507,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or a `Vec4`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または `Vec4` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 `Vec4`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8423,9 +8541,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or a `Vec4`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または `Vec4` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 `Vec4`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8457,9 +8575,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or a `Vec4`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または `Vec4` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 `Vec4`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8491,9 +8609,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or a `Vec4`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または `Vec4` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 `Vec4`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8525,9 +8643,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or a `Vec4`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または `Vec4` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 `Vec4`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8559,9 +8677,43 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or a `Vec4`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または `Vec4` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 `Vec4`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
+                    "examples": [
+                        {
+                            "name": "noiseField2dExample",
+                            "group": "math"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "noise",
+                    "params": "v",
+                    "params_typed": "const Vec4 & v",
+                    "return_type": "float",
+                    "desc": "Returns Perlin noise mapped around a midpoint of 0.5.",
+                    "keywords": [
+                        "perlin",
+                        "simplex",
+                        "random",
+                        "procedural"
+                    ],
+                    "desc_ja": "中心値が 0.5 になるように変換したパーリンノイズを返す。",
+                    "desc_ko": "중심값이 0.5가 되도록 변환한 Perlin 노이즈를 반환한다.",
+                    "related": [
+                        "signedNoise",
+                        "fbm",
+                        "random"
+                    ],
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or a `Vec4`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または `Vec4` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 `Vec4`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8593,9 +8745,9 @@ const TrussCAPI = {
                         "fbm",
                         "random"
                     ],
-                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, or a `Vec3`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
-                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、または `Vec3` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
-                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2` 또는 `Vec3`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
+                    "details": "- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or a `Vec4`. Vector overloads use the vector components as coordinates.\n- Coordinates have no fixed units. Nearby coordinates produce smoothly changing values; multiplying coordinates by a larger scale produces faster variation over the same input distance.\n- Returns a `float` calculated as `signedNoise(...) * 0.5f + 0.5f`, with a nominal range of 0–1. The result is not clamped.\n- `noise(float x, float y, float z, int seed)` is deprecated and will be removed in v1.0.0. The integer only shifts x: it samples `noise(x + seed, y, z)`, using only the lowest eight bits (256 equals 0; -1 equals 255). TrussC provides no independently seeded noise API. Pass a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- The four-coordinate overload averages signed 3D samples at `(x, y, z)` and `(x + w, y + w, z + w)` before remapping the result. It approximates 4D noise rather than evaluating a four-dimensional gradient field.\n- The same coordinates and seed produce the same value; overloads without a seed use seed `0`. The underlying 3D pattern repeats every 256 coordinate units along each axis.\n- `noise`, `signedNoise`, and `fbm` calculate values on the CPU without changing shared state or requiring graphics initialization, and can be called from any thread.",
+                    "details_ja": "- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または `Vec4` を受け取ります。ベクトルのオーバーロードは各成分を座標として使用します。\n- 座標に固定の単位はありません。近い座標では値が滑らかに変化し、座標に掛ける倍率を大きくすると、同じ入力距離でより速く変化します。\n- `signedNoise(...) * 0.5f + 0.5f` を `float` で返し、範囲の目安は 0〜1 です。結果はクランプされません。\n- `noise(float x, float y, float z, int seed)` は非推奨で、v1.0.0 で削除予定です。整数は x をずらすだけで、`noise(x + seed, y, z)` に相当します。下位 8 ビットだけを使うため、256 は 0、-1 は 255 と同じです。独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 4 座標のオーバーロードは、`(x, y, z)` と `(x + w, y + w, z + w)` での符号付き 3D ノイズを平均してから変換します。4 次元の勾配場を計算する方式ではなく、4D ノイズの近似です。\n- 同じ座標とシードからは同じ値を返し、シードを指定しないオーバーロードはシード `0` を使用します。基になる 3D パターンは各軸で座標 256 単位ごとに繰り返します。\n- `noise`、`signedNoise`、`fbm` は共有状態を変更せずに CPU で値を計算し、グラフィックスの初期化も必要としないため、どのスレッドからでも呼び出せます。",
+                    "details_ko": "- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 `Vec4`를 받습니다. 벡터 오버로드는 각 성분을 좌표로 사용합니다.\n- 좌표에는 고정된 단위가 없습니다. 가까운 좌표에서는 값이 부드럽게 변하며, 좌표에 곱하는 배율을 높이면 같은 입력 거리에서 더 빠르게 변합니다.\n- `signedNoise(...) * 0.5f + 0.5f`를 `float`로 반환하며 명목상 범위는 0~1입니다. 결과를 클램프하지 않습니다.\n- `noise(float x, float y, float z, int seed)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 x만 이동하여 `noise(x + seed, y, z)`를 샘플링합니다. 하위 8비트만 사용하므로 256은 0, -1은 255와 같습니다. 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)noise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 네 좌표 오버로드는 `(x, y, z)`와 `(x + w, y + w, z + w)`에서 구한 부호 있는 3D 노이즈를 평균한 후 변환합니다. 4차원 기울기장을 계산하는 방식이 아니라 4D 노이즈의 근사입니다.\n- 좌표와 시드가 같으면 같은 값을 반환하며, 시드를 지정하지 않는 오버로드는 시드 `0`을 사용합니다. 기반 3D 패턴은 각 축에서 좌표 256단위마다 반복됩니다.\n- `noise`, `signedNoise`, `fbm`은 공유 상태를 변경하지 않고 CPU에서 값을 계산하며 그래픽 초기화도 필요하지 않으므로 어느 스레드에서나 호출할 수 있습니다.",
                     "snippet": "void tcApp::draw() {\n    float value = noise(getElapsedTimef() * 0.2f);\n    drawCircle(100.0f + value * 300.0f, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8880,9 +9032,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, a `Vec4`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、`Vec4`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3`, `Vec4` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8910,9 +9062,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, a `Vec4`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、`Vec4`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3`, `Vec4` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8940,9 +9092,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, a `Vec4`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、`Vec4`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3`, `Vec4` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -8970,9 +9122,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, a `Vec4`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、`Vec4`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3`, `Vec4` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -9000,9 +9152,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, a `Vec4`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、`Vec4`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3`, `Vec4` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -9030,9 +9182,39 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, a `Vec4`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、`Vec4`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3`, `Vec4` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "signedNoise",
+                    "params": "v",
+                    "params_typed": "const Vec4 & v",
+                    "return_type": "float",
+                    "desc": "Returns signed Perlin noise.",
+                    "keywords": [
+                        "perlin",
+                        "simplex",
+                        "smooth",
+                        "procedural",
+                        "gradient"
+                    ],
+                    "desc_ja": "符号付きのパーリンノイズを返す。",
+                    "desc_ko": "부호 있는 Perlin 노이즈를 반환한다.",
+                    "related": [
+                        "noise",
+                        "fbm"
+                    ],
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, a `Vec4`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、`Vec4`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3`, `Vec4` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -9060,9 +9242,9 @@ const TrussCAPI = {
                         "noise",
                         "fbm"
                     ],
-                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
-                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
-                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
+                    "details": "- `signedNoise(float, float, float, int)` is deprecated until removal in v1.0.0. The integer only shifts x, using its lowest eight bits; there is no independently seeded noise API. Use a `float` fourth argument for the 4D form:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- Accepts one to four `float` coordinates, a `Vec2`, a `Vec3`, a `Vec4`, or three `float` coordinates followed by an `int` seed. Returns a `float` centered on zero, with a nominal range of -1–1; the result is not clamped.\n- The one- and two-coordinate overloads sample 3D noise with omitted coordinates set to zero. One- through three-coordinate forms, including the seeded form, return zero when all supplied coordinates are integers.\n- Coordinate units, seed selection, the four-coordinate approximation, determinism, and threading rules are described in `noise`.",
+                    "details_ja": "- `signedNoise(float, float, float, int)` は非推奨で、v1.0.0 で削除予定です。整数は下位 8 ビットで x をずらすだけで、独立したシード付きノイズの API はありません。4D 形式では第 4 引数に `float` を渡してください:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1〜4 個の `float` 座標、`Vec2`、`Vec3`、`Vec4`、または 3 個の `float` 座標と末尾の `int` シードを受け取ります。0 を中心とする `float` を返し、範囲の目安は -1〜1 ですが、結果はクランプされません。\n- 1 座標と 2 座標のオーバーロードは、省略された座標を 0 として 3D ノイズを計算します。シード付きの形式を含め、1〜3 座標の形式では、指定した座標がすべて整数の場合に 0 を返します。\n- 座標の単位、シードの選択、4 座標の近似、再現性、スレッドの扱いは `noise` を参照してください。",
+                    "details_ko": "- `signedNoise(float, float, float, int)`는 deprecated이며 v1.0.0에서 제거될 예정입니다. 정수는 하위 8비트로 x만 이동하며 독립적인 시드 노이즈 API는 없습니다. 4D 형식에는 네 번째 인수를 `float`로 전달하세요:\n```cpp\nvoid tcApp::draw() { (void)signedNoise(0.25f, 0.5f, 0.75f, 1.0f); }\n```\n- 1~4개의 `float` 좌표, `Vec2`, `Vec3`, `Vec4` 또는 3개의 `float` 좌표 뒤에 오는 `int` 시드를 받습니다. 0을 중심으로 하는 `float`를 반환하며 명목상 범위는 -1~1이지만 결과를 클램프하지 않습니다.\n- 한 좌표 및 두 좌표 오버로드는 생략된 좌표를 0으로 설정하여 3D 노이즈를 계산합니다. 시드가 있는 형식을 포함해 1~3개 좌표 형식에서는 지정한 좌표가 모두 정수이면 0을 반환합니다.\n- 좌표 단위, 시드 선택, 네 좌표 근사, 재현성, 스레드 처리 규칙은 `noise`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    float offset = signedNoise(getElapsedTimef() * 0.2f) * 100.0f;\n    drawCircle(200.0f + offset, 200.0f, 20.0f);\n}\n",
                     "examples": [
                         {
@@ -9174,6 +9356,10 @@ const TrussCAPI = {
                     "details_ko": "- `remap(value, inMin, inMax, outMin, outMax)`는 `float`를 받고 `outMin + (outMax - outMin) * ((value - inMin) / (inMax - inMin))`을 `float`로 반환합니다. 입력 범위와 출력 범위는 모두 역순으로 지정할 수 있습니다.\n- 입력이나 출력을 범위로 제한하지 않으므로 입력 범위 밖의 값은 외삽합니다.\n- `inMin`과 `inMax`는 서로 달라야 합니다. 같은 값이면 대체 처리 없이 0으로 나누기가 발생합니다.",
                     "snippet": "void tcApp::setup() {\n    float level = remap(75.0f, 0.0f, 100.0f, 0.0f, 1.0f);\n    float reversed = remap(level, 0.0f, 1.0f, 1.0f, 0.0f);\n}\n",
                     "examples": [
+                        {
+                            "name": "depthTestExample",
+                            "group": "3d"
+                        },
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
@@ -10536,6 +10722,10 @@ const TrussCAPI = {
                         {
                             "name": "imageOpsExample",
                             "group": "graphics"
+                        },
+                        {
+                            "name": "meshAppendExample",
+                            "group": "3d"
                         }
                     ]
                 },
@@ -14549,21 +14739,7 @@ const TrussCAPI = {
                     "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
-                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
-                    "examples": [
-                        {
-                            "name": "nodeExample",
-                            "group": "node"
-                        },
-                        {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
-                            "name": "layoutModExample",
-                            "group": "node"
-                        }
-                    ]
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n"
                 },
                 {
                     "name": "toString",
@@ -14592,21 +14768,7 @@ const TrussCAPI = {
                     "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
-                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
-                    "examples": [
-                        {
-                            "name": "nodeExample",
-                            "group": "node"
-                        },
-                        {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
-                            "name": "layoutModExample",
-                            "group": "node"
-                        }
-                    ]
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n"
                 },
                 {
                     "name": "toString",
@@ -14635,21 +14797,7 @@ const TrussCAPI = {
                     "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
-                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
-                    "examples": [
-                        {
-                            "name": "nodeExample",
-                            "group": "node"
-                        },
-                        {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
-                            "name": "layoutModExample",
-                            "group": "node"
-                        }
-                    ]
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n"
                 },
                 {
                     "name": "toString",
@@ -14678,21 +14826,7 @@ const TrussCAPI = {
                     "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
-                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
-                    "examples": [
-                        {
-                            "name": "nodeExample",
-                            "group": "node"
-                        },
-                        {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
-                            "name": "layoutModExample",
-                            "group": "node"
-                        }
-                    ]
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n"
                 },
                 {
                     "name": "toString",
@@ -14721,21 +14855,7 @@ const TrussCAPI = {
                     "details": "- Vectors, colors, Rect and Quaternion use parenthesized components; see `operator<<` for their order. A vector container uses braces, such as `{(1, 2), (3, 4)}`; an empty container returns `{}`.\n- Scoped enums use `enumLabel()`: a `TC_ENUM_LABELS` table takes precedence and unknown values return `?`. Unscoped enums keep their numeric output. A scoped enum that has its own `operator<<` keeps using it.\n- Booleans return `true` or `false`. For numeric text, convert to int:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- Paths return unquoted UTF-8 text, matching `logNotice() << path`.\n- Precision uses fixed decimal places on every floating-point component. Width and fill pad the next output without truncation; for component types this is only the first component:\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ja": "- ベクトル、色、Rect、Quaternion は成分を丸括弧で囲みます。順序は `operator<<` を参照してください。vector コンテナーは `{(1, 2), (3, 4)}` のように波括弧で囲み、空なら `{}` を返します。\n- scoped enum は `enumLabel()` を使います。`TC_ENUM_LABELS` の表を優先し、不明な値は `?` を返します。unscoped enum は数値を出力します。自前の `operator<<` を持つ scoped enum は、そちらを使い続けます。\n- bool は `true` または `false` を返します。数値の文字列が必要なら int に変換します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- パスは引用符なしの UTF-8 文字列を返し、`logNotice() << path` と一致します。\n- precision は浮動小数点の全成分の小数点以下の桁数を固定します。width と fill は切り詰めずに次の出力を埋めます。成分を持つ型では最初の成分だけに適用します。\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
                     "details_ko": "- 벡터, 색상, Rect, Quaternion은 성분을 소괄호로 감쌉니다. 순서는 `operator<<`를 참조합니다. vector 컨테이너는 `{(1, 2), (3, 4)}`처럼 중괄호로 감싸며 비어 있으면 `{}`를 반환합니다.\n- scoped enum은 `enumLabel()`을 사용합니다. `TC_ENUM_LABELS` 테이블을 우선하며 알 수 없는 값은 `?`를 반환합니다. unscoped enum은 숫자를 출력합니다. 자체 `operator<<`가 있는 scoped enum은 계속 그것을 사용합니다.\n- bool은 `true` 또는 `false`를 반환합니다. 숫자 문자열이 필요하면 int로 변환합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(int(true));\n}\n```\n- 경로는 따옴표 없는 UTF-8 문자열을 반환하며 `logNotice() << path`와 일치합니다.\n- precision은 모든 부동소수점 성분의 소수점 아래 자릿수를 고정합니다. width와 fill은 자르지 않고 다음 출력을 채웁니다. 성분이 있는 타입에서는 첫 성분에만 적용합니다.\n```cpp\nvoid tcApp::setup() {\n    logNotice() << toString(Vec2(1, 2), 1, 5, '0');\n}\n```",
-                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n",
-                    "examples": [
-                        {
-                            "name": "nodeExample",
-                            "group": "node"
-                        },
-                        {
-                            "name": "vectorMathExample",
-                            "group": "math"
-                        },
-                        {
-                            "name": "layoutModExample",
-                            "group": "node"
-                        }
-                    ]
+                    "snippet": "void tcApp::setup() {\n    string position = \"position: \" + toString(Vec2(120, 45), 1);\n    string points = toString(vector<Vec2>{{1, 2}, {3, 4}});\n    string mode = toString(BlendMode::Add);\n    string visible = toString(true);\n    string path = toString(fs::path(\"images/photo.png\"));\n}\n"
                 },
                 {
                     "name": "toUpper",
@@ -17377,8 +17497,8 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "AllFeaturesExample",
-                            "group": "tests"
+                            "name": "meshTextureExample",
+                            "group": "3d"
                         }
                     ]
                 }
@@ -17544,11 +17664,11 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "projectorSimulationExample",
+                            "name": "meshAppendExample",
                             "group": "3d"
                         },
                         {
-                            "name": "normalMapExample",
+                            "name": "projectorSimulationExample",
                             "group": "3d"
                         }
                     ]
@@ -17675,11 +17795,11 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "pbrSpheresExample",
+                            "name": "meshAppendExample",
                             "group": "3d"
                         },
                         {
-                            "name": "normalMapExample",
+                            "name": "pbrSpheresExample",
                             "group": "3d"
                         }
                     ]
@@ -17711,11 +17831,11 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "pbrSpheresExample",
+                            "name": "meshAppendExample",
                             "group": "3d"
                         },
                         {
-                            "name": "normalMapExample",
+                            "name": "pbrSpheresExample",
                             "group": "3d"
                         }
                     ]
@@ -17866,15 +17986,15 @@ const TrussCAPI = {
                     "snippet": "EasyCam cam; // tcApp member\nvoid tcApp::draw() {\n    cam.begin();\n    setCameraPos(cam.getPos()); // lighting follows the camera\n    // draw lit shapes here\n    cam.end();\n}\n",
                     "examples": [
                         {
+                            "name": "meshAppendExample",
+                            "group": "3d"
+                        },
+                        {
                             "name": "pbrSpheresExample",
                             "group": "3d"
                         },
                         {
                             "name": "normalMapExample",
-                            "group": "3d"
-                        },
-                        {
-                            "name": "easyCamExample",
                             "group": "3d"
                         }
                     ]
@@ -17906,15 +18026,15 @@ const TrussCAPI = {
                     "snippet": "EasyCam cam; // tcApp member\nvoid tcApp::draw() {\n    cam.begin();\n    setCameraPos(cam.getPos()); // lighting follows the camera\n    // draw lit shapes here\n    cam.end();\n}\n",
                     "examples": [
                         {
+                            "name": "meshAppendExample",
+                            "group": "3d"
+                        },
+                        {
                             "name": "pbrSpheresExample",
                             "group": "3d"
                         },
                         {
                             "name": "normalMapExample",
-                            "group": "3d"
-                        },
-                        {
-                            "name": "easyCamExample",
                             "group": "3d"
                         }
                     ]
@@ -18112,15 +18232,15 @@ const TrussCAPI = {
                     "snippet": "// tcApp.h: Mesh mesh;\nvoid tcApp::setup() {\n    mesh = createBox(100.0f, 60.0f, 40.0f);\n}\n",
                     "examples": [
                         {
-                            "name": "meshAppendExample",
-                            "group": "3d"
-                        },
-                        {
                             "name": "multiShadowExample",
                             "group": "3d"
                         },
                         {
                             "name": "sunlightExample",
+                            "group": "3d"
+                        },
+                        {
+                            "name": "fboMipmapExample",
                             "group": "3d"
                         }
                     ]
@@ -18150,15 +18270,15 @@ const TrussCAPI = {
                     "snippet": "// tcApp.h: Mesh mesh;\nvoid tcApp::setup() {\n    mesh = createBox(100.0f, 60.0f, 40.0f);\n}\n",
                     "examples": [
                         {
-                            "name": "meshAppendExample",
-                            "group": "3d"
-                        },
-                        {
                             "name": "multiShadowExample",
                             "group": "3d"
                         },
                         {
                             "name": "sunlightExample",
+                            "group": "3d"
+                        },
+                        {
+                            "name": "fboMipmapExample",
                             "group": "3d"
                         }
                     ]
@@ -18187,6 +18307,10 @@ const TrussCAPI = {
                     "details_ja": "- `createCapsule(radius, cylinderHeight, resolution = 16)` は、原点を中心に Y 軸方向のカプセルを作成します。\n- `cylinderHeight` は直線的な円柱部分の長さです。全高は `cylinderHeight + 2 * radius` になります。\n- `resolution` は軸の周囲の分割数です。各半球のリング数は整数除算による `max(2, resolution / 2)` になります。周囲の分割数は補正も検証もしません。\n- 法線、テクスチャ座標、接線を生成します。メッシュ生成と長さの単位は `createBox` を参照してください。",
                     "details_ko": "- `createCapsule(radius, cylinderHeight, resolution = 16)`는 원점을 중심으로 Y축 방향의 캡슐을 생성합니다.\n- `cylinderHeight`는 곧은 원기둥 부분의 길이입니다. 전체 높이는 `cylinderHeight + 2 * radius`가 됩니다.\n- `resolution`은 축 둘레의 분할 수입니다. 각 반구의 링 수는 정수 나눗셈을 사용하는 `max(2, resolution / 2)`입니다. 둘레 분할 수는 보정하거나 검증하지 않습니다.\n- 법선, 텍스처 좌표, 접선을 생성합니다. 메쉬 생성과 길이 단위는 `createBox`를 참조하세요.",
                     "examples": [
+                        {
+                            "name": "3DPrimitivesExample",
+                            "group": "3d"
+                        },
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
@@ -18366,7 +18490,7 @@ const TrussCAPI = {
                     "snippet": "// tcApp.h: Mesh mesh;\nvoid tcApp::setup() {\n    mesh = createSphere(50.0f, 32);\n}\n",
                     "examples": [
                         {
-                            "name": "meshAppendExample",
+                            "name": "meshTextureExample",
                             "group": "3d"
                         },
                         {
@@ -18374,7 +18498,7 @@ const TrussCAPI = {
                             "group": "3d"
                         },
                         {
-                            "name": "meshTextureExample",
+                            "name": "normalMapExample",
                             "group": "3d"
                         }
                     ]
@@ -18402,11 +18526,11 @@ const TrussCAPI = {
                     "details_ko": "- `createTorus(radius, tubeRadius, sides = 24, rings = 16)`는 원점을 중심으로 Y축을 둘러싸는 토러스를 생성합니다. 중심 원은 XZ 평면에 있습니다.\n- `radius`는 원점에서 관의 중심까지의 거리이고 `tubeRadius`는 관 단면의 반지름입니다. 바깥쪽 반지름은 `radius + tubeRadius`입니다.\n- `sides`는 관 단면의 분할 수이고 `rings`는 중심 원의 분할 수입니다. 두 값 모두 보정하거나 검증하지 않습니다.\n- 바깥쪽 법선과 0–1 텍스처 좌표를 생성하고 양 방향의 이음매에서 정점을 복제합니다. 메쉬 생성과 길이 단위는 `createBox`를 참조하세요.",
                     "examples": [
                         {
-                            "name": "meshAppendExample",
+                            "name": "meshTextureExample",
                             "group": "3d"
                         },
                         {
-                            "name": "meshTextureExample",
+                            "name": "3DPrimitivesExample",
                             "group": "3d"
                         },
                         {
@@ -28040,6 +28164,17 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getClearColor",
+                    "signatures": [
+                        {
+                            "ret": "Color",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored clear color.",
+                    "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.getClearColor();\n}\n"
+                },
+                {
                     "name": "getDisplayName",
                     "signatures": [
                         {
@@ -28108,6 +28243,39 @@ const TrussCAPI = {
                         "Node::getEuler",
                         "Node::setRot"
                     ]
+                },
+                {
+                    "name": "getFarClip",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored far clip distance.",
+                    "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.getFarClip();\n}\n"
+                },
+                {
+                    "name": "getFov",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored perspective field of view in radians.",
+                    "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.getFov();\n}\n"
+                },
+                {
+                    "name": "getFovDeg",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored perspective field of view in degrees.",
+                    "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.getFovDeg();\n}\n"
                 },
                 {
                     "name": "getGlobalMatrix",
@@ -28393,6 +28561,28 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getNearClip",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored near clip distance.",
+                    "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.getNearClip();\n}\n"
+                },
+                {
+                    "name": "getOrthoHeight",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored orthographic view height in world units.",
+                    "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.getOrthoHeight();\n}\n"
+                },
+                {
                     "name": "getPMouseX",
                     "signatures": [
                         {
@@ -28669,6 +28859,17 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getViewportNormalized",
+                    "signatures": [
+                        {
+                            "ret": "Rect",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored normalized destination rectangle.",
+                    "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.getViewportNormalized();\n}\n"
+                },
+                {
                     "name": "getVisible",
                     "signatures": [
                         {
@@ -28802,6 +29003,17 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "hasFbo",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether an Fbo destination is selected, including an expired borrow; resetFbo() clears the selection.",
+                    "snippet": "void tcApp::draw() { CameraNode camera;\n    camera.resetFbo(); (void)camera.hasFbo();\n}\n"
+                },
+                {
                     "name": "hasMod",
                     "signatures": [
                         {
@@ -28916,6 +29128,17 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "isClearEnabled",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether clearing is enabled.",
+                    "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.isClearEnabled();\n}\n"
+                },
+                {
                     "name": "isDead",
                     "signatures": [
                         {
@@ -28987,6 +29210,17 @@ const TrussCAPI = {
                         "Node::hitTest",
                         "Node::onMousePress"
                     ]
+                },
+                {
+                    "name": "isOrtho",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the stored lens is orthographic.",
+                    "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.isOrtho();\n}\n"
                 },
                 {
                     "name": "isVisible",
@@ -29243,8 +29477,8 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Starts an explicit noncopyable camera pass, enables depth and sets the lighting eye. Restores parent camera, viewport, scissor, depth, model and style on scope exit. Check active() before drawing. There is no automatic scene traversal or Fbo compositing.",
-                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    auto view = camera.scopedView();\n    if (view.active()) drawBox(80);\n}\n"
+                    "desc": "Starts an explicit noncopyable camera pass, enables depth and sets the lighting eye. Restores parent camera, viewport, scissor, depth, model and style on scope exit. Use the explicit bool conversion in an if condition, or check active() before drawing. There is no automatic scene traversal or Fbo compositing. A zero-size destination or rounded viewport skips the pass and warns at most once every 60 seconds.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() { CameraNode camera;\n    if (auto view = camera.scopedView()) drawBox(80);\n}\n"
                 },
                 {
                     "name": "setActive",
@@ -29750,15 +29984,15 @@ const TrussCAPI = {
                     ]
                 },
                 {
-                    "name": "setViewport",
+                    "name": "setViewportNormalized",
                     "signatures": [
                         {
                             "ret": "void",
-                            "params": "const Normalized & viewport"
+                            "params": "const Rect & viewport"
                         }
                     ],
-                    "desc": "Sets a normalized rectangle within the full destination, independent of the inherited viewport. The default is (0, 0, 1, 1). Finite coordinates within [0, 1] and positive extents are required; invalid input retains the previous rectangle.",
-                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setViewport(Normalized(0.5f, 0, 0.5f, 1));\n}\n"
+                    "desc": "Sets a normalized rectangle with a top-left origin within the full destination, independent of the inherited viewport. The default is (0, 0, 1, 1). Finite coordinates within [0, 1] and positive extents are required; invalid input retains the previous rectangle.",
+                    "snippet": "// tcApp.h\nclass tcApp : public App {\n    std::shared_ptr<CameraNode> left = std::make_shared<CameraNode>();\n    std::shared_ptr<CameraNode> right = std::make_shared<CameraNode>();\n    void setup() override;\n};\n// tcApp.cpp\nvoid tcApp::setup() {\n    left->setViewportNormalized(Rect(0, 0, 0.5f, 1));\n    right->setViewportNormalized(Rect(0.5f, 0, 0.5f, 1));\n    float fov = left->getFov(); (void)fov;\n}\n"
                 },
                 {
                     "name": "setVisible",
@@ -29934,8 +30168,8 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; check active() before drawing.",
-                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.useNodePose();\n    auto view = camera.scopedView();\n    if (view.active()) drawBox(80);\n}\n"
+                    "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; use an if condition or check active() before drawing.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.useNodePose();\n    if (auto view = camera.scopedView()) drawBox(80);\n}\n"
                 }
             ],
             "nested": [
@@ -29968,17 +30202,17 @@ const TrussCAPI = {
         },
         {
             "name": "CameraViewScope",
-            "desc": "A camera pass guard. Check active() before drawing.",
+            "desc": "A camera pass guard. Use the explicit bool conversion in an if condition, or check active() before drawing.",
             "keywords": [],
-            "desc_ja": "カメラパスのガードです。描画前に active() を確認します。",
-            "desc_ko": "카메라 패스 가드입니다. 그리기 전에 active()를 확인합니다.",
+            "desc_ja": "カメラパスのガードです。if 条件で明示的な bool 変換を使うか、描画前に active() を確認します。",
+            "desc_ko": "카메라 패스 가드입니다. if 조건에서 명시적 bool 변환을 사용하거나 그리기 전에 active()를 확인합니다.",
             "examples": [
                 {
                     "name": "AllFeaturesExample",
                     "group": "tests"
                 }
             ],
-            "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    auto view = camera.scopedView();\n    if (view.active()) drawBox(80);\n}\n",
+            "snippet": "// tcApp.cpp\nvoid tcApp::draw() { CameraNode camera;\n    if (auto view = camera.scopedView()) drawBox(80);\n}\n",
             "methods": [
                 {
                     "name": "active",
@@ -29989,7 +30223,7 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns whether this camera pass is active. Draw only when true.",
-                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    auto view = camera.scopedView();\n    if (view.active()) drawBox(80);\n}\n"
+                    "snippet": "// tcApp.cpp\nvoid tcApp::draw() { CameraNode camera;\n    if (auto view = camera.scopedView()) drawBox(80);\n}\n"
                 }
             ]
         },
@@ -45464,12 +45698,12 @@ const TrussCAPI = {
                     "group": "3d"
                 },
                 {
-                    "name": "3DPrimitivesExample",
+                    "name": "multiShadowExample",
                     "group": "3d"
                 },
                 {
-                    "name": "multiShadowExample",
-                    "group": "3d"
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
                 }
             ],
             "related": [
@@ -50886,56 +51120,6 @@ const TrussCAPI = {
             ]
         },
         {
-            "name": "Normalized",
-            "desc": "A rectangle in normalized destination coordinates, with a top-left origin.",
-            "keywords": [],
-            "desc_ja": "描画先を正規化した、左上原点の矩形です。",
-            "desc_ko": "왼쪽 위를 원점으로 하는 정규화된 대상 사각형입니다.",
-            "examples": [
-                {
-                    "name": "AllFeaturesExample",
-                    "group": "tests"
-                }
-            ],
-            "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setViewport(Normalized(0, 0, 1, 1));\n}\n",
-            "constructor": {
-                "signatures": [
-                    "float x, float y, float width, float height"
-                ],
-                "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setViewport(Normalized(0, 0, 1, 1));\n}\n"
-            },
-            "properties": [
-                {
-                    "name": "height",
-                    "type": "float",
-                    "desc": "Normalized height.",
-                    "desc_ja": "正規化した高さです。",
-                    "desc_ko": "정규화된 높이입니다."
-                },
-                {
-                    "name": "width",
-                    "type": "float",
-                    "desc": "Normalized width.",
-                    "desc_ja": "正規化した幅です。",
-                    "desc_ko": "정규화된 너비입니다."
-                },
-                {
-                    "name": "x",
-                    "type": "float",
-                    "desc": "Normalized horizontal origin.",
-                    "desc_ja": "正規化した横方向の原点です。",
-                    "desc_ko": "정규화된 가로 원점입니다."
-                },
-                {
-                    "name": "y",
-                    "type": "float",
-                    "desc": "Normalized vertical origin.",
-                    "desc_ja": "正規化した縦方向の原点です。",
-                    "desc_ko": "정규화된 세로 원점입니다."
-                }
-            ]
-        },
-        {
             "name": "ObservedClass",
             "desc": "An owned observed class row; see getObservedClasses for scope and thread rules.",
             "keywords": [],
@@ -53141,6 +53325,28 @@ const TrussCAPI = {
             ],
             "methods": [
                 {
+                    "name": "clearEnv",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Discards all saved child environment changes.",
+                    "details": "`server` below is an App member of type `Process`.\n\n`clearEnv()` discards additions, overrides and removals. Every later start inherits the parent environment unchanged again. It does not empty the child environment or change an already running child.\n\n```cpp\nvoid tcApp::setup() {\n    server.clearEnv();\n}\n```",
+                    "details_ja": "下記の `server` は App の `Process` メンバーです。\n\n`clearEnv()` は追加・上書き・削除の設定を破棄します。以降の起動では再び親の環境をそのまま継承します。子の環境を空にしたり、実行中の子を変更したりはしません。\n\n```cpp\nvoid tcApp::setup() {\n    server.clearEnv();\n}\n```",
+                    "details_ko": "아래 `server`는 App의 `Process` 멤버입니다.\n\n`clearEnv()`는 추가, 재정의, 제거 설정을 버립니다. 이후 시작은 다시 부모 환경을 그대로 상속합니다. 자식 환경을 비우거나 실행 중인 자식을 바꾸지 않습니다.\n\n```cpp\nvoid tcApp::setup() {\n    server.clearEnv();\n}\n```",
+                    "related": [
+                        "Process",
+                        "Process::startAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
+                    ]
+                },
+                {
                     "name": "getExitCode",
                     "signatures": [
                         {
@@ -53169,6 +53375,29 @@ const TrussCAPI = {
                     "desc": "Returns whether destroying the Process kills a running program.",
                     "related": [
                         "Process::setKillOnDestroy"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
+                    ]
+                },
+                {
+                    "name": "getPid",
+                    "signatures": [
+                        {
+                            "ret": "std::int64_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the OS process id of the last successful start.",
+                    "details": "`server` below is an App member of type `Process`.\n\nReturns an `int64_t` pid, or `-1` before the first successful start. The pid is available when `startAsync()` returns true and remains after exit or a failed start. The OS may reuse an exited pid; use this value for logging/display only. Use `Process::kill()` to stop an owned child, not signals sent to this saved pid:\n\n```cpp\nvoid tcApp::cleanup() {\n    server.kill();\n}\n```",
+                    "details_ja": "下記の `server` は App の `Process` メンバーです。\n\n`int64_t` の PID を返します。最初の起動成功前は `-1` です。`startAsync()` が true を返す時点で取得でき、終了後や起動失敗後も保持します。終了した PID は OS が再利用するため、ログ・表示専用です。保存した PID にシグナルを送らず、所有する子の停止には `Process::kill()` を使ってください。\n\n```cpp\nvoid tcApp::cleanup() {\n    server.kill();\n}\n```",
+                    "details_ko": "아래 `server`는 App의 `Process` 멤버입니다.\n\n`int64_t` pid를 반환하며 첫 시작 성공 전에는 `-1`입니다. `startAsync()`가 true를 반환하면 읽을 수 있고 종료 후나 시작 실패 후에도 유지됩니다. OS가 종료된 pid를 재사용할 수 있으므로 로그와 표시 전용입니다. 저장한 pid로 신호를 보내지 말고 소유한 자식의 종료에는 `Process::kill()`을 사용하세요.\n\n```cpp\nvoid tcApp::cleanup() {\n    server.kill();\n}\n```",
+                    "snippet": "void tcApp::setup() {\n    if (server.startAsync({\"server\"})) logNotice() << server.getPid();\n}\n",
+                    "related": [
+                        "Process",
+                        "Process::startAsync"
                     ],
                     "platforms": [
                         "macos",
@@ -53213,6 +53442,28 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "setEnv",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const std::string & name, const std::string & value"
+                        }
+                    ],
+                    "desc": "Stores an added or overridden child environment variable.",
+                    "details": "`server` below is an App member of type `Process`.\n\n`setEnv(name, value)` stores UTF-8 names and values for every later `startAsync()`, including restarts. It changes neither the parent nor an already running child. Windows names are case-insensitive. An empty value is retained as an empty variable. Empty names, names containing `=` or NUL, and values containing NUL log an error and leave the settings unchanged. Use a nonempty name and a NUL-free value:\n\n```cpp\nvoid tcApp::setup() {\n    server.setEnv(\"TRUSSC_MCP_PORT\", \"9301\");\n}\n```",
+                    "details_ja": "下記の `server` は App の `Process` メンバーです。\n\n`setEnv(name, value)` は UTF-8 の名前と値を保存し、再起動を含む以降の `startAsync()` に適用します。親や実行中の子は変更しません。Windows の名前は大文字・小文字を区別しません。空の値は空の変数として保持します。空の名前、`=` または NUL を含む名前、NUL を含む値はエラーをログに出し、設定は変更しません。空でない名前と NUL のない値を使ってください。\n\n```cpp\nvoid tcApp::setup() {\n    server.setEnv(\"TRUSSC_MCP_PORT\", \"9301\");\n}\n```",
+                    "details_ko": "아래 `server`는 App의 `Process` 멤버입니다.\n\n`setEnv(name, value)`는 UTF-8 이름과 값을 저장하여 재시작을 포함한 이후 모든 `startAsync()`에 적용합니다. 부모나 실행 중인 자식은 바꾸지 않습니다. Windows 이름은 대소문자를 구분하지 않습니다. 빈 값은 빈 변수로 유지합니다. 빈 이름, `=` 또는 NUL이 포함된 이름, NUL이 포함된 값은 오류를 기록하고 설정을 바꾸지 않습니다. 비어 있지 않은 이름과 NUL 없는 값을 사용하세요.\n\n```cpp\nvoid tcApp::setup() {\n    server.setEnv(\"TRUSSC_MCP_PORT\", \"9301\");\n}\n```",
+                    "related": [
+                        "Process",
+                        "Process::startAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
+                    ]
+                },
+                {
                     "name": "setKillOnDestroy",
                     "signatures": [
                         {
@@ -53242,9 +53493,31 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Starts the program in the background.",
-                    "details": "- `startAsync(args, workingDir)` starts `args[0]` with the remaining arguments; an empty `workingDir` keeps the current directory. The rules for arguments and PATH are those of `runProcess`.\n- Returns false and logs why when it is already running or the program could not be started. A finished `Process` can be started again.\n- Call from the main thread, including before `runApp()`/`runHeadlessApp()`. Calling it from its own listener on the worker thread (`Deliver::Inline`) returns false.",
-                    "details_ja": "- `startAsync(args, workingDir)` は `args[0]` を残りの引数とともに起動します。`workingDir` が空の場合は現在のディレクトリのままです。引数と PATH の扱いは `runProcess` と同じです。\n- すでに実行中の場合やプログラムを起動できなかった場合は false を返し、理由をログに出します。終了した `Process` は再び起動できます。\n- `runApp()`/`runHeadlessApp()` より前も含め、メインスレッドから呼んでください。ワーカースレッド上の自身のリスナー（`Deliver::Inline`）から呼ぶと false を返します。",
-                    "details_ko": "- `startAsync(args, workingDir)`는 `args[0]`을 나머지 인자와 함께 시작합니다. `workingDir`가 비어 있으면 현재 디렉터리를 그대로 씁니다. 인자와 PATH 규칙은 `runProcess`와 같습니다.\n- 이미 실행 중이거나 프로그램을 시작하지 못하면 false를 반환하고 이유를 로그에 남깁니다. 끝난 `Process`는 다시 시작할 수 있습니다.\n- `runApp()`/`runHeadlessApp()` 이전을 포함하여 메인 스레드에서 호출해야 합니다. 워커 스레드에서 실행되는 자신의 리스너(`Deliver::Inline`)에서 호출하면 false를 반환합니다.",
+                    "details": "- Saved `setEnv()` / `unsetEnv()` changes apply to every later start until changed or `clearEnv()`; the parent and a running child are unchanged. `args[0]` lookup always uses the parent's PATH, even if the child overrides PATH. To select a specific executable, pass its path (here `server` is an App member of type `Process`):\n\n```cpp\nvoid tcApp::setup() {\n    server.startAsync({getDataPath(\"server\").string()});\n}\n```\n\n- `startAsync(args, workingDir)` starts `args[0]` with the remaining arguments; an empty `workingDir` keeps the current directory. The rules for arguments and PATH are those of `runProcess`.\n- Returns false and logs why when it is already running or the program could not be started. A finished `Process` can be started again.\n- Call from the main thread, including before `runApp()`/`runHeadlessApp()`. Calling it from its own listener on the worker thread (`Deliver::Inline`) returns false.",
+                    "details_ja": "- `setEnv()` / `unsetEnv()` の設定は変更または `clearEnv()` まで毎回の起動に適用します。親や実行中の子は変えません。子の PATH を変更しても、`args[0]` は親の PATH で探します。特定の実行ファイルを選ぶにはパスを渡してください（`server` は App の `Process` メンバーです）。\n\n```cpp\nvoid tcApp::setup() {\n    server.startAsync({getDataPath(\"server\").string()});\n}\n```\n\n- `startAsync(args, workingDir)` は `args[0]` を残りの引数とともに起動します。`workingDir` が空の場合は現在のディレクトリのままです。引数と PATH の扱いは `runProcess` と同じです。\n- すでに実行中の場合やプログラムを起動できなかった場合は false を返し、理由をログに出します。終了した `Process` は再び起動できます。\n- `runApp()`/`runHeadlessApp()` より前も含め、メインスレッドから呼んでください。ワーカースレッド上の自身のリスナー（`Deliver::Inline`）から呼ぶと false を返します。",
+                    "details_ko": "- 저장한 `setEnv()` / `unsetEnv()` 설정은 변경하거나 `clearEnv()`를 호출할 때까지 이후 모든 시작에 적용됩니다. 부모와 실행 중인 자식은 바꾸지 않습니다. 자식의 PATH를 바꿔도 `args[0]`은 부모의 PATH로 찾습니다. 특정 실행 파일을 선택하려면 경로를 전달하세요(`server`는 App의 `Process` 멤버입니다).\n\n```cpp\nvoid tcApp::setup() {\n    server.startAsync({getDataPath(\"server\").string()});\n}\n```\n\n- `startAsync(args, workingDir)`는 `args[0]`을 나머지 인자와 함께 시작합니다. `workingDir`가 비어 있으면 현재 디렉터리를 그대로 씁니다. 인자와 PATH 규칙은 `runProcess`와 같습니다.\n- 이미 실행 중이거나 프로그램을 시작하지 못하면 false를 반환하고 이유를 로그에 남깁니다. 끝난 `Process`는 다시 시작할 수 있습니다.\n- `runApp()`/`runHeadlessApp()` 이전을 포함하여 메인 스레드에서 호출해야 합니다. 워커 스레드에서 실행되는 자신의 리스너(`Deliver::Inline`)에서 호출하면 false를 반환합니다.",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
+                    ]
+                },
+                {
+                    "name": "unsetEnv",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Stores a removal from the inherited child environment.",
+                    "details": "`server` below is an App member of type `Process`.\n\n`unsetEnv(name)` removes the variable from every later child until changed by `setEnv()` or discarded by `clearEnv()`. The parent and running child are unchanged. Windows names are case-insensitive. Invalid names (empty, containing `=` or NUL) log an error and leave the settings unchanged. Use a nonempty variable name:\n\n```cpp\nvoid tcApp::setup() {\n    server.unsetEnv(\"DISPLAY\");\n}\n```",
+                    "details_ja": "下記の `server` は App の `Process` メンバーです。\n\n`unsetEnv(name)` は `setEnv()` で変更するか `clearEnv()` で破棄するまで、以降の子から変数を削除します。親や実行中の子は変更しません。Windows の名前は大文字・小文字を区別しません。不正な名前（空、`=` または NUL を含む）はエラーをログに出し、設定は変更しません。空でない変数名を使ってください。\n\n```cpp\nvoid tcApp::setup() {\n    server.unsetEnv(\"DISPLAY\");\n}\n```",
+                    "details_ko": "아래 `server`는 App의 `Process` 멤버입니다.\n\n`unsetEnv(name)`는 `setEnv()`로 바꾸거나 `clearEnv()`로 버릴 때까지 이후 자식에서 변수를 제거합니다. 부모나 실행 중인 자식은 바꾸지 않습니다. Windows 이름은 대소문자를 구분하지 않습니다. 잘못된 이름(빈 이름, `=` 또는 NUL 포함)은 오류를 기록하고 설정을 바꾸지 않습니다. 비어 있지 않은 변수 이름을 사용하세요.\n\n```cpp\nvoid tcApp::setup() {\n    server.unsetEnv(\"DISPLAY\");\n}\n```",
+                    "related": [
+                        "Process",
+                        "Process::startAsync"
+                    ],
                     "platforms": [
                         "macos",
                         "windows",
@@ -54456,10 +54729,6 @@ const TrussCAPI = {
                 {
                     "name": "fontExample",
                     "group": "font"
-                },
-                {
-                    "name": "AllFeaturesExample",
-                    "group": "tests"
                 }
             ],
             "related": [
@@ -57488,16 +57757,19 @@ const TrussCAPI = {
         },
         {
             "name": "RectNodeButton",
-            "desc": "Provides a rectangular button with hover and press feedback.",
+            "desc": "Provides a rectangular button with click events, hover and press feedback, and a disabled state.",
             "keywords": [
                 "click",
                 "ui",
                 "widget",
                 "press",
-                "control"
+                "control",
+                "double click",
+                "disabled",
+                "rounded"
             ],
-            "desc_ja": "ホバーと押下の状態を表示する矩形ボタンを提供する。",
-            "desc_ko": "호버와 누름 상태를 표시하는 사각형 버튼을 제공한다.",
+            "desc_ja": "クリックのイベント、ホバーと押下の表示、無効状態を備えた矩形ボタンを提供する。",
+            "desc_ko": "클릭 이벤트, 호버와 누름 표시, 비활성 상태를 갖춘 사각형 버튼을 제공한다.",
             "examples": [
                 {
                     "name": "AllFeaturesExample",
@@ -57510,17 +57782,63 @@ const TrussCAPI = {
             ],
             "related": [
                 "RectNode",
-                "Node"
+                "Node",
+                "CornerType",
+                "EventListener"
             ],
-            "details": "- This `RectNode` subclass enables events on construction and draws a filled rectangle using `normalColor`, `hoverColor`, or `pressColor`; the pressed state takes precedence over hover.\n- Set `label` to draw white bitmap text anchored at the rectangle's center. An empty label draws no text; bitmap text behavior follows `drawBitmapString`.\n- Listen to the inherited `mousePressed` and `mouseReleased` events. `isPressed()` is set before the corresponding event is notified, and the button does not restrict presses to the left mouse button.\n- See `RectNode` for dimensions and hit testing, `Node` for ownership and event handling, and `EventListener` for subscription lifetime.",
-            "details_ja": "- `RectNode` の派生クラスで、生成時にイベントを有効にします。`normalColor`、`hoverColor`、`pressColor` を使って塗りつぶした矩形を描画し、押下状態をホバー状態より優先します。\n- `label` を設定すると、矩形の中心を基準に白いビットマップ文字を描画します。空文字列なら文字は描画しません。文字の動作は `drawBitmapString` に従います。\n- 継承した `mousePressed` と `mouseReleased` イベントを購読してください。対応するイベントの通知前に `isPressed()` の状態を更新します。押下はマウスの左ボタンに限定しません。\n- 寸法とヒットテストは `RectNode`、所有権とイベント処理は `Node`、購読の寿命は `EventListener` を参照してください。",
-            "details_ko": "- `RectNode`의 파생 클래스로 생성 시 이벤트를 활성화합니다. `normalColor`, `hoverColor`, `pressColor`로 채운 사각형을 그리며 누름 상태가 호버 상태보다 우선합니다.\n- `label`을 설정하면 사각형 중심을 기준으로 흰색 비트맵 텍스트를 그립니다. 빈 문자열이면 텍스트를 그리지 않습니다. 텍스트 동작은 `drawBitmapString`을 따릅니다.\n- 상속한 `mousePressed`와 `mouseReleased` 이벤트를 구독하세요. 해당 이벤트를 알리기 전에 `isPressed()` 상태를 갱신합니다. 누름은 마우스 왼쪽 버튼으로 제한하지 않습니다.\n- 치수와 충돌 검사는 `RectNode`, 소유권과 이벤트 처리는 `Node`, 구독 수명은 `EventListener`를 참조하세요.",
+            "details": "- This `RectNode` subclass enables events on construction and fills its background with `normalColor`, `hoverColor`, `pressColor`, or `disabledColor`. The disabled state takes precedence over the pressed state, and the pressed state over hover.\n- Listen to `clicked` to react to a click. It is notified when a mouse button that was pressed on the button is released while the pointer is still inside it; `MouseEventArgs::button` tells which mouse button it was. `doubleClicked` follows the second of two quick clicks.\n- The inherited `mousePressed` and `mouseReleased` events are notified as on any `RectNode`. `isPressed()` is updated before each of them, for any mouse button.\n- `setEnabled(false)` disables the button. It is still drawn and still swallows the press, but it notifies no events.\n- Customize the look with the public fields: the four state colors, `cornerType` / `cornerRadius` / `superellipseN` for the corner shape, and `label`, `labelColor`, `labelScale`, `labelScreenFixed`, and `setFont()` for the label. With the defaults it is a sharp rectangle with white bitmap text at its center.\n- For any other look, derive a class and override `draw()`; use `isPressed()`, `isMouseOver()`, and `isEnabled()` to choose what to draw.\n- See `RectNode` for dimensions and hit testing, `Node` for ownership and event handling, and `EventListener` for subscription lifetime. Hit testing stays the full rectangle for every corner shape.",
+            "details_ja": "- `RectNode` の派生クラスで、生成時にイベントを有効にします。背景は `normalColor`、`hoverColor`、`pressColor`、`disabledColor` のいずれかで塗りつぶします。無効状態を押下状態より優先し、押下状態をホバー状態より優先します。\n- クリックに反応するには `clicked` を購読してください。ボタン上で押したマウスボタンを、ポインタがボタンの内側にあるうちに離すと通知します。どのマウスボタンかは `MouseEventArgs::button` でわかります。`doubleClicked` は、素早い 2 回のクリックの 2 回目に続けて通知します。\n- 継承した `mousePressed` と `mouseReleased` は、ほかの `RectNode` と同じように通知します。どのマウスボタンでも、それぞれの通知の前に `isPressed()` の状態を更新します。\n- `setEnabled(false)` でボタンを無効にできます。無効なボタンも描画され、押下も受け止めますが、イベントは通知しません。\n- 見た目は public のフィールドで変えられます。状態ごとの 4 つの色、角の形状を決める `cornerType` / `cornerRadius` / `superellipseN`、ラベル用の `label`、`labelColor`、`labelScale`、`labelScreenFixed`、`setFont()` があります。既定では角の尖った矩形で、中心に白いビットマップ文字を描画します。\n- それ以外の見た目にするには、派生クラスで `draw()` をオーバーライドしてください。描く内容は `isPressed()`、`isMouseOver()`、`isEnabled()` で切り替えられます。\n- 寸法とヒットテストは `RectNode`、所有権とイベント処理は `Node`、購読の寿命は `EventListener` を参照してください。ヒットテストは、角の形状に関係なく矩形全体のままです。",
+            "details_ko": "- `RectNode`의 파생 클래스로 생성 시 이벤트를 활성화합니다. 배경은 `normalColor`, `hoverColor`, `pressColor`, `disabledColor` 중 하나로 채웁니다. 비활성 상태가 누름 상태보다 우선하고 누름 상태가 호버 상태보다 우선합니다.\n- 클릭에 반응하려면 `clicked`를 구독하세요. 버튼 위에서 누른 마우스 버튼을 포인터가 버튼 안에 있는 동안 떼면 통지합니다. 어느 마우스 버튼인지는 `MouseEventArgs::button`으로 알 수 있습니다. `doubleClicked`는 빠른 두 번의 클릭 중 두 번째에 이어서 통지합니다.\n- 상속한 `mousePressed`와 `mouseReleased`는 다른 `RectNode`와 같이 통지합니다. 어느 마우스 버튼이든 각 통지 전에 `isPressed()` 상태를 갱신합니다.\n- `setEnabled(false)`로 버튼을 비활성화할 수 있습니다. 비활성 버튼도 그려지고 누름도 받아내지만 이벤트는 통지하지 않습니다.\n- 모양은 public 필드로 바꿀 수 있습니다. 상태별 네 가지 색, 모서리 모양을 정하는 `cornerType` / `cornerRadius` / `superellipseN`, 라벨용 `label`, `labelColor`, `labelScale`, `labelScreenFixed`, `setFont()`가 있습니다. 기본값에서는 모서리가 각진 사각형이며 중심에 흰색 비트맵 텍스트를 그립니다.\n- 그 밖의 모양을 만들려면 파생 클래스에서 `draw()`를 재정의하세요. 그릴 내용은 `isPressed()`, `isMouseOver()`, `isEnabled()`로 고를 수 있습니다.\n- 치수와 충돌 검사는 `RectNode`, 소유권과 이벤트 처리는 `Node`, 구독 수명은 `EventListener`를 참조하세요. 충돌 검사는 모서리 모양과 관계없이 사각형 전체로 유지됩니다.",
+            "snippet": "// In tcApp.h:\n//   Font font;\n//   EventListener clickListener;\n//   void onStart(MouseEventArgs& e);\n\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS, 18);\n\n    auto button = make_shared<RectNodeButton>();\n    button->setRect(20, 20, 160, 48);\n    button->label = \"Start\";\n    button->cornerType = CornerType::Superellipse;\n    button->setFont(font);\n    clickListener = button->clicked.listen(this, &tcApp::onStart);\n    addChild(button);\n}\n\nvoid tcApp::onStart(MouseEventArgs& e) {\n    if (e.button == MouseButton::Left) logNotice() << \"start\";\n}\n",
             "constructor": {
                 "signatures": [
                     ""
-                ]
+                ],
+                "snippet": "// In tcApp.h:\n//   Font font;\n//   EventListener clickListener;\n//   void onStart(MouseEventArgs& e);\n\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS, 18);\n\n    auto button = make_shared<RectNodeButton>();\n    button->setRect(20, 20, 160, 48);\n    button->label = \"Start\";\n    button->cornerType = CornerType::Superellipse;\n    button->setFont(font);\n    clickListener = button->clicked.listen(this, &tcApp::onStart);\n    addChild(button);\n}\n\nvoid tcApp::onStart(MouseEventArgs& e) {\n    if (e.button == MouseButton::Left) logNotice() << \"start\";\n}\n"
             },
             "properties": [
+                {
+                    "name": "clicked",
+                    "type": "Event<MouseEventArgs>",
+                    "desc": "An event notified when the button is clicked.",
+                    "desc_ja": "ボタンがクリックされたときに通知されるイベント。",
+                    "desc_ko": "버튼이 클릭되면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "cornerRadius",
+                    "type": "float",
+                    "desc": "Stores the corner radius used by the Round and Squircle corner types.",
+                    "desc_ja": "Round と Squircle の角の種類で使う角の半径を保持する。",
+                    "desc_ko": "Round와 Squircle 모서리 종류에서 사용할 모서리 반지름을 저장한다."
+                },
+                {
+                    "name": "cornerType",
+                    "type": "CornerType",
+                    "desc": "Stores which corner shape the button background uses.",
+                    "desc_ja": "ボタンの背景に使う角の形状の種類を保持する。",
+                    "desc_ko": "버튼 배경에 사용할 모서리 모양의 종류를 저장한다."
+                },
+                {
+                    "name": "disabledColor",
+                    "type": "Color",
+                    "desc": "Stores the button background color used while disabled.",
+                    "desc_ja": "無効状態のボタンの背景色を保持する。",
+                    "desc_ko": "비활성 상태에서 사용할 버튼 배경색을 저장한다."
+                },
+                {
+                    "name": "doubleClickInterval",
+                    "type": "double",
+                    "desc": "Stores the longest time between the two clicks of a double click.",
+                    "desc_ja": "ダブルクリックとみなす 2 回のクリックの最大間隔を保持する。",
+                    "desc_ko": "더블 클릭으로 인정할 두 클릭 사이의 최대 간격을 저장한다."
+                },
+                {
+                    "name": "doubleClicked",
+                    "type": "Event<MouseEventArgs>",
+                    "desc": "An event notified when the button is double-clicked.",
+                    "desc_ja": "ボタンがダブルクリックされたときに通知されるイベント。",
+                    "desc_ko": "버튼이 더블 클릭되면 통지되는 이벤트이다."
+                },
                 {
                     "name": "hoverColor",
                     "type": "Color",
@@ -57534,6 +57852,27 @@ const TrussCAPI = {
                     "desc": "Stores the text displayed on the button.",
                     "desc_ja": "ボタンに表示するテキストを保持する。",
                     "desc_ko": "버튼에 표시할 텍스트를 저장한다."
+                },
+                {
+                    "name": "labelColor",
+                    "type": "Color",
+                    "desc": "Stores the color of the button's label.",
+                    "desc_ja": "ボタンのラベルの色を保持する。",
+                    "desc_ko": "버튼 라벨의 색을 저장한다."
+                },
+                {
+                    "name": "labelScale",
+                    "type": "float",
+                    "desc": "Stores the scale of the button's bitmap label.",
+                    "desc_ja": "ボタンのビットマップのラベルの拡大率を保持する。",
+                    "desc_ko": "버튼 비트맵 라벨의 배율을 저장한다."
+                },
+                {
+                    "name": "labelScreenFixed",
+                    "type": "bool",
+                    "desc": "Stores whether the button's bitmap label is fixed to the screen.",
+                    "desc_ja": "ボタンのビットマップのラベルを画面に固定するかどうかを保持する。",
+                    "desc_ko": "버튼 비트맵 라벨을 화면에 고정할지 여부를 저장한다."
                 },
                 {
                     "name": "localMatrixChanged",
@@ -57583,6 +57922,13 @@ const TrussCAPI = {
                     "desc": "Stores the button background color used while pressed.",
                     "desc_ja": "押下中のボタンの背景色を保持する。",
                     "desc_ko": "눌린 상태에서 사용할 버튼 배경색을 저장한다."
+                },
+                {
+                    "name": "superellipseN",
+                    "type": "float",
+                    "desc": "Stores the exponent n used by the Superellipse corner type.",
+                    "desc_ja": "Superellipse の角の種類で使う指数 n を保持する。",
+                    "desc_ko": "Superellipse 모서리 종류에서 사용할 지수 n을 저장한다."
                 }
             ],
             "methods": [
@@ -57942,6 +58288,24 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "clearFont",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Removes the label font and returns to the bitmap label.",
+                    "details": "- `clearFont()` replaces the button's own `Font` copy with an unloaded `Font`, so `getFont().isLoaded()` becomes `false` and subsequent draws use the bitmap label with `labelScale` and `labelScreenFixed` again.\n- The `Font` that was passed to `setFont()` is not affected. See `RectNodeButton::setFont`.",
+                    "details_ja": "- `clearFont()` は、ボタンが保持している `Font` のコピーを未ロードの `Font` に置き換えます。`getFont().isLoaded()` は `false` になり、以降の描画ではビットマップのラベルと `labelScale`、`labelScreenFixed` を再び使います。\n- `setFont()` に渡した元の `Font` には影響しません。`RectNodeButton::setFont` を参照してください。",
+                    "details_ko": "- `clearFont()`는 버튼이 보관한 `Font` 복사본을 로드되지 않은 `Font`로 바꿉니다. `getFont().isLoaded()`는 `false`가 되고 이후 그리기에서는 비트맵 라벨과 `labelScale`, `labelScreenFixed`를 다시 사용합니다.\n- `setFont()`에 전달한 원래 `Font`에는 영향을 주지 않습니다. `RectNodeButton::setFont`를 참조하세요.",
+                    "related": [
+                        "RectNodeButton::setFont",
+                        "RectNodeButton::getFont",
+                        "RectNodeButton::labelScale"
+                    ]
+                },
+                {
                     "name": "destroy",
                     "signatures": [
                         {
@@ -58002,10 +58366,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the button background and its centered label.",
-                    "details": "- Fills the local rectangle from `(0, 0)` to `(getWidth(), getHeight())`, choosing `pressColor` while pressed, otherwise `hoverColor` when hovered, and otherwise `normalColor`.\n- A nonempty `label` is drawn in opaque white with horizontal and vertical center alignment at `(getWidth() / 2, getHeight() / 2)`; an empty label is skipped. Text uses the default screen-fixed bitmap drawing, so glyphs do not rotate or scale with the button; see `drawBitmapString`.\n- This public override leaves fill mode enabled and leaves the current color white when a label is drawn, or the selected background color otherwise. See `Node::draw` for shared drawing lifecycle and stack rules.",
-                    "details_ja": "- ローカル座標の `(0, 0)` から `(getWidth(), getHeight())` までの矩形を塗りつぶします。押下中は `pressColor`、それ以外でホバー中は `hoverColor`、どちらでもない場合は `normalColor` を使います。\n- `label` が空でなければ、`(getWidth() / 2, getHeight() / 2)` を基準に、横と縦を中央揃えにした不透明な白の文字を描画します。空の場合は省略します。文字は標準の画面固定ビットマップ描画を使うため、ボタンに合わせて回転や拡大縮小はしません。`drawBitmapString` を参照してください。\n- この public のオーバーライドは塗りつぶしを有効なままにし、現在色はラベルを描いた場合は白、それ以外は選択した背景色のままになります。共通の描画ライフサイクルとスタック規則は `Node::draw` を参照してください。",
-                    "details_ko": "- 로컬 좌표 `(0, 0)`부터 `(getWidth(), getHeight())`까지 사각형을 채웁니다. 눌린 상태이면 `pressColor`, 그렇지 않고 호버 상태이면 `hoverColor`, 둘 다 아니면 `normalColor`를 사용합니다.\n- `label`이 비어 있지 않으면 `(getWidth() / 2, getHeight() / 2)`를 기준으로 가로와 세로를 가운데 정렬하여 불투명한 흰색 글자를 그립니다. 비어 있으면 생략합니다. 글자는 기본 화면 고정 비트맵 그리기를 사용하므로 버튼을 따라 회전하거나 확대 및 축소되지 않습니다. `drawBitmapString`을 참조하세요.\n- 이 public 재정의 함수는 채우기 모드를 활성 상태로 남기며 현재 색은 라벨을 그렸으면 흰색, 그렇지 않으면 선택한 배경색으로 남깁니다. 공통 그리기 수명 주기와 스택 규칙은 `Node::draw`를 참조하세요.",
-                    "snippet": "class Ball : public RectNodeButton {\npublic:\n    void draw() override {\n        RectNodeButton::draw();\n        setColor(1.0f, 0.5f, 0.0f);\n        drawCircle(10, 10, 3);\n    }\n};\n"
+                    "details": "- Fills the background over the local rectangle from `(0, 0)` to `(getWidth(), getHeight())`, choosing `disabledColor` while disabled, otherwise `pressColor` while pressed, otherwise `hoverColor` when hovered, and otherwise `normalColor`.\n- The background shape follows `cornerType`: `CornerType::Round` and `CornerType::Squircle` use `drawRectRounded` and `drawRectSquircle` with `cornerRadius`, or the plain `drawRect` when the radius is `0` or below; `CornerType::Superellipse` uses `drawSuperellipse` with `superellipseN`.\n- A nonempty `label` is drawn in `labelColor`, centered horizontally and vertically at `(getWidth() / 2, getHeight() / 2)`; an empty label is skipped. A disabled button draws it in the color halfway between `labelColor` and `disabledColor`.\n- The bitmap label is drawn at `labelScale` times its pixel size. With the default `labelScreenFixed` of `true` it is fixed to the screen, so glyphs do not rotate or scale with the button, and it stays centered on the button's center however the button is rotated or scaled; set `labelScreenFixed` to `false` to make it follow the button's transform. `labelScale` does not change which of the two applies. See `drawBitmapString`.\n- A loaded `Font` set with `setFont()` is drawn with `Font::drawString` instead. A `Font` label always follows the button's transform and ignores `labelScale` and `labelScreenFixed`.\n- This public override leaves fill mode enabled and leaves the label's color current when a label is drawn, or the selected background color otherwise. See `Node::draw` for shared drawing lifecycle and stack rules.",
+                    "details_ja": "- ローカル座標の `(0, 0)` から `(getWidth(), getHeight())` までの矩形に背景を塗りつぶします。無効の間は `disabledColor`、それ以外で押下中は `pressColor`、それ以外でホバー中は `hoverColor`、どれでもない場合は `normalColor` を使います。\n- 背景の形状は `cornerType` に従います。`CornerType::Round` と `CornerType::Squircle` は `cornerRadius` を渡して `drawRectRounded` と `drawRectSquircle` を使い、半径が `0` 以下なら通常の `drawRect` を使います。`CornerType::Superellipse` は `superellipseN` を渡して `drawSuperellipse` を使います。\n- `label` が空でなければ、`(getWidth() / 2, getHeight() / 2)` を基準に、横と縦を中央揃えにして `labelColor` で描画します。空の場合は省略します。無効なボタンでは、`labelColor` と `disabledColor` の中間の色で描画します。\n- ビットマップのラベルは、ピクセル単位の大きさの `labelScale` 倍で描画します。`labelScreenFixed` が既定の `true` のときは画面に固定されるため、文字はボタンに合わせて回転や拡大縮小をせず、ボタンをどう回転・拡大縮小してもボタンの中心に揃ったままになります。ボタンの変換に従わせるには `labelScreenFixed` を `false` にします。どちらになるかは `labelScale` では変わりません。`drawBitmapString` を参照してください。\n- `setFont()` でロード済みの `Font` を設定した場合は、代わりに `Font::drawString` で描画します。`Font` のラベルは常にボタンの変換に従い、`labelScale` と `labelScreenFixed` は無視します。\n- この public のオーバーライドは塗りつぶしを有効なままにし、現在色はラベルを描いた場合はラベルの色、それ以外は選択した背景色のままになります。共通の描画ライフサイクルとスタック規則は `Node::draw` を参照してください。",
+                    "details_ko": "- 로컬 좌표 `(0, 0)`부터 `(getWidth(), getHeight())`까지의 사각형에 배경을 채웁니다. 비활성인 동안에는 `disabledColor`, 그렇지 않고 눌린 상태이면 `pressColor`, 그렇지 않고 호버 상태이면 `hoverColor`, 어느 것도 아니면 `normalColor`를 사용합니다.\n- 배경 모양은 `cornerType`을 따릅니다. `CornerType::Round`와 `CornerType::Squircle`은 `cornerRadius`를 전달하여 `drawRectRounded`와 `drawRectSquircle`을 사용하고 반지름이 `0` 이하이면 일반 `drawRect`를 사용합니다. `CornerType::Superellipse`는 `superellipseN`을 전달하여 `drawSuperellipse`를 사용합니다.\n- `label`이 비어 있지 않으면 `(getWidth() / 2, getHeight() / 2)`를 기준으로 가로와 세로를 가운데 정렬하여 `labelColor`로 그립니다. 비어 있으면 생략합니다. 비활성 버튼에서는 `labelColor`와 `disabledColor`의 중간 색으로 그립니다.\n- 비트맵 라벨은 픽셀 단위 크기의 `labelScale`배로 그립니다. `labelScreenFixed`가 기본값 `true`이면 화면에 고정되므로 글자는 버튼을 따라 회전하거나 확대 및 축소되지 않으며 버튼을 어떻게 회전하거나 확대 및 축소해도 버튼 중심에 맞은 상태를 유지합니다. 버튼의 변환을 따르게 하려면 `labelScreenFixed`를 `false`로 설정합니다. 어느 쪽이 되는지는 `labelScale`로 바뀌지 않습니다. `drawBitmapString`을 참조하세요.\n- `setFont()`로 로드된 `Font`를 설정하면 대신 `Font::drawString`으로 그립니다. `Font` 라벨은 항상 버튼의 변환을 따르며 `labelScale`과 `labelScreenFixed`는 무시합니다.\n- 이 public 재정의 함수는 채우기 모드를 활성 상태로 남기며 현재 색은 라벨을 그렸으면 라벨의 색, 그렇지 않으면 선택한 배경색으로 남깁니다. 공통 그리기 수명 주기와 스택 규칙은 `Node::draw`를 참조하세요.",
+                    "snippet": "class IconButton : public RectNodeButton {\npublic:\n    void draw() override {\n        if (!isEnabled()) setColor(0.2f, 0.2f, 0.2f);\n        else if (isPressed()) setColor(0.9f, 0.4f, 0.1f);\n        else if (isMouseOver()) setColor(1.0f, 0.6f, 0.2f);\n        else setColor(1.0f, 0.5f, 0.0f);\n        drawCircle(getWidth() / 2, getHeight() / 2, getHeight() / 2);\n    }\n};\n"
                 },
                 {
                     "name": "enableEvents",
@@ -58317,6 +58681,24 @@ const TrussCAPI = {
                         "Node::setEulerDeg",
                         "Node::getEuler",
                         "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getFont",
+                    "signatures": [
+                        {
+                            "ret": "const Font &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the Font the button draws its label with.",
+                    "details": "- Returns a `const Font&` to the button's own copy. It is unloaded (`isLoaded()` returns `false`) until `setFont()` stores a loaded `Font`, and again after `clearFont()`.\n- Use `getFont().isLoaded()` to tell whether the label is drawn with a `Font` or as bitmap text. The reference stays valid for the button's lifetime, but `setFont()` and `clearFont()` change what it refers to.",
+                    "details_ja": "- ボタンが保持しているコピーへの `const Font&` を返します。`setFont()` でロード済みの `Font` を設定するまでと、`clearFont()` のあとは未ロード（`isLoaded()` が `false`）です。\n- ラベルを `Font` で描くのかビットマップ文字で描くのかは `getFont().isLoaded()` で判別できます。参照はボタンが生きている間有効ですが、`setFont()` と `clearFont()` で内容が変わります。",
+                    "details_ko": "- 버튼이 보관한 복사본에 대한 `const Font&`를 반환합니다. `setFont()`로 로드된 `Font`를 설정하기 전과 `clearFont()` 이후에는 로드되지 않은 상태(`isLoaded()`가 `false`)입니다.\n- 라벨을 `Font`로 그리는지 비트맵 텍스트로 그리는지는 `getFont().isLoaded()`로 구분할 수 있습니다. 참조는 버튼이 살아 있는 동안 유효하지만 `setFont()`와 `clearFont()`로 내용이 바뀝니다.",
+                    "related": [
+                        "RectNodeButton::setFont",
+                        "RectNodeButton::clearFont",
+                        "Font::isLoaded"
                     ]
                 },
                 {
@@ -59340,6 +59722,23 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "isEnabled",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the button is enabled.",
+                    "details": "- Returns the state set by `setEnabled()`, initially `true`.\n- This is not `isEventsEnabled()` or `isActive()`: a disabled button is still drawn and still a hit target. See `RectNodeButton::setEnabled`.",
+                    "details_ja": "- `setEnabled()` で設定した状態を返し、初期値は `true` です。\n- `isEventsEnabled()` や `isActive()` とは別の状態です。無効なボタンも描画され、ヒットテストの対象のままです。`RectNodeButton::setEnabled` を参照してください。",
+                    "details_ko": "- `setEnabled()`로 설정한 상태를 반환하며 초기값은 `true`입니다.\n- `isEventsEnabled()`나 `isActive()`와는 다른 상태입니다. 비활성 버튼도 그려지며 충돌 검사 대상으로 남습니다. `RectNodeButton::setEnabled`를 참조하세요.",
+                    "related": [
+                        "RectNodeButton::setEnabled",
+                        "RectNodeButton::disabledColor"
+                    ]
+                },
+                {
                     "name": "isEventsEnabled",
                     "signatures": [
                         {
@@ -59397,9 +59796,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns whether the button is in its pressed state.",
-                    "details": "- Returns the stored `bool` state, initially `false`; it does not query the current physical mouse buttons.\n- `RectNodeButton::onMousePress` sets it to `true` and `RectNodeButton::onMouseRelease` clears it, without filtering the button. Leaving the button does not clear it.",
-                    "details_ja": "- 保存された `bool` の状態を返し、初期値は `false` です。現在のマウスボタンの物理的な状態を問い合わせるものではありません。\n- `RectNodeButton::onMousePress` で `true` にし、`RectNodeButton::onMouseRelease` で解除します。どのボタンかは判別しません。ポインタがボタンから離れても解除しません。",
-                    "details_ko": "- 저장된 `bool` 상태를 반환하며 초기값은 `false`입니다. 현재 물리적 마우스 버튼 상태를 조회하지는 않습니다.\n- `RectNodeButton::onMousePress`가 `true`로 설정하고 `RectNodeButton::onMouseRelease`가 해제하며 버튼 종류는 구분하지 않습니다. 포인터가 버튼 영역을 벗어나도 해제하지 않습니다."
+                    "details": "- Returns the stored `bool` state, initially `false`; it does not query the current physical mouse buttons.\n- `RectNodeButton::onMousePress` sets it to `true` and `RectNodeButton::onMouseRelease` clears it, without filtering the button. Leaving the button does not clear it.\n- A disabled button is never pressed: a press on it does not set the state, and `setEnabled(false)` clears it.",
+                    "details_ja": "- 保存された `bool` の状態を返し、初期値は `false` です。現在のマウスボタンの物理的な状態を問い合わせるものではありません。\n- `RectNodeButton::onMousePress` で `true` にし、`RectNodeButton::onMouseRelease` で解除します。どのボタンかは判別しません。ポインタがボタンから離れても解除しません。\n- 無効なボタンは押下状態になりません。無効なボタンを押しても状態は変わらず、`setEnabled(false)` は押下状態を解除します。",
+                    "details_ko": "- 저장된 `bool` 상태를 반환하며 초기값은 `false`입니다. 현재 물리적 마우스 버튼 상태를 조회하지는 않습니다.\n- `RectNodeButton::onMousePress`가 `true`로 설정하고 `RectNodeButton::onMouseRelease`가 해제하며 버튼 종류는 구분하지 않습니다. 포인터가 버튼 영역을 벗어나도 해제하지 않습니다.\n- 비활성 버튼은 눌린 상태가 되지 않습니다. 비활성 버튼을 눌러도 상태는 바뀌지 않으며 `setEnabled(false)`는 눌린 상태를 해제합니다."
                 },
                 {
                     "name": "isVisible",
@@ -59703,6 +60102,32 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "setEnabled",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool enabled"
+                        }
+                    ],
+                    "desc": "Enables or disables the button.",
+                    "details": "- `setEnabled(false)` disables the button. It is then drawn with `disabledColor` and a dimmed label, shows no hover or press color, and notifies none of `mousePressed`, `mouseDragged`, `mouseReleased`, `clicked`, and `doubleClicked`.\n- A disabled button is still a hit target: it consumes the press, the drag, and the release, so a click on it does not reach the nodes behind it or its parent.\n- Disabling a button that is pressed clears `isPressed()` at once and discards the pending click and double-click count, so no `clicked` follows when the mouse button is released or the button is enabled again.\n- This is separate from `disableEvents()`, which makes the node invisible to hit testing so the click falls through, and from `setActive(false)`, which stops updating and drawing it. Setting the current state again does nothing.",
+                    "details_ja": "- `setEnabled(false)` でボタンを無効にします。無効なボタンは `disabledColor` と暗くしたラベルで描画し、ホバーと押下の色は表示しません。`mousePressed`、`mouseDragged`、`mouseReleased`、`clicked`、`doubleClicked` のどれも通知しません。\n- 無効なボタンもヒットテストの対象のままです。押下、ドラッグ、リリースを処理済みにするので、クリックが背後のノードや親に届くことはありません。\n- 押下中のボタンを無効にすると、`isPressed()` をすぐに解除し、保留中のクリックとダブルクリックのカウントを破棄します。そのあとでマウスボタンを離しても、ボタンを再び有効にしても、`clicked` は通知しません。\n- `disableEvents()` や `setActive(false)` とは別の機能です。`disableEvents()` はノードをヒットテストの対象から外すためクリックが背後に抜け、`setActive(false)` は更新と描画を止めます。現在と同じ状態を設定しても何もしません。",
+                    "details_ko": "- `setEnabled(false)`로 버튼을 비활성화합니다. 비활성 버튼은 `disabledColor`와 어둡게 한 라벨로 그리며 호버와 누름 색은 표시하지 않습니다. `mousePressed`, `mouseDragged`, `mouseReleased`, `clicked`, `doubleClicked` 중 어느 것도 통지하지 않습니다.\n- 비활성 버튼도 충돌 검사 대상으로 남습니다. 누름, 드래그, 해제를 처리하므로 클릭이 뒤에 있는 노드나 부모에게 전달되지 않습니다.\n- 눌린 상태의 버튼을 비활성화하면 `isPressed()`를 즉시 해제하고 보류 중인 클릭과 더블 클릭 카운트를 버립니다. 그 뒤에 마우스 버튼을 떼거나 버튼을 다시 활성화해도 `clicked`는 통지하지 않습니다.\n- `disableEvents()`나 `setActive(false)`와는 다른 기능입니다. `disableEvents()`는 노드를 충돌 검사 대상에서 제외하므로 클릭이 뒤로 빠져나가고 `setActive(false)`는 갱신과 그리기를 멈춥니다. 현재와 같은 상태를 설정하면 아무것도 하지 않습니다.",
+                    "snippet": "void tcApp::update() {\n    // `submit` is a shared_ptr<RectNodeButton> member, `ready` a bool.\n    submit->setEnabled(ready);\n}\n",
+                    "keywords": [
+                        "disable",
+                        "disabled",
+                        "inactive",
+                        "grayed out"
+                    ],
+                    "related": [
+                        "RectNodeButton::isEnabled",
+                        "RectNodeButton::disabledColor",
+                        "Node::disableEvents",
+                        "Node::setActive"
+                    ]
+                },
+                {
                     "name": "setEuler",
                     "signatures": [
                         {
@@ -59750,6 +60175,32 @@ const TrussCAPI = {
                         "Node::getEulerDeg",
                         "Node::setEuler",
                         "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setFont",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Font & font"
+                        }
+                    ],
+                    "desc": "Sets the Font used to draw the button's label.",
+                    "details": "- `setFont(const Font& font)` stores the button's own copy of `font`. Copies of a `Font` share its glyph atlas, so this is cheap, and the button does not depend on the lifetime of the `Font` you passed.\n- While the stored `Font` is loaded, the label is drawn with `Font::drawString`, centered horizontally and vertically in the button, in `labelColor`. `labelScale` and `labelScreenFixed` are ignored: a `Font` label always rotates and scales with the button, because `Font` has no screen-fixed drawing.\n- A `Font` that is not loaded draws the bitmap label instead of nothing. That includes a `Font` that was never loaded, whose load failed, or that was still loading asynchronously when it was passed; call `setFont()` again after the load has finished.\n- The copy is taken when you call it: later changes to the original `Font`, such as loading another size, do not reach the button. Call `clearFont()` to return to the bitmap label.",
+                    "details_ja": "- `setFont(const Font& font)` は `font` のコピーをボタン自身が保持します。`Font` のコピーはグリフのアトラスを共有するためコストは小さく、渡した `Font` の寿命にボタンが左右されることもありません。\n- 保持している `Font` がロード済みの間は、`Font::drawString` を使い、ボタンの中央に横と縦を揃えて `labelColor` でラベルを描画します。`labelScale` と `labelScreenFixed` は無視します。`Font` には画面固定の描画がないため、`Font` のラベルは常にボタンと一緒に回転と拡大縮小をします。\n- ロードされていない `Font` を設定した場合は、何も描かないのではなくビットマップのラベルを描画します。一度もロードしていない `Font`、ロードに失敗した `Font`、渡した時点で非同期ロード中だった `Font` が該当します。ロードが終わってからもう一度 `setFont()` を呼んでください。\n- コピーは呼び出した時点のものです。別のサイズをロードするなど、元の `Font` をあとで変更してもボタンには反映されません。ビットマップのラベルに戻すには `clearFont()` を呼びます。",
+                    "details_ko": "- `setFont(const Font& font)`는 `font`의 복사본을 버튼이 직접 보관합니다. `Font` 복사본은 글리프 아틀라스를 공유하므로 비용이 작고 전달한 `Font`의 수명에 버튼이 좌우되지도 않습니다.\n- 보관한 `Font`가 로드된 동안에는 `Font::drawString`을 사용하여 버튼 가운데에 가로와 세로를 맞추고 `labelColor`로 라벨을 그립니다. `labelScale`과 `labelScreenFixed`는 무시합니다. `Font`에는 화면 고정 그리기가 없으므로 `Font` 라벨은 항상 버튼과 함께 회전하고 확대 및 축소됩니다.\n- 로드되지 않은 `Font`를 설정하면 아무것도 그리지 않는 대신 비트맵 라벨을 그립니다. 한 번도 로드하지 않은 `Font`, 로드에 실패한 `Font`, 전달한 시점에 비동기 로드 중이던 `Font`가 해당합니다. 로드가 끝난 뒤 `setFont()`를 다시 호출하세요.\n- 복사본은 호출한 시점의 것입니다. 다른 크기를 로드하는 등 원래 `Font`를 나중에 변경해도 버튼에는 반영되지 않습니다. 비트맵 라벨로 되돌리려면 `clearFont()`를 호출합니다.",
+                    "snippet": "void tcApp::setup() {\n    // `font` is a Font member of tcApp.\n    font.load(TC_FONT_SANS, 18);\n\n    auto button = make_shared<RectNodeButton>();\n    button->setRect(20, 20, 160, 48);\n    button->label = \"Start\";\n    button->setFont(font);\n    addChild(button);\n}\n",
+                    "keywords": [
+                        "font",
+                        "label",
+                        "truetype",
+                        "text"
+                    ],
+                    "related": [
+                        "RectNodeButton::clearFont",
+                        "RectNodeButton::getFont",
+                        "RectNodeButton::labelColor",
+                        "Font::load"
                     ]
                 },
                 {
@@ -91072,6 +91523,50 @@ const TrussCAPI = {
                 "compress",
                 "decompress",
                 "compressBound"
+            ]
+        },
+        {
+            "name": "CornerType",
+            "desc": "Selects the corner shape of a RectNodeButton background.",
+            "keywords": [
+                "corner",
+                "rounded",
+                "squircle",
+                "superellipse",
+                "button"
+            ],
+            "values": [
+                {
+                    "name": "Round",
+                    "value": 0,
+                    "desc": "Circular arc corners, sized by cornerRadius",
+                    "desc_ja": "円弧の角。大きさは cornerRadius で決まる",
+                    "desc_ko": "원호 모서리. 크기는 cornerRadius로 정해진다"
+                },
+                {
+                    "name": "Squircle",
+                    "value": 1,
+                    "desc": "Curvature-continuous corners, sized by cornerRadius",
+                    "desc_ja": "曲率が連続した角。大きさは cornerRadius で決まる",
+                    "desc_ko": "곡률이 연속인 모서리. 크기는 cornerRadius로 정해진다"
+                },
+                {
+                    "name": "Superellipse",
+                    "value": 2,
+                    "desc": "Whole outline as one superellipse, shaped by superellipseN",
+                    "desc_ja": "輪郭全体が 1 つのスーパー楕円。形は superellipseN で決まる",
+                    "desc_ko": "윤곽 전체가 하나의 초타원. 모양은 superellipseN으로 정해진다"
+                }
+            ],
+            "desc_ja": "RectNodeButton の背景の角の形状を指定する。",
+            "desc_ko": "RectNodeButton 배경의 모서리 모양을 지정한다.",
+            "related": [
+                "RectNodeButton::cornerType",
+                "RectNodeButton::cornerRadius",
+                "RectNodeButton::superellipseN",
+                "drawRectRounded",
+                "drawRectSquircle",
+                "drawSuperellipse"
             ]
         },
         {

@@ -524,8 +524,8 @@ const TrussCAPI = {
                 },
                 {
                     "name": "drawBitmapString",
-                    "params": "text, x, y, scale",
-                    "params_typed": "text, x, y, scale",
+                    "params": "text, x, y, scale, screenFixed",
+                    "params_typed": "text, x, y, scale, screenFixed = true",
                     "return_type": "(nothing)",
                     "desc": "Draw fixed-size bitmap text at a 2D position, or as a screen-facing label in 3D space.",
                     "keywords": [
@@ -539,8 +539,8 @@ const TrussCAPI = {
                 },
                 {
                     "name": "drawBitmapString",
-                    "params": "text, pos, h, v",
-                    "params_typed": "text, pos, h, v",
+                    "params": "text, pos, h, v, screenFixed",
+                    "params_typed": "text, pos, h, v, screenFixed = true",
                     "return_type": "(nothing)",
                     "desc": "Draw fixed-size bitmap text at a 2D position, or as a screen-facing label in 3D space.",
                     "keywords": [
@@ -554,8 +554,23 @@ const TrussCAPI = {
                 },
                 {
                     "name": "drawBitmapString",
-                    "params": "text, x, y, h, v",
-                    "params_typed": "text, x, y, h, v",
+                    "params": "text, x, y, h, v, screenFixed",
+                    "params_typed": "text, x, y, h, v, screenFixed = true",
+                    "return_type": "(nothing)",
+                    "desc": "Draw fixed-size bitmap text at a 2D position, or as a screen-facing label in 3D space.",
+                    "keywords": [
+                        "text",
+                        "label",
+                        "print",
+                        "ofdrawbitmapstring"
+                    ],
+                    "desc_ja": "2D座標に固定サイズのビットマップテキストを描画する。3D空間では画面に正対するラベルとして描画する。",
+                    "desc_ko": "2D 좌표에 고정 크기 비트맵 텍스트를 그린다. 3D 공간에서는 화면을 향하는 라벨로 그린다."
+                },
+                {
+                    "name": "drawBitmapString",
+                    "params": "text, x, y, scale, h, v, screenFixed",
+                    "params_typed": "text, x, y, scale, h, v, screenFixed = true",
                     "return_type": "(nothing)",
                     "desc": "Draw fixed-size bitmap text at a 2D position, or as a screen-facing label in 3D space.",
                     "keywords": [
@@ -3852,8 +3867,36 @@ const TrussCAPI = {
             "functions": [
                 {
                     "name": "fbm",
+                    "params": "p, octaves, lacunarity, gain",
+                    "params_typed": "p, octaves = 4, lacunarity = 2.0, gain = 0.5",
+                    "return_type": "number",
+                    "desc": "Combines Perlin noise layers into fractal Brownian motion noise.",
+                    "keywords": [
+                        "fractal",
+                        "perlin",
+                        "brownian"
+                    ],
+                    "desc_ja": "パーリンノイズを重ねてフラクタルブラウン運動ノイズを生成する。",
+                    "desc_ko": "Perlin 노이즈를 겹쳐 프랙탈 브라운 운동 노이즈를 생성한다."
+                },
+                {
+                    "name": "fbm",
+                    "params": "x, y",
+                    "params_typed": "x, y",
+                    "return_type": "number",
+                    "desc": "Combines Perlin noise layers into fractal Brownian motion noise.",
+                    "keywords": [
+                        "fractal",
+                        "perlin",
+                        "brownian"
+                    ],
+                    "desc_ja": "パーリンノイズを重ねてフラクタルブラウン運動ノイズを生成する。",
+                    "desc_ko": "Perlin 노이즈를 겹쳐 프랙탈 브라운 운동 노이즈를 생성한다."
+                },
+                {
+                    "name": "fbm",
                     "params": "x, y, octaves, lacunarity, gain",
-                    "params_typed": "x, y, octaves = 4, lacunarity = 2.0, gain = 0.5",
+                    "params_typed": "x, y, octaves, lacunarity = 2.0, gain = 0.5",
                     "return_type": "number",
                     "desc": "Combines Perlin noise layers into fractal Brownian motion noise.",
                     "keywords": [
@@ -3868,6 +3911,20 @@ const TrussCAPI = {
                     "name": "fbm",
                     "params": "x, y, z, octaves, lacunarity, gain",
                     "params_typed": "x, y, z, octaves = 4, lacunarity = 2.0, gain = 0.5",
+                    "return_type": "number",
+                    "desc": "Combines Perlin noise layers into fractal Brownian motion noise.",
+                    "keywords": [
+                        "fractal",
+                        "perlin",
+                        "brownian"
+                    ],
+                    "desc_ja": "パーリンノイズを重ねてフラクタルブラウン運動ノイズを生成する。",
+                    "desc_ko": "Perlin 노이즈를 겹쳐 프랙탈 브라운 운동 노이즈를 생성한다."
+                },
+                {
+                    "name": "fbm",
+                    "params": "p, octaves, lacunarity, gain",
+                    "params_typed": "p, octaves = 4, lacunarity = 2.0, gain = 0.5",
                     "return_type": "number",
                     "desc": "Combines Perlin noise layers into fractal Brownian motion noise.",
                     "keywords": [
@@ -3927,6 +3984,21 @@ const TrussCAPI = {
                     "name": "noise",
                     "params": "x, y, z, w",
                     "params_typed": "x, y, z, w",
+                    "return_type": "number",
+                    "desc": "Returns Perlin noise mapped around a midpoint of 0.5.",
+                    "keywords": [
+                        "perlin",
+                        "simplex",
+                        "random",
+                        "procedural"
+                    ],
+                    "desc_ja": "中心値が 0.5 になるように変換したパーリンノイズを返す。",
+                    "desc_ko": "중심값이 0.5가 되도록 변환한 Perlin 노이즈를 반환한다."
+                },
+                {
+                    "name": "noise",
+                    "params": "v",
+                    "params_typed": "v",
                     "return_type": "number",
                     "desc": "Returns Perlin noise mapped around a midpoint of 0.5.",
                     "keywords": [
@@ -4149,6 +4221,22 @@ const TrussCAPI = {
                     "name": "signedNoise",
                     "params": "x, y, z, w",
                     "params_typed": "x, y, z, w",
+                    "return_type": "number",
+                    "desc": "Returns signed Perlin noise.",
+                    "keywords": [
+                        "perlin",
+                        "simplex",
+                        "smooth",
+                        "procedural",
+                        "gradient"
+                    ],
+                    "desc_ja": "符号付きのパーリンノイズを返す。",
+                    "desc_ko": "부호 있는 Perlin 노이즈를 반환한다."
+                },
+                {
+                    "name": "signedNoise",
+                    "params": "v",
+                    "params_typed": "v",
                     "return_type": "number",
                     "desc": "Returns signed Perlin noise.",
                     "keywords": [
@@ -11923,6 +12011,18 @@ const TrussCAPI = {
                     "desc_ko": "자식 목록의 복사본을 반환한다."
                 },
                 {
+                    "name": "cameraNode:getClearColor",
+                    "signatures": [
+                        {
+                            "ret": "Color",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored clear color.",
+                    "desc_ja": "保存した消去色を返します。",
+                    "desc_ko": "저장된 지우기 색을 반환합니다."
+                },
+                {
                     "name": "cameraNode:getDisplayName",
                     "signatures": [
                         {
@@ -11957,6 +12057,42 @@ const TrussCAPI = {
                     "desc": "Returns the local rotation as Euler angles in degrees.",
                     "desc_ja": "ローカル回転を度のオイラー角で返す。",
                     "desc_ko": "로컬 회전을 도 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "cameraNode:getFarClip",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored far clip distance.",
+                    "desc_ja": "保存した遠クリップ距離を返します。",
+                    "desc_ko": "저장된 먼 클립 거리를 반환합니다."
+                },
+                {
+                    "name": "cameraNode:getFov",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored perspective field of view in radians.",
+                    "desc_ja": "保存した透視投影の視野角をラジアンで返します。",
+                    "desc_ko": "저장된 원근 시야각을 라디안으로 반환합니다."
+                },
+                {
+                    "name": "cameraNode:getFovDeg",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored perspective field of view in degrees.",
+                    "desc_ja": "保存した透視投影の視野角を度で返します。",
+                    "desc_ko": "저장된 원근 시야각을 도 단위로 반환합니다."
                 },
                 {
                     "name": "cameraNode:getGlobalMatrix",
@@ -12089,6 +12225,30 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "cameraNode:getNearClip",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored near clip distance.",
+                    "desc_ja": "保存した近クリップ距離を返します。",
+                    "desc_ko": "저장된 가까운 클립 거리를 반환합니다."
+                },
+                {
+                    "name": "cameraNode:getOrthoHeight",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored orthographic view height in world units.",
+                    "desc_ja": "保存した平行投影の表示高さをワールド単位で返します。",
+                    "desc_ko": "저장된 직교 투영 높이를 월드 단위로 반환합니다."
                 },
                 {
                     "name": "cameraNode:getPMouseX",
@@ -12235,6 +12395,18 @@ const TrussCAPI = {
                     "desc_ko": "노드의 C++ 클래스 이름을 반환한다."
                 },
                 {
+                    "name": "cameraNode:getViewportNormalized",
+                    "signatures": [
+                        {
+                            "ret": "Rect",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored normalized destination rectangle.",
+                    "desc_ja": "保存した描画先の正規化矩形を返します。",
+                    "desc_ko": "저장된 대상의 정규화 사각형을 반환합니다."
+                },
+                {
                     "name": "cameraNode:getX",
                     "signatures": [
                         {
@@ -12283,6 +12455,18 @@ const TrussCAPI = {
                     "desc_ko": "글로벌 위치를 이 노드의 로컬 좌표로 변환한다."
                 },
                 {
+                    "name": "cameraNode:hasFbo",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether an Fbo destination is selected, including an expired borrow; resetFbo() clears the selection.",
+                    "desc_ja": "失効した借用先も含め、Fbo の描画先が選択されているかを返します。resetFbo() で選択を解除します。",
+                    "desc_ko": "만료된 대상도 포함하여 Fbo 대상이 선택되었는지 반환합니다. resetFbo()로 선택을 해제합니다."
+                },
+                {
                     "name": "cameraNode:hasName",
                     "signatures": [
                         {
@@ -12319,6 +12503,18 @@ const TrussCAPI = {
                     "desc_ko": "노드의 활성 플래그를 반환한다."
                 },
                 {
+                    "name": "cameraNode:isClearEnabled",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether clearing is enabled.",
+                    "desc_ja": "消去が有効かを返します。",
+                    "desc_ko": "지우기가 활성화되어 있는지 반환합니다."
+                },
+                {
                     "name": "cameraNode:isDead",
                     "signatures": [
                         {
@@ -12353,6 +12549,18 @@ const TrussCAPI = {
                     "desc": "Returns whether this node is the current hovered node.",
                     "desc_ja": "このノードが現在のホバーノードかどうかを返す。",
                     "desc_ko": "이 노드가 현재 호버된 노드인지 반환한다."
+                },
+                {
+                    "name": "cameraNode:isOrtho",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the stored lens is orthographic.",
+                    "desc_ja": "保存したレンズが平行投影かを返します。",
+                    "desc_ko": "저장된 렌즈가 직교 투영인지 반환합니다."
                 },
                 {
                     "name": "cameraNode:isVisible",
@@ -12759,16 +12967,16 @@ const TrussCAPI = {
                     "desc_ko": "로컬 배율의 Z 성분을 설정한다."
                 },
                 {
-                    "name": "cameraNode:setViewport",
+                    "name": "cameraNode:setViewportNormalized",
                     "signatures": [
                         {
                             "ret": "(nothing)",
                             "params": "viewport"
                         }
                     ],
-                    "desc": "Sets a normalized rectangle within the full destination, independent of the inherited viewport. The default is (0, 0, 1, 1). Finite coordinates within [0, 1] and positive extents are required; invalid input retains the previous rectangle.",
-                    "desc_ja": "親の viewport に依存せず、描画先全体に対する正規化矩形を設定します。初期値は (0, 0, 1, 1) です。座標は有限の [0, 1] 内、幅と高さは正の値が必要です。不正な値では前の矩形を保持します。",
-                    "desc_ko": "상속된 viewport와 관계없이 전체 대상 안의 정규화 사각형을 설정합니다. 기본값은 (0, 0, 1, 1)입니다. 좌표는 유한한 [0, 1] 범위여야 하며 크기는 양수여야 합니다. 잘못된 입력은 이전 사각형을 유지합니다."
+                    "desc": "Sets a normalized rectangle with a top-left origin within the full destination, independent of the inherited viewport. The default is (0, 0, 1, 1). Finite coordinates within [0, 1] and positive extents are required; invalid input retains the previous rectangle.",
+                    "desc_ja": "親の viewport に依存せず、描画先全体に対する左上原点の正規化矩形を設定します。初期値は (0, 0, 1, 1) です。座標は有限の [0, 1] 内、幅と高さは正の値が必要です。不正な値では前の矩形を保持します。",
+                    "desc_ko": "상속된 viewport와 관계없이 전체 대상 안의 왼쪽 위 원점 정규화 사각형을 설정합니다. 기본값은 (0, 0, 1, 1)입니다. 좌표는 유한한 [0, 1] 범위여야 하며 크기는 양수여야 합니다. 잘못된 입력은 이전 사각형을 유지합니다."
                 },
                 {
                     "name": "cameraNode:setVisible",
@@ -12850,9 +13058,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; check active() before drawing.",
-                    "desc_ja": "保存したレンズと親を含むノード姿勢に戻します。親のスケールは視点位置に反映しますがレンズのズームには使わず、前方と上方向を正規直交化します。退化した姿勢ではパスをスキップするため、描画前に active() を確認します。",
-                    "desc_ko": "저장된 렌즈와 상속된 노드 자세로 돌아갑니다. 부모 배율은 시점에 적용되지만 렌즈를 확대하지 않으며 앞과 위 방향을 정규 직교화합니다. 퇴화한 자세는 패스를 건너뛰므로 그리기 전에 active()를 확인합니다."
+                    "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; use an if condition or check active() before drawing.",
+                    "desc_ja": "保存したレンズと親を含むノード姿勢に戻します。親のスケールは視点位置に反映しますがレンズのズームには使わず、前方と上方向を正規直交化します。退化した姿勢ではパスをスキップするため、if 条件で明示的な bool 変換を使うか、描画前に active() を確認します。",
+                    "desc_ko": "저장된 렌즈와 상속된 노드 자세로 돌아갑니다. 부모 배율은 시점에 적용되지만 렌즈를 확대하지 않으며 앞과 위 방향을 정규 직교화합니다. 퇴화한 자세는 패스를 건너뛰므로 if 조건에서 명시적 bool 변환을 사용하거나 그리기 전에 active()를 확인합니다."
                 }
             ]
         },
@@ -24171,48 +24379,6 @@ const TrussCAPI = {
             ]
         },
         {
-            "name": "Normalized",
-            "desc": "A rectangle in normalized destination coordinates, with a top-left origin.",
-            "keywords": [],
-            "desc_ja": "描画先を正規化した、左上原点の矩形です。",
-            "desc_ko": "왼쪽 위를 원점으로 하는 정규화된 대상 사각형입니다.",
-            "constructor": {
-                "signatures": [
-                    "x, y, width, height"
-                ]
-            },
-            "properties": [
-                {
-                    "name": "normalized.height",
-                    "type": "number",
-                    "desc": "Normalized height.",
-                    "desc_ja": "正規化した高さです。",
-                    "desc_ko": "정규화된 높이입니다."
-                },
-                {
-                    "name": "normalized.width",
-                    "type": "number",
-                    "desc": "Normalized width.",
-                    "desc_ja": "正規化した幅です。",
-                    "desc_ko": "정규화된 너비입니다."
-                },
-                {
-                    "name": "normalized.x",
-                    "type": "number",
-                    "desc": "Normalized horizontal origin.",
-                    "desc_ja": "正規化した横方向の原点です。",
-                    "desc_ko": "정규화된 가로 원점입니다."
-                },
-                {
-                    "name": "normalized.y",
-                    "type": "number",
-                    "desc": "Normalized vertical origin.",
-                    "desc_ja": "正規化した縦方向の原点です。",
-                    "desc_ko": "정규화된 세로 원점입니다."
-                }
-            ]
-        },
-        {
             "name": "OccludedEventArgs",
             "desc": "Describes a change in window visibility.",
             "keywords": [],
@@ -27430,19 +27596,24 @@ const TrussCAPI = {
         },
         {
             "name": "RectNodeButton",
-            "desc": "Provides a rectangular button with hover and press feedback.",
+            "desc": "Provides a rectangular button with click events, hover and press feedback, and a disabled state.",
             "keywords": [
                 "click",
                 "ui",
                 "widget",
                 "press",
-                "control"
+                "control",
+                "double click",
+                "disabled",
+                "rounded"
             ],
-            "desc_ja": "ホバーと押下の状態を表示する矩形ボタンを提供する。",
-            "desc_ko": "호버와 누름 상태를 표시하는 사각형 버튼을 제공한다.",
+            "desc_ja": "クリックのイベント、ホバーと押下の表示、無効状態を備えた矩形ボタンを提供する。",
+            "desc_ko": "클릭 이벤트, 호버와 누름 표시, 비활성 상태를 갖춘 사각형 버튼을 제공한다.",
             "related": [
                 "RectNode",
-                "Node"
+                "Node",
+                "CornerType",
+                "EventListener"
             ],
             "constructor": {
                 "signatures": [
@@ -27450,6 +27621,48 @@ const TrussCAPI = {
                 ]
             },
             "properties": [
+                {
+                    "name": "rectNodeButton.clicked",
+                    "type": "Event",
+                    "desc": "An event notified when the button is clicked.",
+                    "desc_ja": "ボタンがクリックされたときに通知されるイベント。",
+                    "desc_ko": "버튼이 클릭되면 통지되는 이벤트이다."
+                },
+                {
+                    "name": "rectNodeButton.cornerRadius",
+                    "type": "number",
+                    "desc": "Stores the corner radius used by the Round and Squircle corner types.",
+                    "desc_ja": "Round と Squircle の角の種類で使う角の半径を保持する。",
+                    "desc_ko": "Round와 Squircle 모서리 종류에서 사용할 모서리 반지름을 저장한다."
+                },
+                {
+                    "name": "rectNodeButton.cornerType",
+                    "type": "CornerType",
+                    "desc": "Stores which corner shape the button background uses.",
+                    "desc_ja": "ボタンの背景に使う角の形状の種類を保持する。",
+                    "desc_ko": "버튼 배경에 사용할 모서리 모양의 종류를 저장한다."
+                },
+                {
+                    "name": "rectNodeButton.disabledColor",
+                    "type": "Color",
+                    "desc": "Stores the button background color used while disabled.",
+                    "desc_ja": "無効状態のボタンの背景色を保持する。",
+                    "desc_ko": "비활성 상태에서 사용할 버튼 배경색을 저장한다."
+                },
+                {
+                    "name": "rectNodeButton.doubleClickInterval",
+                    "type": "number",
+                    "desc": "Stores the longest time between the two clicks of a double click.",
+                    "desc_ja": "ダブルクリックとみなす 2 回のクリックの最大間隔を保持する。",
+                    "desc_ko": "더블 클릭으로 인정할 두 클릭 사이의 최대 간격을 저장한다."
+                },
+                {
+                    "name": "rectNodeButton.doubleClicked",
+                    "type": "Event",
+                    "desc": "An event notified when the button is double-clicked.",
+                    "desc_ja": "ボタンがダブルクリックされたときに通知されるイベント。",
+                    "desc_ko": "버튼이 더블 클릭되면 통지되는 이벤트이다."
+                },
                 {
                     "name": "rectNodeButton.hoverColor",
                     "type": "Color",
@@ -27463,6 +27676,27 @@ const TrussCAPI = {
                     "desc": "Stores the text displayed on the button.",
                     "desc_ja": "ボタンに表示するテキストを保持する。",
                     "desc_ko": "버튼에 표시할 텍스트를 저장한다."
+                },
+                {
+                    "name": "rectNodeButton.labelColor",
+                    "type": "Color",
+                    "desc": "Stores the color of the button's label.",
+                    "desc_ja": "ボタンのラベルの色を保持する。",
+                    "desc_ko": "버튼 라벨의 색을 저장한다."
+                },
+                {
+                    "name": "rectNodeButton.labelScale",
+                    "type": "number",
+                    "desc": "Stores the scale of the button's bitmap label.",
+                    "desc_ja": "ボタンのビットマップのラベルの拡大率を保持する。",
+                    "desc_ko": "버튼 비트맵 라벨의 배율을 저장한다."
+                },
+                {
+                    "name": "rectNodeButton.labelScreenFixed",
+                    "type": "boolean",
+                    "desc": "Stores whether the button's bitmap label is fixed to the screen.",
+                    "desc_ja": "ボタンのビットマップのラベルを画面に固定するかどうかを保持する。",
+                    "desc_ko": "버튼 비트맵 라벨을 화면에 고정할지 여부를 저장한다."
                 },
                 {
                     "name": "rectNodeButton.localMatrixChanged",
@@ -27512,6 +27746,13 @@ const TrussCAPI = {
                     "desc": "Stores the button background color used while pressed.",
                     "desc_ja": "押下中のボタンの背景色を保持する。",
                     "desc_ko": "눌린 상태에서 사용할 버튼 배경색을 저장한다."
+                },
+                {
+                    "name": "rectNodeButton.superellipseN",
+                    "type": "number",
+                    "desc": "Stores the exponent n used by the Superellipse corner type.",
+                    "desc_ja": "Superellipse の角の種類で使う指数 n を保持する。",
+                    "desc_ko": "Superellipse 모서리 종류에서 사용할 지수 n을 저장한다."
                 }
             ],
             "methods": [
@@ -27598,6 +27839,18 @@ const TrussCAPI = {
                     "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
                     "desc_ja": "destroy() したノードがツリーから外されるときと、App が終わるときにその App のすべてのノードで呼ばれる（子が先）。",
                     "desc_ko": "destroy()한 노드가 트리에서 제거될 때와, App이 끝날 때 그 App의 모든 노드에서 호출된다(자식이 먼저)."
+                },
+                {
+                    "name": "rectNodeButton:clearFont",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Removes the label font and returns to the bitmap label.",
+                    "desc_ja": "ラベルのフォントを解除してビットマップのラベルに戻す。",
+                    "desc_ko": "라벨 폰트를 해제하고 비트맵 라벨로 되돌린다."
                 },
                 {
                     "name": "rectNodeButton:destroy",
@@ -27778,6 +28031,18 @@ const TrussCAPI = {
                     "desc": "Returns the local rotation as Euler angles in degrees.",
                     "desc_ja": "ローカル回転を度のオイラー角で返す。",
                     "desc_ko": "로컬 회전을 도 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "rectNodeButton:getFont",
+                    "signatures": [
+                        {
+                            "ret": "Font",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the Font the button draws its label with.",
+                    "desc_ja": "ボタンがラベルの描画に使う Font を返す。",
+                    "desc_ko": "버튼이 라벨을 그릴 때 사용하는 Font를 반환한다."
                 },
                 {
                     "name": "rectNodeButton:getGlobalMatrix",
@@ -28248,6 +28513,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드가 제거 대상으로 표시되었는지 반환한다."
                 },
                 {
+                    "name": "rectNodeButton:isEnabled",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the button is enabled.",
+                    "desc_ja": "ボタンが有効かどうかを返す。",
+                    "desc_ko": "버튼이 활성 상태인지 반환한다."
+                },
+                {
                     "name": "rectNodeButton:isEventsEnabled",
                     "signatures": [
                         {
@@ -28416,6 +28693,18 @@ const TrussCAPI = {
                     "desc_ko": "사각형 클리핑을 활성화하거나 비활성화한다."
                 },
                 {
+                    "name": "rectNodeButton:setEnabled",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "enabled"
+                        }
+                    ],
+                    "desc": "Enables or disables the button.",
+                    "desc_ja": "ボタンの有効・無効を切り替える。",
+                    "desc_ko": "버튼을 활성화하거나 비활성화한다."
+                },
+                {
                     "name": "rectNodeButton:setEuler",
                     "signatures": [
                         {
@@ -28442,6 +28731,18 @@ const TrussCAPI = {
                     "desc": "Sets the local rotation from Euler angles in degrees.",
                     "desc_ja": "度のオイラー角からローカル回転を設定する。",
                     "desc_ko": "도 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "rectNodeButton:setFont",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "font"
+                        }
+                    ],
+                    "desc": "Sets the Font used to draw the button's label.",
+                    "desc_ja": "ボタンのラベルの描画に使う Font を設定する。",
+                    "desc_ko": "버튼 라벨을 그릴 때 사용할 Font를 설정한다."
                 },
                 {
                     "name": "rectNodeButton:setGlobalPos",
@@ -44552,6 +44853,50 @@ const TrussCAPI = {
                 "compress",
                 "decompress",
                 "compressBound"
+            ]
+        },
+        {
+            "name": "CornerType",
+            "desc": "Selects the corner shape of a RectNodeButton background.",
+            "keywords": [
+                "corner",
+                "rounded",
+                "squircle",
+                "superellipse",
+                "button"
+            ],
+            "values": [
+                {
+                    "name": "Round",
+                    "value": 0,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Squircle",
+                    "value": 1,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Superellipse",
+                    "value": 2,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                }
+            ],
+            "desc_ja": "RectNodeButton の背景の角の形状を指定する。",
+            "desc_ko": "RectNodeButton 배경의 모서리 모양을 지정한다.",
+            "related": [
+                "RectNodeButton::cornerType",
+                "RectNodeButton::cornerRadius",
+                "RectNodeButton::superellipseN",
+                "drawRectRounded",
+                "drawRectSquircle",
+                "drawSuperellipse"
             ]
         },
         {
