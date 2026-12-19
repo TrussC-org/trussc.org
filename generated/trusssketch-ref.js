@@ -6480,14 +6480,14 @@ const TrussCAPI = {
                     "params": "path",
                     "params_typed": "path",
                     "return_type": "string",
-                    "desc": "Returns an absolute path.",
+                    "desc": "Returns an absolute path in the data folder.",
                     "keywords": [
                         "full path",
                         "resolve",
-                        "canonical"
+                        "data folder"
                     ],
-                    "desc_ja": "絶対パスを返す。",
-                    "desc_ko": "절대 경로를 반환한다."
+                    "desc_ja": "データフォルダ内の絶対パスを返す。",
+                    "desc_ko": "데이터 폴더 안의 절대 경로를 반환한다."
                 },
                 {
                     "name": "getBaseName",
@@ -6508,14 +6508,14 @@ const TrussCAPI = {
                     "params": "filename",
                     "params_typed": "filename",
                     "return_type": "string",
-                    "desc": "Resolves a path relative to the application data directory.",
+                    "desc": "Returns an absolute path inside the data folder.",
                     "keywords": [
                         "resource",
                         "asset",
                         "resolve"
                     ],
-                    "desc_ja": "アプリのデータディレクトリを基準にパスを解決する。",
-                    "desc_ko": "앱의 데이터 디렉터리를 기준으로 경로를 해석한다."
+                    "desc_ja": "データフォルダ内の絶対パスを返す。",
+                    "desc_ko": "데이터 폴더 안의 절대 경로를 반환한다."
                 },
                 {
                     "name": "getDataPathRoot",
@@ -6649,6 +6649,20 @@ const TrussCAPI = {
                     ],
                     "desc_ja": "アプリが書き込んで保持するファイル用のパスを返す。",
                     "desc_ko": "앱이 쓰고 보관하는 파일용 경로를 반환한다."
+                },
+                {
+                    "name": "getWorkingDir",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "string",
+                    "desc": "Returns the current working directory.",
+                    "keywords": [
+                        "cwd",
+                        "current directory",
+                        "working directory"
+                    ],
+                    "desc_ja": "現在の作業ディレクトリを返す。",
+                    "desc_ko": "현재 작업 디렉터리를 반환한다."
                 },
                 {
                     "name": "joinPath",
@@ -12742,9 +12756,9 @@ const TrussCAPI = {
                             "params": "farClip"
                         }
                     ],
-                    "desc": "Updates the stored far clip. Requires a finite value greater than the stored near clip.",
-                    "desc_ja": "保存した遠クリップ距離を更新します。有限で保存した近クリップ距離より大きい値が必要です。",
-                    "desc_ko": "저장된 먼 클립 거리를 갱신합니다. 유한하며 저장된 가까운 클립 거리보다 커야 합니다."
+                    "desc": "Updates the stored far clip. Requires a finite value greater than the stored near clip. A valid call selects the computed lens and Node pose.",
+                    "desc_ja": "保存した遠クリップ距離を更新します。有限で保存した近クリップ距離より大きい値が必要です。 有効な呼び出しで計算レンズとノード姿勢を選びます。",
+                    "desc_ko": "저장된 먼 클립 거리를 갱신합니다. 유한하며 저장된 가까운 클립 거리보다 커야 합니다. 유효한 호출은 계산 렌즈와 노드 자세를 선택합니다."
                 },
                 {
                     "name": "cameraNode:setFbo",
@@ -12766,9 +12780,9 @@ const TrussCAPI = {
                             "params": "fovRadians"
                         }
                     ],
-                    "desc": "Updates the stored perspective fov in radians without changing projection mode. Accepts finite values in (0, TAU / 2).",
-                    "desc_ja": "投影モードを変えず、保存した透視投影の視野角をラジアンで更新します。有限の (0, TAU / 2) の値を受け取ります。",
-                    "desc_ko": "투영 모드를 바꾸지 않고 저장된 원근 시야각을 라디안으로 갱신합니다. 유한한 (0, TAU / 2) 값을 받습니다."
+                    "desc": "Updates the stored perspective fov in radians and selects the computed lens and Node pose, preserving the stored perspective/ortho choice. Accepts finite values in (0, TAU / 2).",
+                    "desc_ja": "保存した透視投影の視野角をラジアンで更新し、計算レンズとノード姿勢を選びます。保存した透視・平行投影の選択は保持します。有限の (0, TAU / 2) の値を受け取ります。",
+                    "desc_ko": "저장된 원근 시야각을 라디안으로 갱신하고 계산 렌즈와 노드 자세를 선택합니다. 저장된 원근/직교 선택은 유지합니다. 유한한 (0, TAU / 2) 값을 받습니다."
                 },
                 {
                     "name": "cameraNode:setFovDeg",
@@ -12778,9 +12792,9 @@ const TrussCAPI = {
                             "params": "fovDegrees"
                         }
                     ],
-                    "desc": "Updates the stored perspective fov in degrees without changing projection mode. Accepts finite values in (0, 180).",
-                    "desc_ja": "投影モードを変えず、保存した透視投影の視野角を度で更新します。有限の (0, 180) の値を受け取ります。",
-                    "desc_ko": "투영 모드를 바꾸지 않고 저장된 원근 시야각을 도 단위로 갱신합니다. 유한한 (0, 180) 값을 받습니다."
+                    "desc": "Updates the stored perspective fov in degrees and selects the computed lens and Node pose, preserving the stored perspective/ortho choice. Accepts finite values in (0, 180).",
+                    "desc_ja": "保存した透視投影の視野角を度で更新し、計算レンズとノード姿勢を選びます。保存した透視・平行投影の選択は保持します。有限の (0, 180) の値を受け取ります。",
+                    "desc_ko": "저장된 원근 시야각을 도 단위로 갱신하고 계산 렌즈와 노드 자세를 선택합니다. 저장된 원근/직교 선택은 유지합니다. 유한한 (0, 180) 값을 받습니다."
                 },
                 {
                     "name": "cameraNode:setGlobalPos",
@@ -12830,9 +12844,9 @@ const TrussCAPI = {
                             "params": "nearClip"
                         }
                     ],
-                    "desc": "Updates the stored near clip. Requires a finite positive value less than the stored far clip.",
-                    "desc_ja": "保存した近クリップ距離を更新します。有限で正の値、かつ保存した遠クリップ距離未満が必要です。",
-                    "desc_ko": "저장된 가까운 클립 거리를 갱신합니다. 유한한 양수이며 저장된 먼 클립 거리보다 작아야 합니다."
+                    "desc": "Updates the stored near clip. Requires a finite positive value less than the stored far clip. A valid call selects the computed lens and Node pose.",
+                    "desc_ja": "保存した近クリップ距離を更新します。有限で正の値、かつ保存した遠クリップ距離未満が必要です。 有効な呼び出しで計算レンズとノード姿勢を選びます。",
+                    "desc_ko": "저장된 가까운 클립 거리를 갱신합니다. 유한한 양수이며 저장된 먼 클립 거리보다 작아야 합니다. 유효한 호출은 계산 렌즈와 노드 자세를 선택합니다."
                 },
                 {
                     "name": "cameraNode:setOrtho",
@@ -12842,9 +12856,9 @@ const TrussCAPI = {
                             "params": "viewHeight, nearClip, farClip"
                         }
                     ],
-                    "desc": "Stores an orthographic lens with a positive finite world-space view height. Width follows the viewport aspect, independent of camera distance. Clips follow setPerspective(). Direct matrix mode remains active until useNodePose().",
-                    "desc_ja": "有限で正のワールド座標の表示高さを持つ平行投影を保存します。幅は viewport の縦横比から決まり、カメラ距離には依存しません。クリップ距離は setPerspective() と同じです。直接行列モードは useNodePose() まで有効です。",
-                    "desc_ko": "유한한 양수의 월드 공간 높이로 직교 렌즈를 저장합니다. 너비는 viewport 비율을 따르며 카메라 거리와 무관합니다. 클립 거리는 setPerspective()와 같습니다. 직접 행렬 모드는 useNodePose()까지 유지됩니다."
+                    "desc": "Stores an orthographic lens with a positive finite world-space view height. Width follows the viewport aspect, independent of camera distance. Clips follow setPerspective(). A valid call selects this computed lens and the Node pose.",
+                    "desc_ja": "有限で正のワールド座標の表示高さを持つ平行投影を保存します。幅は viewport の縦横比から決まり、カメラ距離には依存しません。クリップ距離は setPerspective() と同じです。有効な呼び出しで計算レンズとノード姿勢を選びます。",
+                    "desc_ko": "유한한 양수의 월드 공간 높이로 직교 렌즈를 저장합니다. 너비는 viewport 비율을 따르며 카메라 거리와 무관합니다. 클립 거리는 setPerspective()와 같습니다. 유효한 호출은 계산 렌즈와 노드 자세를 선택합니다."
                 },
                 {
                     "name": "cameraNode:setPerspective",
@@ -12854,9 +12868,9 @@ const TrussCAPI = {
                             "params": "fovRadians, nearClip, farClip"
                         }
                     ],
-                    "desc": "Stores the perspective lens. Fov is in radians, greater than zero and less than TAU / 2. Clips must be finite with 0 < nearClip < farClip. Invalid input retains the previous settings. In direct matrix mode, call useNodePose() to use the stored lens.",
-                    "desc_ja": "透視投影を保存します。視野角はラジアンで 0 より大きく TAU / 2 未満です。クリップ距離は有限で 0 < nearClip < farClip が必要です。不正な入力では前の設定を保持します。直接行列モードでは useNodePose() で保存したレンズを使います。",
-                    "desc_ko": "원근 렌즈를 저장합니다. 시야각은 라디안이며 0보다 크고 TAU / 2보다 작아야 합니다. 클립 거리는 유한하며 0 < nearClip < farClip이어야 합니다. 잘못된 입력은 이전 설정을 유지합니다. 직접 행렬 모드에서는 useNodePose()로 저장한 렌즈를 사용합니다."
+                    "desc": "Stores the perspective lens. Fov is in radians, greater than zero and less than TAU / 2. Clips must be finite with 0 < nearClip < farClip. Invalid input retains the previous settings. A valid call selects this computed lens and the Node pose.",
+                    "desc_ja": "透視投影を保存します。視野角はラジアンで 0 より大きく TAU / 2 未満です。クリップ距離は有限で 0 < nearClip < farClip が必要です。不正な入力では前の設定を保持します。有効な呼び出しで計算レンズとノード姿勢を選びます。",
+                    "desc_ko": "원근 렌즈를 저장합니다. 시야각은 라디안이며 0보다 크고 TAU / 2보다 작아야 합니다. 클립 거리는 유한하며 0 < nearClip < farClip이어야 합니다. 잘못된 입력은 이전 설정을 유지합니다. 유효한 호출은 계산 렌즈와 노드 자세를 선택합니다."
                 },
                 {
                     "name": "cameraNode:setPos",
@@ -12873,6 +12887,18 @@ const TrussCAPI = {
                     "desc": "Sets the local position.",
                     "desc_ja": "ローカル位置を設定する。",
                     "desc_ko": "로컬 위치를 설정한다."
+                },
+                {
+                    "name": "cameraNode:setProjection",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "projection"
+                        }
+                    ],
+                    "desc": "Supplies a GL clip-Z [-1, 1] projection while the view and lighting eye follow the Node and its parents. The matrix is converted once per scope. Singular or non-finite input retains the previous settings. The last valid lens call wins: setPerspective, setOrtho, setFov, setFovDeg, setNearClip and setFarClip select the computed lens and Node pose; setMatrices overrides both matrices. useNodePose preserves a setProjection lens, but returns from setMatrices to the computed lens. OrbitMod pose and distance updates preserve a supplied projection. To restore the computed perspective lens, call setPerspective.",
+                    "desc_ja": "GL clip-Z [-1, 1] の投影行列を指定し、ビューと照明用の視点はノードと親の姿勢から求めます。行列はスコープごとに一度変換します。特異または非有限の入力では前の設定を保持します。最後の有効なレンズ呼び出しが優先します。setPerspective、setOrtho、setFov、setFovDeg、setNearClip、setFarClip は計算レンズとノード姿勢に戻し、setMatrices は両行列を上書きします。useNodePose は setProjection の行列を保持し、setMatrices からは計算レンズに戻します。OrbitMod の姿勢と距離の更新は指定した投影を保持します。計算した透視投影に戻すには setPerspective を呼びます。",
+                    "desc_ko": "GL clip-Z [-1, 1] 투영 행렬을 지정하며 뷰와 조명 시점은 노드와 부모 자세에서 구합니다. 행렬은 스코프마다 한 번 변환합니다. 특이하거나 유한하지 않은 입력은 이전 설정을 유지합니다. 마지막 유효한 렌즈 호출이 우선합니다. setPerspective, setOrtho, setFov, setFovDeg, setNearClip, setFarClip은 계산 렌즈와 노드 자세로 돌아가며 setMatrices는 두 행렬을 덮어씁니다. useNodePose는 setProjection 행렬을 유지하고 setMatrices에서는 계산 렌즈로 돌아갑니다. OrbitMod의 자세 및 거리 갱신은 지정한 투영을 유지합니다. 계산한 원근 투영으로 돌아가려면 setPerspective를 호출합니다."
                 },
                 {
                     "name": "cameraNode:setQuaternion",
@@ -13058,9 +13084,9 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; use an if condition or check active() before drawing.",
-                    "desc_ja": "保存したレンズと親を含むノード姿勢に戻します。親のスケールは視点位置に反映しますがレンズのズームには使わず、前方と上方向を正規直交化します。退化した姿勢ではパスをスキップするため、if 条件で明示的な bool 変換を使うか、描画前に active() を確認します。",
-                    "desc_ko": "저장된 렌즈와 상속된 노드 자세로 돌아갑니다. 부모 배율은 시점에 적용되지만 렌즈를 확대하지 않으며 앞과 위 방향을 정규 직교화합니다. 퇴화한 자세는 패스를 건너뛰므로 if 조건에서 명시적 bool 변환을 사용하거나 그리기 전에 active()를 확인합니다."
+                    "desc": "Uses the inherited Node pose, preserving a setProjection lens; after setMatrices, returns to the stored computed lens. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; use an if condition or check active() before drawing.",
+                    "desc_ja": "親を含むノード姿勢を使い、setProjection の行列は保持します。setMatrices からは保存した計算レンズに戻します。親のスケールは視点位置に反映しますがレンズのズームには使わず、前方と上方向を正規直交化します。退化した姿勢ではパスをスキップするため、if 条件で明示的な bool 変換を使うか、描画前に active() を確認します。",
+                    "desc_ko": "상속된 노드 자세를 사용하며 setProjection 행렬을 유지합니다. setMatrices에서는 저장된 계산 렌즈로 돌아갑니다. 부모 배율은 시점에 적용되지만 렌즈를 확대하지 않으며 앞과 위 방향을 정규 직교화합니다. 퇴화한 자세는 패스를 건너뛰므로 if 조건에서 명시적 bool 변환을 사용하거나 그리기 전에 active()를 확인합니다."
                 }
             ]
         },
@@ -16656,6 +16682,10 @@ const TrussCAPI = {
                         {
                             "ret": "(nothing)",
                             "params": "slot, image, sampler"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "slot, texture"
                         },
                         {
                             "ret": "(nothing)",
@@ -22378,6 +22408,18 @@ const TrussCAPI = {
                     "desc": "Checks whether the mesh has enough texture coordinates for its vertices.",
                     "desc_ja": "メッシュに全頂点分のテクスチャ座標があるか調べる。",
                     "desc_ko": "메시에 모든 정점에 필요한 텍스처 좌표가 있는지 확인한다."
+                },
+                {
+                    "name": "mesh:isValid",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Checks attribute counts and index bounds without drawing or logging.",
+                    "desc_ja": "描画やログ出力をせず、属性数とインデックスの範囲を確認する。",
+                    "desc_ko": "그리거나 로그를 남기지 않고 속성 수와 인덱스 범위를 확인한다."
                 },
                 {
                     "name": "mesh:markGpuDirty",
@@ -29334,6 +29376,1052 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "Scene3D",
+            "desc": "A Node holding an independent 3D world. Its transform does not move the world. Each explicitly registered camera draws the children in tree order, once per camera in registration order. Nested scenes repeat for each outer camera. Without a registered camera it skips children and warns once until registration changes; register a camera with addCamera(). Unregistered CameraNodes do not activate a pass. Picking uses only screen views; TextureNode-to-world picking has no API in v1.",
+            "keywords": [],
+            "desc_ja": "独立した 3D の世界を持つ Node です。自身の変換は世界を動かしません。明示的に登録したカメラの登録順に、それぞれ一度ずつ子をツリー順で描画します。入れ子のシーンは外側のカメラごとに繰り返します。カメラ未登録では子を描画せず、登録状態が変わるまで一度警告します。addCamera() で登録します。未登録の CameraNode はパスを開始しません。ヒット判定は画面向けのビューだけです。v1 に TextureNode から世界を選択する API はありません。",
+            "desc_ko": "독립적인 3D 세계를 담는 Node입니다. 자체 변환은 세계를 움직이지 않습니다. 명시적으로 등록한 카메라의 등록 순서대로 자식을 트리 순서로 한 번씩 그립니다. 중첩 장면은 바깥 카메라마다 반복합니다. 카메라가 없으면 자식을 건너뛰고 등록 상태가 바뀔 때까지 한 번 경고합니다. addCamera()로 등록합니다. 미등록 CameraNode는 패스를 시작하지 않습니다. 히트 검사는 화면 뷰만 사용합니다. v1에는 TextureNode에서 세계를 선택하는 API가 없습니다.",
+            "properties": [
+                {
+                    "name": "scene3D.localMatrixChanged",
+                    "type": "Event",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "scene3D:addCamera",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "camera"
+                        }
+                    ],
+                    "desc": "Registers and retains a camera at the end of the pass order. Null and duplicate registrations are ignored. Parenting is separate: use addChild() to place its pose in the world. Changes during drawing apply to the next traversal.",
+                    "desc_ja": "パス順の末尾にカメラを登録して保持します。null と重複登録は無視します。親子関係は別です。世界に姿勢を配置するには addChild() を使います。描画中の変更は次の走査から適用します。",
+                    "desc_ko": "패스 순서의 끝에 카메라를 등록하고 보유합니다. null과 중복 등록은 무시합니다. 부모 관계는 별도입니다. 세계에 자세를 배치하려면 addChild()를 사용합니다. 그리는 중의 변경은 다음 순회부터 적용합니다."
+                },
+                {
+                    "name": "scene3D:addChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "desc_ja": "子ノードを末尾に追加する。",
+                    "desc_ko": "자식 노드를 끝에 추가한다."
+                },
+                {
+                    "name": "scene3D:callAfter",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "delay, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "desc_ja": "指定した時間のあとにコールバックを一度実行するよう予約する。",
+                    "desc_ko": "지정한 시간이 지난 뒤 콜백을 한 번 실행하도록 예약한다."
+                },
+                {
+                    "name": "scene3D:callEvery",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "desc_ja": "指定した間隔でコールバックを繰り返し実行するよう予約する。",
+                    "desc_ko": "지정한 간격으로 콜백을 반복 실행하도록 예약한다."
+                },
+                {
+                    "name": "scene3D:callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": "interval, callback, maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "desc_ja": "遅れた間隔分も実行する繰り返しコールバックを予約する。",
+                    "desc_ko": "놓친 간격의 호출도 실행하는 반복 콜백을 예약한다."
+                },
+                {
+                    "name": "scene3D:cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "desc_ja": "このノードのすべてのフレームタイマーをキャンセルする。",
+                    "desc_ko": "이 노드의 모든 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "scene3D:cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "desc_ja": "ID を指定してフレームタイマーをキャンセルする。",
+                    "desc_ko": "ID로 프레임 타이머를 취소한다."
+                },
+                {
+                    "name": "scene3D:cleanup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "desc_ja": "destroy() したノードがツリーから外されるときと、App が終わるときにその App のすべてのノードで呼ばれる（子が先）。",
+                    "desc_ko": "destroy()한 노드가 트리에서 제거될 때와, App이 끝날 때 그 App의 모든 노드에서 호출된다(자식이 먼저)."
+                },
+                {
+                    "name": "scene3D:destroy",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "desc_ja": "このノードの削除を予約する。",
+                    "desc_ko": "이 노드를 지연 제거 대상으로 표시한다."
+                },
+                {
+                    "name": "scene3D:disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを無効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 비활성화한다."
+                },
+                {
+                    "name": "scene3D:draw",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on each drawn frame to draw the node, in its own local coordinates and starting from the default style.",
+                    "desc_ja": "描画するフレームごとに呼ばれて、ノードを描く。座標はノード自身のローカル座標で、スタイルはデフォルトから始まる。",
+                    "desc_ko": "그리는 프레임마다 호출되어 노드를 그린다. 좌표는 노드 자신의 로컬 좌표이고 스타일은 기본값에서 시작한다."
+                },
+                {
+                    "name": "scene3D:enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "desc_ja": "このノードのイベントフラグを有効にする。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 활성화한다."
+                },
+                {
+                    "name": "scene3D:findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "desc_ja": "このサブツリー内のノードをインスタンス ID で検索する。",
+                    "desc_ko": "이 하위 트리에서 인스턴스 ID로 노드를 찾는다."
+                },
+                {
+                    "name": "scene3D:findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "desc_ja": "グローバル座標のレイがヒットするノードを探す。",
+                    "desc_ko": "전역 좌표의 레이가 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "scene3D:findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "screenX, screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "desc_ja": "画面上の位置にヒットするノードを探す。",
+                    "desc_ko": "화면 위치에 맞는 노드를 찾는다."
+                },
+                {
+                    "name": "scene3D:getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "shared_ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "desc_ja": "このノードに保存されたカメラコンテキストを返す。",
+                    "desc_ko": "이 노드에 저장된 카메라 컨텍스트를 반환한다."
+                },
+                {
+                    "name": "scene3D:getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "desc_ja": "直接の子の数を返す。",
+                    "desc_ko": "직접 자식의 수를 반환한다."
+                },
+                {
+                    "name": "scene3D:getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "desc_ja": "親の子リスト内でのこのノードの位置を返す。",
+                    "desc_ko": "부모의 자식 목록에서 이 노드의 위치를 반환한다."
+                },
+                {
+                    "name": "scene3D:getChildren",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "desc_ja": "子リストのコピーを返す。",
+                    "desc_ko": "자식 목록의 복사본을 반환한다."
+                },
+                {
+                    "name": "scene3D:getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "desc_ja": "短い型名を基にした表示ラベルを返す。",
+                    "desc_ko": "짧은 타입 이름을 바탕으로 표시 라벨을 반환한다."
+                },
+                {
+                    "name": "scene3D:getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "desc_ja": "ローカル回転をラジアンのオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 라디안 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "scene3D:getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "desc_ja": "ローカル回転を度のオイラー角で返す。",
+                    "desc_ko": "로컬 회전을 도 단위의 오일러 각으로 반환한다."
+                },
+                {
+                    "name": "scene3D:getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "scene3D:getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "desc_ja": "このノードのグローバル変換行列の逆行列を返す。",
+                    "desc_ko": "이 노드의 글로벌 변환 행렬의 역행렬을 반환한다."
+                },
+                {
+                    "name": "scene3D:getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "desc_ja": "このノードの原点をグローバル座標で返す。",
+                    "desc_ko": "이 노드의 원점을 글로벌 좌표로 반환한다."
+                },
+                {
+                    "name": "scene3D:getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "desc_ja": "このノードのインスタンス ID を返す。",
+                    "desc_ko": "이 노드의 인스턴스 ID를 반환한다."
+                },
+                {
+                    "name": "scene3D:getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "desc_ja": "このノードのローカル変換行列を返す。",
+                    "desc_ko": "이 노드의 로컬 변환 행렬을 반환한다."
+                },
+                {
+                    "name": "scene3D:getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "desc_ja": "短い型名で取り付け済み Mod を検索する。",
+                    "desc_ko": "짧은 타입 이름으로 부착된 Mod를 찾는다."
+                },
+                {
+                    "name": "scene3D:getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "desc_ja": "このノードに取り付けた Mod の短い型名を返す。",
+                    "desc_ko": "이 노드에 부착된 Mod의 짧은 타입 이름을 반환한다."
+                },
+                {
+                    "name": "scene3D:getMods",
+                    "signatures": [
+                        {
+                            "ret": "table",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "desc_ja": "このノードに取り付けたすべての Mod のポインタを返す。",
+                    "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
+                },
+                {
+                    "name": "scene3D:getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "scene3D:getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "scene3D:getName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "desc_ja": "任意に設定するインスタンス名を返す。",
+                    "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "scene3D:getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの X 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 X 좌표를 반환한다."
+                },
+                {
+                    "name": "scene3D:getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系で前フレームのマウスの Y 座標を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 이전 프레임의 마우스 Y 좌표를 반환한다."
+                },
+                {
+                    "name": "scene3D:getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "desc_ja": "親ノードを返す。",
+                    "desc_ko": "부모 노드를 반환한다."
+                },
+                {
+                    "name": "scene3D:getPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "desc_ja": "ローカル位置を返す。",
+                    "desc_ko": "로컬 위치를 반환한다."
+                },
+                {
+                    "name": "scene3D:getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "Quaternion",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "desc_ja": "ローカル回転のクォータニオンを返す。",
+                    "desc_ko": "로컬 회전의 쿼터니언을 반환한다."
+                },
+                {
+                    "name": "scene3D:getRot",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "desc_ja": "ローカル回転の Z オイラー角をラジアンで返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 라디안으로 반환한다."
+                },
+                {
+                    "name": "scene3D:getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "desc_ja": "ローカル回転の Z オイラー角を度で返す。",
+                    "desc_ko": "로컬 회전의 Z 오일러 각을 도 단위로 반환한다."
+                },
+                {
+                    "name": "scene3D:getScale",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "desc_ja": "ローカルスケールを返す。",
+                    "desc_ko": "로컬 배율을 반환한다."
+                },
+                {
+                    "name": "scene3D:getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を返す。",
+                    "desc_ko": "로컬 배율의 X 성분을 반환한다."
+                },
+                {
+                    "name": "scene3D:getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を返す。",
+                    "desc_ko": "로컬 배율의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "scene3D:getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を返す。",
+                    "desc_ko": "로컬 배율의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "scene3D:getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "desc_ja": "ノードの C++ クラス名を返す。",
+                    "desc_ko": "노드의 C++ 클래스 이름을 반환한다."
+                },
+                {
+                    "name": "scene3D:getX",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を返す。",
+                    "desc_ko": "로컬 위치의 X 성분을 반환한다."
+                },
+                {
+                    "name": "scene3D:getY",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を返す。",
+                    "desc_ko": "로컬 위치의 Y 성분을 반환한다."
+                },
+                {
+                    "name": "scene3D:getZ",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を返す。",
+                    "desc_ko": "로컬 위치의 Z 성분을 반환한다."
+                },
+                {
+                    "name": "scene3D:globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "global"
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "desc_ja": "グローバル位置をこのノードのローカル座標に変換する。",
+                    "desc_ko": "글로벌 위치를 이 노드의 로컬 좌표로 변환한다."
+                },
+                {
+                    "name": "scene3D:hasName",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "desc_ja": "インスタンス名が空でないかを返す。",
+                    "desc_ko": "인스턴스 이름이 비어 있지 않은지 반환한다."
+                },
+                {
+                    "name": "scene3D:insertChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "index, child, keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "desc_ja": "指定した位置に子ノードを挿入する。",
+                    "desc_ko": "지정한 위치에 자식 노드를 삽입한다."
+                },
+                {
+                    "name": "scene3D:isActive",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "desc_ja": "ノードのアクティブフラグを返す。",
+                    "desc_ko": "노드의 활성 플래그를 반환한다."
+                },
+                {
+                    "name": "scene3D:isDead",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "desc_ja": "このノードが削除予約済みかを返す。",
+                    "desc_ko": "이 노드가 제거 대상으로 표시되었는지 반환한다."
+                },
+                {
+                    "name": "scene3D:isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "desc_ja": "このノードのイベントフラグを返す。",
+                    "desc_ko": "이 노드의 이벤트 플래그를 반환한다."
+                },
+                {
+                    "name": "scene3D:isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "desc_ja": "このノードが現在のホバーノードかどうかを返す。",
+                    "desc_ko": "이 노드가 현재 호버된 노드인지 반환한다."
+                },
+                {
+                    "name": "scene3D:isVisible",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "desc_ja": "ノードの表示フラグを返す。",
+                    "desc_ko": "노드의 표시 플래그를 반환한다."
+                },
+                {
+                    "name": "scene3D:localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "local"
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "desc_ja": "ローカル位置をグローバル座標に変換する。",
+                    "desc_ko": "로컬 위치를 글로벌 좌표로 변환한다."
+                },
+                {
+                    "name": "scene3D:moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "desc_ja": "兄弟リストの先頭にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 처음으로 이동한다."
+                },
+                {
+                    "name": "scene3D:moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "desc_ja": "兄弟リストの末尾にこのノードを移動する。",
+                    "desc_ko": "이 노드를 형제 목록의 끝으로 이동한다."
+                },
+                {
+                    "name": "scene3D:onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "desc_ja": "直接の子が追加されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 추가되었을 때 호출된다."
+                },
+                {
+                    "name": "scene3D:onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "desc_ja": "直接の子が取り外されたときに呼ばれる。",
+                    "desc_ko": "직접 자식이 분리되었을 때 호출된다."
+                },
+                {
+                    "name": "scene3D:removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "desc_ja": "すべての直接の子ノードを親から外す。",
+                    "desc_ko": "모든 직접 자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "scene3D:removeCamera",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "camera"
+                        }
+                    ],
+                    "desc": "Unregisters a camera without removing it from the Node tree. An unregistered camera is ignored.",
+                    "desc_ja": "Node ツリーからは削除せず、カメラの登録を解除します。未登録のカメラは無視します。",
+                    "desc_ko": "Node 트리에서 제거하지 않고 카메라 등록을 해제합니다. 미등록 카메라는 무시합니다."
+                },
+                {
+                    "name": "scene3D:removeChild",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "desc_ja": "子ノードを親から外す。",
+                    "desc_ko": "자식 노드를 부모에서 분리한다."
+                },
+                {
+                    "name": "scene3D:setActive",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "desc_ja": "ノードのアクティブ状態を設定する。",
+                    "desc_ko": "노드의 활성 상태를 설정한다."
+                },
+                {
+                    "name": "scene3D:setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "desc_ja": "このノードに保存するカメラコンテキストを設定する。",
+                    "desc_ko": "이 노드에 저장할 카메라 컨텍스트를 설정한다."
+                },
+                {
+                    "name": "scene3D:setEuler",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "euler"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "pitch, yaw, roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "desc_ja": "ラジアンのオイラー角からローカル回転を設定する。",
+                    "desc_ko": "라디안 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "scene3D:setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "desc_ja": "度のオイラー角からローカル回転を設定する。",
+                    "desc_ko": "도 단위의 오일러 각으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "scene3D:setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "global"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "desc_ja": "このノードの位置をグローバル座標で設定する。",
+                    "desc_ko": "이 노드의 위치를 글로벌 좌표로 설정한다."
+                },
+                {
+                    "name": "scene3D:setName",
+                    "signatures": [
+                        {
+                            "ret": "Node",
+                            "params": "name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "desc_ja": "任意のインスタンス名を設定する。",
+                    "desc_ko": "선택적인 인스턴스 이름을 설정한다."
+                },
+                {
+                    "name": "scene3D:setPos",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "pos"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "desc_ja": "ローカル位置を設定する。",
+                    "desc_ko": "로컬 위치를 설정한다."
+                },
+                {
+                    "name": "scene3D:setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "desc_ja": "クォータニオンからローカル回転を設定する。",
+                    "desc_ko": "쿼터니언으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "scene3D:setRot",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "desc_ja": "Z 軸まわりのローカル回転を設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 설정한다."
+                },
+                {
+                    "name": "scene3D:setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "desc_ja": "Z 軸まわりのローカル回転を度で設定する。",
+                    "desc_ko": "Z축을 중심으로 로컬 회전을 도 단위로 설정한다."
+                },
+                {
+                    "name": "scene3D:setScale",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "s"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "uniform"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx, sy, sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "desc_ja": "ローカルスケールを設定する。",
+                    "desc_ko": "로컬 배율을 설정한다."
+                },
+                {
+                    "name": "scene3D:setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "desc_ja": "ローカルスケールの X 成分を設定する。",
+                    "desc_ko": "로컬 배율의 X 성분을 설정한다."
+                },
+                {
+                    "name": "scene3D:setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "desc_ja": "ローカルスケールの Y 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "scene3D:setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "desc_ja": "ローカルスケールの Z 成分を設定する。",
+                    "desc_ko": "로컬 배율의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "scene3D:setVisible",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "desc_ja": "ノードの表示状態を設定する。",
+                    "desc_ko": "노드의 표시 상태를 설정한다."
+                },
+                {
+                    "name": "scene3D:setX",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "desc_ja": "ローカル位置の X 成分を設定する。",
+                    "desc_ko": "로컬 위치의 X 성분을 설정한다."
+                },
+                {
+                    "name": "scene3D:setY",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "desc_ja": "ローカル位置の Y 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Y 성분을 설정한다."
+                },
+                {
+                    "name": "scene3D:setZ",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "desc_ja": "ローカル位置の Z 成分を設定する。",
+                    "desc_ko": "로컬 위치의 Z 성분을 설정한다."
+                },
+                {
+                    "name": "scene3D:setup",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "desc_ja": "ノードが実行中の App のツリーに加わったときに、一度だけ呼ばれる。子ノードやタイマーはここで作る。",
+                    "desc_ko": "노드가 실행 중인 App의 트리에 들어갈 때 한 번만 호출된다. 자식 노드와 타이머는 여기서 만든다."
+                },
+                {
+                    "name": "scene3D:update",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "desc_ja": "ノードがアクティブな間、update のたびに呼ばれる。mod や子の update より先に実行される。",
+                    "desc_ko": "노드가 활성인 동안 update 단계마다 호출된다. mod와 자식의 update보다 먼저 실행된다."
+                }
+            ]
+        },
+        {
             "name": "ScreenRecorder",
             "desc": "Records rendered window or Fbo frames to a video file.",
             "keywords": [
@@ -32852,6 +33940,7 @@ const TrussCAPI = {
                     "return": "(nothing)",
                     "signatures": [
                         "slot, image, sampler",
+                        "slot, texture",
                         "slot, view, sampler"
                     ],
                     "desc": "Stores a texture binding for a shader slot.",
@@ -44274,6 +45363,40 @@ const TrussCAPI = {
         }
     ],
     "enums": [
+        {
+            "name": "AlphaMode",
+            "desc": "Controls GPU PBR alpha handling: Opaque, Cutout or Blend.",
+            "keywords": [],
+            "values": [
+                {
+                    "name": "Opaque",
+                    "value": 0,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Cutout",
+                    "value": 1,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Blend",
+                    "value": 2,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                }
+            ],
+            "desc_ja": "GPU PBR のアルファ処理を Opaque、Cutout、Blend から選ぶ。",
+            "desc_ko": "GPU PBR 알파 처리를 Opaque, Cutout, Blend 중에서 선택한다.",
+            "related": [
+                "Material",
+                "setMaterial"
+            ]
+        },
         {
             "name": "Appearance",
             "desc": "Selects automatic, light, or dark native window appearance.",

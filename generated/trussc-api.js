@@ -5627,8 +5627,8 @@ const TrussCAPI = {
                             "group": "node"
                         },
                         {
-                            "name": "coordinateConversionExample",
-                            "group": "3d"
+                            "name": "nodeExample",
+                            "group": "node"
                         }
                     ]
                 },
@@ -5657,12 +5657,12 @@ const TrussCAPI = {
                     "snippet": "void tcApp::draw() {\n    drawCircle(getMouseX(), getMouseY(), 10);   // follows the mouse\n}\n",
                     "examples": [
                         {
-                            "name": "nodeExample",
-                            "group": "node"
-                        },
-                        {
                             "name": "computeParticlesExample",
                             "group": "compute"
+                        },
+                        {
+                            "name": "stencilExample",
+                            "group": "graphics"
                         }
                     ]
                 },
@@ -5691,12 +5691,12 @@ const TrussCAPI = {
                     "snippet": "void tcApp::draw() {\n    drawCircle(getMouseX(), getMouseY(), 10);   // follows the mouse\n}\n",
                     "examples": [
                         {
-                            "name": "nodeExample",
-                            "group": "node"
-                        },
-                        {
                             "name": "computeParticlesExample",
                             "group": "compute"
+                        },
+                        {
+                            "name": "stencilExample",
+                            "group": "graphics"
                         }
                     ]
                 },
@@ -11447,9 +11447,9 @@ const TrussCAPI = {
                         "Fbo::readPixels",
                         "CoreEvents::afterFrame"
                     ],
-                    "details": "- In `update()`, `setup()`, and other phases outside a frame or an `events().afterFrame` listener: returns `false` with exactly one Warning per window, pointing to `events().afterFrame` or `saveScreenshot()`.\n- In `draw()`: submits and reads the frame drawn so far. ImGui, child nodes drawn later and later overlays are not included. This is slow and intended for debugging; on macOS and iOS, the capture completion wait is limited to 10 s for a hung GPU and returns `false` on timeout.\n- Inside an `events().afterFrame` listener: reads the full finished frame, including ImGui.\n\nThe current window's innermost app-entry scope defines the phase: the draw phase spans app/tree drawing through `present()` (including `onRender`); the afterFrame phase is the framework's afterFrame notification scope. Nested setup, update or other entry scopes override it. `beginFrame()` or an open GPU/Fbo pass alone does not count: synced update runs after `beginFrame()`, and setup has no finished window frame to read.\n\nDrawing to the screen inside afterFrame doesn't appear (it lands under the next frame's clear()); there, only read, or render into an Fbo. Use `saveScreenshot()` for files and `Fbo::readPixels()` for Fbo contents; `grabScreen()` never reads an active Fbo.\n\nKeep the listener in an `EventListener` member so it stays subscribed:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\nOne call costs about 3–7 ms on desktop GPUs and about 15 ms on a Raspberry Pi at 720p, mostly waiting for the GPU, so reading less doesn't make it much cheaper; prefer calling on demand rather than every frame.\n\nNative opaque windows return alpha 255 everywhere, with RGB matching the screen. Transparent macOS windows (`WindowSettings::setTransparent(true)`) return straight RGBA: RGB is un-premultiplied with rounding, and alpha 0 becomes `(0, 0, 0, 0)`. This applies to `grabScreen()`, screenshot files and MCP screenshots; Fbo readback is unchanged.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- `update()`、`setup()`、フレーム内でも `events().afterFrame` リスナー内でもない他のフェーズ: `false` を返す。ウィンドウごとに Warning をちょうど1回出し、`events().afterFrame` または `saveScreenshot()` を案内する。\n- `draw()` 内: その時点までに描いたフレームを送信して読み出します。ImGui、後で描かれる子ノード、後続のオーバーレイは含まれません。遅い処理なのでデバッグ用です。macOS と iOS では、GPU が固まった場合のキャプチャ完了待機は最大10秒で、タイムアウト時は `false` を返します。\n- `events().afterFrame` リスナー内: ImGui を含む、描画済みのフレーム全体を読み出す。\n\n現在のウィンドウの最も内側のアプリ入口スコープでフェーズを決める。描画フェーズはアプリとツリーの描画から `present()`（`onRender` を含む）まで。afterFrame フェーズはフレームワークによる afterFrame 通知のスコープ。入れ子の setup、update などの入口スコープがあればそちらを優先する。`beginFrame()` の実行や GPU/Fbo パスが開いているだけではフレーム内とは見なさない。同期 update は `beginFrame()` 後に走り、setup には読み出せる描画済みのウィンドウフレームがない。\n\nafterFrame 内で画面に描いても表示されない（次のフレームの `clear()` の下に入る）。そこでは読み出すだけにするか、Fbo に描画する。ファイル保存には `saveScreenshot()`、Fbo の内容には `Fbo::readPixels()` を使う。`grabScreen()` はアクティブな Fbo を読み出さない。\n\n購読を維持するため、リスナーを `EventListener` メンバに保持する:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\n1回の呼び出しはデスクトップ GPU で約3〜7 ms、Raspberry Pi の720pで約15 msかかる。大半は GPU の待機時間なので、読み出し量を減らしてもあまり安くならない。毎フレームではなく、必要なときだけ呼ぶ。\n\nネイティブの不透明ウィンドウでは、全ピクセルのアルファは255で、RGBは画面と一致します。macOSの透明ウィンドウ（`WindowSettings::setTransparent(true)`）ではストレートRGBAを返します。RGBは丸め付きでアンプリマルチプライし、アルファ0は `(0, 0, 0, 0)` になります。`grabScreen()`、スクリーンショットファイル、MCPのスクリーンショットに適用し、Fboの読み戻しは変更しません。\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- `update()`, `setup()`, 프레임 안이나 `events().afterFrame` 리스너 안이 아닌 다른 단계: `false`를 반환한다. 윈도우마다 Warning을 정확히 한 번 출력하며 `events().afterFrame` 또는 `saveScreenshot()`을 안내한다.\n- `draw()` 안: 그 시점까지 그린 프레임을 제출하고 읽습니다. ImGui, 나중에 그리는 자식 노드와 이후 오버레이는 포함되지 않습니다. 느린 디버깅용 처리이며, macOS와 iOS에서는 GPU가 멈췄을 때 캡처 완료 대기가 최대 10초로 제한되며, 시간 초과 시 `false`를 반환합니다.\n- `events().afterFrame` 리스너 안: ImGui를 포함한 완성된 전체 프레임을 읽는다.\n\n현재 윈도우의 가장 안쪽 앱 진입 스코프로 단계를 정한다. 그리기 단계는 앱과 트리 그리기부터 `present()`(`onRender` 포함)까지이며, afterFrame 단계는 프레임워크의 afterFrame 알림 스코프다. 중첩된 setup, update 등의 진입 스코프가 우선한다. `beginFrame()` 실행이나 열린 GPU/Fbo 패스만으로는 프레임 안으로 보지 않는다. 동기 update는 `beginFrame()` 다음에 실행되며, setup에는 읽을 수 있는 완성된 윈도우 프레임이 없다.\n\nafterFrame 안에서 화면에 그려도 나타나지 않는다(다음 프레임의 `clear()` 아래에 놓인다). 여기서는 읽기만 하거나 Fbo에 그린다. 파일에는 `saveScreenshot()`, Fbo 내용에는 `Fbo::readPixels()`를 사용한다. `grabScreen()`은 활성 Fbo를 읽지 않는다.\n\n구독을 유지하도록 리스너를 `EventListener` 멤버에 보관한다:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\n호출 한 번은 데스크톱 GPU에서 약 3–7 ms, Raspberry Pi의 720p에서 약 15 ms가 든다. 대부분 GPU를 기다리는 시간이므로 읽는 양을 줄여도 비용이 크게 줄지 않는다. 매 프레임보다 필요할 때만 호출하는 편이 좋다.\n\n네이티브 불투명 윈도우에서는 모든 픽셀의 알파가 255이며 RGB는 화면과 일치합니다. macOS 투명 윈도우(`WindowSettings::setTransparent(true)`)에서는 스트레이트 RGBA를 반환합니다. RGB는 반올림하여 언프리멀티플라이하며 알파 0은 `(0, 0, 0, 0)`이 됩니다. `grabScreen()`, 스크린샷 파일, MCP 스크린샷에 적용하며 Fbo 읽기는 변경하지 않습니다.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- In `update()`, `setup()`, and other phases outside a frame or an `events().afterFrame` listener: returns `false` with exactly one Warning per window, pointing to `events().afterFrame` or `saveScreenshot()`.\n- In `draw()`: submits and reads the frame drawn so far. ImGui, child nodes drawn later and later overlays are not included. This is slow and intended for debugging; on macOS and iOS, the capture completion wait is limited to 10 s for a hung GPU and returns `false` on timeout.\n- Inside an `events().afterFrame` listener: reads the full finished frame, including ImGui.\n\nThe current window's innermost app-entry scope defines the phase: the draw phase spans app/tree drawing through `present()` (including `onRender`); the afterFrame phase is the framework's afterFrame notification scope. Nested setup, update or other entry scopes override it. `beginFrame()` or an open GPU/Fbo pass alone does not count: synced update runs after `beginFrame()`, and setup has no finished window frame to read.\n\nDrawing to the screen inside afterFrame doesn't appear (it lands under the next frame's clear()); there, only read, or render into an Fbo. Use `saveScreenshot()` for files and `Fbo::readPixels()` for Fbo contents; `grabScreen()` never reads an active Fbo.\n\nKeep the listener in an `EventListener` member so it stays subscribed:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\nOne call costs about 3–7 ms on desktop GPUs and about 15 ms on a Raspberry Pi at 720p, mostly waiting for the GPU, so reading less doesn't make it much cheaper; prefer calling on demand rather than every frame.\n\nNative opaque windows return alpha 255 everywhere, with RGB matching the screen. Transparent macOS windows (`WindowSettings::setTransparent(true)`) return straight RGBA: RGB is un-premultiplied with rounding, and alpha 0 becomes `(0, 0, 0, 0)`. This applies to `grabScreen()`, screenshot files and MCP screenshots; Fbo readback is unchanged.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+                    "details_ja": "- `update()`、`setup()`、フレーム内でも `events().afterFrame` リスナー内でもない他のフェーズ: `false` を返す。ウィンドウごとに Warning をちょうど1回出し、`events().afterFrame` または `saveScreenshot()` を案内する。\n- `draw()` 内: その時点までに描いたフレームを送信して読み出します。ImGui、後で描かれる子ノード、後続のオーバーレイは含まれません。遅い処理なのでデバッグ用です。macOS と iOS では、GPU が固まった場合のキャプチャ完了待機は最大10秒で、タイムアウト時は `false` を返します。\n- `events().afterFrame` リスナー内: ImGui を含む、描画済みのフレーム全体を読み出す。\n\n現在のウィンドウの最も内側のアプリ入口スコープでフェーズを決める。描画フェーズはアプリとツリーの描画から `present()`（`onRender` を含む）まで。afterFrame フェーズはフレームワークによる afterFrame 通知のスコープ。入れ子の setup、update などの入口スコープがあればそちらを優先する。`beginFrame()` の実行や GPU/Fbo パスが開いているだけではフレーム内とは見なさない。同期 update は `beginFrame()` 後に走り、setup には読み出せる描画済みのウィンドウフレームがない。\n\nafterFrame 内で画面に描いても表示されない（次のフレームの `clear()` の下に入る）。そこでは読み出すだけにするか、Fbo に描画する。ファイル保存には `saveScreenshot()`、Fbo の内容には `Fbo::readPixels()` を使う。`grabScreen()` はアクティブな Fbo を読み出さない。\n\n購読を維持するため、リスナーを `EventListener` メンバに保持する:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\n1回の呼び出しはデスクトップ GPU で約3〜7 ms、Raspberry Pi の720pで約15 msかかる。大半は GPU の待機時間なので、読み出し量を減らしてもあまり安くならない。毎フレームではなく、必要なときだけ呼ぶ。\n\nネイティブの不透明ウィンドウでは、全ピクセルのアルファは255で、RGBは画面と一致します。macOSの透明ウィンドウ（`WindowSettings::setTransparent(true)`）ではストレートRGBAを返します。RGBは丸め付きでアンプリマルチプライし、アルファ0は `(0, 0, 0, 0)` になります。`grabScreen()`、スクリーンショットファイル、MCPのスクリーンショットに適用し、Fboの読み戻しは変更しません。\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+                    "details_ko": "- `update()`, `setup()`, 프레임 안이나 `events().afterFrame` 리스너 안이 아닌 다른 단계: `false`를 반환한다. 윈도우마다 Warning을 정확히 한 번 출력하며 `events().afterFrame` 또는 `saveScreenshot()`을 안내한다.\n- `draw()` 안: 그 시점까지 그린 프레임을 제출하고 읽습니다. ImGui, 나중에 그리는 자식 노드와 이후 오버레이는 포함되지 않습니다. 느린 디버깅용 처리이며, macOS와 iOS에서는 GPU가 멈췄을 때 캡처 완료 대기가 최대 10초로 제한되며, 시간 초과 시 `false`를 반환합니다.\n- `events().afterFrame` 리스너 안: ImGui를 포함한 완성된 전체 프레임을 읽는다.\n\n현재 윈도우의 가장 안쪽 앱 진입 스코프로 단계를 정한다. 그리기 단계는 앱과 트리 그리기부터 `present()`(`onRender` 포함)까지이며, afterFrame 단계는 프레임워크의 afterFrame 알림 스코프다. 중첩된 setup, update 등의 진입 스코프가 우선한다. `beginFrame()` 실행이나 열린 GPU/Fbo 패스만으로는 프레임 안으로 보지 않는다. 동기 update는 `beginFrame()` 다음에 실행되며, setup에는 읽을 수 있는 완성된 윈도우 프레임이 없다.\n\nafterFrame 안에서 화면에 그려도 나타나지 않는다(다음 프레임의 `clear()` 아래에 놓인다). 여기서는 읽기만 하거나 Fbo에 그린다. 파일에는 `saveScreenshot()`, Fbo 내용에는 `Fbo::readPixels()`를 사용한다. `grabScreen()`은 활성 Fbo를 읽지 않는다.\n\n구독을 유지하도록 리스너를 `EventListener` 멤버에 보관한다:\n\n```cpp\nclass CaptureApp : public tc::App {\n    tc::EventListener captureListener;\n    bool captureRequested = true;\npublic:\n    void setup() override {\n        captureListener = tc::events().afterFrame.listen([this] {\n            if (!captureRequested) return;\n            tc::Pixels pixels;\n            tc::grabScreen(pixels);\n            captureRequested = false;\n        });\n    }\n};\n```\n\n호출 한 번은 데스크톱 GPU에서 약 3–7 ms, Raspberry Pi의 720p에서 약 15 ms가 든다. 대부분 GPU를 기다리는 시간이므로 읽는 양을 줄여도 비용이 크게 줄지 않는다. 매 프레임보다 필요할 때만 호출하는 편이 좋다.\n\n네이티브 불투명 윈도우에서는 모든 픽셀의 알파가 255이며 RGB는 화면과 일치합니다. macOS 투명 윈도우(`WindowSettings::setTransparent(true)`)에서는 스트레이트 RGBA를 반환합니다. RGB는 반올림하여 언프리멀티플라이하며 알파 0은 `(0, 0, 0, 0)`이 됩니다. `grabScreen()`, 스크린샷 파일, MCP 스크린샷에 적용하며 Fbo 읽기는 변경하지 않습니다.\n\n```cpp\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key == 'S') {\n        saveScreenshot(\"frame.png\");\n    }\n}\n```\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -11712,9 +11712,9 @@ const TrussCAPI = {
                         "captureWindow",
                         "Fbo::readPixels"
                     ],
-                    "details": "Queues the requesting window's completed frame after the full `events().afterFrame` notification, including EVENT_DRIVEN drawing. Call on the main thread in setup, update, draw or an event callback. Desktop readback is asynchronous; encoding and writing run on the Writer thread. `bool` reports whether the destination was prepared and the request queued.\n\nThe file appears a few frames later. To act after it exists, retain an `EventListener screenshotListener` member and listen to `onScreenshotSave()`; it reports success or failure, including rejected requests:\n\n```cpp\nvoid tcApp::setup() {\n    screenshotListener = onScreenshotSave().listen([](ScreenshotSaveEventArgs& e) { if (!e.result) logError() << e.result.message; });\n}\n```\n\nFor pixels in the same frame, retain an `EventListener frameListener` and `Texture texture` as tcApp members and call synchronous `grabScreen()` in `events().afterFrame`:\n\n```cpp\nvoid tcApp::setup() {\n    frameListener = events().afterFrame.listen([this] { Pixels pixels; if (grabScreen(pixels)) texture.allocate(pixels); });\n}\n```\n\nPaths are fixed at submission and missing parent folders are created. Relative paths use the data folder. macOS/iOS refuse paths inside the app bundle; use writable user data:\n\n```cpp\nvoid tcApp::keyPressed(int key) { if (key == 'S') saveScreenshot(getUserDataPath(\"frame.png\")); }\n```\n\nClosing or ending the App before capture reports failure. A hidden secondary window waits for its own presentation; hiding during an active readback cancels that capture. Native writes across windows run one at a time in capture-completion order. Completion requires an active `runApp` or `runHeadlessApp`; there is no API to deliver an event after that run ends. Headless requests report failure through the same event.\n\nNative opaque captures have alpha 255. Transparent macOS captures contain straight RGBA. The Web fallback submits a PNG/JPEG canvas download and fires the event after submission; there is no API to observe the browser's disk-write completion. Vulkan readback is unavailable; there is no runtime API to enable it, so rebuild with the platform default backend. PNG encoding under actual memory exhaustion can abort in stb_image_write; no API guarantees completion under memory exhaustion.",
-                    "details_ja": "要求元ウィンドウの完成したフレームを `events().afterFrame` の全通知後に撮影します。EVENT_DRIVEN でもフレームを要求します。メインスレッドの setup、update、draw、イベントコールバックで呼びます。デスクトップの読み戻しは非同期で、エンコードと書き込みは Writer スレッドで行います。戻り値の `bool` は保存先の準備と要求の受付の結果です。\n\nファイルは数フレーム後にできます。ファイルができてから処理するには、`EventListener screenshotListener` をメンバーに保持して `onScreenshotSave()` を使います。受付を拒否した要求も含め、成功または失敗を通知します。\n\n```cpp\nvoid tcApp::setup() {\n    screenshotListener = onScreenshotSave().listen([](ScreenshotSaveEventArgs& e) { if (!e.result) logError() << e.result.message; });\n}\n```\n\n同じフレームでピクセルを使うには、`EventListener frameListener` と `Texture texture` を tcApp のメンバーに保持し、`events().afterFrame` で同期の `grabScreen()` を呼びます。\n\n```cpp\nvoid tcApp::setup() {\n    frameListener = events().afterFrame.listen([this] { Pixels pixels; if (grabScreen(pixels)) texture.allocate(pixels); });\n}\n```\n\nパスは要求時に確定し、不足する親フォルダーを作成します。相対パスはデータフォルダーを基準にします。macOS/iOS のアプリバンドル内には保存できないため、書き込み可能なユーザーデータを使います。\n\n```cpp\nvoid tcApp::keyPressed(int key) { if (key == 'S') saveScreenshot(getUserDataPath(\"frame.png\")); }\n```\n\n撮影前にウィンドウを閉じた場合や App が終了した場合は失敗を通知します。非表示の副ウィンドウは自身の画面表示を待ち、読み戻し中に非表示になった場合はその撮影を取り消します。ネイティブでは全ウィンドウの書き込みを撮影完了順に 1 件ずつ行います。通知には実行中の `runApp` または `runHeadlessApp` が必要で、その実行の終了後にイベントを届ける API はありません。ヘッドレス要求も同じイベントで失敗を通知します。\n\nネイティブの不透明な撮影画像のアルファは 255 です。macOS の透明ウィンドウはストレート RGBA です。Web の代替経路は PNG/JPEG のキャンバスダウンロードを送信してからイベントを通知します。ブラウザーのディスク書き込み完了を確認する API はありません。Vulkan の読み戻しには未対応で、実行時に有効にする API はないため、標準バックエンドで再ビルドします。実際のメモリ枯渇時には stb_image_write 内で PNG エンコードが異常終了する場合があり、メモリ枯渇時の完了を保証する API はありません。",
-                    "details_ko": "요청한 창의 완성된 프레임을 `events().afterFrame` 알림이 모두 끝난 후 캡처합니다. EVENT_DRIVEN에서도 프레임을 요청합니다. 메인 스레드의 setup, update, draw 또는 이벤트 콜백에서 호출합니다. 데스크톱 읽기는 비동기이며 인코딩과 쓰기는 Writer 스레드에서 수행합니다. 반환하는 `bool`은 대상 준비와 요청 등록 결과입니다.\n\n파일은 몇 프레임 후에 생성됩니다. 파일 생성 후 처리하려면 `EventListener screenshotListener`를 멤버로 유지하고 `onScreenshotSave()`를 사용합니다. 거부된 요청을 포함해 성공 또는 실패를 알립니다.\n\n```cpp\nvoid tcApp::setup() {\n    screenshotListener = onScreenshotSave().listen([](ScreenshotSaveEventArgs& e) { if (!e.result) logError() << e.result.message; });\n}\n```\n\n같은 프레임에서 픽셀을 사용하려면 `EventListener frameListener`와 `Texture texture`를 tcApp 멤버로 유지하고 `events().afterFrame`에서 동기 `grabScreen()`을 호출합니다.\n\n```cpp\nvoid tcApp::setup() {\n    frameListener = events().afterFrame.listen([this] { Pixels pixels; if (grabScreen(pixels)) texture.allocate(pixels); });\n}\n```\n\n경로는 요청 시 확정되며 없는 상위 폴더를 만듭니다. 상대 경로는 데이터 폴더를 기준으로 합니다. macOS/iOS 앱 번들 내부에는 저장할 수 없으므로 쓰기 가능한 사용자 데이터를 사용합니다.\n\n```cpp\nvoid tcApp::keyPressed(int key) { if (key == 'S') saveScreenshot(getUserDataPath(\"frame.png\")); }\n```\n\n캡처 전에 창을 닫거나 App이 끝나면 실패를 알립니다. 숨겨진 보조 창은 자신의 화면 표시를 기다리며 읽기 도중 숨겨지면 해당 캡처를 취소합니다. 네이티브에서는 모든 창의 쓰기를 캡처 완료 순서대로 한 건씩 수행합니다. 알림에는 실행 중인 `runApp` 또는 `runHeadlessApp`이 필요하며 실행 종료 후 이벤트를 전달하는 API는 없습니다. 헤드리스 요청도 같은 이벤트로 실패를 알립니다.\n\n네이티브 불투명 캡처의 알파는 255입니다. macOS 투명 창은 스트레이트 RGBA입니다. Web 대체 경로는 PNG/JPEG 캔버스 다운로드를 제출한 뒤 이벤트를 알립니다. 브라우저의 디스크 쓰기 완료를 확인하는 API는 없습니다. Vulkan 읽기는 지원하지 않으며 실행 중 활성화하는 API가 없으므로 기본 백엔드로 다시 빌드합니다. 실제 메모리 고갈 시 stb_image_write 내부에서 PNG 인코딩이 중단될 수 있으며 메모리 고갈 시 완료를 보장하는 API는 없습니다.",
+                    "details": "Queues the requesting window's completed frame after the full `events().afterFrame` notification, including EVENT_DRIVEN drawing. Call on the main thread in setup, update, draw or an event callback. Desktop readback is asynchronous; encoding and writing run on the Writer thread. `bool` reports whether the destination was prepared and the request queued.\n\nThe file appears a few frames later. To act after it exists, retain an `EventListener screenshotListener` member and listen to `onScreenshotSave()`; it reports success or failure, including rejected requests:\n\n```cpp\nvoid tcApp::setup() {\n    screenshotListener = onScreenshotSave().listen([](ScreenshotSaveEventArgs& e) { if (!e.result) logError() << e.result.message; });\n}\n```\n\nFor pixels in the same frame, retain an `EventListener frameListener` and `Texture texture` as tcApp members and call synchronous `grabScreen()` in `events().afterFrame`:\n\n```cpp\nvoid tcApp::setup() {\n    frameListener = events().afterFrame.listen([this] { Pixels pixels; if (grabScreen(pixels)) texture.allocate(pixels); });\n}\n```\n\nPaths are fixed at submission and missing parent folders are created. Relative paths use the data folder. macOS/iOS refuse paths inside the app bundle; use writable user data:\n\n```cpp\nvoid tcApp::keyPressed(int key) { if (key == 'S') saveScreenshot(getUserDataPath(\"frame.png\")); }\n```\n\nClosing or ending the App before capture reports failure. A hidden secondary window waits for its own presentation; hiding during an active readback cancels that capture. Native writes across windows run one at a time in capture-completion order. Completion requires an active `runApp` or `runHeadlessApp`; there is no API to deliver an event after that run ends. Headless requests report failure through the same event.\n\nNative opaque captures have alpha 255. Transparent macOS captures contain straight RGBA. The Web fallback submits a PNG/JPEG canvas download and fires the event after submission; there is no API to observe the browser's disk-write completion. Vulkan window capture uses synchronous GPU readback. PNG encoding under actual memory exhaustion can abort in stb_image_write; no API guarantees completion under memory exhaustion.",
+                    "details_ja": "要求元ウィンドウの完成したフレームを `events().afterFrame` の全通知後に撮影します。EVENT_DRIVEN でもフレームを要求します。メインスレッドの setup、update、draw、イベントコールバックで呼びます。デスクトップの読み戻しは非同期で、エンコードと書き込みは Writer スレッドで行います。戻り値の `bool` は保存先の準備と要求の受付の結果です。\n\nファイルは数フレーム後にできます。ファイルができてから処理するには、`EventListener screenshotListener` をメンバーに保持して `onScreenshotSave()` を使います。受付を拒否した要求も含め、成功または失敗を通知します。\n\n```cpp\nvoid tcApp::setup() {\n    screenshotListener = onScreenshotSave().listen([](ScreenshotSaveEventArgs& e) { if (!e.result) logError() << e.result.message; });\n}\n```\n\n同じフレームでピクセルを使うには、`EventListener frameListener` と `Texture texture` を tcApp のメンバーに保持し、`events().afterFrame` で同期の `grabScreen()` を呼びます。\n\n```cpp\nvoid tcApp::setup() {\n    frameListener = events().afterFrame.listen([this] { Pixels pixels; if (grabScreen(pixels)) texture.allocate(pixels); });\n}\n```\n\nパスは要求時に確定し、不足する親フォルダーを作成します。相対パスはデータフォルダーを基準にします。macOS/iOS のアプリバンドル内には保存できないため、書き込み可能なユーザーデータを使います。\n\n```cpp\nvoid tcApp::keyPressed(int key) { if (key == 'S') saveScreenshot(getUserDataPath(\"frame.png\")); }\n```\n\n撮影前にウィンドウを閉じた場合や App が終了した場合は失敗を通知します。非表示の副ウィンドウは自身の画面表示を待ち、読み戻し中に非表示になった場合はその撮影を取り消します。ネイティブでは全ウィンドウの書き込みを撮影完了順に 1 件ずつ行います。通知には実行中の `runApp` または `runHeadlessApp` が必要で、その実行の終了後にイベントを届ける API はありません。ヘッドレス要求も同じイベントで失敗を通知します。\n\nネイティブの不透明な撮影画像のアルファは 255 です。macOS の透明ウィンドウはストレート RGBA です。Web の代替経路は PNG/JPEG のキャンバスダウンロードを送信してからイベントを通知します。ブラウザーのディスク書き込み完了を確認する API はありません。Vulkan のウィンドウ撮影は同期 GPU 読み戻しを使います。実際のメモリ枯渇時には stb_image_write 内で PNG エンコードが異常終了する場合があり、メモリ枯渇時の完了を保証する API はありません。",
+                    "details_ko": "요청한 창의 완성된 프레임을 `events().afterFrame` 알림이 모두 끝난 후 캡처합니다. EVENT_DRIVEN에서도 프레임을 요청합니다. 메인 스레드의 setup, update, draw 또는 이벤트 콜백에서 호출합니다. 데스크톱 읽기는 비동기이며 인코딩과 쓰기는 Writer 스레드에서 수행합니다. 반환하는 `bool`은 대상 준비와 요청 등록 결과입니다.\n\n파일은 몇 프레임 후에 생성됩니다. 파일 생성 후 처리하려면 `EventListener screenshotListener`를 멤버로 유지하고 `onScreenshotSave()`를 사용합니다. 거부된 요청을 포함해 성공 또는 실패를 알립니다.\n\n```cpp\nvoid tcApp::setup() {\n    screenshotListener = onScreenshotSave().listen([](ScreenshotSaveEventArgs& e) { if (!e.result) logError() << e.result.message; });\n}\n```\n\n같은 프레임에서 픽셀을 사용하려면 `EventListener frameListener`와 `Texture texture`를 tcApp 멤버로 유지하고 `events().afterFrame`에서 동기 `grabScreen()`을 호출합니다.\n\n```cpp\nvoid tcApp::setup() {\n    frameListener = events().afterFrame.listen([this] { Pixels pixels; if (grabScreen(pixels)) texture.allocate(pixels); });\n}\n```\n\n경로는 요청 시 확정되며 없는 상위 폴더를 만듭니다. 상대 경로는 데이터 폴더를 기준으로 합니다. macOS/iOS 앱 번들 내부에는 저장할 수 없으므로 쓰기 가능한 사용자 데이터를 사용합니다.\n\n```cpp\nvoid tcApp::keyPressed(int key) { if (key == 'S') saveScreenshot(getUserDataPath(\"frame.png\")); }\n```\n\n캡처 전에 창을 닫거나 App이 끝나면 실패를 알립니다. 숨겨진 보조 창은 자신의 화면 표시를 기다리며 읽기 도중 숨겨지면 해당 캡처를 취소합니다. 네이티브에서는 모든 창의 쓰기를 캡처 완료 순서대로 한 건씩 수행합니다. 알림에는 실행 중인 `runApp` 또는 `runHeadlessApp`이 필요하며 실행 종료 후 이벤트를 전달하는 API는 없습니다. 헤드리스 요청도 같은 이벤트로 실패를 알립니다.\n\n네이티브 불투명 캡처의 알파는 255입니다. macOS 투명 창은 스트레이트 RGBA입니다. Web 대체 경로는 PNG/JPEG 캔버스 다운로드를 제출한 뒤 이벤트를 알립니다. 브라우저의 디스크 쓰기 완료를 확인하는 API는 없습니다. Vulkan 창 캡처는 동기 GPU 읽기를 사용합니다. 실제 메모리 고갈 시 stb_image_write 내부에서 PNG 인코딩이 중단될 수 있으며 메모리 고갈 시 완료를 보장하는 API는 없습니다.",
                     "snippet": "void tcApp::keyPressed(int key) {\n    if (key == 'S') saveScreenshot(\"screenshot.png\");\n}\n",
                     "examples": [
                         {
@@ -15158,22 +15158,24 @@ const TrussCAPI = {
                     "params": "path",
                     "params_typed": "const fs::path & path",
                     "return_type": "std::string",
-                    "desc": "Returns an absolute path.",
+                    "desc": "Returns an absolute path in the data folder.",
                     "keywords": [
                         "full path",
                         "resolve",
-                        "canonical"
+                        "data folder"
                     ],
-                    "desc_ja": "絶対パスを返す。",
-                    "desc_ko": "절대 경로를 반환한다.",
+                    "desc_ja": "データフォルダ内の絶対パスを返す。",
+                    "desc_ko": "데이터 폴더 안의 절대 경로를 반환한다.",
                     "related": [
                         "getDataPath",
+                        "getWorkingDir",
                         "getExecutablePath",
                         "getFileName"
                     ],
-                    "details": "- Resolves a relative `path` against the process's current working directory, rather than the data directory. Use `getDataPath()` to resolve a data-file path.\n- Uses filesystem absolute-path conversion without canonicalizing symbolic links or checking that the target exists. Conversion errors can throw exceptions.\n- For the shared path-helper argument and string-encoding rules, see `getFileName`.",
-                    "details_ja": "- 相対的な `path` は、データディレクトリではなくプロセスの現在の作業ディレクトリを基準に解決します。データファイルのパスを解決する場合は `getDataPath()` を使ってください。\n- ファイルシステムの絶対パス変換を使い、シンボリックリンクの解決や対象の存在確認は行いません。変換エラーでは例外が発生する場合があります。\n- パス補助関数に共通する引数と文字列のエンコーディングの規則は `getFileName` を参照してください。",
-                    "details_ko": "- 상대 `path`는 데이터 디렉터리가 아닌 프로세스의 현재 작업 디렉터리를 기준으로 해석합니다. 데이터 파일 경로를 해석하려면 `getDataPath()`를 사용하세요.\n- 파일 시스템의 절대 경로 변환을 사용하며 심볼릭 링크를 해석하거나 대상의 존재 여부를 확인하지 않습니다. 변환 오류는 예외를 발생시킬 수 있습니다.\n- 경로 보조 함수의 공통 인수 및 문자열 인코딩 규칙은 `getFileName`을 참조하세요.",
+                    "details": "- Resolves a relative `path` through `getDataPath()` and returns an absolute path as a UTF-8 string. Absolute paths pass through unchanged. It does not check whether the file exists or resolve symbolic links.\n- Earlier versions used the current working directory. To keep that behavior, use `joinPath(getWorkingDir(), p)`:\n```cpp\nvoid tcApp::setup() {\n    auto path = joinPath(getWorkingDir(), \"a.png\");\n}\n```\n- See `getFileName` for the shared path-helper argument and string-encoding rules.",
+                    "details_ja": "- 相対パスの `path` は `getDataPath()` を通して解決し、絶対パスを UTF-8 文字列で返します。絶対パスはそのまま返します。ファイルの存在確認やシンボリックリンクの解決は行いません。\n- 以前のバージョンは現在の作業ディレクトリを基準にしていました。同じ動作が必要な場合は `joinPath(getWorkingDir(), p)` を使います。\n```cpp\nvoid tcApp::setup() {\n    auto path = joinPath(getWorkingDir(), \"a.png\");\n}\n```\n- パス補助関数に共通する引数と文字列のエンコーディングの規則は `getFileName` を参照してください。",
+                    "details_ko": "- 상대 `path`를 `getDataPath()`로 해석하고 절대 경로를 UTF-8 문자열로 반환합니다. 절대 경로는 그대로 반환합니다. 파일 존재 여부를 확인하거나 심볼릭 링크를 해석하지 않습니다.\n- 이전 버전은 현재 작업 디렉터리를 기준으로 했습니다. 같은 동작이 필요하면 `joinPath(getWorkingDir(), p)`를 사용하세요.\n```cpp\nvoid tcApp::setup() {\n    auto path = joinPath(getWorkingDir(), \"a.png\");\n}\n```\n- 경로 보조 함수의 공통 인수 및 문자열 인코딩 규칙은 `getFileName`을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto path = getAbsolutePath(\"a.png\");\n}\n",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -15217,14 +15219,14 @@ const TrussCAPI = {
                     "params": "filename",
                     "params_typed": "const fs::path & filename",
                     "return_type": "fs::path",
-                    "desc": "Resolves a path relative to the application data directory.",
+                    "desc": "Returns an absolute path inside the data folder.",
                     "keywords": [
                         "resource",
                         "asset",
                         "resolve"
                     ],
-                    "desc_ja": "アプリのデータディレクトリを基準にパスを解決する。",
-                    "desc_ko": "앱의 데이터 디렉터리를 기준으로 경로를 해석한다.",
+                    "desc_ja": "データフォルダ内の絶対パスを返す。",
+                    "desc_ko": "데이터 폴더 안의 절대 경로를 반환한다.",
                     "related": [
                         "getDataPathRoot",
                         "getUserDataPath",
@@ -15392,9 +15394,9 @@ const TrussCAPI = {
                         "pathToUtf8",
                         "utf8ToPath"
                     ],
-                    "details": "- Returns the final path component including its extension: `getFileName(\"dir/test.txt\")` returns `\"test.txt\"`. A path ending with a directory separator returns an empty string.\n- `getFileName`, `getBaseName`, `getFileExtension`, `getParentDirectory`, `joinPath`, and `getAbsolutePath` accept `fs::path` and return strings through `pathToUtf8()`. They use the platform's path syntax and do not resolve paths through `getDataPath()`.\n- See `pathToUtf8` for output encoding and conversion failures. To use a returned UTF-8 string as a path again on Windows, pass it through `utf8ToPath()`.",
-                    "details_ja": "- 拡張子を含むパスの最後の要素を返します。`getFileName(\"dir/test.txt\")` は `\"test.txt\"` を返します。ディレクトリ区切り文字で終わるパスでは空文字列を返します。\n- `getFileName`、`getBaseName`、`getFileExtension`、`getParentDirectory`、`joinPath`、`getAbsolutePath` は `fs::path` を受け取り、`pathToUtf8()` を通して文字列を返します。プラットフォームのパス構文を使い、`getDataPath()` による解決は行いません。\n- 出力のエンコーディングと変換の失敗は `pathToUtf8` を参照してください。返された UTF-8 文字列を Windows で再びパスとして使う場合は、`utf8ToPath()` を通してください。",
-                    "details_ko": "- 확장자를 포함한 경로의 마지막 요소를 반환합니다. `getFileName(\"dir/test.txt\")`는 `\"test.txt\"`를 반환합니다. 디렉터리 구분자로 끝나는 경로는 빈 문자열을 반환합니다.\n- `getFileName`, `getBaseName`, `getFileExtension`, `getParentDirectory`, `joinPath`, `getAbsolutePath`는 `fs::path`를 받고 `pathToUtf8()`를 통해 문자열을 반환합니다. 플랫폼의 경로 문법을 사용하며 `getDataPath()`로 경로를 해석하지 않습니다.\n- 출력 인코딩과 변환 실패는 `pathToUtf8`을 참조하세요. 반환된 UTF-8 문자열을 Windows에서 다시 경로로 사용하려면 `utf8ToPath()`를 거칩니다.",
+                    "details": "- Returns the final path component including its extension: `getFileName(\"dir/test.txt\")` returns `\"test.txt\"`. A path ending with a directory separator returns an empty string.\n- `getFileName`, `getBaseName`, `getFileExtension`, `getParentDirectory`, `joinPath`, and `getAbsolutePath` accept `fs::path` and return strings through `pathToUtf8()`. They use the platform's path syntax; `getAbsolutePath` resolves relative paths through `getDataPath()`.\n- See `pathToUtf8` for output encoding and conversion failures. To use a returned UTF-8 string as a path again on Windows, pass it through `utf8ToPath()`.",
+                    "details_ja": "- 拡張子を含むパスの最後の要素を返します。`getFileName(\"dir/test.txt\")` は `\"test.txt\"` を返します。ディレクトリ区切り文字で終わるパスでは空文字列を返します。\n- `getFileName`、`getBaseName`、`getFileExtension`、`getParentDirectory`、`joinPath`、`getAbsolutePath` は `fs::path` を受け取り、`pathToUtf8()` を通して文字列を返します。プラットフォームのパス構文を使い、`getAbsolutePath` は相対パスを `getDataPath()` で解決します。\n- 出力のエンコーディングと変換の失敗は `pathToUtf8` を参照してください。返された UTF-8 文字列を Windows で再びパスとして使う場合は、`utf8ToPath()` を通してください。",
+                    "details_ko": "- 확장자를 포함한 경로의 마지막 요소를 반환합니다. `getFileName(\"dir/test.txt\")`는 `\"test.txt\"`를 반환합니다. 디렉터리 구분자로 끝나는 경로는 빈 문자열을 반환합니다.\n- `getFileName`, `getBaseName`, `getFileExtension`, `getParentDirectory`, `joinPath`, `getAbsolutePath`는 `fs::path`를 받고 `pathToUtf8()`를 통해 문자열을 반환합니다. 플랫폼의 경로 문법을 사용하며 `getAbsolutePath`는 상대 경로를 `getDataPath()`로 해석합니다.\n- 출력 인코딩과 변환 실패는 `pathToUtf8`을 참조하세요. 반환된 UTF-8 문자열을 Windows에서 다시 경로로 사용하려면 `utf8ToPath()`를 거칩니다.",
                     "examples": [
                         {
                             "name": "dragDropExample",
@@ -15531,6 +15533,36 @@ const TrussCAPI = {
                     "platformNote": "- On desktop platforms, default folders are separate from the application; whether they survive an uninstall depends on the uninstaller. On iOS and Android the folder survives app updates but is removed by an uninstall.\n- On macOS and iOS, `saveJson` and `FileWriter` refuse paths that resolve inside the app bundle and report an error directing you to `getUserDataPath`. The path getter itself does not create a root inside the bundle.\n- During Apple-platform development, the first relative write into a data folder outside the bundle logs one notice.\n- macOS may request permission on first access to protected locations such as Desktop, Documents, Downloads, and removable or network volumes. Grant the required permission during setup for unattended installations.\n",
                     "platformNote_ja": "- デスクトップの既定のフォルダはアプリとは別の場所にありますが、アンインストール後も残るかどうかはアンインストーラーによります。iOS と Android ではアプリ更新後も残りますが、アンインストールすると削除されます。\n- macOS と iOS では、アプリバンドル内に解決されるパスへの書き込みを `saveJson` と `FileWriter` が拒否し、`getUserDataPath` を案内するエラーを出します。パスを返す関数自体も、バンドル内のルートは作成しません。\n- Apple プラットフォームでの開発中は、バンドル外のデータフォルダへ相対パスで書き込む最初の 1 回に notice を記録します。\n- macOS では、デスクトップ、書類、ダウンロード、リムーバブルまたはネットワークボリュームなどの保護された場所への初回アクセス時に、許可を求められる場合があります。無人で稼働する設置では、必要な許可を設置時に済ませてください。\n",
                     "platformNote_ko": "- 데스크톱의 기본 폴더는 앱과 별도의 위치에 있지만 앱 제거 후에도 남는지는 제거 프로그램에 따라 달라집니다. iOS와 Android에서는 앱 업데이트 후에도 남지만 앱을 제거하면 삭제됩니다.\n- macOS와 iOS에서는 앱 번들 안으로 해석되는 경로에 대한 쓰기를 `saveJson`과 `FileWriter`가 거부하고 `getUserDataPath`를 안내하는 오류를 출력합니다. 경로를 반환하는 함수 자체도 번들 안에 루트를 생성하지 않습니다.\n- Apple 플랫폼에서 개발 중에는 번들 밖의 데이터 폴더에 상대 경로로 쓰는 첫 번째 작업에서 notice를 기록합니다.\n- macOS에서는 데스크톱, 문서, 다운로드, 이동식 또는 네트워크 볼륨 등의 보호된 위치에 처음 접근할 때 권한을 요청할 수 있습니다. 무인으로 운영하는 설치에서는 설치 시 필요한 권한을 허용하세요.\n"
+                },
+                {
+                    "name": "getWorkingDir",
+                    "params": "",
+                    "params_typed": "",
+                    "return_type": "fs::path",
+                    "desc": "Returns the current working directory.",
+                    "keywords": [
+                        "cwd",
+                        "current directory",
+                        "working directory"
+                    ],
+                    "desc_ja": "現在の作業ディレクトリを返す。",
+                    "desc_ko": "현재 작업 디렉터리를 반환한다.",
+                    "related": [
+                        "getExecutableDir",
+                        "getDataPath",
+                        "getAbsolutePath",
+                        "joinPath"
+                    ],
+                    "details": "- Returns the process's current working directory as an `fs::path` using `std::filesystem::current_path`. On failure, returns an empty path and logs a warning.\n```cpp\nvoid tcApp::setup() {\n    auto dir = getWorkingDir();\n    if (dir.empty()) return;\n}\n```\n- The directory depends on how the app was started and may change during execution. For data files, use `getDataPath()`:\n```cpp\nvoid tcApp::setup() {\n    auto path = getDataPath(\"a.png\");\n}\n```",
+                    "details_ja": "- `std::filesystem::current_path` を使い、プロセスの現在の作業ディレクトリを `fs::path` で返します。取得に失敗した場合は空のパスを返し、警告を記録します。\n```cpp\nvoid tcApp::setup() {\n    auto dir = getWorkingDir();\n    if (dir.empty()) return;\n}\n```\n- ディレクトリはアプリの起動方法によって異なり、実行中に変わる場合があります。データファイルには `getDataPath()` を使います。\n```cpp\nvoid tcApp::setup() {\n    auto path = getDataPath(\"a.png\");\n}\n```",
+                    "details_ko": "- `std::filesystem::current_path`를 사용하여 프로세스의 현재 작업 디렉터리를 `fs::path`로 반환합니다. 실패하면 빈 경로를 반환하고 경고를 기록합니다.\n```cpp\nvoid tcApp::setup() {\n    auto dir = getWorkingDir();\n    if (dir.empty()) return;\n}\n```\n- 디렉터리는 앱 실행 방법에 따라 다르며 실행 중에 바뀔 수 있습니다. 데이터 파일에는 `getDataPath()`를 사용하세요.\n```cpp\nvoid tcApp::setup() {\n    auto path = getDataPath(\"a.png\");\n}\n```",
+                    "snippet": "void tcApp::setup() {\n    auto path = getWorkingDir();\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
                 },
                 {
                     "name": "joinPath",
@@ -18143,9 +18175,9 @@ const TrussCAPI = {
                         "clearMaterial",
                         "Mesh"
                     ],
-                    "details": "- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- Accepts a `Material&` and selects it in the current window. Ordinary `Mesh::draw()` uses GPU PBR when the mesh has a normal for every vertex; point meshes use their separate drawing path.\n- Selection stores the object's address without copying or owning it. Keep it at a stable address while selected; subsequent draws read its current values. Destroying it clears matching selections in all window contexts.\n- The selection persists until another material is selected or `clearMaterial()` is called; clearing does not restore an earlier selection.\n- Lit drawing is opaque and always tests and writes depth; `enableDepthTest()`, `disableDepthTest()` and the blend mode do not apply to it. Call `clearMaterial()` before drawing that should follow them.\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
-                    "details_ja": "- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- `Material&` を受け取り、現在のウィンドウで選択します。通常の `Mesh::draw()` は、すべての頂点に法線がある場合に GPU で PBR 描画します。点のメッシュは専用の描画処理を使います。\n- オブジェクトをコピー・所有せず、そのアドレスを保存します。選択中はアドレスが変わらない場所に保持してください。以降の描画では現在の値を読み取り、破棄するとすべてのウィンドウの該当する選択を解除します。\n- 別のマテリアルを選択するか `clearMaterial()` を呼ぶまで選択を保持します。解除しても以前の選択には戻りません。\n- 光を使う描画は不透明で、常に深度の判定と書き込みを行います。`enableDepthTest()`、`disableDepthTest()`、ブレンドモードは適用されません。これらに従わせたい描画の前に `clearMaterial()` を呼んでください。\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
-                    "details_ko": "- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- `Material&`를 받아 현재 창에서 선택합니다. 일반적인 `Mesh::draw()`는 모든 정점에 법선이 있으면 GPU PBR로 그립니다. 점 메시는 별도의 그리기 경로를 사용합니다.\n- 객체를 복사하거나 소유하지 않고 주소를 저장합니다. 선택된 동안 주소가 바뀌지 않는 곳에 보관하세요. 이후 그리기는 현재 값을 읽으며, 객체를 파괴하면 모든 창의 해당 선택을 해제합니다.\n- 다른 재질을 선택하거나 `clearMaterial()`을 호출할 때까지 선택을 유지합니다. 해제해도 이전 선택은 복원하지 않습니다.\n- 조명을 사용하는 그리기는 불투명하며 항상 깊이를 판정하고 기록합니다. `enableDepthTest()`, `disableDepthTest()`, 블렌드 모드는 적용되지 않습니다. 이들을 따라야 하는 그리기 전에 `clearMaterial()`을 호출하세요.\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
+                    "details": "- GPU PBR defaults to `AlphaMode::Opaque`. `Cutout` discards alpha below `getAlphaCutoff()` (default `0.5`); alpha is base color × vertex color × base color texture. Cutout shadows use the same alpha. `Blend` enables alpha blending and depth testing, with depth writes off; it casts a full opaque shadow (there is no API for partial Blend shadows). Opaque and Cutout test and write depth.\n- Blend meshes are not sorted automatically; draw opaque objects first, then Blend objects back to front.\n```cpp\nvoid tcApp::draw() { Material m; m.setAlphaMode(AlphaMode::Blend); setMaterial(m);\n    drawSphere(0, 0, -200, 40); drawSphere(0, 0, -100, 40); clearMaterial(); }\n```\n- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- Accepts a `Material&` and selects it in the current window. Ordinary `Mesh::draw()` uses GPU PBR when the mesh has a normal for every vertex; point meshes use their separate drawing path.\n- Selection stores the object's address without copying or owning it. Keep it at a stable address while selected; subsequent draws read its current values. Destroying it clears matching selections in all window contexts.\n- The selection persists until another material is selected or `clearMaterial()` is called; clearing does not restore an earlier selection.\n- GPU PBR uses the Material alpha mode instead of the global depth flag and blend mode. Call `clearMaterial()` before drawing that should follow those flags.\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
+                    "details_ja": "- GPU PBR の既定値は `AlphaMode::Opaque` です。`Cutout` はベース色 × 頂点色 × ベース色テクスチャのアルファが `getAlphaCutoff()`（既定値 `0.5`）未満なら破棄し、影にも同じアルファを使います。`Blend` はアルファブレンドと深度判定を有効にし、深度を書き込まず、完全に不透明な影を落とします（Blend の部分的な影を指定する API はありません）。Opaque と Cutout は深度の判定と書き込みを行います。\n- Blend メッシュは自動で並べ替えません。不透明な物体の後に、Blend の物体を奥から手前へ描画してください。\n```cpp\nvoid tcApp::draw() { Material m; m.setAlphaMode(AlphaMode::Blend); setMaterial(m);\n    drawSphere(0, 0, -200, 40); drawSphere(0, 0, -100, 40); clearMaterial(); }\n```\n- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- `Material&` を受け取り、現在のウィンドウで選択します。通常の `Mesh::draw()` は、すべての頂点に法線がある場合に GPU で PBR 描画します。点のメッシュは専用の描画処理を使います。\n- オブジェクトをコピー・所有せず、そのアドレスを保存します。選択中はアドレスが変わらない場所に保持してください。以降の描画では現在の値を読み取り、破棄するとすべてのウィンドウの該当する選択を解除します。\n- 別のマテリアルを選択するか `clearMaterial()` を呼ぶまで選択を保持します。解除しても以前の選択には戻りません。\n- GPU PBR はグローバルの深度フラグとブレンドモードの代わりに Material のアルファモードを使います。これらのフラグに従わせる描画の前に `clearMaterial()` を呼んでください。\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
+                    "details_ko": "- GPU PBR의 기본값은 `AlphaMode::Opaque`입니다. `Cutout`은 기본 색상 × 정점 색상 × 기본 색상 텍스처의 알파가 `getAlphaCutoff()`(기본값 `0.5`)보다 작으면 버리며 그림자에도 같은 알파를 사용합니다. `Blend`는 알파 블렌딩과 깊이 판정을 켜고 깊이 기록을 끄며 완전히 불투명한 그림자를 만듭니다(Blend의 부분 그림자 API는 없습니다). Opaque와 Cutout은 깊이를 판정하고 기록합니다.\n- Blend 메시는 자동 정렬되지 않습니다. 불투명 물체를 먼저 그리고 Blend 물체를 뒤에서 앞으로 그리세요.\n```cpp\nvoid tcApp::draw() { Material m; m.setAlphaMode(AlphaMode::Blend); setMaterial(m);\n    drawSphere(0, 0, -200, 40); drawSphere(0, 0, -100, 40); clearMaterial(); }\n```\n- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- `Material&`를 받아 현재 창에서 선택합니다. 일반적인 `Mesh::draw()`는 모든 정점에 법선이 있으면 GPU PBR로 그립니다. 점 메시는 별도의 그리기 경로를 사용합니다.\n- 객체를 복사하거나 소유하지 않고 주소를 저장합니다. 선택된 동안 주소가 바뀌지 않는 곳에 보관하세요. 이후 그리기는 현재 값을 읽으며, 객체를 파괴하면 모든 창의 해당 선택을 해제합니다.\n- 다른 재질을 선택하거나 `clearMaterial()`을 호출할 때까지 선택을 유지합니다. 해제해도 이전 선택은 복원하지 않습니다.\n- GPU PBR은 전역 깊이 플래그와 블렌드 모드 대신 Material 알파 모드를 사용합니다. 전역 플래그를 따를 그리기 전에 `clearMaterial()`을 호출하세요.\n```cpp\nvoid tcApp::draw() {\n    cam.begin();\n    setMaterial(material);\n    drawSphere(100);  // opaque, always depth-tested\n    clearMaterial();\n    disableDepthTest();\n    drawBox(20);      // follows the depth flag and blend mode again\n    cam.end();\n}\n```",
                     "snippet": "void tcApp::draw() {\n    Material material = Material::gold();\n    Mesh mesh = createBox(100);\n    setMaterial(material);\n    mesh.draw();\n    clearMaterial();\n}\n",
                     "examples": [
                         {
@@ -29587,7 +29619,7 @@ const TrussCAPI = {
                             "params": "float farClip"
                         }
                     ],
-                    "desc": "Updates the stored far clip. Requires a finite value greater than the stored near clip.",
+                    "desc": "Updates the stored far clip. Requires a finite value greater than the stored near clip. A valid call selects the computed lens and Node pose.",
                     "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setFarClip(1000);\n}\n"
                 },
                 {
@@ -29609,7 +29641,7 @@ const TrussCAPI = {
                             "params": "float fovRadians"
                         }
                     ],
-                    "desc": "Updates the stored perspective fov in radians without changing projection mode. Accepts finite values in (0, TAU / 2).",
+                    "desc": "Updates the stored perspective fov in radians and selects the computed lens and Node pose, preserving the stored perspective/ortho choice. Accepts finite values in (0, TAU / 2).",
                     "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setFov(TAU / 6);\n}\n"
                 },
                 {
@@ -29620,7 +29652,7 @@ const TrussCAPI = {
                             "params": "float fovDegrees"
                         }
                     ],
-                    "desc": "Updates the stored perspective fov in degrees without changing projection mode. Accepts finite values in (0, 180).",
+                    "desc": "Updates the stored perspective fov in degrees and selects the computed lens and Node pose, preserving the stored perspective/ortho choice. Accepts finite values in (0, 180).",
                     "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setFovDeg(60);\n}\n"
                 },
                 {
@@ -29753,7 +29785,7 @@ const TrussCAPI = {
                             "params": "float nearClip"
                         }
                     ],
-                    "desc": "Updates the stored near clip. Requires a finite positive value less than the stored far clip.",
+                    "desc": "Updates the stored near clip. Requires a finite positive value less than the stored far clip. A valid call selects the computed lens and Node pose.",
                     "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setNearClip(1);\n}\n"
                 },
                 {
@@ -29764,7 +29796,7 @@ const TrussCAPI = {
                             "params": "float viewHeight, float nearClip, float farClip"
                         }
                     ],
-                    "desc": "Stores an orthographic lens with a positive finite world-space view height. Width follows the viewport aspect, independent of camera distance. Clips follow setPerspective(). Direct matrix mode remains active until useNodePose().",
+                    "desc": "Stores an orthographic lens with a positive finite world-space view height. Width follows the viewport aspect, independent of camera distance. Clips follow setPerspective(). A valid call selects this computed lens and the Node pose.",
                     "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setOrtho(200, 0.1f, 10000);\n    camera.useNodePose();\n}\n"
                 },
                 {
@@ -29775,7 +29807,7 @@ const TrussCAPI = {
                             "params": "float fovRadians, float nearClip, float farClip"
                         }
                     ],
-                    "desc": "Stores the perspective lens. Fov is in radians, greater than zero and less than TAU / 2. Clips must be finite with 0 < nearClip < farClip. Invalid input retains the previous settings. In direct matrix mode, call useNodePose() to use the stored lens.",
+                    "desc": "Stores the perspective lens. Fov is in radians, greater than zero and less than TAU / 2. Clips must be finite with 0 < nearClip < farClip. Invalid input retains the previous settings. A valid call selects this computed lens and the Node pose.",
                     "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.setPerspective(TAU / 8, 0.1f, 10000);\n    camera.useNodePose();\n}\n"
                 },
                 {
@@ -29812,6 +29844,17 @@ const TrussCAPI = {
                         "Node::setGlobalPos",
                         "Node::localToGlobal"
                     ]
+                },
+                {
+                    "name": "setProjection",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Mat4 & projection"
+                        }
+                    ],
+                    "desc": "Supplies a GL clip-Z [-1, 1] projection while the view and lighting eye follow the Node and its parents. The matrix is converted once per scope. Singular or non-finite input retains the previous settings. The last valid lens call wins: setPerspective, setOrtho, setFov, setFovDeg, setNearClip and setFarClip select the computed lens and Node pose; setMatrices overrides both matrices. useNodePose preserves a setProjection lens, but returns from setMatrices to the computed lens. OrbitMod pose and distance updates preserve a supplied projection. To restore the computed perspective lens, call setPerspective.",
+                    "snippet": "void tcApp::draw() { CameraNode camera; camera.setPos(0, 0, 10);\n    camera.setProjection(Mat4::frustum(-1, 2, -1, 1, 1, 100)); if (auto view = camera.scopedView()) drawBox(1);\n    camera.setPerspective(TAU / 8, 1, 100); }\n"
                 },
                 {
                     "name": "setQuaternion",
@@ -30168,7 +30211,7 @@ const TrussCAPI = {
                             "params": ""
                         }
                     ],
-                    "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; use an if condition or check active() before drawing.",
+                    "desc": "Uses the inherited Node pose, preserving a setProjection lens; after setMatrices, returns to the stored computed lens. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; use an if condition or check active() before drawing.",
                     "snippet": "// tcApp.cpp\nvoid tcApp::draw() {\n    CameraNode camera;\n    camera.useNodePose();\n    if (auto view = camera.scopedView()) drawBox(80);\n}\n"
                 }
             ],
@@ -34346,9 +34389,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Copies the framebuffer contents into an Image.",
-                    "details": "- `copyTo(Image& image)` replaces the destination with an Fbo-sized, four-channel U8 image, reads RGBA8 pixels into it, then calls `setDirty()` and `update()` on success. This performs GPU readback followed by a GPU upload.\n- When the source texture is marked premultiplied, converts RGB to straight RGB before uploading, preserving alpha (zero alpha clears RGB). Straight sources keep their bytes. On success the destination texture is marked straight, including reused Images. `readPixels()` still returns raw bytes.\n- Returns the readback result. An unallocated Fbo returns `false` without changing the destination; otherwise, the destination is allocated before readback and may be replaced even when readback fails.\n- See `Fbo::readPixels` for timing, conversion, orientation, and platform restrictions, and `Image` for CPU pixels and GPU texture updates.\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- `copyTo(Image& image)` はコピー先を Fbo と同じサイズの 4 チャンネル U8 画像に置き換え、RGBA8 ピクセルを読み出し、成功時に `setDirty()` と `update()` を呼びます。GPU からの読み出しに続いて GPU へのアップロードを行います。\n- コピー元テクスチャが乗算済みの場合、アップロード前に RGB をストレート RGB に変換し、アルファを保持します（アルファ 0 の RGB は 0）。ストレートのコピー元はバイトを保持します。成功時には再利用する Image も含め、コピー先テクスチャをストレートに設定します。`readPixels()` は引き続き生バイトを返します。\n- 読み出しの成否を返します。未確保の Fbo はコピー先を変更せずに `false` を返します。それ以外は読み出し前にコピー先を確保するため、読み出しに失敗してもコピー先が置き換わる場合があります。\n- 呼び出すタイミング、変換、上下の向き、プラットフォーム制限は `Fbo::readPixels` を、CPU ピクセルと GPU テクスチャの更新は `Image` を参照してください。\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- `copyTo(Image& image)`는 대상을 Fbo와 같은 크기의 4채널 U8 이미지로 교체하고 RGBA8 픽셀을 읽은 뒤 성공하면 `setDirty()`와 `update()`를 호출합니다. GPU에서 읽은 다음 GPU로 업로드합니다.\n- 원본 텍스처가 미리 곱한 상태이면 업로드 전에 RGB를 스트레이트 RGB로 변환하고 알파는 유지합니다(알파가 0이면 RGB도 0). 스트레이트 원본의 바이트는 유지합니다. 성공하면 재사용 Image를 포함한 대상 텍스처를 스트레이트로 설정합니다. `readPixels()`는 계속 원시 바이트를 반환합니다.\n- 읽기 성공 여부를 반환합니다. 할당되지 않은 Fbo는 대상을 변경하지 않고 `false`를 반환합니다. 그 외에는 읽기 전에 대상을 할당하므로 읽기에 실패해도 대상이 교체될 수 있습니다.\n- 호출 시점, 변환, 상하 방향, 플랫폼 제한은 `Fbo::readPixels`를, CPU 픽셀과 GPU 텍스처 갱신은 `Image`를 참조하세요.\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- `copyTo(Image& image)` replaces the destination with an Fbo-sized, four-channel U8 image, reads RGBA8 pixels into it, then calls `setDirty()` and `update()` on success. This performs GPU readback followed by a GPU upload.\n- When the source texture is marked premultiplied, converts RGB to straight RGB before uploading, preserving alpha (zero alpha clears RGB). Straight sources keep their bytes. On success the destination texture is marked straight, including reused Images. `readPixels()` still returns raw bytes.\n- Returns the readback result. An unallocated Fbo returns `false` without changing the destination; otherwise, the destination is allocated before readback and may be replaced even when readback fails.\n- See `Fbo::readPixels` for timing, conversion, orientation, and platform restrictions, and `Image` for CPU pixels and GPU texture updates.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+                    "details_ja": "- `copyTo(Image& image)` はコピー先を Fbo と同じサイズの 4 チャンネル U8 画像に置き換え、RGBA8 ピクセルを読み出し、成功時に `setDirty()` と `update()` を呼びます。GPU からの読み出しに続いて GPU へのアップロードを行います。\n- コピー元テクスチャが乗算済みの場合、アップロード前に RGB をストレート RGB に変換し、アルファを保持します（アルファ 0 の RGB は 0）。ストレートのコピー元はバイトを保持します。成功時には再利用する Image も含め、コピー先テクスチャをストレートに設定します。`readPixels()` は引き続き生バイトを返します。\n- 読み出しの成否を返します。未確保の Fbo はコピー先を変更せずに `false` を返します。それ以外は読み出し前にコピー先を確保するため、読み出しに失敗してもコピー先が置き換わる場合があります。\n- 呼び出すタイミング、変換、上下の向き、プラットフォーム制限は `Fbo::readPixels` を、CPU ピクセルと GPU テクスチャの更新は `Image` を参照してください。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+                    "details_ko": "- `copyTo(Image& image)`는 대상을 Fbo와 같은 크기의 4채널 U8 이미지로 교체하고 RGBA8 픽셀을 읽은 뒤 성공하면 `setDirty()`와 `update()`를 호출합니다. GPU에서 읽은 다음 GPU로 업로드합니다.\n- 원본 텍스처가 미리 곱한 상태이면 업로드 전에 RGB를 스트레이트 RGB로 변환하고 알파는 유지합니다(알파가 0이면 RGB도 0). 스트레이트 원본의 바이트는 유지합니다. 성공하면 재사용 Image를 포함한 대상 텍스처를 스트레이트로 설정합니다. `readPixels()`는 계속 원시 바이트를 반환합니다.\n- 읽기 성공 여부를 반환합니다. 할당되지 않은 Fbo는 대상을 변경하지 않고 `false`를 반환합니다. 그 외에는 읽기 전에 대상을 할당하므로 읽기에 실패해도 대상이 교체될 수 있습니다.\n- 호출 시점, 변환, 상하 방향, 플랫폼 제한은 `Fbo::readPixels`를, CPU 픽셀과 GPU 텍스처 갱신은 `Image`를 참조하세요.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
                     "snippet": "// tcApp.h: Fbo fbo; Image image;\nvoid tcApp::setup() { fbo.allocate(256, 256); }\nvoid tcApp::draw() {\n    fbo.begin(0.2f, 0.4f, 0.6f);\n    fbo.end();\n    bool copied = fbo.copyTo(image);\n}\n"
                 },
                 {
@@ -34686,9 +34729,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reads an ended Fbo as RGBA8 into Pixels with automatic sizing or a byte buffer allocated by the caller.",
-                    "details": "- Use the Pixels overload for CPU RGBA8 pixels without calculating buffer capacity. It returns bool, resizes on success and leaves the output unchanged on failure. Call after ending every active Fbo.\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixels(pixels);\n}\n```\n\n- Reads resolved mip level 0, tightly packed with the top row first. Readback synchronizes GPU work. Unallocated sources, active Fbo passes and backend failures return false.\n- Output is four-channel U8 RGBA regardless of source format: clamp to 0–1, quantize to 8 bits; missing G/B become 0 and alpha becomes 1. BGRA is reordered. Rounding is to nearest; CPU ties round up and native desktop GL can differ by one byte value.\n\nUse F32 to retain precision:\n```cpp\nvoid tcApp::draw() {\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- Window drawing can continue after readback; an open window pass resumes with color and depth preserved.\n\nThe pointer overload remains supported without deprecation; allocate enough storage before calling it:\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), 4);\n    fbo.readPixels(pixels.getData());\n}\n```\n\n- WebGL2 supports synchronous readback. WebGPU returns false; no synchronous readback API is available there.\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- バッファ容量を計算せず CPU の RGBA8 ピクセルを取得するには Pixels 版を使います。bool を返し、成功時はサイズを調整し、失敗時は出力を保持します。すべてのアクティブな Fbo を終了してから呼びます。\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixels(pixels);\n}\n```\n\n- 解決済みのミップレベル 0 を、上の行から隙間なく読み出します。GPU と同期します。未確保の描画元、アクティブな Fbo パス、バックエンドの失敗では false を返します。\n- 元の形式にかかわらず 4 チャンネル U8 RGBA です。0〜1 にクランプして 8 ビットに量子化し、不足する G/B は 0、アルファは 1 にします。BGRA は並べ替えます。最も近い値に丸め、CPU は中間値を切り上げます。デスクトップ GL との差は最大 1 バイト値です。\n\n精度を保つには F32 を使います。\n```cpp\nvoid tcApp::draw() {\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- 読み出し後もウィンドウへ描画できます。開いていたウィンドウのパスは色と深度を保持して再開します。\n\nポインター版も非推奨にせず維持します。呼ぶ前に十分な領域を確保します。\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), 4);\n    fbo.readPixels(pixels.getData());\n}\n```\n\n- WebGL2 は同期読み出しに対応します。WebGPU は false を返し、同期読み出し API はありません。\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- 버퍼 용량을 계산하지 않고 CPU RGBA8 픽셀을 얻으려면 Pixels 오버로드를 사용합니다. bool을 반환하며 성공 시 크기를 조정하고 실패 시 출력을 보존합니다. 모든 활성 Fbo를 종료한 후 호출합니다.\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixels(pixels);\n}\n```\n\n- 리졸브된 밉 레벨 0을 위쪽 행부터 빈틈없이 읽습니다. GPU 작업과 동기화합니다. 미할당 소스, 활성 Fbo 패스 및 백엔드 실패는 false를 반환합니다.\n- 원본 형식과 관계없이 4채널 U8 RGBA입니다. 0–1로 제한하고 8비트로 양자화하며 없는 G/B는 0, 알파는 1로 채웁니다. BGRA는 재배열합니다. 가장 가까운 값으로 반올림하며 CPU는 중간값을 올리고 데스크톱 GL과 최대 한 바이트 값만큼 다를 수 있습니다.\n\n정밀도를 유지하려면 F32를 사용합니다.\n```cpp\nvoid tcApp::draw() {\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- 읽기 후에도 윈도우에 그릴 수 있으며 열린 윈도우 패스는 색상과 깊이를 유지하며 재개합니다.\n\n포인터 오버로드도 사용 중단 없이 유지합니다. 호출 전에 충분한 공간을 할당합니다.\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), 4);\n    fbo.readPixels(pixels.getData());\n}\n```\n\n- WebGL2는 동기 읽기를 지원합니다. WebGPU는 false를 반환하며 동기 읽기 API가 없습니다.\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- Use the Pixels overload for CPU RGBA8 pixels without calculating buffer capacity. It returns bool, resizes on success and leaves the output unchanged on failure. Call after ending every active Fbo.\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixels(pixels);\n}\n```\n\n- Reads resolved mip level 0, tightly packed with the top row first. Readback synchronizes GPU work. Unallocated sources, active Fbo passes and backend failures return false.\n- Output is four-channel U8 RGBA regardless of source format: clamp to 0–1, quantize to 8 bits; missing G/B become 0 and alpha becomes 1. BGRA is reordered. Rounding is to nearest; CPU ties round up and native desktop GL can differ by one byte value.\n\nUse F32 to retain precision:\n```cpp\nvoid tcApp::draw() {\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- Window drawing can continue after readback; an open window pass resumes with color and depth preserved.\n\nThe pointer overload remains supported without deprecation; allocate enough storage before calling it:\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), 4);\n    fbo.readPixels(pixels.getData());\n}\n```\n\n- WebGL2 supports synchronous readback. WebGPU returns false; no synchronous readback API is available there.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+                    "details_ja": "- バッファ容量を計算せず CPU の RGBA8 ピクセルを取得するには Pixels 版を使います。bool を返し、成功時はサイズを調整し、失敗時は出力を保持します。すべてのアクティブな Fbo を終了してから呼びます。\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixels(pixels);\n}\n```\n\n- 解決済みのミップレベル 0 を、上の行から隙間なく読み出します。GPU と同期します。未確保の描画元、アクティブな Fbo パス、バックエンドの失敗では false を返します。\n- 元の形式にかかわらず 4 チャンネル U8 RGBA です。0〜1 にクランプして 8 ビットに量子化し、不足する G/B は 0、アルファは 1 にします。BGRA は並べ替えます。最も近い値に丸め、CPU は中間値を切り上げます。デスクトップ GL との差は最大 1 バイト値です。\n\n精度を保つには F32 を使います。\n```cpp\nvoid tcApp::draw() {\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- 読み出し後もウィンドウへ描画できます。開いていたウィンドウのパスは色と深度を保持して再開します。\n\nポインター版も非推奨にせず維持します。呼ぶ前に十分な領域を確保します。\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), 4);\n    fbo.readPixels(pixels.getData());\n}\n```\n\n- WebGL2 は同期読み出しに対応します。WebGPU は false を返し、同期読み出し API はありません。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+                    "details_ko": "- 버퍼 용량을 계산하지 않고 CPU RGBA8 픽셀을 얻으려면 Pixels 오버로드를 사용합니다. bool을 반환하며 성공 시 크기를 조정하고 실패 시 출력을 보존합니다. 모든 활성 Fbo를 종료한 후 호출합니다.\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixels(pixels);\n}\n```\n\n- 리졸브된 밉 레벨 0을 위쪽 행부터 빈틈없이 읽습니다. GPU 작업과 동기화합니다. 미할당 소스, 활성 Fbo 패스 및 백엔드 실패는 false를 반환합니다.\n- 원본 형식과 관계없이 4채널 U8 RGBA입니다. 0–1로 제한하고 8비트로 양자화하며 없는 G/B는 0, 알파는 1로 채웁니다. BGRA는 재배열합니다. 가장 가까운 값으로 반올림하며 CPU는 중간값을 올리고 데스크톱 GL과 최대 한 바이트 값만큼 다를 수 있습니다.\n\n정밀도를 유지하려면 F32를 사용합니다.\n```cpp\nvoid tcApp::draw() {\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- 읽기 후에도 윈도우에 그릴 수 있으며 열린 윈도우 패스는 색상과 깊이를 유지하며 재개합니다.\n\n포인터 오버로드도 사용 중단 없이 유지합니다. 호출 전에 충분한 공간을 할당합니다.\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), 4);\n    fbo.readPixels(pixels.getData());\n}\n```\n\n- WebGL2는 동기 읽기를 지원합니다. WebGPU는 false를 반환하며 동기 읽기 API가 없습니다.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
                     "keywords": [
                         "download",
                         "cpu",
@@ -34720,9 +34763,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reads an ended Fbo as F32 into Pixels with automatic sizing or a float buffer allocated by the caller, using the source channel count.",
-                    "details": "- Use the Pixels overload for full-precision CPU readback without calculating buffer capacity. It produces F32 Pixels with the source channel count (RGBA for RGBA attachments), resizes on success and preserves output on failure. Call after ending every active Fbo.\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- Reads resolved mip level 0, tightly packed with the top row first. Readback synchronizes GPU work. Unallocated sources, active Fbo passes and backend failures return false.\n- F32 preserves float attachment values without clamping; half-floats expand to float and normalized integer formats become 0–1. Missing channels are not added; BGRA is reordered to RGBA.\n- GL ES 3 and WebGL2 read non-float formats (including RGBA16) through 8-bit data; desktop GL, Metal and D3D11 retain RGBA16 normalization precision. Allocate a float attachment to retain floating-point precision:\n```cpp\nvoid tcApp::setup() {\n    fbo.allocate(32, 32, 1, TextureFormat::RGBA16F);\n}\n```\n\nThe pointer overload remains supported without deprecation; allocate enough storage before calling it:\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), channelCount(fbo.getTextureFormat()), PixelFormat::F32);\n    fbo.readPixelsFloat(pixels.getDataF32());\n}\n```\n\n- WebGL2 supports synchronous readback. WebGPU returns false; no synchronous readback API is available there.\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- バッファ容量を計算せず精度を保って CPU に読み出すには Pixels 版を使います。元のチャンネル数（RGBA 添付画像では RGBA）の F32 Pixels を生成し、成功時はサイズを調整し、失敗時は出力を保持します。すべてのアクティブな Fbo を終了してから呼びます。\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- 解決済みのミップレベル 0 を、上の行から隙間なく読み出します。GPU と同期します。未確保の描画元、アクティブな Fbo パス、バックエンドの失敗では false を返します。\n- F32 は浮動小数点添付画像の値をクランプせず保持します。半精度は float に展開し、正規化整数形式は 0〜1 に変換します。不足するチャンネルは追加せず、BGRA は RGBA に並べ替えます。\n- GL ES 3 と WebGL2 は RGBA16 を含む非浮動小数点形式を 8 ビット経由で読み出します。デスクトップ GL、Metal、D3D11 は RGBA16 の正規化精度を保持します。浮動小数点の精度を保持するには浮動小数点添付画像を確保します。\n```cpp\nvoid tcApp::setup() {\n    fbo.allocate(32, 32, 1, TextureFormat::RGBA16F);\n}\n```\n\nポインター版も非推奨にせず維持します。呼ぶ前に十分な領域を確保します。\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), channelCount(fbo.getTextureFormat()), PixelFormat::F32);\n    fbo.readPixelsFloat(pixels.getDataF32());\n}\n```\n\n- WebGL2 は同期読み出しに対応します。WebGPU は false を返し、同期読み出し API はありません。\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- 버퍼 용량을 계산하지 않고 정밀도를 유지한 CPU 읽기에는 Pixels 오버로드를 사용합니다. 원본 채널 수(RGBA 어태치먼트는 RGBA)의 F32 Pixels를 만들며 성공 시 크기를 조정하고 실패 시 출력을 보존합니다. 모든 활성 Fbo를 종료한 후 호출합니다.\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- 리졸브된 밉 레벨 0을 위쪽 행부터 빈틈없이 읽습니다. GPU 작업과 동기화합니다. 미할당 소스, 활성 Fbo 패스 및 백엔드 실패는 false를 반환합니다.\n- F32는 부동소수점 어태치먼트 값을 제한 없이 보존합니다. 반정밀도는 float로 확장하고 정규화 정수 형식은 0–1로 변환합니다. 없는 채널은 추가하지 않으며 BGRA는 RGBA로 재배열합니다.\n- GL ES 3와 WebGL2는 RGBA16을 포함한 비부동소수점 형식을 8비트 데이터로 읽습니다. 데스크톱 GL, Metal, D3D11은 RGBA16 정규화 정밀도를 유지합니다. 부동소수점 정밀도를 유지하려면 부동소수점 어태치먼트를 할당합니다.\n```cpp\nvoid tcApp::setup() {\n    fbo.allocate(32, 32, 1, TextureFormat::RGBA16F);\n}\n```\n\n포인터 오버로드도 사용 중단 없이 유지합니다. 호출 전에 충분한 공간을 할당합니다.\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), channelCount(fbo.getTextureFormat()), PixelFormat::F32);\n    fbo.readPixelsFloat(pixels.getDataF32());\n}\n```\n\n- WebGL2는 동기 읽기를 지원합니다. WebGPU는 false를 반환하며 동기 읽기 API가 없습니다.\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- Use the Pixels overload for full-precision CPU readback without calculating buffer capacity. It produces F32 Pixels with the source channel count (RGBA for RGBA attachments), resizes on success and preserves output on failure. Call after ending every active Fbo.\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- Reads resolved mip level 0, tightly packed with the top row first. Readback synchronizes GPU work. Unallocated sources, active Fbo passes and backend failures return false.\n- F32 preserves float attachment values without clamping; half-floats expand to float and normalized integer formats become 0–1. Missing channels are not added; BGRA is reordered to RGBA.\n- GL ES 3 and WebGL2 read non-float formats (including RGBA16) through 8-bit data; desktop GL, Metal and D3D11 retain RGBA16 normalization precision. Allocate a float attachment to retain floating-point precision:\n```cpp\nvoid tcApp::setup() {\n    fbo.allocate(32, 32, 1, TextureFormat::RGBA16F);\n}\n```\n\nThe pointer overload remains supported without deprecation; allocate enough storage before calling it:\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), channelCount(fbo.getTextureFormat()), PixelFormat::F32);\n    fbo.readPixelsFloat(pixels.getDataF32());\n}\n```\n\n- WebGL2 supports synchronous readback. WebGPU returns false; no synchronous readback API is available there.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+                    "details_ja": "- バッファ容量を計算せず精度を保って CPU に読み出すには Pixels 版を使います。元のチャンネル数（RGBA 添付画像では RGBA）の F32 Pixels を生成し、成功時はサイズを調整し、失敗時は出力を保持します。すべてのアクティブな Fbo を終了してから呼びます。\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- 解決済みのミップレベル 0 を、上の行から隙間なく読み出します。GPU と同期します。未確保の描画元、アクティブな Fbo パス、バックエンドの失敗では false を返します。\n- F32 は浮動小数点添付画像の値をクランプせず保持します。半精度は float に展開し、正規化整数形式は 0〜1 に変換します。不足するチャンネルは追加せず、BGRA は RGBA に並べ替えます。\n- GL ES 3 と WebGL2 は RGBA16 を含む非浮動小数点形式を 8 ビット経由で読み出します。デスクトップ GL、Metal、D3D11 は RGBA16 の正規化精度を保持します。浮動小数点の精度を保持するには浮動小数点添付画像を確保します。\n```cpp\nvoid tcApp::setup() {\n    fbo.allocate(32, 32, 1, TextureFormat::RGBA16F);\n}\n```\n\nポインター版も非推奨にせず維持します。呼ぶ前に十分な領域を確保します。\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), channelCount(fbo.getTextureFormat()), PixelFormat::F32);\n    fbo.readPixelsFloat(pixels.getDataF32());\n}\n```\n\n- WebGL2 は同期読み出しに対応します。WebGPU は false を返し、同期読み出し API はありません。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+                    "details_ko": "- 버퍼 용량을 계산하지 않고 정밀도를 유지한 CPU 읽기에는 Pixels 오버로드를 사용합니다. 원본 채널 수(RGBA 어태치먼트는 RGBA)의 F32 Pixels를 만들며 성공 시 크기를 조정하고 실패 시 출력을 보존합니다. 모든 활성 Fbo를 종료한 후 호출합니다.\n\n```cpp\n// tcApp.h: Fbo fbo;\n// tcApp.h: Pixels pixels;\nvoid tcApp::setup() { fbo.allocate(32, 32); }\nvoid tcApp::draw() {\n    fbo.begin();\n    drawCircle(16, 16, 8);\n    fbo.end();\n    fbo.readPixelsFloat(pixels);\n}\n```\n\n- 리졸브된 밉 레벨 0을 위쪽 행부터 빈틈없이 읽습니다. GPU 작업과 동기화합니다. 미할당 소스, 활성 Fbo 패스 및 백엔드 실패는 false를 반환합니다.\n- F32는 부동소수점 어태치먼트 값을 제한 없이 보존합니다. 반정밀도는 float로 확장하고 정규화 정수 형식은 0–1로 변환합니다. 없는 채널은 추가하지 않으며 BGRA는 RGBA로 재배열합니다.\n- GL ES 3와 WebGL2는 RGBA16을 포함한 비부동소수점 형식을 8비트 데이터로 읽습니다. 데스크톱 GL, Metal, D3D11은 RGBA16 정규화 정밀도를 유지합니다. 부동소수점 정밀도를 유지하려면 부동소수점 어태치먼트를 할당합니다.\n```cpp\nvoid tcApp::setup() {\n    fbo.allocate(32, 32, 1, TextureFormat::RGBA16F);\n}\n```\n\n포인터 오버로드도 사용 중단 없이 유지합니다. 호출 전에 충분한 공간을 할당합니다.\n```cpp\nvoid tcApp::draw() {\n    pixels.allocate(fbo.getWidth(), fbo.getHeight(), channelCount(fbo.getTextureFormat()), PixelFormat::F32);\n    fbo.readPixelsFloat(pixels.getDataF32());\n}\n```\n\n- WebGL2는 동기 읽기를 지원합니다. WebGPU는 false를 반환하며 동기 읽기 API가 없습니다.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
                     "keywords": [
                         "download",
                         "cpu",
@@ -34750,9 +34793,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reads ended single-sample Fbo stencil bytes into one-channel U8 Pixels for debugging.",
-                    "details": "- Reads ended single-sample Fbo stencil bytes into one-channel U8 Pixels for debugging. Requires an allocated, ended, owned single-sample Fbo; unavailable for main targets or MSAA. Preserves source color and stencil.\n\nInspect an ended member Fbo:\n```cpp\nvoid tcApp::draw() {\n    Pixels values;\n    fbo.readStencil(values);\n}\n```\n\n- Call after end() on all active Fbos. Success replaces pixels with top-left U8 bytes; failure returns false and leaves pixels unchanged. Unsupported sources warn. Readback synchronizes GPU work. pixels.save stores PNG bytes without gamma remapping. WebGPU synchronous readback is unsupported.\n\n- Vulkan beta in v0.9 does not support this readback path; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- end 後のシングルサンプル Fbo の stencil 値をデバッグ用の 1 チャンネル U8 Pixels に読み出します。 確保済みで end 後の所有するシングルサンプル Fbo が必要です。メイン描画先・MSAA は非対応です。元の色と stencil を保持します。\n\nメンバーの end 後の Fbo を調べます。\n```cpp\nvoid tcApp::draw() {\n    Pixels values;\n    fbo.readStencil(values);\n}\n```\n\n- すべてのアクティブな Fbo の end() 後に呼びます。成功時は左上原点の U8 バイトに置き換え、失敗時は false を返し pixels を保持します。非対応の描画元には警告します。GPU と同期します。pixels.save はガンマ変換なしで PNG を保存します。WebGPU の同期読み出しは非対応です。\n\n- v0.9 の Vulkan ベータ版はこの読み戻し経路に対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- 종료된 단일 샘플 Fbo의 스텐실 바이트를 디버깅용 1채널 U8 Pixels로 읽습니다. 할당되어 종료된 소유 단일 샘플 Fbo가 필요합니다. 메인 타깃과 MSAA는 지원하지 않습니다. 원본 색상과 스텐실을 보존합니다.\n\n멤버인 종료된 Fbo를 확인합니다.\n```cpp\nvoid tcApp::draw() {\n    Pixels values;\n    fbo.readStencil(values);\n}\n```\n\n- 활성 Fbo 모두의 end() 후 호출합니다. 성공하면 왼쪽 위 원점의 U8 바이트로 바꾸며 실패하면 false를 반환하고 pixels를 보존합니다. 지원하지 않는 소스는 경고합니다. GPU 작업과 동기화합니다. pixels.save는 감마 변환 없이 PNG를 저장합니다. WebGPU 동기 읽기는 지원하지 않습니다.\n\n- v0.9의 Vulkan 베타는 이 읽기 경로를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- Reads ended single-sample Fbo stencil bytes into one-channel U8 Pixels for debugging. Requires an allocated, ended, owned single-sample Fbo; unavailable for main targets or MSAA. Preserves source color and stencil.\n\nInspect an ended member Fbo:\n```cpp\nvoid tcApp::draw() {\n    Pixels values;\n    fbo.readStencil(values);\n}\n```\n\n- Call after end() on all active Fbos. Success replaces pixels with top-left U8 bytes; failure returns false and leaves pixels unchanged. Unsupported sources warn. Readback synchronizes GPU work. pixels.save stores PNG bytes without gamma remapping. WebGPU synchronous readback is unsupported.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+                    "details_ja": "- end 後のシングルサンプル Fbo の stencil 値をデバッグ用の 1 チャンネル U8 Pixels に読み出します。 確保済みで end 後の所有するシングルサンプル Fbo が必要です。メイン描画先・MSAA は非対応です。元の色と stencil を保持します。\n\nメンバーの end 後の Fbo を調べます。\n```cpp\nvoid tcApp::draw() {\n    Pixels values;\n    fbo.readStencil(values);\n}\n```\n\n- すべてのアクティブな Fbo の end() 後に呼びます。成功時は左上原点の U8 バイトに置き換え、失敗時は false を返し pixels を保持します。非対応の描画元には警告します。GPU と同期します。pixels.save はガンマ変換なしで PNG を保存します。WebGPU の同期読み出しは非対応です。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+                    "details_ko": "- 종료된 단일 샘플 Fbo의 스텐실 바이트를 디버깅용 1채널 U8 Pixels로 읽습니다. 할당되어 종료된 소유 단일 샘플 Fbo가 필요합니다. 메인 타깃과 MSAA는 지원하지 않습니다. 원본 색상과 스텐실을 보존합니다.\n\n멤버인 종료된 Fbo를 확인합니다.\n```cpp\nvoid tcApp::draw() {\n    Pixels values;\n    fbo.readStencil(values);\n}\n```\n\n- 활성 Fbo 모두의 end() 후 호출합니다. 성공하면 왼쪽 위 원점의 U8 바이트로 바꾸며 실패하면 false를 반환하고 pixels를 보존합니다. 지원하지 않는 소스는 경고합니다. GPU 작업과 동기화합니다. pixels.save는 감마 변환 없이 PNG를 저장합니다. WebGPU 동기 읽기는 지원하지 않습니다.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
                     "keywords": [
                         "stencil",
                         "mask",
@@ -37000,15 +37043,19 @@ const TrussCAPI = {
                         },
                         {
                             "ret": "void",
+                            "params": "int slot, const Texture & texture"
+                        },
+                        {
+                            "ret": "void",
                             "params": "int slot, sg_view view, sg_sampler sampler"
                         }
                     ],
                     "desc": "Stores a texture binding for a shader slot.",
                     "inherited": "Shader",
-                    "details": "- Accepts `(int slot, sg_view view, sg_sampler sampler)` or `(int slot, sg_image image, sg_sampler sampler)` and replaces the stored binding for that slot; binding to the GPU occurs when drawing.\n- View slots are 0–31. Slots outside this range are ignored with a warning emitted only once.\n- A sampler is bound at the same slot only for slots 0–13. For slots 14–31, a supplied nonzero sampler is ignored with a warning emitted only once; for sampled reads, provide a sampler at binding 0–13 through another call or `setupBindings()`.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- The image overload creates and caches a texture view per slot, recreating it only when the image handle changes. Prefer the view overload when a view is already available.\n- Supplied images, views, and samplers remain externally owned; only views created by the image overload are owned by the shader. Draw submissions copy handles rather than texture contents, so referenced resources must remain valid until execution; see `Shader::clear` for deferred resource retirement.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
-                    "details_ja": "- `(int slot, sg_view view, sg_sampler sampler)` または `(int slot, sg_image image, sg_sampler sampler)` を受け取り、そのスロットの保存済みバインディングを置き換えます。GPU へのバインドは描画時に行います。\n- ビュースロットは 0～31 です。範囲外のスロットは無視し、警告を一度だけログに出します。\n- 同じ番号のスロットにサンプラーを設定するのは 0～13 の場合だけです。14～31 に渡された非ゼロのサンプラーは無視し、警告を一度だけログに出します。サンプリングには、別の呼び出しまたは `setupBindings()` でバインディング 0～13 にサンプラーを設定してください。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- image 版はスロットごとにテクスチャビューを生成してキャッシュし、画像ハンドルが変わった場合だけ再生成します。既存のビューがある場合は view 版を使用してください。\n- 渡した画像・ビュー・サンプラーの所有権は移りません。シェーダーが所有するのは image 版で生成したビューだけです。描画の送信ではテクスチャの内容ではなくハンドルをコピーするため、参照先のリソースは実行まで有効に保つ必要があります。リソースの遅延解放は `Shader::clear` を参照してください。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
-                    "details_ko": "- `(int slot, sg_view view, sg_sampler sampler)` 또는 `(int slot, sg_image image, sg_sampler sampler)`를 받아 해당 슬롯의 저장된 바인딩을 교체합니다. GPU 바인딩은 그리기 시점에 수행합니다.\n- 뷰 슬롯은 0–31입니다. 범위를 벗어난 슬롯은 무시하고 경고를 한 번만 기록합니다.\n- 같은 번호의 슬롯에 샘플러를 설정하는 범위는 0–13입니다. 슬롯 14–31에 전달된 0이 아닌 샘플러는 무시하고 경고를 한 번만 기록합니다. 샘플링에는 다른 호출이나 `setupBindings()`를 통해 바인딩 0–13에 샘플러를 제공해야 합니다.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- image 오버로드는 슬롯마다 텍스처 뷰를 생성하고 캐시하며 이미지 핸들이 바뀔 때만 다시 생성합니다. 이미 뷰가 있으면 view 오버로드를 사용하세요.\n- 전달한 이미지, 뷰 및 샘플러의 소유권은 이전되지 않습니다. 셰이더는 image 오버로드가 생성한 뷰만 소유합니다. 그리기 제출은 텍스처 내용이 아닌 핸들을 복사하므로 참조하는 리소스는 실행될 때까지 유효해야 합니다. 지연된 리소스 해제는 `Shader::clear`를 참조하세요.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
-                    "snippet": "void tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n",
+                    "details": "- Accepts `(int slot, const Texture& texture)`, `(int slot, sg_view view, sg_sampler sampler)` or `(int slot, sg_image image, sg_sampler sampler)` and replaces the stored binding for that slot; binding to the GPU occurs when drawing.\n- The `Texture` overload uses its existing view and sampler. Binding remains explicit with `pushShader()`.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(0, image.getTexture());\n    pushShader(shader); image.draw(0, 0); popShader();\n}\n```\n- View slots are 0–31. Slots outside this range are ignored with a warning emitted only once.\n- A sampler is bound at the same slot only for slots 0–13. For slots 14–31, a supplied nonzero sampler is ignored with a warning emitted only once; for sampled reads, provide a sampler at binding 0–13 through another call or `setupBindings()`.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- The image overload creates and caches a texture view per slot, recreating it only when the image handle changes. Prefer the view overload when a view is already available.\n- Supplied images, views, and samplers remain externally owned; only views created by the image overload are owned by the shader. Draw submissions copy handles rather than texture contents, so referenced resources must remain valid until execution; see `Shader::clear` for deferred resource retirement.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
+                    "details_ja": "- `(int slot, const Texture& texture)`、`(int slot, sg_view view, sg_sampler sampler)` または `(int slot, sg_image image, sg_sampler sampler)` を受け取り、そのスロットの保存済みバインディングを置き換えます。GPU へのバインドは描画時に行います。\n- `Texture` 版は既存のビューとサンプラーを使用します。`pushShader()` でのバインドは明示的に設定します。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(0, image.getTexture());\n    pushShader(shader); image.draw(0, 0); popShader();\n}\n```\n- ビュースロットは 0～31 です。範囲外のスロットは無視し、警告を一度だけログに出します。\n- 同じ番号のスロットにサンプラーを設定するのは 0～13 の場合だけです。14～31 に渡された非ゼロのサンプラーは無視し、警告を一度だけログに出します。サンプリングには、別の呼び出しまたは `setupBindings()` でバインディング 0～13 にサンプラーを設定してください。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- image 版はスロットごとにテクスチャビューを生成してキャッシュし、画像ハンドルが変わった場合だけ再生成します。既存のビューがある場合は view 版を使用してください。\n- 渡した画像・ビュー・サンプラーの所有権は移りません。シェーダーが所有するのは image 版で生成したビューだけです。描画の送信ではテクスチャの内容ではなくハンドルをコピーするため、参照先のリソースは実行まで有効に保つ必要があります。リソースの遅延解放は `Shader::clear` を参照してください。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
+                    "details_ko": "- `(int slot, const Texture& texture)`, `(int slot, sg_view view, sg_sampler sampler)` 또는 `(int slot, sg_image image, sg_sampler sampler)`를 받아 해당 슬롯의 저장된 바인딩을 교체합니다. GPU 바인딩은 그리기 시점에 수행합니다.\n- `Texture` 오버로드는 기존 뷰와 샘플러를 사용합니다. `pushShader()`에서도 바인딩은 명시적으로 설정합니다.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(0, image.getTexture());\n    pushShader(shader); image.draw(0, 0); popShader();\n}\n```\n- 뷰 슬롯은 0–31입니다. 범위를 벗어난 슬롯은 무시하고 경고를 한 번만 기록합니다.\n- 같은 번호의 슬롯에 샘플러를 설정하는 범위는 0–13입니다. 슬롯 14–31에 전달된 0이 아닌 샘플러는 무시하고 경고를 한 번만 기록합니다. 샘플링에는 다른 호출이나 `setupBindings()`를 통해 바인딩 0–13에 샘플러를 제공해야 합니다.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- image 오버로드는 슬롯마다 텍스처 뷰를 생성하고 캐시하며 이미지 핸들이 바뀔 때만 다시 생성합니다. 이미 뷰가 있으면 view 오버로드를 사용하세요.\n- 전달한 이미지, 뷰 및 샘플러의 소유권은 이전되지 않습니다. 셰이더는 image 오버로드가 생성한 뷰만 소유합니다. 그리기 제출은 텍스처 내용이 아닌 핸들을 복사하므로 참조하는 리소스는 실행될 때까지 유효해야 합니다. 지연된 리소스 해제는 `Shader::clear`를 참조하세요.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    shader.setTexture(0, image.getTexture());\n    pushShader(shader);\n    image.draw(0, 0);\n    popShader();\n}\n",
                     "keywords": [
                         "sampler",
                         "image",
@@ -45698,12 +45745,12 @@ const TrussCAPI = {
                     "group": "3d"
                 },
                 {
-                    "name": "multiShadowExample",
-                    "group": "3d"
-                },
-                {
                     "name": "AllFeaturesExample",
                     "group": "tests"
+                },
+                {
+                    "name": "multiShadowExample",
+                    "group": "3d"
                 }
             ],
             "related": [
@@ -45713,9 +45760,9 @@ const TrussCAPI = {
                 "Mesh",
                 "Environment"
             ],
-            "details": "- Call `setMaterial(material)` to select it for subsequent mesh draws in the current window, and `clearMaterial()` to stop using it. `Mesh::draw` uses GPU PBR when a material and enough vertex normals are available; point meshes use their separate rendering path.\n- Defaults are base color `Color(0.8f, 0.8f, 0.8f, 1.0f)`, metallic `0`, roughness `0.5`, ambient occlusion `1`, black emissive color, and emissive strength `0`.\n- Setters clamp metallic and ambient occlusion to `[0, 1]`, roughness to `[0.045, 1]`, and emissive strength to a nonnegative value. GPU PBR uses color components directly as linear values without automatic sRGB conversion.\n- Optional maps include normal, base color, metallic-roughness, emissive, and occlusion textures; initially all are absent. Base color and emissive maps multiply their corresponding colors, metallic-roughness uses G for roughness and B for metallic, and occlusion uses R.\n- Texture pointers are non-owning and are shared by copies and moves of the material. Keep attached textures alive while the material uses them; passing `nullptr` to a texture setter detaches that map.\n- `setMaterial` stores the material's address, so keep the selected object at a stable address until it is cleared or destroyed. Copying or moving a material does not redirect an existing selection to the new object.\n- Destroy materials on the main thread, as with `Light`: destruction accesses window context state and clears selections that refer to the object in the main context and open windows.\n- GPU rendering evaluates Cook–Torrance GGX lighting per fragment. `calculateLighting` provides a separate CPU Phong approximation using the material's parameters.",
-            "details_ja": "- `setMaterial(material)` で現在のウィンドウの以降のメッシュ描画に設定し、`clearMaterial()` で使用を解除します。`Mesh::draw` はマテリアルと十分な数の頂点法線がある場合に GPU PBR を使います。点メッシュは専用の描画経路を使います。\n- 初期値はベース色が `Color(0.8f, 0.8f, 0.8f, 1.0f)`、金属度が `0`、粗さが `0.5`、アンビエントオクルージョンが `1`、発光色が黒、発光強度が `0` です。\n- セッターは金属度とアンビエントオクルージョンを `[0, 1]`、粗さを `[0.045, 1]`、発光強度をゼロ以上に制限します。GPU PBR は色成分を線形値としてそのまま使い、自動的な sRGB 変換は行いません。\n- 法線、ベース色、metallic-roughness、発光、オクルージョンのテクスチャを任意で設定でき、初期状態ではすべて未設定です。ベース色と発光のマップは対応する色に掛け、metallic-roughness は G を粗さ、B を金属度に使い、オクルージョンは R を使います。\n- テクスチャのポインターは所有権を持たず、マテリアルをコピーまたはムーブしても同じテクスチャを参照します。使用中はテクスチャを生存させてください。テクスチャのセッターに `nullptr` を渡すと、そのマップを解除します。\n- `setMaterial` はマテリアルのアドレスを保存するため、解除または破棄するまで設定中のオブジェクトのアドレスを変えないでください。コピーやムーブを行っても、既存の設定先が新しいオブジェクトへ切り替わることはありません。\n- `Light` と同様に、マテリアルはメインスレッドで破棄してください。破棄時にウィンドウのコンテキスト状態へアクセスし、メインのコンテキストと開いているウィンドウで自身を参照する設定を解除します。\n- GPU 描画はフラグメントごとに Cook–Torrance GGX のライティングを計算します。`calculateLighting` は、マテリアルのパラメーターを使う別の CPU Phong 近似計算を提供します。",
-            "details_ko": "- `setMaterial(material)`로 현재 윈도우의 이후 메쉬 렌더링에 설정하고 `clearMaterial()`로 사용을 해제합니다. `Mesh::draw`는 재질과 충분한 정점 법선이 있으면 GPU PBR을 사용합니다. 점 메쉬는 별도 렌더링 경로를 사용합니다.\n- 초기값은 기본 색상 `Color(0.8f, 0.8f, 0.8f, 1.0f)`, 금속성 `0`, 거칠기 `0.5`, 앰비언트 오클루전 `1`, 검은 발광 색상, 발광 강도 `0`입니다.\n- 세터는 금속성과 앰비언트 오클루전을 `[0, 1]`, 거칠기를 `[0.045, 1]`, 발광 강도를 0 이상으로 제한합니다. GPU PBR은 색상 성분을 선형 값으로 그대로 사용하며 자동 sRGB 변환을 수행하지 않습니다.\n- 법선, 기본 색상, metallic-roughness, 발광, 오클루전 텍스처를 선택적으로 설정할 수 있으며 초기 상태에는 모두 없습니다. 기본 색상과 발광 맵은 해당 색상에 곱하고 metallic-roughness는 G를 거칠기, B를 금속성에 사용하며 오클루전은 R을 사용합니다.\n- 텍스처 포인터는 소유권이 없으며 재질을 복사하거나 이동해도 같은 텍스처를 참조합니다. 사용하는 동안 텍스처를 유지해야 합니다. 텍스처 세터에 `nullptr`을 전달하면 해당 맵을 해제합니다.\n- `setMaterial`은 재질의 주소를 저장하므로 해제하거나 소멸할 때까지 선택된 객체의 주소를 유지해야 합니다. 복사나 이동은 기존 선택을 새 객체로 변경하지 않습니다.\n- `Light`와 마찬가지로 재질은 메인 스레드에서 소멸시켜야 합니다. 소멸 시 윈도우 컨텍스트 상태에 접근하여 메인 컨텍스트와 열려 있는 윈도우에서 해당 객체를 참조하는 선택을 해제합니다.\n- GPU 렌더링은 프래그먼트마다 Cook–Torrance GGX 조명을 계산합니다. `calculateLighting`은 재질의 매개변수를 사용하는 별도의 CPU Phong 근사 계산을 제공합니다.",
+            "details": "- GPU PBR defaults to `AlphaMode::Opaque`. `Cutout` discards alpha below `getAlphaCutoff()` (default `0.5`); alpha is base color × vertex color × base color texture. Cutout shadows use the same alpha. `Blend` enables alpha blending and depth testing, with depth writes off; it casts a full opaque shadow (there is no API for partial Blend shadows). Opaque and Cutout test and write depth.\n- Blend meshes are not sorted automatically; draw opaque objects first, then Blend objects back to front.\n```cpp\nvoid tcApp::draw() { Material m; m.setAlphaMode(AlphaMode::Blend); setMaterial(m);\n    drawSphere(0, 0, -200, 40); drawSphere(0, 0, -100, 40); clearMaterial(); }\n```\n- Call `setMaterial(material)` to select it for subsequent mesh draws in the current window, and `clearMaterial()` to stop using it. `Mesh::draw` uses GPU PBR when a material and enough vertex normals are available; point meshes use their separate rendering path.\n- Defaults are base color `Color(0.8f, 0.8f, 0.8f, 1.0f)`, metallic `0`, roughness `0.5`, ambient occlusion `1`, black emissive color, and emissive strength `0`.\n- Setters clamp metallic and ambient occlusion to `[0, 1]`, roughness to `[0.045, 1]`, and emissive strength to a nonnegative value. GPU PBR uses color components directly as linear values without automatic sRGB conversion.\n- Optional maps include normal, base color, metallic-roughness, emissive, and occlusion textures; initially all are absent. Base color and emissive maps multiply their corresponding colors, metallic-roughness uses G for roughness and B for metallic, and occlusion uses R.\n- Texture pointers are non-owning and are shared by copies and moves of the material. Keep attached textures alive while the material uses them; passing `nullptr` to a texture setter detaches that map.\n- `setMaterial` stores the material's address, so keep the selected object at a stable address until it is cleared or destroyed. Copying or moving a material does not redirect an existing selection to the new object.\n- Destroy materials on the main thread, as with `Light`: destruction accesses window context state and clears selections that refer to the object in the main context and open windows.\n- GPU rendering evaluates Cook–Torrance GGX lighting per fragment. `calculateLighting` provides a separate CPU Phong approximation using the material's parameters.",
+            "details_ja": "- GPU PBR の既定値は `AlphaMode::Opaque` です。`Cutout` はベース色 × 頂点色 × ベース色テクスチャのアルファが `getAlphaCutoff()`（既定値 `0.5`）未満なら破棄し、影にも同じアルファを使います。`Blend` はアルファブレンドと深度判定を有効にし、深度を書き込まず、完全に不透明な影を落とします（Blend の部分的な影を指定する API はありません）。Opaque と Cutout は深度の判定と書き込みを行います。\n- Blend メッシュは自動で並べ替えません。不透明な物体の後に、Blend の物体を奥から手前へ描画してください。\n```cpp\nvoid tcApp::draw() { Material m; m.setAlphaMode(AlphaMode::Blend); setMaterial(m);\n    drawSphere(0, 0, -200, 40); drawSphere(0, 0, -100, 40); clearMaterial(); }\n```\n- `setMaterial(material)` で現在のウィンドウの以降のメッシュ描画に設定し、`clearMaterial()` で使用を解除します。`Mesh::draw` はマテリアルと十分な数の頂点法線がある場合に GPU PBR を使います。点メッシュは専用の描画経路を使います。\n- 初期値はベース色が `Color(0.8f, 0.8f, 0.8f, 1.0f)`、金属度が `0`、粗さが `0.5`、アンビエントオクルージョンが `1`、発光色が黒、発光強度が `0` です。\n- セッターは金属度とアンビエントオクルージョンを `[0, 1]`、粗さを `[0.045, 1]`、発光強度をゼロ以上に制限します。GPU PBR は色成分を線形値としてそのまま使い、自動的な sRGB 変換は行いません。\n- 法線、ベース色、metallic-roughness、発光、オクルージョンのテクスチャを任意で設定でき、初期状態ではすべて未設定です。ベース色と発光のマップは対応する色に掛け、metallic-roughness は G を粗さ、B を金属度に使い、オクルージョンは R を使います。\n- テクスチャのポインターは所有権を持たず、マテリアルをコピーまたはムーブしても同じテクスチャを参照します。使用中はテクスチャを生存させてください。テクスチャのセッターに `nullptr` を渡すと、そのマップを解除します。\n- `setMaterial` はマテリアルのアドレスを保存するため、解除または破棄するまで設定中のオブジェクトのアドレスを変えないでください。コピーやムーブを行っても、既存の設定先が新しいオブジェクトへ切り替わることはありません。\n- `Light` と同様に、マテリアルはメインスレッドで破棄してください。破棄時にウィンドウのコンテキスト状態へアクセスし、メインのコンテキストと開いているウィンドウで自身を参照する設定を解除します。\n- GPU 描画はフラグメントごとに Cook–Torrance GGX のライティングを計算します。`calculateLighting` は、マテリアルのパラメーターを使う別の CPU Phong 近似計算を提供します。",
+            "details_ko": "- GPU PBR의 기본값은 `AlphaMode::Opaque`입니다. `Cutout`은 기본 색상 × 정점 색상 × 기본 색상 텍스처의 알파가 `getAlphaCutoff()`(기본값 `0.5`)보다 작으면 버리며 그림자에도 같은 알파를 사용합니다. `Blend`는 알파 블렌딩과 깊이 판정을 켜고 깊이 기록을 끄며 완전히 불투명한 그림자를 만듭니다(Blend의 부분 그림자 API는 없습니다). Opaque와 Cutout은 깊이를 판정하고 기록합니다.\n- Blend 메시는 자동 정렬되지 않습니다. 불투명 물체를 먼저 그리고 Blend 물체를 뒤에서 앞으로 그리세요.\n```cpp\nvoid tcApp::draw() { Material m; m.setAlphaMode(AlphaMode::Blend); setMaterial(m);\n    drawSphere(0, 0, -200, 40); drawSphere(0, 0, -100, 40); clearMaterial(); }\n```\n- `setMaterial(material)`로 현재 윈도우의 이후 메쉬 렌더링에 설정하고 `clearMaterial()`로 사용을 해제합니다. `Mesh::draw`는 재질과 충분한 정점 법선이 있으면 GPU PBR을 사용합니다. 점 메쉬는 별도 렌더링 경로를 사용합니다.\n- 초기값은 기본 색상 `Color(0.8f, 0.8f, 0.8f, 1.0f)`, 금속성 `0`, 거칠기 `0.5`, 앰비언트 오클루전 `1`, 검은 발광 색상, 발광 강도 `0`입니다.\n- 세터는 금속성과 앰비언트 오클루전을 `[0, 1]`, 거칠기를 `[0.045, 1]`, 발광 강도를 0 이상으로 제한합니다. GPU PBR은 색상 성분을 선형 값으로 그대로 사용하며 자동 sRGB 변환을 수행하지 않습니다.\n- 법선, 기본 색상, metallic-roughness, 발광, 오클루전 텍스처를 선택적으로 설정할 수 있으며 초기 상태에는 모두 없습니다. 기본 색상과 발광 맵은 해당 색상에 곱하고 metallic-roughness는 G를 거칠기, B를 금속성에 사용하며 오클루전은 R을 사용합니다.\n- 텍스처 포인터는 소유권이 없으며 재질을 복사하거나 이동해도 같은 텍스처를 참조합니다. 사용하는 동안 텍스처를 유지해야 합니다. 텍스처 세터에 `nullptr`을 전달하면 해당 맵을 해제합니다.\n- `setMaterial`은 재질의 주소를 저장하므로 해제하거나 소멸할 때까지 선택된 객체의 주소를 유지해야 합니다. 복사나 이동은 기존 선택을 새 객체로 변경하지 않습니다.\n- `Light`와 마찬가지로 재질은 메인 스레드에서 소멸시켜야 합니다. 소멸 시 윈도우 컨텍스트 상태에 접근하여 메인 컨텍스트와 열려 있는 윈도우에서 해당 객체를 참조하는 선택을 해제합니다.\n- GPU 렌더링은 프래그먼트마다 Cook–Torrance GGX 조명을 계산합니다. `calculateLighting`은 재질의 매개변수를 사용하는 별도의 CPU Phong 근사 계산을 제공합니다.",
             "snippet": "void tcApp::draw() {\n    Material material = Material::gold();\n    setMaterial(material);\n    // Draw meshes with normals here.\n    clearMaterial();\n}\n",
             "constructor": {
                 "signatures": [
@@ -45724,6 +45771,34 @@ const TrussCAPI = {
                 "snippet": "void tcApp::draw() {\n    Material material = Material::gold();\n    setMaterial(material);\n    // Draw meshes with normals here.\n    clearMaterial();\n}\n"
             },
             "methods": [
+                {
+                    "name": "getAlphaCutoff",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the Cutout alpha threshold; the default is 0.5.",
+                    "related": [
+                        "Material",
+                        "setMaterial"
+                    ]
+                },
+                {
+                    "name": "getAlphaMode",
+                    "signatures": [
+                        {
+                            "ret": "AlphaMode",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the alpha mode; the default is AlphaMode::Opaque.",
+                    "related": [
+                        "Material",
+                        "setMaterial"
+                    ]
+                },
                 {
                     "name": "getAo",
                     "signatures": [
@@ -46000,6 +46075,34 @@ const TrussCAPI = {
                     "related": [
                         "Material::getOcclusionTexture",
                         "Material::setOcclusionTexture"
+                    ]
+                },
+                {
+                    "name": "setAlphaCutoff",
+                    "signatures": [
+                        {
+                            "ret": "Material &",
+                            "params": "float cutoff"
+                        }
+                    ],
+                    "desc": "Sets the Cutout alpha threshold, clamped to [0, 1]; the default is 0.5. Returns this material.",
+                    "related": [
+                        "Material",
+                        "setMaterial"
+                    ]
+                },
+                {
+                    "name": "setAlphaMode",
+                    "signatures": [
+                        {
+                            "ret": "Material &",
+                            "params": "AlphaMode mode"
+                        }
+                    ],
+                    "desc": "Sets the GPU PBR alpha mode; the default is AlphaMode::Opaque. Returns this material.",
+                    "related": [
+                        "Material",
+                        "setMaterial"
                     ]
                 },
                 {
@@ -46415,9 +46518,9 @@ const TrussCAPI = {
                 "createCone",
                 "createIcoSphere"
             ],
-            "details": "- Stores positions, colors, normals, texture coordinates, tangents, and optional indices in CPU-side arrays. Vertex positions support three coordinates, `x`, `y`, and `z`. The default primitive mode is `PrimitiveMode::Triangles`; triangle strips, triangle fans, lines, line strips, line loops, and points are also supported.\n- Add geometry with methods such as `addVertex()` and `addTriangle()`, then call `draw()`. An empty mesh draws nothing.\n- Ordinary drawing uses per-vertex colors when enough colors are present, otherwise the current drawing color. `draw(texture)` and `draw(image)` provide textured drawing.\n- `draw()` uses the GPU point path for `PrimitiveMode::Points`, or GPU PBR when a material is active and every vertex has a normal; otherwise it uses unlit drawing.\n- GPU paths cache uploaded data. Setters and non-const array access mark the mesh changed; after later edits through a retained array reference, call `markGpuDirty()` so the next GPU draw uploads them.\n- Copying duplicates CPU data and creates independent GPU buffers on demand; moving transfers existing buffers. Drawing and GPU operations follow the drawing lifecycle described under `App`.",
-            "details_ja": "- 位置・色・法線・テクスチャ座標・接線と、任意のインデックスを CPU 側の配列に保持します。頂点位置は `x`、`y`、`z` の 3 座標に対応します。既定のプリミティブモードは `PrimitiveMode::Triangles` で、三角形ストリップ・三角形ファン・線分・ラインストリップ・ラインループ・点にも対応します。\n- `addVertex()` や `addTriangle()` などで形状を追加し、`draw()` で描画します。空のメッシュは何も描画しません。\n- 通常の描画では、頂点数分の色があれば頂点色を使い、足りなければ現在の描画色を使います。`draw(texture)` と `draw(image)` ではテクスチャ付きで描画できます。\n- `draw()` は、`PrimitiveMode::Points` では GPU の点描画を使います。マテリアルが有効で全頂点に法線があれば GPU PBR を使い、それ以外はライティングなしで描画します。\n- GPU の描画経路ではアップロード済みデータを保持します。設定関数や非 const の配列アクセスで変更済みになります。保持していた配列参照から後で編集した場合は、次の GPU 描画で反映するために `markGpuDirty()` を呼んでください。\n- コピーは CPU データを複製し、必要になった時点で独立した GPU バッファを作成します。ムーブは既存のバッファを移します。描画と GPU 操作のライフサイクルは `App` を参照してください。",
-            "details_ko": "- 위치·색상·노멀·텍스처 좌표·탄젠트와 선택적 인덱스를 CPU 측 배열에 저장합니다. 정점 위치는 `x`, `y`, `z`의 세 좌표를 지원합니다. 기본 프리미티브 모드는 `PrimitiveMode::Triangles`이며, 삼각형 스트립·삼각형 팬·선분·라인 스트립·라인 루프·점도 지원합니다.\n- `addVertex()`나 `addTriangle()` 등으로 형상을 추가한 뒤 `draw()`로 그립니다. 빈 메시는 아무것도 그리지 않습니다.\n- 일반 그리기에서는 정점 수만큼 색상이 있으면 정점 색상을 사용하고, 부족하면 현재 그리기 색상을 사용합니다. `draw(texture)`와 `draw(image)`로 텍스처를 적용할 수 있습니다.\n- `draw()`는 `PrimitiveMode::Points`에서 GPU 점 그리기를 사용합니다. 머티리얼이 활성화되어 있고 모든 정점에 노멀이 있으면 GPU PBR을 사용하며, 그 외에는 조명 없이 그립니다.\n- GPU 그리기 경로는 업로드한 데이터를 보관합니다. 설정 함수와 비 const 배열 접근은 메시를 변경된 상태로 표시합니다. 보관한 배열 참조로 나중에 편집했다면 다음 GPU 그리기에 반영되도록 `markGpuDirty()`를 호출하세요.\n- 복사는 CPU 데이터를 복제하고 필요할 때 독립된 GPU 버퍼를 만듭니다. 이동은 기존 버퍼를 넘깁니다. 그리기와 GPU 작업의 수명 주기는 `App`을 참조하세요.",
+            "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Stores positions, colors, normals, texture coordinates, tangents, and optional indices in CPU-side arrays. Vertex positions support three coordinates, `x`, `y`, and `z`. The default primitive mode is `PrimitiveMode::Triangles`; triangle strips, triangle fans, lines, line strips, line loops, and points are also supported.\n- Add geometry with methods such as `addVertex()` and `addTriangle()`, then call `draw()`. An empty mesh draws nothing.\n- Existing vertex colors are retained; missing entries in a non-empty array are white `(1, 1, 1, 1)`. With no colors, unlit drawing uses the current draw color and GPU points use white multiplied by the draw color.\n- `draw()` uses the GPU point path for `PrimitiveMode::Points`, or GPU PBR when a material is active and the normal array is non-empty; otherwise it uses unlit drawing.\n- GPU paths cache uploaded data. Setters and non-const array access mark the mesh changed; after later edits through a retained array reference, call `markGpuDirty()` so the next GPU draw uploads them.\n- Copying duplicates CPU data and creates independent GPU buffers on demand; moving transfers existing buffers. Drawing and GPU operations follow the drawing lifecycle described under `App`.",
+            "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 位置・色・法線・テクスチャ座標・接線と、任意のインデックスを CPU 側の配列に保持します。頂点位置は `x`、`y`、`z` の 3 座標に対応します。既定のプリミティブモードは `PrimitiveMode::Triangles` で、三角形ストリップ・三角形ファン・線分・ラインストリップ・ラインループ・点にも対応します。\n- `addVertex()` や `addTriangle()` などで形状を追加し、`draw()` で描画します。空のメッシュは何も描画しません。\n- 既存の頂点色は保持し、空でない配列の不足分だけ白 `(1, 1, 1, 1)` を使います。色配列が空なら、ライティングなしの描画は現在の描画色、GPU の点描画は白に描画色を乗算します。\n- `draw()` は、`PrimitiveMode::Points` では GPU の点描画を使います。マテリアルが有効で法線配列が空でなければ GPU PBR を使い、それ以外はライティングなしで描画します。\n- GPU の描画経路ではアップロード済みデータを保持します。設定関数や非 const の配列アクセスで変更済みになります。保持していた配列参照から後で編集した場合は、次の GPU 描画で反映するために `markGpuDirty()` を呼んでください。\n- コピーは CPU データを複製し、必要になった時点で独立した GPU バッファを作成します。ムーブは既存のバッファを移します。描画と GPU 操作のライフサイクルは `App` を参照してください。",
+            "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 위치·색상·노멀·텍스처 좌표·탄젠트와 선택적 인덱스를 CPU 측 배열에 저장합니다. 정점 위치는 `x`, `y`, `z`의 세 좌표를 지원합니다. 기본 프리미티브 모드는 `PrimitiveMode::Triangles`이며, 삼각형 스트립·삼각형 팬·선분·라인 스트립·라인 루프·점도 지원합니다.\n- `addVertex()`나 `addTriangle()` 등으로 형상을 추가한 뒤 `draw()`로 그립니다. 빈 메시는 아무것도 그리지 않습니다.\n- 기존 정점 색상은 유지하고 비어 있지 않은 배열의 부족한 항목만 흰색 `(1, 1, 1, 1)`으로 처리합니다. 색상 배열이 비어 있으면 조명 없는 그리기는 현재 색상을, GPU 점은 흰색에 현재 색상을 곱합니다.\n- `draw()`는 `PrimitiveMode::Points`에서 GPU 점 그리기를 사용합니다. 머티리얼이 활성화되어 있고 노멀 배열이 비어 있지 않으면 GPU PBR을 사용하며, 그 외에는 조명 없이 그립니다.\n- GPU 그리기 경로는 업로드한 데이터를 보관합니다. 설정 함수와 비 const 배열 접근은 메시를 변경된 상태로 표시합니다. 보관한 배열 참조로 나중에 편집했다면 다음 GPU 그리기에 반영되도록 `markGpuDirty()`를 호출하세요.\n- 복사는 CPU 데이터를 복제하고 필요할 때 독립된 GPU 버퍼를 만듭니다. 이동은 기존 버퍼를 넘깁니다. 그리기와 GPU 작업의 수명 주기는 `App`을 참조하세요.",
             "snippet": "void tcApp::draw() {\n    Mesh mesh;\n    mesh.addVertex(50, 150);\n    mesh.addVertex(100, 50);\n    mesh.addVertex(150, 150);\n    mesh.draw();\n}\n",
             "constructor": {
                 "signatures": [
@@ -46439,9 +46542,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Appends a vertex color.",
-                    "details": "- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- Accepts a `Color` or `r, g, b, a` components in the 0–1 range; `a` defaults to `1.0f`, and values are stored without clamping.\n- Appends to the color array independently of the vertex array and returns this mesh as `Mesh&` for chaining.",
-                    "details_ja": "- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- `Color` または 0〜1 の範囲の `r, g, b, a` 成分を受け取ります。`a` の既定値は `1.0f` で、値は範囲に制限せず保存します。\n- 頂点配列とは独立した色配列の末尾に追加し、呼び出しを連結できるように自身を `Mesh&` で返します。",
-                    "details_ko": "- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- `Color` 또는 0~1 범위의 `r, g, b, a` 성분을 받습니다. `a`의 기본값은 `1.0f`이며 값을 범위로 제한하지 않고 저장합니다.\n- 정점 배열과 독립된 색상 배열의 끝에 추가하고, 호출을 연결할 수 있도록 자신을 `Mesh&`로 반환합니다.",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- Accepts a `Color` or `r, g, b, a` components in the 0–1 range; `a` defaults to `1.0f`, and values are stored without clamping.\n- Appends to the color array independently of the vertex array and returns this mesh as `Mesh&` for chaining.",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- `Color` または 0〜1 の範囲の `r, g, b, a` 成分を受け取ります。`a` の既定値は `1.0f` で、値は範囲に制限せず保存します。\n- 頂点配列とは独立した色配列の末尾に追加し、呼び出しを連結できるように自身を `Mesh&` で返します。",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- `Color` 또는 0~1 범위의 `r, g, b, a` 성분을 받습니다. `a`의 기본값은 `1.0f`이며 값을 범위로 제한하지 않고 저장합니다.\n- 정점 배열과 독립된 색상 배열의 끝에 추가하고, 호출을 연결할 수 있도록 자신을 `Mesh&`로 반환합니다.",
                     "snippet": "Mesh mesh;\nvoid tcApp::setup() {\n    mesh.setMode(PrimitiveMode::Points);\n    mesh.addVertex(100, 100);\n    mesh.addColor(1.0f, 0.4f, 0.0f);\n}\n",
                     "keywords": [
                         "vertex color",
@@ -46514,9 +46617,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Appends a normal vector.",
-                    "details": "- Accepts a `Vec3` or three components `nx, ny, nz` and appends the vector without normalizing it.\n- Normals are stored separately from vertices; add them in the corresponding vertex order. Returns this mesh as `Mesh&`.",
-                    "details_ja": "- `Vec3` または 3 成分 `nx, ny, nz` を受け取り、正規化せずにベクトルを追加します。\n- 法線は頂点とは別に保存するため、対応する頂点と同じ順序で追加してください。自身を `Mesh&` で返します。",
-                    "details_ko": "- `Vec3` 또는 세 성분 `nx, ny, nz`를 받아 정규화하지 않고 벡터를 추가합니다.\n- 법선은 정점과 별도로 저장하므로 대응하는 정점과 같은 순서로 추가해야 합니다. 자신을 `Mesh&`로 반환합니다.",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Accepts a `Vec3` or three components `nx, ny, nz` and appends the vector without normalizing it.\n- Normals are stored separately from vertices; add them in the corresponding vertex order. Returns this mesh as `Mesh&`.",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `Vec3` または 3 成分 `nx, ny, nz` を受け取り、正規化せずにベクトルを追加します。\n- 法線は頂点とは別に保存するため、対応する頂点と同じ順序で追加してください。自身を `Mesh&` で返します。",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `Vec3` 또는 세 성분 `nx, ny, nz`를 받아 정규화하지 않고 벡터를 추가합니다.\n- 법선은 정점과 별도로 저장하므로 대응하는 정점과 같은 순서로 추가해야 합니다. 자신을 `Mesh&`로 반환합니다.",
                     "keywords": [
                         "lighting",
                         "surface",
@@ -46556,9 +46659,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Appends a tangent vector.",
-                    "details": "- Accepts a `Vec4`, a `Vec3` plus `w`, or `tx, ty, tz, tw`; the separate `w` and `tw` arguments default to `1.0f`.\n- The xyz components describe the tangent along the texture U direction, and w supplies the handedness sign, normally `1` or `-1`; the normal-mapping shader reconstructs the bitangent as `cross(N, T) * w`.\n- Appends the value without normalization or validation and returns this mesh as `Mesh&`; add tangents in the corresponding vertex order.",
-                    "details_ja": "- `Vec4`、`Vec3` と `w`、または `tx, ty, tz, tw` を受け取ります。別引数の `w` と `tw` の既定値は `1.0f` です。\n- xyz 成分はテクスチャの U 方向の接線を表し、w は通常 `1` または `-1` の向きの符号を表します。法線マッピングのシェーダーは従法線を `cross(N, T) * w` で復元します。\n- 正規化や検証をせずに値を追加し、自身を `Mesh&` で返します。対応する頂点と同じ順序で接線を追加してください。",
-                    "details_ko": "- `Vec4`, `Vec3`와 `w`, 또는 `tx, ty, tz, tw`를 받습니다. 별도 인수인 `w`와 `tw`의 기본값은 `1.0f`입니다.\n- xyz 성분은 텍스처 U 방향의 접선을 나타내고 w는 보통 `1` 또는 `-1`인 방향 부호를 나타냅니다. 법선 매핑 셰이더는 종법선을 `cross(N, T) * w`로 복원합니다.\n- 정규화나 검증 없이 값을 추가하고 자신을 `Mesh&`로 반환합니다. 대응하는 정점과 같은 순서로 접선을 추가해야 합니다.",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Accepts a `Vec4`, a `Vec3` plus `w`, or `tx, ty, tz, tw`; the separate `w` and `tw` arguments default to `1.0f`.\n- The xyz components describe the tangent along the texture U direction, and w supplies the handedness sign, normally `1` or `-1`; the normal-mapping shader reconstructs the bitangent as `cross(N, T) * w`.\n- Appends the value without normalization or validation and returns this mesh as `Mesh&`; add tangents in the corresponding vertex order.",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `Vec4`、`Vec3` と `w`、または `tx, ty, tz, tw` を受け取ります。別引数の `w` と `tw` の既定値は `1.0f` です。\n- xyz 成分はテクスチャの U 方向の接線を表し、w は通常 `1` または `-1` の向きの符号を表します。法線マッピングのシェーダーは従法線を `cross(N, T) * w` で復元します。\n- 正規化や検証をせずに値を追加し、自身を `Mesh&` で返します。対応する頂点と同じ順序で接線を追加してください。",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `Vec4`, `Vec3`와 `w`, 또는 `tx, ty, tz, tw`를 받습니다. 별도 인수인 `w`와 `tw`의 기본값은 `1.0f`입니다.\n- xyz 성분은 텍스처 U 방향의 접선을 나타내고 w는 보통 `1` 또는 `-1`인 방향 부호를 나타냅니다. 법선 매핑 셰이더는 종법선을 `cross(N, T) * w`로 복원합니다.\n- 정규화나 검증 없이 값을 추가하고 자신을 `Mesh&`로 반환합니다. 대응하는 정점과 같은 순서로 접선을 추가해야 합니다.",
                     "keywords": [
                         "normalmap",
                         "bitangent",
@@ -46582,9 +46685,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Appends a texture coordinate.",
-                    "details": "- Accepts a `Vec2` or `u, v` components in normalized texture coordinates, where 0–1 spans the texture; values are stored without clamping.\n- Appends independently of the vertex array and returns this mesh as `Mesh&`. For textured unlit drawing, supply at least one coordinate per vertex; otherwise every vertex uses `(0, 0)`.",
-                    "details_ja": "- `Vec2` または `u, v` 成分を正規化テクスチャ座標で受け取ります。0〜1 がテクスチャ全体に対応し、値は範囲に制限せず保存します。\n- 頂点配列とは独立して追加し、自身を `Mesh&` で返します。ライティングなしのテクスチャ描画では、各頂点に少なくとも 1 個の座標を用意してください。不足すると全頂点が `(0, 0)` を使います。",
-                    "details_ko": "- `Vec2` 또는 `u, v` 성분을 정규화된 텍스처 좌표로 받습니다. 0~1이 텍스처 전체에 대응하며 값을 범위로 제한하지 않고 저장합니다.\n- 정점 배열과 독립적으로 추가하고 자신을 `Mesh&`로 반환합니다. 조명 없는 텍스처 그리기에서는 정점마다 좌표를 하나 이상 제공해야 하며, 부족하면 모든 정점이 `(0, 0)`을 사용합니다.",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Accepts a `Vec2` or `u, v` components in normalized texture coordinates, where 0–1 spans the texture; values are stored without clamping.\n- Texture coordinates are stored independently of vertices. Existing coordinates are retained; each missing coordinate uses `(0, 0)`.",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `Vec2` または `u, v` 成分を正規化テクスチャ座標で受け取ります。0〜1 がテクスチャ全体に対応し、値は範囲に制限せず保存します。\n- テクスチャ座標は頂点とは独立して保存します。既存の座標は保持し、不足する座標だけ `(0, 0)` を使います。",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `Vec2` 또는 `u, v` 성분을 정규화된 텍스처 좌표로 받습니다. 0~1이 텍스처 전체에 대응하며 값을 범위로 제한하지 않고 저장합니다.\n- 텍스처 좌표는 정점과 독립적으로 저장합니다. 기존 좌표는 유지하고 부족한 좌표만 `(0, 0)`을 사용합니다.",
                     "keywords": [
                         "uv",
                         "texture",
@@ -46806,9 +46909,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh.",
-                    "details": "- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- With no arguments, uses `drawGpuPoints()` for `PrimitiveMode::Points`; otherwise uses `drawGpuPbr()` when a material is active and the mesh has at least one normal per vertex, or `drawNoLighting()` when those conditions are not met.\n- The `const Texture&` and `const Image&` overloads retain unlit point rendering for `PrimitiveMode::Points`; other modes use GPU PBR when a material is active and each vertex has a normal. The supplied texture replaces the base color texture for this draw only: material color × texture × vertex color, lit; `setColor()` does not tint it. The Material itself is unchanged. Unavailable explicit textures use an identity texture contribution. Otherwise they keep the unlit `drawNoLightingWithTexture()` behavior.\n- All overloads return without drawing when the vertex array is empty.\n- GPU paths retain mesh-owned buffers and reuse unchanged uploads. Mesh editing functions and non-const array getters mark the data changed; the next corresponding GPU draw rebuilds its buffers. Later writes through a reference retained across draws require `markGpuDirty()`.\n```cpp\nvoid tcApp::draw() { mesh.markGpuDirty(); mesh.draw(); }\n```\n- Clearing CPU arrays does not immediately release GPU buffers. After clearing all vertices, direct calls to `drawGpuPbr()` or `drawGpuPoints()` can still draw previously uploaded data.\n```cpp\nvoid tcApp::draw() { mesh.draw(); }\n```\n- GPU PBR and point draws capture their state when called and execute later in layer submission order, sharing the render target's depth buffer with 2D drawing.",
-                    "details_ja": "- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- 引数なしでは、`PrimitiveMode::Points` に `drawGpuPoints()` を使います。それ以外では、マテリアルが設定され、各頂点に少なくとも 1 個の法線がある場合に `drawGpuPbr()` を使い、条件を満たさない場合は `drawNoLighting()` を使います。\n- `const Texture&` と `const Image&` のオーバーロードは、`PrimitiveMode::Points` では従来のライティングなしの点描画を維持します。他のモードではマテリアルが設定され、各頂点に法線がある場合に GPU PBR を使います。渡したテクスチャはその描画だけのベースカラーテクスチャとなり、マテリアル色 × テクスチャ × 頂点色にライティングを適用します。`setColor()` は影響せず、Material 自体も変更しません。渡したテクスチャが利用できない場合は、テクスチャの寄与を白として扱います。それ以外は従来どおり `drawNoLightingWithTexture()` で描画します。\n- すべてのオーバーロードは、頂点配列が空の場合は描画せずに戻ります。\n- GPU 描画ではメッシュが所有するバッファを保持し、変更のないアップロード済みデータを再利用します。メッシュの編集関数と非 const の配列取得関数はデータを変更済みにし、次の対応する GPU 描画でバッファを作り直します。描画をまたいで保持した参照から後で書き込む場合は、`markGpuDirty()` が必要です。\n```cpp\nvoid tcApp::draw() { mesh.markGpuDirty(); mesh.draw(); }\n```\n- CPU 側の配列を空にしても GPU バッファはすぐには解放しません。全頂点を削除したあとに `drawGpuPbr()` や `drawGpuPoints()` を直接呼ぶと、以前アップロードしたデータが描画される場合があります。\n```cpp\nvoid tcApp::draw() { mesh.draw(); }\n```\n- GPU PBR 描画と点の描画は呼び出し時の状態を記録し、あとでレイヤーへの登録順に実行します。2D 描画と描画先の深度バッファを共有します。",
-                    "details_ko": "- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- 인수가 없으면 `PrimitiveMode::Points`에 `drawGpuPoints()`를 사용합니다. 그 외에는 머티리얼이 설정되어 있고 정점마다 법선이 하나 이상 있으면 `drawGpuPbr()`를 사용하며, 조건을 만족하지 않으면 `drawNoLighting()`을 사용합니다.\n- `const Texture&`와 `const Image&` 오버로드는 `PrimitiveMode::Points`에서 기존의 조명 없는 점 그리기를 유지합니다. 다른 모드에서는 재질이 설정되어 있고 각 정점에 법선이 있으면 GPU PBR을 사용합니다. 전달한 텍스처는 해당 그리기의 기본 색상 텍스처를 대체하며, 재질 색상 × 텍스처 × 정점 색상에 조명을 적용합니다. `setColor()`는 영향을 주지 않으며 Material 자체도 변경하지 않습니다. 전달한 텍스처를 사용할 수 없으면 텍스처 기여를 흰색으로 처리합니다. 그 외에는 기존의 `drawNoLightingWithTexture()` 동작을 유지합니다.\n- 모든 오버로드는 정점 배열이 비어 있으면 그리지 않고 반환합니다.\n- GPU 그리기는 메시가 소유한 버퍼를 유지하고 변경되지 않은 업로드 데이터를 재사용합니다. 메시 편집 함수와 비 const 배열 접근 함수는 데이터를 변경된 것으로 표시하며, 다음 해당 GPU 그리기에서 버퍼를 다시 만듭니다. 그리기를 거쳐 유지한 참조로 나중에 값을 변경하면 `markGpuDirty()`가 필요합니다.\n```cpp\nvoid tcApp::draw() { mesh.markGpuDirty(); mesh.draw(); }\n```\n- CPU 배열을 비워도 GPU 버퍼는 즉시 해제되지 않습니다. 모든 정점을 삭제한 후 `drawGpuPbr()`나 `drawGpuPoints()`를 직접 호출하면 이전에 업로드한 데이터가 그려질 수 있습니다.\n```cpp\nvoid tcApp::draw() { mesh.draw(); }\n```\n- GPU PBR 그리기와 점 그리기는 호출 시점의 상태를 기록하고 나중에 레이어 제출 순서대로 실행합니다. 2D 그리기와 그리기 대상의 깊이 버퍼를 공유합니다.",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- With no arguments, uses `drawGpuPoints()` for `PrimitiveMode::Points`; otherwise uses `drawGpuPbr()` when a material is active and the normal array is non-empty, or `drawNoLighting()` when those conditions are not met.\n- The `const Texture&` and `const Image&` overloads retain unlit point rendering for `PrimitiveMode::Points`; other modes use GPU PBR when a material is active and the normal array is non-empty. The supplied texture replaces the base color texture for this draw only: material color × texture × vertex color, lit; `setColor()` does not tint it. The Material itself is unchanged. Unavailable explicit textures use an identity texture contribution. Otherwise they keep the unlit `drawNoLightingWithTexture()` behavior.\n- All overloads return without drawing when the vertex array is empty.\n- GPU paths retain mesh-owned buffers and reuse unchanged uploads. Mesh editing functions and non-const array getters mark the data changed; the next corresponding GPU draw rebuilds its buffers. Later writes through a reference retained across draws require `markGpuDirty()`.\n```cpp\nvoid tcApp::draw() { mesh.markGpuDirty(); mesh.draw(); }\n```\n- Clearing CPU arrays does not immediately release GPU buffers. After clearing all vertices, direct calls to `drawGpuPbr()` or `drawGpuPoints()` can still draw previously uploaded data.\n```cpp\nvoid tcApp::draw() { mesh.draw(); }\n```\n- GPU PBR and point draws capture their state when called and execute later in layer submission order, sharing the render target's depth buffer with 2D drawing.",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- 引数なしでは、`PrimitiveMode::Points` に `drawGpuPoints()` を使います。それ以外では、マテリアルが設定され、法線配列が空でない場合に `drawGpuPbr()` を使い、条件を満たさない場合は `drawNoLighting()` を使います。\n- `const Texture&` と `const Image&` のオーバーロードは、`PrimitiveMode::Points` では従来のライティングなしの点描画を維持します。他のモードではマテリアルが設定され、法線配列が空でない場合に GPU PBR を使います。渡したテクスチャはその描画だけのベースカラーテクスチャとなり、マテリアル色 × テクスチャ × 頂点色にライティングを適用します。`setColor()` は影響せず、Material 自体も変更しません。渡したテクスチャが利用できない場合は、テクスチャの寄与を白として扱います。それ以外は従来どおり `drawNoLightingWithTexture()` で描画します。\n- すべてのオーバーロードは、頂点配列が空の場合は描画せずに戻ります。\n- GPU 描画ではメッシュが所有するバッファを保持し、変更のないアップロード済みデータを再利用します。メッシュの編集関数と非 const の配列取得関数はデータを変更済みにし、次の対応する GPU 描画でバッファを作り直します。描画をまたいで保持した参照から後で書き込む場合は、`markGpuDirty()` が必要です。\n```cpp\nvoid tcApp::draw() { mesh.markGpuDirty(); mesh.draw(); }\n```\n- CPU 側の配列を空にしても GPU バッファはすぐには解放しません。全頂点を削除したあとに `drawGpuPbr()` や `drawGpuPoints()` を直接呼ぶと、以前アップロードしたデータが描画される場合があります。\n```cpp\nvoid tcApp::draw() { mesh.draw(); }\n```\n- GPU PBR 描画と点の描画は呼び出し時の状態を記録し、あとでレイヤーへの登録順に実行します。2D 描画と描画先の深度バッファを共有します。",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- 인수가 없으면 `PrimitiveMode::Points`에 `drawGpuPoints()`를 사용합니다. 그 외에는 머티리얼이 설정되어 있고 정점마다 법선이 하나 이상 있으면 `drawGpuPbr()`를 사용하며, 조건을 만족하지 않으면 `drawNoLighting()`을 사용합니다.\n- `const Texture&`와 `const Image&` 오버로드는 `PrimitiveMode::Points`에서 기존의 조명 없는 점 그리기를 유지합니다. 다른 모드에서는 재질이 설정되어 있고 각 정점에 법선이 있으면 GPU PBR을 사용합니다. 전달한 텍스처는 해당 그리기의 기본 색상 텍스처를 대체하며, 재질 색상 × 텍스처 × 정점 색상에 조명을 적용합니다. `setColor()`는 영향을 주지 않으며 Material 자체도 변경하지 않습니다. 전달한 텍스처를 사용할 수 없으면 텍스처 기여를 흰색으로 처리합니다. 그 외에는 기존의 `drawNoLightingWithTexture()` 동작을 유지합니다.\n- 모든 오버로드는 정점 배열이 비어 있으면 그리지 않고 반환합니다.\n- GPU 그리기는 메시가 소유한 버퍼를 유지하고 변경되지 않은 업로드 데이터를 재사용합니다. 메시 편집 함수와 비 const 배열 접근 함수는 데이터를 변경된 것으로 표시하며, 다음 해당 GPU 그리기에서 버퍼를 다시 만듭니다. 그리기를 거쳐 유지한 참조로 나중에 값을 변경하면 `markGpuDirty()`가 필요합니다.\n```cpp\nvoid tcApp::draw() { mesh.markGpuDirty(); mesh.draw(); }\n```\n- CPU 배열을 비워도 GPU 버퍼는 즉시 해제되지 않습니다. 모든 정점을 삭제한 후 `drawGpuPbr()`나 `drawGpuPoints()`를 직접 호출하면 이전에 업로드한 데이터가 그려질 수 있습니다.\n```cpp\nvoid tcApp::draw() { mesh.draw(); }\n```\n- GPU PBR 그리기와 점 그리기는 호출 시점의 상태를 기록하고 나중에 레이어 제출 순서대로 실행합니다. 2D 그리기와 그리기 대상의 깊이 버퍼를 공유합니다.",
                     "snippet": "void tcApp::draw() {\n    Mesh mesh = createPlane(200, 200);\n    mesh.draw();\n}\n",
                     "keywords": [
                         "render",
@@ -46827,9 +46930,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh with GPU PBR lighting.",
-                    "details": "- Normally selected by `Mesh::draw`; evaluates Cook–Torrance PBR per pixel using the active lights, material, and loaded environment.\n- Set a material with `setMaterial()` before calling directly; this function does not check for a missing material.\n- Calls `uploadToGpu()` before drawing. Missing per-vertex normals use `(0, 1, 0)`, texture coordinates use `(0, 0)`, and tangents use zero; vertex colors and the current drawing color are not used by this GPU path.\n- Triangle modes are drawn as triangle lists and line modes as line lists. If uploading leaves no vertex buffer, a nonempty mesh falls back to `drawWithLighting()`; unavailable shaders or pipelines skip the GPU draw.\n- For buffer reuse, empty meshes, and deferred drawing, see `Mesh::draw`.",
-                    "details_ja": "- 通常は `Mesh::draw` が選択し、設定中のライト、マテリアル、読み込み済みの環境を使って Cook–Torrance PBR をピクセル単位で計算します。\n- 直接呼び出す前に `setMaterial()` でマテリアルを設定してください。この関数はマテリアルの未設定を確認しません。\n- 描画前に `uploadToGpu()` を呼びます。頂点ごとの法線が不足する場合は `(0, 1, 0)`、テクスチャ座標は `(0, 0)`、接線はゼロを使います。この GPU 描画では頂点カラーと現在の描画色は使いません。\n- 三角形モードは三角形リスト、線モードは線リストとして描画します。アップロード後に頂点バッファがない場合、頂点のあるメッシュは `drawWithLighting()` に切り替わります。シェーダーやパイプラインを利用できない場合は GPU 描画を行いません。\n- バッファの再利用、空のメッシュ、遅延描画については `Mesh::draw` を参照してください。",
-                    "details_ko": "- 보통 `Mesh::draw`가 선택하며, 설정된 조명, 머티리얼, 로드된 환경을 사용하여 Cook–Torrance PBR을 픽셀마다 계산합니다.\n- 직접 호출하기 전에 `setMaterial()`로 머티리얼을 설정해야 합니다. 이 함수는 머티리얼이 없는지 확인하지 않습니다.\n- 그리기 전에 `uploadToGpu()`를 호출합니다. 정점별 법선이 부족하면 `(0, 1, 0)`, 텍스처 좌표는 `(0, 0)`, 접선은 0을 사용합니다. 이 GPU 경로는 정점 색상과 현재 그리기 색상을 사용하지 않습니다.\n- 삼각형 모드는 삼각형 목록으로, 선 모드는 선 목록으로 그립니다. 업로드 후 정점 버퍼가 없으면 정점이 있는 메시는 `drawWithLighting()`으로 전환합니다. 셰이더나 파이프라인을 사용할 수 없으면 GPU 그리기를 건너뜁니다.\n- 버퍼 재사용, 빈 메시, 지연 그리기에 대해서는 `Mesh::draw`를 참조하세요.",
+                    "details": "- Normally selected by `Mesh::draw`; evaluates Cook–Torrance PBR per pixel using the active lights, material, and loaded environment.\n- Set a material with `setMaterial()` before calling directly; this function does not check for a missing material.\n- Calls `uploadToGpu()` before drawing. Missing per-vertex normals use `(0, 0, 1)`, texture coordinates use `(0, 0)`, and tangents use zero; vertex RGBA multiplies the material base RGBA, with missing colors white; the current drawing color is not used.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Triangle modes are drawn as triangle lists and line modes as line lists. If uploading leaves no vertex buffer, a nonempty mesh falls back to `drawWithLighting()`; unavailable shaders or pipelines skip the GPU draw.\n- For buffer reuse, empty meshes, and deferred drawing, see `Mesh::draw`.",
+                    "details_ja": "- 通常は `Mesh::draw` が選択し、設定中のライト、マテリアル、読み込み済みの環境を使って Cook–Torrance PBR をピクセル単位で計算します。\n- 直接呼び出す前に `setMaterial()` でマテリアルを設定してください。この関数はマテリアルの未設定を確認しません。\n- 描画前に `uploadToGpu()` を呼びます。頂点ごとの法線が不足する場合は `(0, 0, 1)`、テクスチャ座標は `(0, 0)`、接線はゼロを使います。頂点の RGBA をマテリアルのベース RGBA に乗算し、不足する色は白とします。現在の描画色は使いません。\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 三角形モードは三角形リスト、線モードは線リストとして描画します。アップロード後に頂点バッファがない場合、頂点のあるメッシュは `drawWithLighting()` に切り替わります。シェーダーやパイプラインを利用できない場合は GPU 描画を行いません。\n- バッファの再利用、空のメッシュ、遅延描画については `Mesh::draw` を参照してください。",
+                    "details_ko": "- 보통 `Mesh::draw`가 선택하며, 설정된 조명, 머티리얼, 로드된 환경을 사용하여 Cook–Torrance PBR을 픽셀마다 계산합니다.\n- 직접 호출하기 전에 `setMaterial()`로 머티리얼을 설정해야 합니다. 이 함수는 머티리얼이 없는지 확인하지 않습니다.\n- 그리기 전에 `uploadToGpu()`를 호출합니다. 정점별 법선이 부족하면 `(0, 0, 1)`, 텍스처 좌표는 `(0, 0)`, 접선은 0을 사용합니다. 정점 RGBA를 머티리얼의 기본 RGBA에 곱하고 부족한 색상은 흰색으로 처리합니다. 현재 그리기 색상은 사용하지 않습니다.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 삼각형 모드는 삼각형 목록으로, 선 모드는 선 목록으로 그립니다. 업로드 후 정점 버퍼가 없으면 정점이 있는 메시는 `drawWithLighting()`으로 전환합니다. 셰이더나 파이프라인을 사용할 수 없으면 GPU 그리기를 건너뜁니다.\n- 버퍼 재사용, 빈 메시, 지연 그리기에 대해서는 `Mesh::draw`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    Material material;\n    Mesh mesh = createPlane(200, 200);\n    setMaterial(material);\n    mesh.drawGpuPbr();\n    clearMaterial();\n}\n",
                     "keywords": [
                         "gpu",
@@ -46855,9 +46958,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh vertices as a GPU point cloud.",
-                    "details": "- Normally selected by `Mesh::draw` for `PrimitiveMode::Points`; direct calls draw every vertex as a point regardless of the mesh mode and ignore indices, normals, and materials.\n- Calls `uploadPointsToGpu()` and draws the uploaded positions and colors in one GPU draw call, avoiding per-frame CPU submission of individual unchanged points.\n- `PointStyle::Square` and `PointStyle::Round` use camera-facing quads sized by `setPointSize()` in logical pixels; round edges use alpha-to-coverage on multisampled targets. `PointStyle::Pixel` uses one device pixel per point and ignores point size.\n- Uses vertex colors only when there is at least one color per vertex; otherwise all uploaded colors are white. Each point's color is multiplied by the current drawing color.\n- Skips drawing when no point buffer exists or the required shader or pipeline is unavailable. For buffer reuse, empty meshes, and deferred drawing, see `Mesh::draw`.",
-                    "details_ja": "- 通常は `PrimitiveMode::Points` の `Mesh::draw` が選択します。直接呼び出した場合はメッシュのモードにかかわらず全頂点を点として描画し、インデックス、法線、マテリアルは使いません。\n- `uploadPointsToGpu()` を呼び、アップロードした位置と色を 1 回の GPU 描画で描きます。変更のない点を毎フレーム CPU から個別に送る処理を省きます。\n- `PointStyle::Square` と `PointStyle::Round` はカメラに向いた四角形を使い、`setPointSize()` の論理ピクセル単位のサイズで描きます。丸い輪郭にはマルチサンプル描画先で alpha-to-coverage を使います。`PointStyle::Pixel` は各点を 1 デバイスピクセルで描き、点のサイズを無視します。\n- 各頂点に少なくとも 1 個の色がある場合だけ頂点カラーを使い、それ以外ではアップロードする全色を白にします。各点の色には現在の描画色を乗算します。\n- 点のバッファがない場合や、必要なシェーダーまたはパイプラインを利用できない場合は描画しません。バッファの再利用、空のメッシュ、遅延描画については `Mesh::draw` を参照してください。",
-                    "details_ko": "- 보통 `PrimitiveMode::Points`의 `Mesh::draw`가 선택합니다. 직접 호출하면 메시 모드와 관계없이 모든 정점을 점으로 그리며 인덱스, 법선, 머티리얼은 사용하지 않습니다.\n- `uploadPointsToGpu()`를 호출하고 업로드한 위치와 색상을 한 번의 GPU 그리기 호출로 그립니다. 변경되지 않은 점을 매 프레임 CPU에서 개별적으로 제출하는 처리를 줄입니다.\n- `PointStyle::Square`와 `PointStyle::Round`는 카메라를 향한 사각형을 사용하며 `setPointSize()`의 논리 픽셀 크기로 그립니다. 둥근 가장자리는 멀티샘플 대상에서 alpha-to-coverage를 사용합니다. `PointStyle::Pixel`은 점마다 디바이스 픽셀 하나를 사용하고 점 크기를 무시합니다.\n- 정점마다 색상이 하나 이상 있을 때만 정점 색상을 사용하며, 그렇지 않으면 업로드하는 모든 색상을 흰색으로 설정합니다. 각 점의 색상에 현재 그리기 색상을 곱합니다.\n- 점 버퍼가 없거나 필요한 셰이더 또는 파이프라인을 사용할 수 없으면 그리지 않습니다. 버퍼 재사용, 빈 메시, 지연 그리기에 대해서는 `Mesh::draw`를 참조하세요.",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Normally selected by `Mesh::draw` for `PrimitiveMode::Points`; direct calls draw every vertex as a point regardless of the mesh mode and ignore indices, normals, and materials.\n- Calls `uploadPointsToGpu()` and draws the uploaded positions and colors in one GPU draw call, avoiding per-frame CPU submission of individual unchanged points.\n- `PointStyle::Square` and `PointStyle::Round` use camera-facing quads sized by `setPointSize()` in logical pixels; round edges use alpha-to-coverage on multisampled targets. `PointStyle::Pixel` uses one device pixel per point and ignores point size.\n- Existing vertex colors are retained; missing entries in a non-empty array are white `(1, 1, 1, 1)`. With no colors, unlit drawing uses the current draw color and GPU points use white multiplied by the draw color.\n- Skips drawing when no point buffer exists or the required shader or pipeline is unavailable. For buffer reuse, empty meshes, and deferred drawing, see `Mesh::draw`.",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 通常は `PrimitiveMode::Points` の `Mesh::draw` が選択します。直接呼び出した場合はメッシュのモードにかかわらず全頂点を点として描画し、インデックス、法線、マテリアルは使いません。\n- `uploadPointsToGpu()` を呼び、アップロードした位置と色を 1 回の GPU 描画で描きます。変更のない点を毎フレーム CPU から個別に送る処理を省きます。\n- `PointStyle::Square` と `PointStyle::Round` はカメラに向いた四角形を使い、`setPointSize()` の論理ピクセル単位のサイズで描きます。丸い輪郭にはマルチサンプル描画先で alpha-to-coverage を使います。`PointStyle::Pixel` は各点を 1 デバイスピクセルで描き、点のサイズを無視します。\n- 既存の頂点色は保持し、空でない配列の不足分だけ白 `(1, 1, 1, 1)` を使います。色配列が空なら、ライティングなしの描画は現在の描画色、GPU の点描画は白に描画色を乗算します。\n- 点のバッファがない場合や、必要なシェーダーまたはパイプラインを利用できない場合は描画しません。バッファの再利用、空のメッシュ、遅延描画については `Mesh::draw` を参照してください。",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 보통 `PrimitiveMode::Points`의 `Mesh::draw`가 선택합니다. 직접 호출하면 메시 모드와 관계없이 모든 정점을 점으로 그리며 인덱스, 법선, 머티리얼은 사용하지 않습니다.\n- `uploadPointsToGpu()`를 호출하고 업로드한 위치와 색상을 한 번의 GPU 그리기 호출로 그립니다. 변경되지 않은 점을 매 프레임 CPU에서 개별적으로 제출하는 처리를 줄입니다.\n- `PointStyle::Square`와 `PointStyle::Round`는 카메라를 향한 사각형을 사용하며 `setPointSize()`의 논리 픽셀 크기로 그립니다. 둥근 가장자리는 멀티샘플 대상에서 alpha-to-coverage를 사용합니다. `PointStyle::Pixel`은 점마다 디바이스 픽셀 하나를 사용하고 점 크기를 무시합니다.\n- 기존 정점 색상은 유지하고 비어 있지 않은 배열의 부족한 항목만 흰색 `(1, 1, 1, 1)`으로 처리합니다. 색상 배열이 비어 있으면 조명 없는 그리기는 현재 색상을, GPU 점은 흰색에 현재 색상을 곱합니다.\n- 점 버퍼가 없거나 필요한 셰이더 또는 파이프라인을 사용할 수 없으면 그리지 않습니다. 버퍼 재사용, 빈 메시, 지연 그리기에 대해서는 `Mesh::draw`를 참조하세요.",
                     "snippet": "void tcApp::draw() {\n    Mesh mesh;\n    mesh.addVertex(100, 100).addVertex(150, 120);\n    setPointStyle(PointStyle::Round);\n    setPointSize(8);\n    mesh.drawGpuPoints();\n}\n",
                     "keywords": [
                         "gpu",
@@ -46885,9 +46988,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh without lighting.",
-                    "details": "- Draws using the current primitive mode without calculating lighting; an empty vertex array produces no drawing.\n- Uses vertex colors when there is at least one color per vertex; otherwise uses the current drawing color. Vertex colors replace the drawing color rather than multiplying it.\n- Uses indices when present and otherwise uses vertex order; out-of-range indices are skipped individually. Triangle fans with fewer than three indices use vertex order instead.\n- Submits vertices from CPU arrays on every call rather than using the retained PBR or point buffers; direct calls in Points mode do not select `drawGpuPoints()`.",
-                    "details_ja": "- 現在のプリミティブモードで、ライティングを計算せずに描画します。頂点配列が空の場合は描画しません。\n- 各頂点に少なくとも 1 個の色がある場合は頂点カラーを使い、それ以外は現在の描画色を使います。頂点カラーは描画色に乗算せず、描画色の代わりに使います。\n- インデックスがあればその順序を使い、なければ頂点順を使います。範囲外のインデックスは個別に飛ばします。三角形ファンのインデックスが 3 個未満の場合は、代わりに頂点順を使います。\n- 保持された PBR 用や点用のバッファは使わず、呼び出しごとに CPU 配列から頂点を送ります。Points モードで直接呼び出しても `drawGpuPoints()` は選択しません。",
-                    "details_ko": "- 현재 프리미티브 모드로 조명을 계산하지 않고 그립니다. 정점 배열이 비어 있으면 그리지 않습니다.\n- 정점마다 색상이 하나 이상 있으면 정점 색상을 사용하고, 그렇지 않으면 현재 그리기 색상을 사용합니다. 정점 색상은 그리기 색상과 곱하지 않고 대신 사용합니다.\n- 인덱스가 있으면 인덱스 순서를 사용하고 없으면 정점 순서를 사용합니다. 범위를 벗어난 인덱스는 개별적으로 건너뜁니다. 삼각형 팬의 인덱스가 세 개 미만이면 대신 정점 순서를 사용합니다.\n- 유지된 PBR 또는 점 버퍼를 사용하지 않고 호출할 때마다 CPU 배열에서 정점을 제출합니다. Points 모드에서 직접 호출해도 `drawGpuPoints()`를 선택하지 않습니다.",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Draws using the current primitive mode without calculating lighting; an empty vertex array produces no drawing.\n- Existing vertex colors are retained; missing entries in a non-empty array are white `(1, 1, 1, 1)`. With no colors, unlit drawing uses the current draw color and GPU points use white multiplied by the draw color.\n- Uses indices when present and otherwise uses vertex order; out-of-range indices are skipped individually. Triangle fans with fewer than three indices use vertex order instead.\n- Submits vertices from CPU arrays on every call rather than using the retained PBR or point buffers; direct calls in Points mode do not select `drawGpuPoints()`.",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 現在のプリミティブモードで、ライティングを計算せずに描画します。頂点配列が空の場合は描画しません。\n- 既存の頂点色は保持し、空でない配列の不足分だけ白 `(1, 1, 1, 1)` を使います。色配列が空なら、ライティングなしの描画は現在の描画色、GPU の点描画は白に描画色を乗算します。\n- インデックスがあればその順序を使い、なければ頂点順を使います。範囲外のインデックスは個別に飛ばします。三角形ファンのインデックスが 3 個未満の場合は、代わりに頂点順を使います。\n- 保持された PBR 用や点用のバッファは使わず、呼び出しごとに CPU 配列から頂点を送ります。Points モードで直接呼び出しても `drawGpuPoints()` は選択しません。",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 현재 프리미티브 모드로 조명을 계산하지 않고 그립니다. 정점 배열이 비어 있으면 그리지 않습니다.\n- 기존 정점 색상은 유지하고 비어 있지 않은 배열의 부족한 항목만 흰색 `(1, 1, 1, 1)`으로 처리합니다. 색상 배열이 비어 있으면 조명 없는 그리기는 현재 색상을, GPU 점은 흰색에 현재 색상을 곱합니다.\n- 인덱스가 있으면 인덱스 순서를 사용하고 없으면 정점 순서를 사용합니다. 범위를 벗어난 인덱스는 개별적으로 건너뜁니다. 삼각형 팬의 인덱스가 세 개 미만이면 대신 정점 순서를 사용합니다.\n- 유지된 PBR 또는 점 버퍼를 사용하지 않고 호출할 때마다 CPU 배열에서 정점을 제출합니다. Points 모드에서 직접 호출해도 `drawGpuPoints()`를 선택하지 않습니다.",
                     "snippet": "void tcApp::draw() {\n    Mesh mesh = createPlane(200, 200);\n    mesh.drawNoLighting();\n}\n",
                     "keywords": [
                         "unlit",
@@ -46907,9 +47010,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh with a texture and no lighting.",
-                    "details": "- Under `pushShader()`, only `Triangles`, `TriangleStrip` and `TriangleFan` use the custom shader: they forward positions, colors and UVs without binding or unbinding the supplied texture. Select sampling with `Shader::setTexture()`; the shader controls color modulation and blending, ignoring the texture premultiplied-alpha flag. Lines, strips, loops and points retain the built-in textured path. The binding and modulation rules below apply to that built-in path.\n- Accepts `const Texture&` and draws using the mesh's primitive mode without lighting, even with an active Material. Use `draw(texture)` for material lighting. An empty vertex array produces no drawing.\n```cpp\nvoid tcApp::draw() { setMaterial(material); mesh.draw(texture); clearMaterial(); }\n```\n- Uses normalized texture coordinates only when there is at least one coordinate per vertex; otherwise every vertex uses `(0, 0)`.\n- Uses vertex colors when there is at least one color per vertex and otherwise uses the current drawing color; this color modulates the texture.\n- Uses indices when present and otherwise uses vertex order; out-of-range indices are skipped individually. Triangle fans with fewer than three indices use vertex order instead.\n- Binds the supplied texture only if it is allocated, then submits vertices from CPU arrays. An unallocated texture leaves the earlier texture state unchanged, so drawing may use an earlier binding or remain untextured. Unbinds afterward, disabling texture drawing rather than restoring an earlier binding.\n```cpp\nvoid tcApp::draw() { if (texture.isAllocated()) mesh.drawNoLightingWithTexture(texture); }\n```",
-                    "details_ja": "- `pushShader()` 中は `Triangles`、`TriangleStrip`、`TriangleFan` のみがカスタムシェーダーを使い、位置・色・UV を渡します。引数のテクスチャはバインドも解除もしません。サンプリングには `Shader::setTexture()` を使います。色の乗算とブレンドはシェーダーが制御し、テクスチャのアルファ乗算済みフラグは使いません。線・線ストリップ・ループ・点は組み込み経路を維持します。以下のバインドと乗算の規則は組み込み経路に適用されます。\n- `const Texture&` を受け取り、Material が設定されていてもメッシュのプリミティブモードでライティングなしに描画します。マテリアルのライティングには `draw(texture)` を使います。頂点配列が空の場合は描画しません。\n```cpp\nvoid tcApp::draw() { setMaterial(material); mesh.draw(texture); clearMaterial(); }\n```\n- 各頂点に少なくとも 1 個の座標がある場合だけ正規化テクスチャ座標を使い、それ以外では全頂点が `(0, 0)` を使います。\n- 各頂点に少なくとも 1 個の色がある場合は頂点カラーを使い、それ以外は現在の描画色を使います。この色をテクスチャに乗算します。\n- インデックスがあればその順序を使い、なければ頂点順を使います。範囲外のインデックスは個別に飛ばします。三角形ファンのインデックスが 3 個未満の場合は、代わりに頂点順を使います。\n- 指定されたテクスチャが確保済みの場合だけバインドし、CPU 配列から頂点を送ります。未確保の場合は以前のテクスチャ状態を使うため、以前のバインドで描画するか、テクスチャなしで描画します。そのあとアンバインドし、以前のバインドは復元せず、テクスチャ描画を無効にします。\n```cpp\nvoid tcApp::draw() { if (texture.isAllocated()) mesh.drawNoLightingWithTexture(texture); }\n```",
-                    "details_ko": "- `pushShader()` 안에서는 `Triangles`, `TriangleStrip`, `TriangleFan`만 커스텀 셰이더로 위치, 색상, UV를 전달하며 인수 텍스처를 바인딩하거나 해제하지 않습니다. 샘플링은 `Shader::setTexture()`로 지정합니다. 색상 곱셈과 블렌딩은 셰이더가 제어하며 텍스처의 알파 사전 곱셈 플래그는 사용하지 않습니다. 선, 선 스트립, 루프, 점은 내장 경로를 유지합니다. 아래 바인딩 및 곱셈 규칙은 내장 경로에 적용됩니다.\n- `const Texture&`를 받아 Material이 설정되어 있어도 메시의 프리미티브 모드로 조명 없이 그립니다. 재질 조명에는 `draw(texture)`를 사용합니다. 정점 배열이 비어 있으면 그리지 않습니다.\n```cpp\nvoid tcApp::draw() { setMaterial(material); mesh.draw(texture); clearMaterial(); }\n```\n- 정점마다 좌표가 하나 이상 있을 때만 정규화된 텍스처 좌표를 사용하며, 그렇지 않으면 모든 정점이 `(0, 0)`을 사용합니다.\n- 정점마다 색상이 하나 이상 있으면 정점 색상을 사용하고, 그렇지 않으면 현재 그리기 색상을 사용합니다. 이 색상을 텍스처에 곱합니다.\n- 인덱스가 있으면 인덱스 순서를 사용하고 없으면 정점 순서를 사용합니다. 범위를 벗어난 인덱스는 개별적으로 건너뜁니다. 삼각형 팬의 인덱스가 세 개 미만이면 대신 정점 순서를 사용합니다.\n- 지정된 텍스처가 할당된 경우에만 바인딩하고 CPU 배열에서 정점을 제출합니다. 할당되지 않은 텍스처는 이전 텍스처 상태를 유지하므로 이전 바인딩으로 그리거나 텍스처 없이 그립니다. 이후 바인딩을 해제하며, 이전 바인딩을 복원하지 않고 텍스처 그리기를 비활성화합니다.\n```cpp\nvoid tcApp::draw() { if (texture.isAllocated()) mesh.drawNoLightingWithTexture(texture); }\n```",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Under `pushShader()`, only `Triangles`, `TriangleStrip` and `TriangleFan` use the custom shader: they forward positions, colors and UVs without binding or unbinding the supplied texture. Select sampling with `Shader::setTexture()`; the shader controls color modulation and blending, ignoring the texture premultiplied-alpha flag. Lines, strips, loops and points retain the built-in textured path. The binding and modulation rules below apply to that built-in path.\n- Accepts `const Texture&` and draws using the mesh's primitive mode without lighting, even with an active Material. Use `draw(texture)` for material lighting. An empty vertex array produces no drawing.\n```cpp\nvoid tcApp::draw() { setMaterial(material); mesh.draw(texture); clearMaterial(); }\n```\n- Texture coordinates are stored independently of vertices. Existing coordinates are retained; each missing coordinate uses `(0, 0)`.\n- Existing vertex colors are retained; missing entries in a non-empty array are white `(1, 1, 1, 1)`. With no colors, unlit drawing uses the current draw color and GPU points use white multiplied by the draw color.\n- Uses indices when present and otherwise uses vertex order; out-of-range indices are skipped individually. Triangle fans with fewer than three indices use vertex order instead.\n- Binds the supplied texture only if it is allocated, then submits vertices from CPU arrays. An unallocated texture leaves the earlier texture state unchanged, so drawing may use an earlier binding or remain untextured. Unbinds afterward, disabling texture drawing rather than restoring an earlier binding.\n```cpp\nvoid tcApp::draw() { if (texture.isAllocated()) mesh.drawNoLightingWithTexture(texture); }\n```",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `pushShader()` 中は `Triangles`、`TriangleStrip`、`TriangleFan` のみがカスタムシェーダーを使い、位置・色・UV を渡します。引数のテクスチャはバインドも解除もしません。サンプリングには `Shader::setTexture()` を使います。色の乗算とブレンドはシェーダーが制御し、テクスチャのアルファ乗算済みフラグは使いません。線・線ストリップ・ループ・点は組み込み経路を維持します。以下のバインドと乗算の規則は組み込み経路に適用されます。\n- `const Texture&` を受け取り、Material が設定されていてもメッシュのプリミティブモードでライティングなしに描画します。マテリアルのライティングには `draw(texture)` を使います。頂点配列が空の場合は描画しません。\n```cpp\nvoid tcApp::draw() { setMaterial(material); mesh.draw(texture); clearMaterial(); }\n```\n- テクスチャ座標は頂点とは独立して保存します。既存の座標は保持し、不足する座標だけ `(0, 0)` を使います。\n- 既存の頂点色は保持し、空でない配列の不足分だけ白 `(1, 1, 1, 1)` を使います。色配列が空なら、ライティングなしの描画は現在の描画色、GPU の点描画は白に描画色を乗算します。\n- インデックスがあればその順序を使い、なければ頂点順を使います。範囲外のインデックスは個別に飛ばします。三角形ファンのインデックスが 3 個未満の場合は、代わりに頂点順を使います。\n- 指定されたテクスチャが確保済みの場合だけバインドし、CPU 配列から頂点を送ります。未確保の場合は以前のテクスチャ状態を使うため、以前のバインドで描画するか、テクスチャなしで描画します。そのあとアンバインドし、以前のバインドは復元せず、テクスチャ描画を無効にします。\n```cpp\nvoid tcApp::draw() { if (texture.isAllocated()) mesh.drawNoLightingWithTexture(texture); }\n```",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `pushShader()` 안에서는 `Triangles`, `TriangleStrip`, `TriangleFan`만 커스텀 셰이더로 위치, 색상, UV를 전달하며 인수 텍스처를 바인딩하거나 해제하지 않습니다. 샘플링은 `Shader::setTexture()`로 지정합니다. 색상 곱셈과 블렌딩은 셰이더가 제어하며 텍스처의 알파 사전 곱셈 플래그는 사용하지 않습니다. 선, 선 스트립, 루프, 점은 내장 경로를 유지합니다. 아래 바인딩 및 곱셈 규칙은 내장 경로에 적용됩니다.\n- `const Texture&`를 받아 Material이 설정되어 있어도 메시의 프리미티브 모드로 조명 없이 그립니다. 재질 조명에는 `draw(texture)`를 사용합니다. 정점 배열이 비어 있으면 그리지 않습니다.\n```cpp\nvoid tcApp::draw() { setMaterial(material); mesh.draw(texture); clearMaterial(); }\n```\n- 텍스처 좌표는 정점과 독립적으로 저장합니다. 기존 좌표는 유지하고 부족한 좌표만 `(0, 0)`을 사용합니다.\n- 기존 정점 색상은 유지하고 비어 있지 않은 배열의 부족한 항목만 흰색 `(1, 1, 1, 1)`으로 처리합니다. 색상 배열이 비어 있으면 조명 없는 그리기는 현재 색상을, GPU 점은 흰색에 현재 색상을 곱합니다.\n- 인덱스가 있으면 인덱스 순서를 사용하고 없으면 정점 순서를 사용합니다. 범위를 벗어난 인덱스는 개별적으로 건너뜁니다. 삼각형 팬의 인덱스가 세 개 미만이면 대신 정점 순서를 사용합니다.\n- 지정된 텍스처가 할당된 경우에만 바인딩하고 CPU 배열에서 정점을 제출합니다. 할당되지 않은 텍스처는 이전 텍스처 상태를 유지하므로 이전 바인딩으로 그리거나 텍스처 없이 그립니다. 이후 바인딩을 해제하며, 이전 바인딩을 복원하지 않고 텍스처 그리기를 비활성화합니다.\n```cpp\nvoid tcApp::draw() { if (texture.isAllocated()) mesh.drawNoLightingWithTexture(texture); }\n```",
                     "keywords": [
                         "unlit",
                         "textured"
@@ -46942,9 +47045,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh with CPU-calculated lighting.",
-                    "details": "- Calculates lighting on the CPU for each submitted vertex using the active lights and material; set a material with `setMaterial()` before calling for non-Points modes, as a missing material is not checked.\n- Transforms positions with the current model matrix and normals with its inverse transpose, then renormalizes and calls `calculateLighting()`. Non-uniform scale and shear keep normals perpendicular to the surface; mirrors keep them pointing outward. A degenerate transform that maps a normal to zero leaves it unchanged.\n- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- Expands strip, fan, and loop modes to triangle or line lists and skips an entire primitive if any referenced vertex or normal is missing; incomplete trailing primitives are ignored.\n- Points mode calls `drawNoLighting()` instead and does not calculate lighting.",
-                    "details_ja": "- 設定中のライトとマテリアルを使い、送信する各頂点のライティングを CPU で計算します。Points 以外のモードで呼び出す前に `setMaterial()` でマテリアルを設定してください。未設定かどうかは確認しません。\n- 現在のモデル行列で位置を、その逆転置行列で法線を変換し、法線を再正規化して `calculateLighting()` を呼びます。非一様スケールやせん断でも法線は面に垂直で、鏡映でも外向きを保ちます。縮退した変換で法線がゼロになる場合は元の法線を保持します。\n- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- ストリップ、ファン、ループのモードを三角形または線のリストに展開します。参照先の頂点または法線が 1 個でもない場合はプリミティブ全体を飛ばし、末尾の不完全なプリミティブは無視します。\n- Points モードでは代わりに `drawNoLighting()` を呼び、ライティングは計算しません。",
-                    "details_ko": "- 설정된 조명과 머티리얼을 사용하여 제출하는 정점마다 CPU에서 조명을 계산합니다. Points 이외의 모드에서 호출하기 전에 `setMaterial()`로 머티리얼을 설정해야 합니다. 머티리얼이 없는지 확인하지 않습니다.\n- 현재 모델 행렬로 위치를, 그 역전치 행렬로 법선을 변환하고 법선을 다시 정규화한 다음 `calculateLighting()`을 호출합니다. 비균일 스케일과 전단에서도 법선은 표면에 수직이며, 반사 변환에서도 바깥 방향을 유지합니다. 퇴화한 변환이 법선을 0으로 만들면 원래 법선을 유지합니다.\n- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- 스트립, 팬, 루프 모드를 삼각형 또는 선 목록으로 펼칩니다. 참조하는 정점이나 법선이 하나라도 없으면 프리미티브 전체를 건너뛰고, 끝의 불완전한 프리미티브는 무시합니다.\n- Points 모드에서는 대신 `drawNoLighting()`을 호출하고 조명을 계산하지 않습니다.",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Calculates lighting on the CPU for each submitted vertex using the active lights and material; set a material with `setMaterial()` before calling for non-Points modes, as a missing material is not checked.\n- Transforms positions with the current model matrix and normals with its inverse transpose, then renormalizes and calls `calculateLighting()`. Non-uniform scale and shear keep normals perpendicular to the surface; mirrors keep them pointing outward. A degenerate transform that maps a normal to zero leaves it unchanged.\n- GPU PBR and `drawWithLighting()` multiply vertex RGBA into the material base RGBA. Missing vertex colors count as white, including when only part of the mesh has colors.\n- Expands strip, fan, and loop modes to triangle or line lists and skips an entire primitive if any referenced vertex is missing; incomplete trailing primitives are ignored.\n- Points mode calls `drawNoLighting()` instead and does not calculate lighting.",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 設定中のライトとマテリアルを使い、送信する各頂点のライティングを CPU で計算します。Points 以外のモードで呼び出す前に `setMaterial()` でマテリアルを設定してください。未設定かどうかは確認しません。\n- 現在のモデル行列で位置を、その逆転置行列で法線を変換し、法線を再正規化して `calculateLighting()` を呼びます。非一様スケールやせん断でも法線は面に垂直で、鏡映でも外向きを保ちます。縮退した変換で法線がゼロになる場合は元の法線を保持します。\n- GPU PBR と `drawWithLighting()` は頂点の RGBA をマテリアルのベース RGBA に乗算します。一部の頂点だけに色がある場合も、色のない頂点は白として扱います。\n- ストリップ、ファン、ループのモードを三角形または線のリストに展開します。参照先の頂点が 1 個でもない場合はプリミティブ全体を飛ばし、末尾の不完全なプリミティブは無視します。\n- Points モードでは代わりに `drawNoLighting()` を呼び、ライティングは計算しません。",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 설정된 조명과 머티리얼을 사용하여 제출하는 정점마다 CPU에서 조명을 계산합니다. Points 이외의 모드에서 호출하기 전에 `setMaterial()`로 머티리얼을 설정해야 합니다. 머티리얼이 없는지 확인하지 않습니다.\n- 현재 모델 행렬로 위치를, 그 역전치 행렬로 법선을 변환하고 법선을 다시 정규화한 다음 `calculateLighting()`을 호출합니다. 비균일 스케일과 전단에서도 법선은 표면에 수직이며, 반사 변환에서도 바깥 방향을 유지합니다. 퇴화한 변환이 법선을 0으로 만들면 원래 법선을 유지합니다.\n- GPU PBR과 `drawWithLighting()`은 정점 RGBA를 재질의 기본 RGBA에 곱합니다. 일부 정점에만 색상이 있어도 색상이 없는 정점은 흰색으로 처리합니다.\n- 스트립, 팬, 루프 모드를 삼각형 또는 선 목록으로 펼칩니다. 참조하는 정점이 하나라도 없으면 프리미티브 전체를 건너뛰고, 끝의 불완전한 프리미티브는 무시합니다.\n- Points 모드에서는 대신 `drawNoLighting()`을 호출하고 조명을 계산하지 않습니다.",
                     "snippet": "void tcApp::draw() {\n    Material material;\n    Mesh mesh = createPlane(200, 200);\n    setMaterial(material);\n    mesh.drawWithLighting();\n    clearMaterial();\n}\n",
                     "keywords": [
                         "lit",
@@ -47442,6 +47545,20 @@ const TrussCAPI = {
                     "details_ko": "- 텍스처 좌표 배열이 비어 있지 않고 요소 수가 정점 수 이상이면 `true`를 반환합니다. 요소가 더 많아도 허용합니다.\n- 배열의 요소 수만 확인하며 좌표 값은 확인하지 않습니다. 정점이 없어도 텍스처 좌표 배열이 비어 있지 않으면 `true`를 반환합니다."
                 },
                 {
+                    "name": "isValid",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Checks attribute counts and index bounds without drawing or logging.",
+                    "details": "Returns true when every non-empty per-vertex array (normals, colors, texcoords, tangents) has exactly the vertex count and every index is in range. Empty arrays mean \"not used\" and are valid.\n\nWhen false, drawing uses available values and fills missing attributes with defaults: normals (0,0,1), colors white, texcoords (0,0), and tangents zero. Drawing warns about missing values and out-of-range indices. Excess attribute entries are ignored.\n\nTo find count mismatches, compare `getNumVertices()` with `getNumNormals()`, `getNumColors()`, `getNumTexCoords()`, and `getTangents().size()`. Read the draw warning for out-of-range indices.\n\nWith no normals at all, a mesh drawn with a Material is valid but drawn unlit with a warning. Add normals with `addNormal()` / `addNormals()` for lighting.\n\nValidation does not draw or log. It costs O(index count) after edits and O(1) while unchanged. Later edits through retained mutable references require `markGpuDirty()` before validation or drawing.\n```cpp\nvoid tcApp::draw() {\n    if (!mesh.isValid()) {\n        logWarning() << \"Compare vertex and attribute counts; read draw warnings.\";\n    }\n    mesh.draw();\n}\n```",
+                    "details_ja": "空でない頂点属性配列（法線・色・テクスチャ座標・接線）がすべて頂点数と一致し、すべてのインデックスが範囲内なら true を返します。空の配列は「未使用」を意味し、有効です。\n\nfalse の場合、描画では存在する値を使い、不足する属性を既定値で補います。法線は (0,0,1)、色は白、テクスチャ座標は (0,0)、接線はゼロです。不足する値や範囲外のインデックスについて描画時に警告します。余分な属性値は無視します。\n\n個数の不一致を調べるには、`getNumVertices()` と `getNumNormals()`、`getNumColors()`、`getNumTexCoords()`、`getTangents().size()` を比較します。範囲外のインデックスについては描画時の警告を確認してください。\n\n法線がまったくないメッシュも有効ですが、Material を使って描画するとライティングなしで描画し、警告します。ライティングには `addNormal()` / `addNormals()` で法線を追加してください。\n\n検証自体は描画もログ出力もしません。編集後の検証は O(インデックス数)、変更がなければ O(1) です。保持した可変参照から後で編集した場合は、検証や描画の前に `markGpuDirty()` が必要です。\n```cpp\nvoid tcApp::draw() {\n    if (!mesh.isValid()) {\n        logWarning() << \"Compare vertex and attribute counts; read draw warnings.\";\n    }\n    mesh.draw();\n}\n```",
+                    "details_ko": "비어 있지 않은 정점 속성 배열(노멀, 색상, 텍스처 좌표, 탄젠트)이 모두 정점 수와 일치하고 모든 인덱스가 범위 안에 있으면 true를 반환합니다. 빈 배열은 \"사용하지 않음\"을 뜻하며 유효합니다.\n\nfalse인 경우 그릴 때 존재하는 값을 사용하고 부족한 속성을 기본값으로 채웁니다. 노멀은 (0,0,1), 색상은 흰색, 텍스처 좌표는 (0,0), 탄젠트는 0입니다. 부족한 값과 범위를 벗어난 인덱스에 대해 그릴 때 경고합니다. 초과 속성 값은 무시합니다.\n\n개수 불일치의 원인을 찾으려면 `getNumVertices()`를 `getNumNormals()`, `getNumColors()`, `getNumTexCoords()`, `getTangents().size()`와 비교합니다. 범위를 벗어난 인덱스는 그릴 때 나오는 경고를 확인합니다.\n\n노멀이 전혀 없는 메시도 유효하지만 Material로 그리면 조명 없이 그리며 경고합니다. 조명을 적용하려면 `addNormal()` / `addNormals()`로 노멀을 추가합니다.\n\n검증 자체는 그리거나 로그를 남기지 않습니다. 편집 후에는 O(인덱스 수), 변경이 없으면 O(1)입니다. 유지한 가변 참조로 나중에 편집하면 검증이나 그리기 전에 `markGpuDirty()`가 필요합니다.\n```cpp\nvoid tcApp::draw() {\n    if (!mesh.isValid()) {\n        logWarning() << \"Compare vertex and attribute counts; read draw warnings.\";\n    }\n    mesh.draw();\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    if (!mesh.isValid()) {\n        logWarning() << \"Compare vertex and attribute counts; read draw warnings.\";\n    }\n    mesh.draw();\n}\n"
+                },
+                {
                     "name": "markGpuDirty",
                     "signatures": [
                         {
@@ -47599,9 +47716,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Uploads vertex positions and colors to the GPU point buffer.",
-                    "details": "- `uploadPointsToGpu() const` prepares a separate point buffer for the Points rendering path or use as a vertex or instance buffer in a custom rendering pipeline. `drawGpuPoints()` calls it automatically.\n- Packs every vertex in stored order as seven consecutive floats, `{ pos.xyz, color.rgba }`, totaling 28 bytes per point. Indices and the current primitive mode do not affect the upload.\n- Uses per-vertex colors only when there are at least as many colors as vertices; otherwise every point receives white `(1, 1, 1, 1)`, allowing the point shader's current draw-color tint to show.\n- Returns immediately when the point buffer exists and its recorded revision matches the mesh data revision. Otherwise it packs data on the CPU and recreates only the point buffer; an empty vertex array leaves existing buffers and counts unchanged.\n- For change tracking, buffer access, and ownership rules, see `Mesh::uploadToGpu`.",
-                    "details_ja": "- `uploadPointsToGpu() const` は、Points 描画経路や、独自の描画パイプラインで頂点バッファまたはインスタンスバッファとして使用するために、別の点群バッファを準備します。`drawGpuPoints()` が自動で呼び出します。\n- 保存順にすべての頂点を、連続する 7 個の float `{ pos.xyz, color.rgba }` として詰め、1 点あたり合計 28 バイトにします。インデックスと現在のプリミティブモードはアップロードに影響しません。\n- 色の数が頂点数以上の場合だけ頂点色を使用します。それ以外は全点を白 `(1, 1, 1, 1)` にし、点群シェーダーで現在の描画色を反映できるようにします。\n- 点群バッファが存在し、記録済みのリビジョンがメッシュのデータリビジョンと一致する場合は即座に戻ります。それ以外は CPU 上でデータを詰め、点群バッファだけを作り直します。頂点配列が空の場合、既存のバッファや個数は変更しません。\n- 変更の記録、バッファへのアクセス、所有権の扱いは `Mesh::uploadToGpu` を参照してください。",
-                    "details_ko": "- `uploadPointsToGpu() const`는 Points 렌더링 경로나 사용자 정의 렌더링 파이프라인에서 정점 또는 인스턴스 버퍼로 사용하기 위해 별도의 포인트 버퍼를 준비합니다. `drawGpuPoints()`가 자동으로 호출합니다.\n- 저장된 순서대로 모든 정점을 연속된 float 7개인 `{ pos.xyz, color.rgba }`로 패킹하며, 포인트당 총 28바이트를 사용합니다. 인덱스와 현재 프리미티브 모드는 업로드에 영향을 주지 않습니다.\n- 색상 수가 정점 수 이상일 때만 정점별 색상을 사용합니다. 그 외에는 모든 포인트에 흰색 `(1, 1, 1, 1)`을 적용하여 포인트 셰이더에서 현재 그리기 색상이 반영되도록 합니다.\n- 포인트 버퍼가 존재하고 기록된 리비전이 메시 데이터 리비전과 일치하면 즉시 반환합니다. 그 외에는 CPU에서 데이터를 패킹하고 포인트 버퍼만 다시 생성합니다. 정점 배열이 비어 있으면 기존 버퍼와 개수를 변경하지 않습니다.\n- 변경 기록, 버퍼 접근, 소유권 규칙은 `Mesh::uploadToGpu`를 참고하세요.",
+                    "details": "- Non-empty attribute arrays should match the vertex count. Drawing retains existing entries and fills missing normals with `(0, 0, 1)`, colors with white `(1, 1, 1, 1)`, UVs with `(0, 0)`, and tangents with zero (shader derivatives). Short arrays warn through `OnceGate{60.0}`; CPU arrays are unchanged. Check before drawing:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `uploadPointsToGpu() const` prepares a separate point buffer for the Points rendering path or use as a vertex or instance buffer in a custom rendering pipeline. `drawGpuPoints()` calls it automatically.\n- Packs every vertex in stored order as seven consecutive floats, `{ pos.xyz, color.rgba }`, totaling 28 bytes per point. Indices and the current primitive mode do not affect the upload.\n- Existing vertex colors are retained; missing entries in a non-empty array are white `(1, 1, 1, 1)`. With no colors, unlit drawing uses the current draw color and GPU points use white multiplied by the draw color.\n- Returns immediately when the point buffer exists and its recorded revision matches the mesh data revision. Otherwise it packs data on the CPU and recreates only the point buffer; an empty vertex array leaves existing buffers and counts unchanged.\n- For change tracking, buffer access, and ownership rules, see `Mesh::uploadToGpu`.",
+                    "details_ja": "- 空でない属性配列は頂点数に合わせてください。描画時は既存の値を保持し、不足分の法線は `(0, 0, 1)`、色は白 `(1, 1, 1, 1)`、UV は `(0, 0)`、接線はゼロ（シェーダー微分）で補います。短い配列は `OnceGate{60.0}` で警告し、CPU 配列は変更しません。描画前に確認できます:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `uploadPointsToGpu() const` は、Points 描画経路や、独自の描画パイプラインで頂点バッファまたはインスタンスバッファとして使用するために、別の点群バッファを準備します。`drawGpuPoints()` が自動で呼び出します。\n- 保存順にすべての頂点を、連続する 7 個の float `{ pos.xyz, color.rgba }` として詰め、1 点あたり合計 28 バイトにします。インデックスと現在のプリミティブモードはアップロードに影響しません。\n- 色の数が頂点数以上の場合だけ頂点色を使用します。それ以外は全点を白 `(1, 1, 1, 1)` にし、点群シェーダーで現在の描画色を反映できるようにします。\n- 点群バッファが存在し、記録済みのリビジョンがメッシュのデータリビジョンと一致する場合は即座に戻ります。それ以外は CPU 上でデータを詰め、点群バッファだけを作り直します。頂点配列が空の場合、既存のバッファや個数は変更しません。\n- 変更の記録、バッファへのアクセス、所有権の扱いは `Mesh::uploadToGpu` を参照してください。",
+                    "details_ko": "- 비어 있지 않은 속성 배열은 정점 수와 맞추세요. 그릴 때 기존 값은 유지하고 부족한 노멀은 `(0, 0, 1)`, 색상은 흰색 `(1, 1, 1, 1)`, UV는 `(0, 0)`, 탄젠트는 0(셰이더 미분)으로 채웁니다. 짧은 배열은 `OnceGate{60.0}`로 경고하며 CPU 배열은 변경하지 않습니다. 그리기 전에 확인하세요:\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- `uploadPointsToGpu() const`는 Points 렌더링 경로나 사용자 정의 렌더링 파이프라인에서 정점 또는 인스턴스 버퍼로 사용하기 위해 별도의 포인트 버퍼를 준비합니다. `drawGpuPoints()`가 자동으로 호출합니다.\n- 저장된 순서대로 모든 정점을 연속된 float 7개인 `{ pos.xyz, color.rgba }`로 패킹하며, 포인트당 총 28바이트를 사용합니다. 인덱스와 현재 프리미티브 모드는 업로드에 영향을 주지 않습니다.\n- 색상 수가 정점 수 이상일 때만 정점별 색상을 사용합니다. 그 외에는 모든 포인트에 흰색 `(1, 1, 1, 1)`을 적용하여 포인트 셰이더에서 현재 그리기 색상이 반영되도록 합니다.\n- 포인트 버퍼가 존재하고 기록된 리비전이 메시 데이터 리비전과 일치하면 즉시 반환합니다. 그 외에는 CPU에서 데이터를 패킹하고 포인트 버퍼만 다시 생성합니다. 정점 배열이 비어 있으면 기존 버퍼와 개수를 변경하지 않습니다.\n- 변경 기록, 버퍼 접근, 소유권 규칙은 `Mesh::uploadToGpu`를 참고하세요.",
                     "keywords": [
                         "sync",
                         "gpu",
@@ -47625,9 +47742,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Uploads mesh data to the GPU vertex and index buffers.",
-                    "details": "- `uploadToGpu() const` prepares buffers for PBR rendering or a custom GPU pipeline. `drawGpuPbr()` calls it automatically; call it explicitly before accessing the buffers for a custom rendering pipeline.\n- Uploads each vertex as 16 consecutive floats: position XYZ, normal XYZ, UV, tangent XYZW, and color RGBA, totaling 64 bytes. Missing normals use `(0, 1, 0)`, missing UVs use `(0, 0)`, missing tangents use `(0, 0, 0, 0)`, and missing colors use white `(1, 1, 1, 1)`.\n- Uploads an index list converted for the primitive mode; see `Mesh::getGpuIndexBuffer` for topology and draw-count rules.\n- Returns immediately when the vertex buffer exists and its recorded revision matches `getDataRevision()`, so repeated calls without changes avoid packing and uploading. Mesh data mutators and non-const data getters advance the revision, including clearing and rebuilding the same number of vertices.\n- If a mutable data reference is retained across uploads, call `markGpuDirty()` after later writes through that reference; obtaining the reference advances the revision, but subsequent writes do not. PBR and point uploads track their uploaded revisions separately.\n- An empty vertex array returns without clearing existing buffers or counts. An out-of-range source index logs a warning once and releases all mesh GPU buffers; an empty converted index list also releases them.\n- When an upload is needed, it packs data on the CPU and recreates the vertex and index buffers, also releasing any point buffer. Buffer getters only return stored handles and do not upload or refresh data.\n- The mesh owns all three GPU buffers; do not destroy returned handles. Reacquire handles after an upload that recreates or releases buffers. Copying does not share buffers, moving transfers them, and assignment or destruction releases the previous buffers with deferred GPU destruction.",
-                    "details_ja": "- `uploadToGpu() const` は、PBR 描画や独自の GPU パイプライン用のバッファを準備します。`drawGpuPbr()` が自動で呼び出します。独自の描画パイプラインでバッファにアクセスする場合は、先に明示的に呼び出してください。\n- 各頂点を、位置 XYZ、法線 XYZ、UV、接線 XYZW、色 RGBA の順に連続する 16 個の float、合計 64 バイトでアップロードします。不足する法線には `(0, 1, 0)`、UV には `(0, 0)`、接線には `(0, 0, 0, 0)`、色には白 `(1, 1, 1, 1)` を使用します。\n- プリミティブモードに応じて変換したインデックスリストをアップロードします。接続形式と描画数の扱いは `Mesh::getGpuIndexBuffer` を参照してください。\n- 頂点バッファが存在し、記録済みのリビジョンが `getDataRevision()` と一致する場合は即座に戻るため、変更のない繰り返し呼び出しではデータの詰め直しとアップロードを省略します。メッシュのデータ変更関数と非 const のデータゲッターはリビジョンを進め、クリア後に同じ数の頂点を追加し直した場合も同様です。\n- 変更可能なデータ参照をアップロード後も保持する場合、その参照を通じた後の書き込み後に `markGpuDirty()` を呼び出してください。参照の取得時にはリビジョンが進みますが、その後の書き込みでは進みません。PBR 用と点群用のアップロードは、アップロード済みのリビジョンを別々に記録します。\n- 頂点配列が空の場合、既存のバッファや個数をクリアせずに戻ります。元のインデックスに範囲外の値がある場合は警告を一度だけ記録し、メッシュの全 GPU バッファを解放します。変換後のインデックスリストが空の場合も全バッファを解放します。\n- アップロードが必要な場合、CPU 上でデータを詰めて頂点・インデックスバッファを作り直し、点群バッファも解放します。バッファゲッターは保存済みのハンドルを返すだけで、データのアップロードや更新は行いません。\n- 3 種類の GPU バッファはすべてメッシュが所有するため、取得したハンドルを破棄しないでください。バッファを再作成または解放するアップロードの後は、ハンドルを取得し直してください。コピーではバッファを共有せず、ムーブでは所有権を移し、代入やデストラクターでは以前のバッファを遅延破棄によって解放します。",
-                    "details_ko": "- `uploadToGpu() const`는 PBR 렌더링이나 사용자 정의 GPU 파이프라인용 버퍼를 준비합니다. `drawGpuPbr()`이 자동으로 호출합니다. 사용자 정의 렌더링 파이프라인에서 버퍼에 접근하려면 먼저 명시적으로 호출하세요.\n- 각 정점을 위치 XYZ, 법선 XYZ, UV, 접선 XYZW, 색상 RGBA 순서의 연속된 float 16개, 총 64바이트로 업로드합니다. 누락된 법선에는 `(0, 1, 0)`, UV에는 `(0, 0)`, 접선에는 `(0, 0, 0, 0)`, 색상에는 흰색 `(1, 1, 1, 1)`을 사용합니다.\n- 프리미티브 모드에 맞게 변환한 인덱스 리스트를 업로드합니다. 연결 형식과 그리기 개수 규칙은 `Mesh::getGpuIndexBuffer`를 참고하세요.\n- 정점 버퍼가 존재하고 기록된 리비전이 `getDataRevision()`과 일치하면 즉시 반환하므로, 변경 없이 반복 호출하면 데이터 패킹과 업로드를 생략합니다. 메시 데이터 변경 함수와 non-const 데이터 getter는 리비전을 증가시키며, 데이터를 비우고 같은 수의 정점을 다시 추가하는 경우도 포함합니다.\n- 수정 가능한 데이터 참조를 업로드 이후에도 보관한다면, 나중에 그 참조로 값을 쓴 후 `markGpuDirty()`를 호출하세요. 참조를 얻을 때는 리비전이 증가하지만 이후의 쓰기에서는 증가하지 않습니다. PBR 업로드와 포인트 업로드는 업로드된 리비전을 별도로 기록합니다.\n- 정점 배열이 비어 있으면 기존 버퍼나 개수를 초기화하지 않고 반환합니다. 원본 인덱스에 범위를 벗어난 값이 있으면 경고를 한 번 기록하고 메시의 모든 GPU 버퍼를 해제합니다. 변환된 인덱스 리스트가 비어 있어도 모든 버퍼를 해제합니다.\n- 업로드가 필요하면 CPU에서 데이터를 패킹하고 정점 및 인덱스 버퍼를 다시 생성하며, 포인트 버퍼도 해제합니다. 버퍼 getter는 저장된 핸들만 반환하며 데이터를 업로드하거나 갱신하지 않습니다.\n- 세 종류의 GPU 버퍼는 모두 메시가 소유하므로 반환된 핸들을 파괴하지 마세요. 버퍼를 다시 생성하거나 해제하는 업로드 후에는 핸들을 다시 얻으세요. 복사 시 버퍼를 공유하지 않고, 이동 시 소유권을 이전하며, 대입이나 소멸 시 이전 버퍼를 지연 파괴로 해제합니다.",
+                    "details": "- `uploadToGpu() const` prepares buffers for PBR rendering or a custom GPU pipeline. `drawGpuPbr()` calls it automatically; call it explicitly before accessing the buffers for a custom rendering pipeline.\n- Uploads each vertex as 16 consecutive floats: position XYZ, normal XYZ, UV, tangent XYZW, and color RGBA, totaling 64 bytes. Missing normals use `(0, 0, 1)`, missing UVs use `(0, 0)`, missing tangents use `(0, 0, 0, 0)`, and missing colors use white `(1, 1, 1, 1)`.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Uploads an index list converted for the primitive mode; see `Mesh::getGpuIndexBuffer` for topology and draw-count rules.\n- Returns immediately when the vertex buffer exists and its recorded revision matches `getDataRevision()`, so repeated calls without changes avoid packing and uploading. Mesh data mutators and non-const data getters advance the revision, including clearing and rebuilding the same number of vertices.\n- If a mutable data reference is retained across uploads, call `markGpuDirty()` after later writes through that reference; obtaining the reference advances the revision, but subsequent writes do not. PBR and point uploads track their uploaded revisions separately.\n- An empty vertex array returns without clearing existing buffers or counts. An out-of-range source index warns through `OnceGate{60.0}` and releases all mesh GPU buffers. PBR then uses CPU lighting and skips each whole primitive referencing an out-of-range vertex; an empty converted index list also releases the buffers.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- When an upload is needed, it packs data on the CPU and recreates the vertex and index buffers, also releasing any point buffer. Buffer getters only return stored handles and do not upload or refresh data.\n- The mesh owns all three GPU buffers; do not destroy returned handles. Reacquire handles after an upload that recreates or releases buffers. Copying does not share buffers, moving transfers them, and assignment or destruction releases the previous buffers with deferred GPU destruction.",
+                    "details_ja": "- `uploadToGpu() const` は、PBR 描画や独自の GPU パイプライン用のバッファを準備します。`drawGpuPbr()` が自動で呼び出します。独自の描画パイプラインでバッファにアクセスする場合は、先に明示的に呼び出してください。\n- 各頂点を、位置 XYZ、法線 XYZ、UV、接線 XYZW、色 RGBA の順に連続する 16 個の float、合計 64 バイトでアップロードします。不足する法線には `(0, 0, 1)`、UV には `(0, 0)`、接線には `(0, 0, 0, 0)`、色には白 `(1, 1, 1, 1)` を使用します。\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- プリミティブモードに応じて変換したインデックスリストをアップロードします。接続形式と描画数の扱いは `Mesh::getGpuIndexBuffer` を参照してください。\n- 頂点バッファが存在し、記録済みのリビジョンが `getDataRevision()` と一致する場合は即座に戻るため、変更のない繰り返し呼び出しではデータの詰め直しとアップロードを省略します。メッシュのデータ変更関数と非 const のデータゲッターはリビジョンを進め、クリア後に同じ数の頂点を追加し直した場合も同様です。\n- 変更可能なデータ参照をアップロード後も保持する場合、その参照を通じた後の書き込み後に `markGpuDirty()` を呼び出してください。参照の取得時にはリビジョンが進みますが、その後の書き込みでは進みません。PBR 用と点群用のアップロードは、アップロード済みのリビジョンを別々に記録します。\n- 頂点配列が空の場合、既存のバッファや個数をクリアせずに戻ります。元のインデックスに範囲外の値がある場合は`OnceGate{60.0}` で警告し、メッシュの全 GPU バッファを解放します。変換後のインデックスリストが空の場合も全バッファを解放します。\n- アップロードが必要な場合、CPU 上でデータを詰めて頂点・インデックスバッファを作り直し、点群バッファも解放します。バッファゲッターは保存済みのハンドルを返すだけで、データのアップロードや更新は行いません。\n- 3 種類の GPU バッファはすべてメッシュが所有するため、取得したハンドルを破棄しないでください。バッファを再作成または解放するアップロードの後は、ハンドルを取得し直してください。コピーではバッファを共有せず、ムーブでは所有権を移し、代入やデストラクターでは以前のバッファを遅延破棄によって解放します。",
+                    "details_ko": "- `uploadToGpu() const`는 PBR 렌더링이나 사용자 정의 GPU 파이프라인용 버퍼를 준비합니다. `drawGpuPbr()`이 자동으로 호출합니다. 사용자 정의 렌더링 파이프라인에서 버퍼에 접근하려면 먼저 명시적으로 호출하세요.\n- 각 정점을 위치 XYZ, 법선 XYZ, UV, 접선 XYZW, 색상 RGBA 순서의 연속된 float 16개, 총 64바이트로 업로드합니다. 누락된 법선에는 `(0, 0, 1)`, UV에는 `(0, 0)`, 접선에는 `(0, 0, 0, 0)`, 색상에는 흰색 `(1, 1, 1, 1)`을 사용합니다.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 프리미티브 모드에 맞게 변환한 인덱스 리스트를 업로드합니다. 연결 형식과 그리기 개수 규칙은 `Mesh::getGpuIndexBuffer`를 참고하세요.\n- 정점 버퍼가 존재하고 기록된 리비전이 `getDataRevision()`과 일치하면 즉시 반환하므로, 변경 없이 반복 호출하면 데이터 패킹과 업로드를 생략합니다. 메시 데이터 변경 함수와 non-const 데이터 getter는 리비전을 증가시키며, 데이터를 비우고 같은 수의 정점을 다시 추가하는 경우도 포함합니다.\n- 수정 가능한 데이터 참조를 업로드 이후에도 보관한다면, 나중에 그 참조로 값을 쓴 후 `markGpuDirty()`를 호출하세요. 참조를 얻을 때는 리비전이 증가하지만 이후의 쓰기에서는 증가하지 않습니다. PBR 업로드와 포인트 업로드는 업로드된 리비전을 별도로 기록합니다.\n- 정점 배열이 비어 있으면 기존 버퍼나 개수를 초기화하지 않고 반환합니다. 원본 인덱스에 범위를 벗어난 값이 있으면 `OnceGate{60.0}`로 경고하고 메시의 모든 GPU 버퍼를 해제합니다. PBR은 CPU 조명으로 전환하고 범위 밖 정점을 참조하는 프리미티브 전체를 건너뜁니다. 변환된 인덱스 리스트가 비어 있어도 모든 버퍼를 해제합니다.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 업로드가 필요하면 CPU에서 데이터를 패킹하고 정점 및 인덱스 버퍼를 다시 생성하며, 포인트 버퍼도 해제합니다. 버퍼 getter는 저장된 핸들만 반환하며 데이터를 업로드하거나 갱신하지 않습니다.\n- 세 종류의 GPU 버퍼는 모두 메시가 소유하므로 반환된 핸들을 파괴하지 마세요. 버퍼를 다시 생성하거나 해제하는 업로드 후에는 핸들을 다시 얻으세요. 복사 시 버퍼를 공유하지 않고, 이동 시 소유권을 이전하며, 대입이나 소멸 시 이전 버퍼를 지연 파괴로 해제합니다.",
                     "keywords": [
                         "sync",
                         "gpu",
@@ -57772,6 +57889,10 @@ const TrussCAPI = {
             "desc_ko": "클릭 이벤트, 호버와 누름 표시, 비활성 상태를 갖춘 사각형 버튼을 제공한다.",
             "examples": [
                 {
+                    "name": "rectNodeButtonExample",
+                    "group": "node"
+                },
+                {
                     "name": "AllFeaturesExample",
                     "group": "tests"
                 },
@@ -61316,6 +61437,2498 @@ const TrussCAPI = {
             ]
         },
         {
+            "name": "Scene3D",
+            "desc": "A Node holding an independent 3D world. Its transform does not move the world. Each explicitly registered camera draws the children in tree order, once per camera in registration order. Nested scenes repeat for each outer camera. Without a registered camera it skips children and warns once until registration changes; register a camera with addCamera(). Unregistered CameraNodes do not activate a pass. Picking uses only screen views; TextureNode-to-world picking has no API in v1.",
+            "keywords": [],
+            "desc_ja": "独立した 3D の世界を持つ Node です。自身の変換は世界を動かしません。明示的に登録したカメラの登録順に、それぞれ一度ずつ子をツリー順で描画します。入れ子のシーンは外側のカメラごとに繰り返します。カメラ未登録では子を描画せず、登録状態が変わるまで一度警告します。addCamera() で登録します。未登録の CameraNode はパスを開始しません。ヒット判定は画面向けのビューだけです。v1 に TextureNode から世界を選択する API はありません。",
+            "desc_ko": "독립적인 3D 세계를 담는 Node입니다. 자체 변환은 세계를 움직이지 않습니다. 명시적으로 등록한 카메라의 등록 순서대로 자식을 트리 순서로 한 번씩 그립니다. 중첩 장면은 바깥 카메라마다 반복합니다. 카메라가 없으면 자식을 건너뛰고 등록 상태가 바뀔 때까지 한 번 경고합니다. addCamera()로 등록합니다. 미등록 CameraNode는 패스를 시작하지 않습니다. 히트 검사는 화면 뷰만 사용합니다. v1에는 TextureNode에서 세계를 선택하는 API가 없습니다.",
+            "examples": [
+                {
+                    "name": "AllFeaturesExample",
+                    "group": "tests"
+                }
+            ],
+            "snippet": "void tcApp::setup() {\n    auto scene = make_shared<Scene3D>();\n    addChild(scene);\n    auto camera = make_shared<CameraNode>();\n    camera->setPos(0, 0, 600);\n    scene->addChild(camera);\n    scene->addCamera(camera);\n}\n",
+            "properties": [
+                {
+                    "name": "localMatrixChanged",
+                    "type": "Event<void>",
+                    "desc": "Signals a change to this node's local transform.",
+                    "desc_ja": "このノードのローカル変換の変更を通知する。",
+                    "desc_ko": "이 노드의 로컬 변환 변경을 알린다."
+                }
+            ],
+            "methods": [
+                {
+                    "name": "addCamera",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "std::shared_ptr<CameraNode> camera"
+                        }
+                    ],
+                    "desc": "Registers and retains a camera at the end of the pass order. Null and duplicate registrations are ignored. Parenting is separate: use addChild() to place its pose in the world. Changes during drawing apply to the next traversal.",
+                    "snippet": "void tcApp::setup() {\n    auto scene = make_shared<Scene3D>();\n    addChild(scene);\n    auto camera = make_shared<CameraNode>();\n    camera->setPos(0, 0, 600);\n    scene->addChild(camera);\n    scene->addCamera(camera);\n}\n"
+                },
+                {
+                    "name": "addChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Appends a child node.",
+                    "inherited": "Node",
+                    "details": "- `addChild(Ptr child, bool keepGlobalPosition = false)` immediately appends the child to this node's list. The default traversal draws children in list order, so later children appear in front in ordinary 2D drawing.\n- An existing parent first removes the child and receives `onChildRemoved`; the new parent then receives `onChildAdded`. Adding an existing child to the same parent moves it to the end and calls both callbacks.\n- By default, the child's local position, rotation, and scale remain unchanged. With `keepGlobalPosition = true`, the previous global origin is converted to the new parent's local space, but only local X and Y are replaced; local Z, rotation, and scale remain unchanged, so the full global transform is not preserved.\n- A null child or this node itself is ignored, and no status is returned. Ancestor cycles are not checked; do not add an ancestor as a child. See `Node` for shared ownership.\n- If this node is already set up in the running App's tree, the child and its subtree are set up before `addChild()` returns, after `onChildAdded`. Configure the child before calling `addChild()`; see `Node::setup`.\n- Each update traversal copies the child list after the parent's timers, `update()`, and Mod updates; the default draw traversal copies it after the parent's `draw()` and Mod drawing. Changes made before that copy affect the same traversal.\n- Changes made while visiting children immediately affect the live list but leave the existing copy unchanged. Added children wait for a later copy; children that were removed, moved to another parent, or destroyed since the copy are skipped.\n- Update and draw take separate copies, so an update change can affect drawing in the same frame. Reparenting under a parent visited later can also cause another visit in the same update or draw traversal.\n- `removeChild()` and `removeAllChildren()` detach nodes without marking them dead or calling `cleanup()`. `destroy()` marks a node dead immediately; its parent removes it and cleans up its subtree when the parent's next active update traversal begins.\n- Perform structural changes on the main thread; debug builds assert this requirement. Use `runOnMainThread()` to request changes from another thread; `destroy()` alone can be called from any thread.",
+                    "details_ja": "- `addChild(Ptr child, bool keepGlobalPosition = false)` は、このノードの子リストの末尾に子を即座に追加します。標準の走査ではリスト順に描画するため、通常の 2D 描画では後ろの子ほど手前に表示されます。\n- 既存の親がある場合は、まずその親から子を外して `onChildRemoved` を呼び、その後、新しい親の `onChildAdded` を呼びます。同じ親に既存の子を追加すると末尾へ移動し、両方のコールバックを呼びます。\n- 既定では、子のローカル位置、回転、スケールは変わりません。`keepGlobalPosition = true` では、移動前のグローバル原点を新しい親のローカル座標に変換しますが、置き換えるのはローカル X、Y だけです。ローカル Z、回転、スケールは変わらないため、グローバル変換全体は保持されません。\n- 子が null またはこのノード自身なら何もせず、結果を示す値は返しません。祖先との循環は検査しないため、祖先を子として追加しないでください。共有所有権は `Node` を参照してください。\n- このノードが実行中の App のツリーで setup 済みなら、`onChildAdded` の後、`addChild()` が戻る前に、子とそのサブツリーを setup します。子の設定は `addChild()` の前に行ってください。`Node::setup` を参照してください。\n- update の走査では、親のタイマー、`update()`、Mod の更新が終わった後に子リストをコピーします。標準の draw の走査では、親の `draw()` と Mod の描画が終わった後にコピーします。コピー前の変更は、その走査に反映されます。\n- 子を走査している間の変更は実際のリストには即座に反映されますが、既存のコピーは変わりません。追加した子は次のコピーを使う走査まで待ちます。コピーの後に外した子、親を変更した子、削除予約した子はスキップします。\n- update と draw は別々にコピーするため、update 中の変更が同じフレームの描画に反映される場合があります。後で走査される親へ移すと、同じ update または draw の走査中に再び処理される場合もあります。\n- `removeChild()` と `removeAllChildren()` は、削除予約や `cleanup()` の呼び出しをせずにノードを外します。`destroy()` は即座に削除予約し、親の次の有効な update 走査の開始時に、親がそのノードを外してサブツリーをクリーンアップします。\n- ツリー構造の変更はメインスレッドで行ってください。デバッグビルドではこの条件をアサートします。別スレッドから変更を依頼する場合は `runOnMainThread()` を使ってください。`destroy()` だけは任意のスレッドから呼び出せます。",
+                    "details_ko": "- `addChild(Ptr child, bool keepGlobalPosition = false)`는 이 노드의 자식 목록 끝에 자식을 즉시 추가합니다. 기본 순회는 목록 순서대로 그리므로 일반적인 2D 그리기에서는 뒤쪽 자식이 앞에 표시됩니다.\n- 기존 부모가 있으면 먼저 그 부모에서 자식을 분리하고 `onChildRemoved`를 호출한 다음 새 부모의 `onChildAdded`를 호출합니다. 같은 부모에 기존 자식을 추가하면 끝으로 이동하며 두 콜백을 모두 호출합니다.\n- 기본적으로 자식의 로컬 위치, 회전, 크기 배율은 바뀌지 않습니다. `keepGlobalPosition = true`이면 이전 전역 원점을 새 부모의 로컬 좌표로 변환하지만 로컬 X와 Y만 바꿉니다. 로컬 Z, 회전, 크기 배율은 유지하므로 전역 변환 전체를 보존하지는 않습니다.\n- 자식이 null이거나 이 노드 자신이면 아무 작업도 하지 않으며 상태 값을 반환하지 않습니다. 조상과의 순환은 검사하지 않으므로 조상을 자식으로 추가하지 마세요. 공유 소유권은 `Node`를 참조하세요.\n- 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `onChildAdded` 다음, `addChild()`가 반환되기 전에 자식과 그 하위 트리를 setup합니다. 자식 설정은 `addChild()` 전에 하세요. `Node::setup`을 참조하세요.\n- update 순회는 부모의 타이머, `update()`, Mod 업데이트가 끝난 뒤 자식 목록을 복사합니다. 기본 draw 순회는 부모의 `draw()`와 Mod 그리기가 끝난 뒤 복사합니다. 복사 전에 한 변경은 같은 순회에 반영됩니다.\n- 자식을 순회하는 동안 한 변경은 실제 목록에 즉시 반영되지만 기존 복사본은 바뀌지 않습니다. 추가한 자식은 다음 복사본을 사용하는 순회까지 기다립니다. 복사 후에 분리하거나 부모를 바꾸거나 제거 대상으로 표시한 자식은 건너뜁니다.\n- update와 draw는 각각 복사하므로 update 중의 변경이 같은 프레임의 그리기에 반영될 수 있습니다. 나중에 순회하는 부모로 옮기면 같은 update 또는 draw 순회에서 다시 처리될 수도 있습니다.\n- `removeChild()`와 `removeAllChildren()`은 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않고 노드를 분리합니다. `destroy()`는 노드를 즉시 제거 대상으로 표시하며, 부모의 다음 활성 update 순회가 시작될 때 부모가 해당 노드를 분리하고 하위 트리를 정리합니다.\n- 트리 구조는 메인 스레드에서 변경해야 하며 디버그 빌드에서는 이 조건을 검사합니다. 다른 스레드에서는 `runOnMainThread()`로 변경을 요청하세요. `destroy()`만은 어느 스레드에서나 호출할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    auto child = make_shared<Node>();\n    group->addChild(child);\n    addChild(group);\n}\n",
+                    "keywords": [
+                        "parent",
+                        "attach",
+                        "append",
+                        "hierarchy",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::moveToBack",
+                        "LayoutMod::updateLayout",
+                        "LayoutMod",
+                        "Node",
+                        "Node::insertChild",
+                        "Node::removeChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "runOnMainThread"
+                    ]
+                },
+                {
+                    "name": "addMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": "Args &&... args"
+                        }
+                    ],
+                    "desc": "Creates and attaches a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- Call `addMod<T>(args...)` with a Mod subclass; arguments are forwarded to its constructor. Returns `T*` for further configuration. The node owns the Mod; the returned pointer does not transfer ownership.\n- Sets the owner and stores the Mod. If this node is already set up in the running App's tree, the Mod's `setup()` runs before `addMod` returns; otherwise it runs when the node joins the tree, right after the node's own `setup()`. Pass settings as constructor arguments so `setup()` sees them; see `Mod::setup`.\n- `canAttachTo(this)` is checked before attaching. A rejected owner, or an existing exact-type Mod where either instance is exclusive, causes a warning and a `nullptr` return; existing Mods remain unchanged. Non-exclusive exact-type additions still replace the previous instance without `onDestroy()` and invalidate its old pointers. Use a compatible node and check the result.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- During an active node's update, Mods run `earlyUpdate()` before frame timers and `Node::update()`, then `update()` afterward. During drawing, their `draw()` runs after the node's own `draw()` in the same local coordinates. Visibility and activity follow `Node::setActive`.\n- Mod iteration order is unspecified. Each update, draw, or event pass takes a snapshot of attached types; a newly added type is visited on a later pass.\n- Use the Mod APIs on the main thread. Removal normally calls `onDestroy()` before freeing the Mod; removal during Mod iteration defers this until the outermost iteration finishes. Node destruction calls `onDestroy()` on remaining attached Mods.\n- These APIs are available in C++ only.",
+                    "details_ja": "- Mod の派生クラスを指定して `addMod<T>(args...)` と呼びます。引数はコンストラクタへそのまま渡します。追加の設定に使える `T*` を返します。Mod はノードが所有し、戻り値のポインタに所有権は移りません。\n- 所有ノードを設定して Mod を保存します。このノードが実行中の App のツリーで setup 済みなら、`addMod` が戻る前に Mod の `setup()` を呼びます。そうでなければ、ノードがツリーに加わったとき、ノード自身の `setup()` の直後に呼びます。`setup()` で使う設定はコンストラクタの引数で渡してください。`Mod::setup` を参照してください。\n- 取り付け前に `canAttachTo(this)` を確認します。所有元が拒否された場合、または同型の既存・追加 Mod のどちらかが排他的な場合は、警告を出して `nullptr` を返し、既存 Mod を保持します。非排他的な同型の追加は、従来どおり `onDestroy()` を呼ばずに置き換え、以前のポインタは無効になります。適合するノードを使い、戻り値を確認してください。\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- アクティブなノードの更新では、フレームタイマーと `Node::update()` より前に Mod の `earlyUpdate()`、そのあとに `update()` を呼びます。描画では、ノード自身の `draw()` のあとに、同じローカル座標で Mod の `draw()` を呼びます。表示状態とアクティブ状態の扱いは `Node::setActive` に従います。\n- Mod を処理する順番は未規定です。更新、描画、イベントの各処理は開始時の型の一覧を使うため、新しく追加した型は後の処理から対象になります。\n- Mod の API はメインスレッドで使用してください。通常の取り外しでは、Mod の解放前に `onDestroy()` を呼びます。Mod を処理している最中の取り外しでは、一番外側の処理が終わるまで延期します。ノードの破棄時には、残っている Mod の `onDestroy()` を呼びます。\n- これらの API は C++ のみで利用できます。",
+                    "details_ko": "- Mod 파생 클래스를 지정하여 `addMod<T>(args...)`로 호출합니다. 인자는 생성자로 그대로 전달합니다. 추가 설정에 사용할 수 있는 `T*`를 반환합니다. Mod는 노드가 소유하며 반환 포인터로 소유권이 이전되지 않습니다.\n- 소유 노드를 설정하고 Mod를 저장합니다. 이 노드가 실행 중인 App의 트리에서 이미 setup되었다면 `addMod`가 반환되기 전에 Mod의 `setup()`을 호출합니다. 그렇지 않으면 노드가 트리에 들어갈 때 노드 자체의 `setup()` 직후에 호출합니다. `setup()`에서 사용할 설정은 생성자 인수로 전달하세요. `Mod::setup`을 참조하세요.\n- 부착 전에 `canAttachTo(this)`를 확인합니다. 소유자가 거부되거나 같은 타입의 기존 또는 새 Mod가 배타적이면 경고를 기록하고 `nullptr`를 반환하며 기존 Mod를 유지합니다. 비배타적인 같은 타입의 추가는 기존처럼 `onDestroy()` 호출 없이 교체하며 이전 포인터는 무효가 됩니다. 호환되는 노드를 사용하고 결과를 확인하세요.\n```cpp\nvoid tcApp::setup() {\n    auto node = make_shared<RectNode>(); if (auto layout = node->addMod<LayoutMod>()) layout->setSpacing(12.0f);\n}\n```\n\n- 활성 노드의 업데이트에서는 프레임 타이머와 `Node::update()` 전에 Mod의 `earlyUpdate()`를 호출하고 그 뒤에 `update()`를 호출합니다. 그리기에서는 노드 자체의 `draw()` 뒤에 같은 로컬 좌표에서 Mod의 `draw()`를 호출합니다. 표시 상태와 활성 상태는 `Node::setActive` 규칙을 따릅니다.\n- Mod 처리 순서는 정해져 있지 않습니다. 업데이트, 그리기, 이벤트의 각 처리에서는 시작 시점의 타입 목록을 사용하므로 새로 추가한 타입은 이후 처리부터 방문합니다.\n- Mod API는 메인 스레드에서 사용하세요. 일반적인 제거에서는 Mod를 해제하기 전에 `onDestroy()`를 호출합니다. Mod 순회 중 제거하면 가장 바깥쪽 순회가 끝날 때까지 이를 미룹니다. 노드를 소멸시킬 때는 남아 있는 Mod의 `onDestroy()`를 호출합니다.\n- 이러한 API는 C++에서만 사용할 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto container = make_shared<RectNode>();\n    addChild(container);\n    auto layout = container->addMod<LayoutMod>(LayoutDirection::Vertical, 10.0f);\n    layout->setSpacing(12.0f);\n}\n",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "attach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::getMod",
+                        "Node::hasMod",
+                        "Node::removeMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "callAfter",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once after a delay.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`. Frame timer registration, cancellation, and callbacks run on the main thread; callbacks run before this node's `update()`, after its Mods' `earlyUpdate()`, and may draw or edit the tree.\n- Frame timers count down by `getDeltaTime()` when this node updates. They pause while this node or an ancestor is inactive, continue while invisible, and are unaffected by `resetElapsedTimeCounter()`.\n- A positive delay starts counting with the next update. In every window, time before registration is excluded, including earlier work in `setup()` or a long update, or an idle gap or stall before an event handler or `draw()` registers the timer.\n- With measured updates (`VSYNC` or synchronized `setFps()`), it fires on the first update starting at least `delay` seconds after registration.\n- Fixed-Hz updates count `1 / updateFps` seconds per step. Multiple steps in one frame can fire a timer before its wall-clock delay passes: at 120 Hz updates on a 60 Hz display, `callAfter(1.0 / 120, callback)` registered in the first step can fire in the next step of that frame. Time dropped beyond `setMaxUpdateSteps()` is not counted, delaying the timer by that amount in wall time.\n- Switching to measured updates with `setFps()` or `setIndependentFps()` between updates discards time since the previous update, delaying timers accordingly. This is normally less than a frame, but can be long after an `EVENT_DRIVEN` idle. Switching inside an update retains that update's start as the baseline.\n- Changing only the draw rate discards no update time. Switching between synchronized and independent updates counts as an update mode change even at the same rate; `setFps(VSYNC)` followed by `setIndependentFps(VSYNC, 30)` can discard up to a frame.\n- Entering a fixed update rate restarts with one step, which can count more or less than the elapsed wall time. From a 144 Hz display to fixed 60 Hz updates, that step is about 9.7 ms longer than the preceding 1/144-second gap.\n- Reparenting does not charge a timer twice in one update. Moving a node before it is reached under a parent already traversed can make it miss that update's countdown and fire one delta late; moving itself from its own `update()` does not cause this delay.\n- A callback may register or cancel frame timers on this node; newly registered timers are excluded from the current timer processing pass. A zero or negative delay can still run in the same update if reparenting causes another traversal of this node. A one-shot timer is removed before its callback runs.\n- A zero or negative delay is due at the next timer processing pass, which can be in the same update if registration happens before that pass.",
+                    "details_ja": "- `delay` の単位は秒です。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。フレームタイマーの登録、キャンセル、コールバックはメインスレッドで実行します。コールバックはこのノードの `update()` より前、Mod の `earlyUpdate()` よりあとに呼ばれ、描画やツリーの変更もできます。\n- フレームタイマーは、このノードが更新されるときに `getDeltaTime()` ずつカウントダウンします。このノードまたは祖先が非アクティブの間は停止し、非表示でも動き続け、`resetElapsedTimeCounter()` の影響は受けません。\n- 正の待ち時間は次の update から数え始めます。すべてのウィンドウで登録前の時間を含めません。`setup()` や長い update の前半の処理、イベントハンドラや `draw()` で登録する前の待機や停止も対象外です。\n- 時間を実測する更新（`VSYNC` または同期した `setFps()`）では、登録から `delay` 秒以上経過して始まる最初の update で実行します。\n- 固定 Hz の更新では、1 ステップごとに `1 / updateFps` 秒を数えます。1 フレームに複数ステップあると、実時間の待ち時間が経過する前に実行する場合があります。60 Hz の画面で 120 Hz 更新を行う場合、最初のステップで登録した `callAfter(1.0 / 120, callback)` は同じフレームの次のステップで実行できます。`setMaxUpdateSteps()` を超えて捨てた時間は数えないため、実時間ではその分遅れます。\n- update と update の間で `setFps()` または `setIndependentFps()` により実測する更新へ切り替えると、前回の update からの時間を捨て、タイマーもその分遅れます。通常は 1 フレーム未満ですが、`EVENT_DRIVEN` の待機後は長くなる場合があります。update 内で切り替えた場合は、その update の開始時刻を基準として維持します。\n- 描画レートだけを変えても更新時間は捨てません。同期更新と独立更新の切り替えは、同じレートでも更新モードの変更になります。`setFps(VSYNC)` から `setIndependentFps(VSYNC, 30)` へ切り替えると、最大 1 フレーム分を捨てる場合があります。\n- 固定更新レートに入ると 1 ステップ分で再開するため、経過した実時間より多く数える場合も少なく数える場合もあります。144 Hz の画面から固定 60 Hz 更新へ切り替えると、そのステップは直前の 1/144 秒の間隔より約 9.7 ms 長くなります。\n- 親を変更しても、1 回の update でタイマーを二重にカウントダウンしません。まだ処理されていないノードを、処理済みの親の下へ移すと、その回のカウントダウンを逃して 1 delta 分遅れる場合があります。自分の `update()` 内で自分を移しても、この遅れは発生しません。\n- コールバック内で、このノードのフレームタイマーを登録またはキャンセルできます。新しく登録したタイマーは、その回のタイマー処理には含まれません。待ち時間が 0 以下なら、親の変更により同じ update 内でこのノードが再び処理されたときに実行する場合があります。一度だけ実行するタイマーは、コールバックを呼ぶ前に削除します。\n- 待ち時間が 0 以下なら、次のタイマー処理で実行対象になります。その処理より前に登録した場合は、同じ update 内で実行する場合があります。",
+                    "details_ko": "- `delay`의 단위는 초입니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다. 프레임 타이머 등록, 취소, 콜백은 메인 스레드에서 실행합니다. 콜백은 이 노드의 `update()` 전, Mod의 `earlyUpdate()` 후에 호출되며 그리기나 트리 변경도 할 수 있습니다.\n- 프레임 타이머는 이 노드가 업데이트될 때 `getDeltaTime()`만큼 카운트다운합니다. 이 노드나 조상이 비활성인 동안에는 일시 정지하고, 표시되지 않아도 계속 실행하며, `resetElapsedTimeCounter()`의 영향을 받지 않습니다.\n- 양수 지연은 다음 update부터 셉니다. 모든 윈도우에서 등록 전의 시간을 포함하지 않습니다. `setup()`이나 긴 update의 앞부분 작업, 이벤트 핸들러나 `draw()`에서 등록하기 전의 대기나 정지도 제외합니다.\n- 시간을 실측하는 업데이트(`VSYNC` 또는 동기화된 `setFps()`)에서는 등록 후 `delay`초 이상 지나 시작하는 첫 update에서 실행합니다.\n- 고정 Hz 업데이트에서는 스텝마다 `1 / updateFps`초를 셉니다. 한 프레임에 여러 스텝이 있으면 실제 지연 시간이 지나기 전에 실행할 수 있습니다. 60 Hz 화면에서 120 Hz로 업데이트할 때 첫 스텝에서 등록한 `callAfter(1.0 / 120, callback)`은 같은 프레임의 다음 스텝에서 실행할 수 있습니다. `setMaxUpdateSteps()`를 넘어 버린 시간은 세지 않으므로 실제 시간으로는 그만큼 늦어집니다.\n- update 사이에서 `setFps()` 또는 `setIndependentFps()`로 실측 업데이트로 전환하면 직전 update 이후의 시간을 버리며 타이머도 그만큼 늦어집니다. 보통 한 프레임 미만이지만 `EVENT_DRIVEN` 대기 뒤에는 길어질 수 있습니다. update 안에서 전환하면 해당 update의 시작 시각을 기준으로 유지합니다.\n- 그리기 속도만 바꾸면 업데이트 시간을 버리지 않습니다. 동기 업데이트와 독립 업데이트 사이의 전환은 같은 속도여도 업데이트 모드 변경으로 처리합니다. `setFps(VSYNC)`에서 `setIndependentFps(VSYNC, 30)`으로 전환하면 최대 한 프레임의 시간을 버릴 수 있습니다.\n- 고정 업데이트 속도로 진입하면 한 스텝으로 다시 시작하므로 경과한 실제 시간보다 많거나 적게 셀 수 있습니다. 144 Hz 화면에서 고정 60 Hz 업데이트로 전환하면 해당 스텝은 직전 1/144초 간격보다 약 9.7 ms 깁니다.\n- 부모를 바꾸어도 한 update에서 타이머를 두 번 카운트다운하지 않습니다. 아직 처리되지 않은 노드를 이미 순회한 부모 아래로 옮기면 해당 update의 카운트다운을 놓쳐 한 delta만큼 늦어질 수 있습니다. 자신의 `update()` 안에서 자신을 옮기면 이러한 지연은 발생하지 않습니다.\n- 콜백 안에서 이 노드의 프레임 타이머를 등록하거나 취소할 수 있습니다. 새로 등록한 타이머는 현재 타이머 처리에 포함되지 않습니다. 지연이 0 이하이면 부모 변경으로 같은 update 안에서 이 노드를 다시 순회할 때 실행될 수 있습니다. 일회성 타이머는 콜백을 호출하기 전에 제거합니다.\n- 지연이 0 이하이면 다음 타이머 처리에서 실행 대상이 됩니다. 해당 처리 전에 등록하면 같은 update 안에서 실행될 수 있습니다.",
+                    "snippet": "void tcApp::setup() {\n    callAfter(2.0, [] {\n        logNotice() << \"Two seconds of update time have passed.\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "timeout",
+                        "schedule",
+                        "later"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::callEvery",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callAfterAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double delay, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run once on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "keywords": [
+                        "timer",
+                        "delay",
+                        "thread",
+                        "precise",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callEveryAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callAfter",
+                        "runOnMainThread"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEvery",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a callback to run repeatedly at an interval.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; the first call is due after one interval. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Keeps the original schedule by advancing due times by whole intervals. If an update arrives several intervals late, it calls the callback once and skips the other due calls; use `callEveryCatchUp()` to call once per due interval.\n- An interval of zero or less makes the callback due on every timer processing pass.\n- See `Node::callAfter` for the shared frame timer rules, including main-thread execution, inactive pauses, timing modes, and runtime rate changes.",
+                    "details_ja": "- `interval` の単位は秒で、最初の呼び出しは 1 間隔後に実行予定となります。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 予定時刻を間隔の整数倍ずつ進め、元の実行周期を保ちます。update が複数の間隔分遅れた場合はコールバックを 1 回だけ呼び、残りの実行予定分は飛ばします。期限が来た間隔ごとに呼ぶには `callEveryCatchUp()` を使用してください。\n- 間隔が 0 以下なら、タイマー処理のたびに実行対象になります。\n- メインスレッドでの実行、非アクティブ時の停止、時間の数え方、実行中のレート変更など、フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초이며 첫 호출은 한 간격 뒤에 실행 예정이 됩니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 예정 시각을 간격의 정수 배만큼 진행하여 원래 실행 주기를 유지합니다. update가 여러 간격만큼 늦으면 콜백을 한 번 호출하고 나머지 예정된 호출은 건너뜁니다. 만기된 간격마다 호출하려면 `callEveryCatchUp()`을 사용하세요.\n- 간격이 0 이하이면 타이머 처리마다 실행 대상이 됩니다.\n- 메인 스레드 실행, 비활성 시 일시 정지, 시간 계산 방식, 실행 중 속도 변경 등 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    callEvery(1.0, [] {\n        logNotice() << \"Tick\";\n    });\n}\n",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "schedule",
+                        "periodic"
+                    ],
+                    "related": [
+                        "Node::callEveryCatchUp",
+                        "Node::callEveryAsync",
+                        "Node::callAfter",
+                        "Node::cancelTimer"
+                    ]
+                },
+                {
+                    "name": "callEveryAsync",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback on the background scheduler.",
+                    "inherited": "Node",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "clock",
+                        "scheduler",
+                        "background"
+                    ],
+                    "related": [
+                        "Node::callAfterAsync",
+                        "Node::cancelAsyncTimer",
+                        "Node::callEvery"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "callEveryCatchUp",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": "double interval, std::function<void ()> callback, int maxCatchUp"
+                        }
+                    ],
+                    "desc": "Schedules a repeating callback that catches up on missed intervals.",
+                    "inherited": "Node",
+                    "details": "- Use `callEveryCatchUp(interval, callback, maxCatchUp)`, with `interval` in seconds. Returns a `uint64_t` timer ID for `cancelTimer()`.\n- Calls once for each interval due, up to `maxCatchUp` times per update. This argument has no default; any value of zero or less, including `-1`, means no limit. A zero or negative interval instead calls once per timer processing pass.\n- Calls beyond the limit are dropped while the original schedule is preserved. Canceling the timer inside its callback stops the remaining catch-up calls.\n- This can keep a counter or simulation in step after a late update. Without a limit, a long stall in a measured update loop, including an `EVENT_DRIVEN` idle, can cause many calls at once; fixed-Hz updates do not count time dropped by `setMaxUpdateSteps()`.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- `callEveryCatchUp(interval, callback, maxCatchUp)` と呼び、`interval` は秒で指定します。`cancelTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 期限が来た間隔ごとに、1 回の update で最大 `maxCatchUp` 回呼びます。この引数は省略できず、`-1` を含む 0 以下の値は上限なしを意味します。間隔が 0 以下の場合は、代わりにタイマー処理ごとに 1 回呼びます。\n- 上限を超えた呼び出しは捨て、元の実行周期は保ちます。コールバック内でこのタイマーをキャンセルすると、残りの追いつくための呼び出しは停止します。\n- update が遅れたあとに、カウンタやシミュレーションを予定どおりに進める用途に使えます。上限なしでは、実測する更新ループの長い停止や `EVENT_DRIVEN` の待機後に、多数の呼び出しが一度に発生する場合があります。固定 Hz 更新では `setMaxUpdateSteps()` によって捨てた時間を数えません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- `callEveryCatchUp(interval, callback, maxCatchUp)`으로 호출하며 `interval`은 초로 지정합니다. `cancelTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 만기된 간격마다 호출하며 한 update에서 최대 `maxCatchUp`회 호출합니다. 이 인자는 생략할 수 없으며 `-1`을 포함한 0 이하의 값은 제한 없음을 의미합니다. 간격이 0 이하이면 대신 타이머 처리마다 한 번 호출합니다.\n- 제한을 넘는 호출은 버리되 원래 실행 주기는 유지합니다. 콜백 안에서 이 타이머를 취소하면 남은 따라잡기 호출을 중단합니다.\n- 늦은 update 뒤에 카운터나 시뮬레이션을 예정대로 진행하는 데 사용할 수 있습니다. 제한이 없으면 실측 업데이트 루프의 긴 정지나 `EVENT_DRIVEN` 대기 뒤에 많은 호출이 한꺼번에 발생할 수 있습니다. 고정 Hz 업데이트에서는 `setMaxUpdateSteps()`로 버린 시간을 세지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "interval",
+                        "repeat",
+                        "catch up",
+                        "missed",
+                        "late",
+                        "fixed rate"
+                    ],
+                    "related": [
+                        "Node::callEvery",
+                        "Node::cancelTimer",
+                        "setMaxUpdateSteps",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAllAsyncTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all background scheduler timers owned by this node.",
+                    "inherited": "Node",
+                    "details": "- Cancels this node's async timers, for example when changing modes. Descendant timers and frame timers are unaffected; no value is returned.\n- Waits for this node's executing async callback to finish unless called on the scheduler thread. Call without holding any mutex that the callback needs.\n- See `Node::callAfterAsync` for the shared async timer and cleanup rules.",
+                    "details_ja": "- モード変更時などに、このノードの非同期タイマーをすべてキャンセルします。子孫のタイマーやフレームタイマーには影響せず、戻り値はありません。\n- このノードの非同期コールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持せずに呼んでください。\n- 非同期タイマーとクリーンアップに関する共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 모드 변경 시 등에 이 노드의 비동기 타이머를 모두 취소합니다. 자손의 타이머나 프레임 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 이 노드의 비동기 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡지 않은 상태에서 호출하세요.\n- 비동기 타이머와 정리에 관한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAsyncTimer",
+                        "Node::cancelAllTimers",
+                        "Node::callAfterAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelAllTimers",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Cancels all frame timers on this node.",
+                    "inherited": "Node",
+                    "details": "- Removes this node's `callAfter()`, `callEvery()`, and `callEveryCatchUp()` timers. Descendant timers and async timers are unaffected; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but other canceled callbacks and remaining catch-up calls do not run.\n- See `Node::callAfter` for the shared frame timer rules.",
+                    "details_ja": "- このノードの `callAfter()`、`callEvery()`、`callEveryCatchUp()` のタイマーを削除します。子孫のタイマーや非同期タイマーには影響せず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、キャンセルしたほかのコールバックや残りの追いつくための呼び出しは実行しません。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。",
+                    "details_ko": "- 이 노드의 `callAfter()`, `callEvery()`, `callEveryCatchUp()` 타이머를 제거합니다. 자손의 타이머나 비동기 타이머에는 영향을 주지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 취소된 다른 콜백이나 남은 따라잡기 호출은 실행하지 않습니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요.",
+                    "keywords": [
+                        "timer",
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelTimer",
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfter"
+                    ]
+                },
+                {
+                    "name": "cancelAsyncTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a background scheduler timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Cancels the async timer with the given ID. The lookup is scheduler-wide rather than restricted to this node; an unknown ID does nothing, and no value is returned.\n- Waits for that timer's executing callback to finish unless called on the scheduler thread. Do not hold a mutex needed by the callback while canceling.\n- See `Node::callAfterAsync` for the shared async timer rules.",
+                    "details_ja": "- 指定した ID の非同期タイマーをキャンセルします。検索はこのノードに限定せず、スケジューラ全体を対象にします。該当する ID がなければ何もせず、戻り値はありません。\n- 対象タイマーのコールバックが実行中なら完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- 非同期タイマー共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- 지정한 ID의 비동기 타이머를 취소합니다. 검색은 이 노드로 제한하지 않고 스케줄러 전체를 대상으로 합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 해당 타이머의 콜백이 실행 중이면 완료를 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백에 필요한 mutex를 잡은 채 취소하지 마세요.\n- 비동기 타이머의 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear"
+                    ],
+                    "related": [
+                        "Node::cancelAllAsyncTimers",
+                        "Node::callAfterAsync",
+                        "Node::callEveryAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "cancelTimer",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Cancels a frame timer by ID.",
+                    "inherited": "Node",
+                    "details": "- Removes the timer on this node with the ID returned by `callAfter()`, `callEvery()`, or `callEveryCatchUp()`. An unknown ID does nothing; no value is returned.\n- May be called inside a frame timer callback. The current callback finishes, but subsequent calls, including remaining catch-up calls, stop.\n- See `Node::callAfter` for the shared frame timer rules; async timers require `cancelAsyncTimer()`.",
+                    "details_ja": "- `callAfter()`、`callEvery()`、`callEveryCatchUp()` が返した ID に一致する、このノードのタイマーを削除します。該当する ID がなければ何もせず、戻り値はありません。\n- フレームタイマーのコールバック内から呼べます。現在のコールバックは最後まで実行しますが、残りの追いつくための呼び出しを含め、その後の呼び出しは停止します。\n- フレームタイマー共通の規則は `Node::callAfter` を参照してください。非同期タイマーには `cancelAsyncTimer()` を使用してください。",
+                    "details_ko": "- `callAfter()`, `callEvery()`, `callEveryCatchUp()`이 반환한 ID와 일치하는 이 노드의 타이머를 제거합니다. 일치하는 ID가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- 프레임 타이머 콜백 안에서 호출할 수 있습니다. 현재 콜백은 끝까지 실행하지만 남은 따라잡기 호출을 포함한 이후 호출은 중단합니다.\n- 프레임 타이머의 공통 규칙은 `Node::callAfter`를 참조하세요. 비동기 타이머에는 `cancelAsyncTimer()`를 사용하세요.",
+                    "keywords": [
+                        "stop",
+                        "clear",
+                        "remove"
+                    ],
+                    "related": [
+                        "Node::cancelAllTimers",
+                        "Node::callAfter",
+                        "Node::callEvery",
+                        "Node::callEveryCatchUp",
+                        "Node::cancelAsyncTimer"
+                    ]
+                },
+                {
+                    "name": "cleanup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first).",
+                    "inherited": "Node",
+                    "details": "- `destroy()` only marks the node. `cleanup()` runs when the parent is next updated and removes the node. If the parent is inactive or not being updated, it waits until the parent is updated again.\n- Children are cleaned up before their parent.\n- `removeChild()` / `removeAllChildren()` do not call `cleanup()`. They only detach the node.\n- It can run even if `setup()` never ran (for example, an App that ends before its first update), so do not assume that what `setup()` creates is there.\n- Before `cleanup()` runs, the node is marked dead, its async timers are canceled, and it is no longer treated as the hovered, grabbed or selected node.\n- When an App ends, `cleanup()` runs after `App::exit()`, on the child nodes first and then on the App. This order also applies to headless Apps. Audio is disconnected before this, so you can release audio state here. For the whole order, see `App::exit`.\n- At a session end (logout, restart or shutdown), if no App code is running on the main thread, `cleanup()` runs as in a normal ending. If App code is running at that moment, the OS ends the process and neither `App::exit` nor `cleanup()` is called; see `App::exit`.\n- If one child's `cleanup()` throws, the other children and the App are still cleaned up.",
+                    "details_ja": "- `destroy()` は印を付けるだけです。`cleanup()` は、親が次に update されてそのノードを片付けるときに実行されます。親が非アクティブであったり update されていなかったりする場合は、親が再び update されるまで待ちます。\n- 子の cleanup が親より先に実行されます。\n- `removeChild()` / `removeAllChildren()` は `cleanup()` を呼びません。ノードを切り離すだけです。\n- `setup()` が一度も実行されていないノード（例えば、最初の update の前に終わった App）でも呼ばれることがあります。`setup()` で作ったものが存在するとは想定しないでください。\n- `cleanup()` の前に、ノードは dead として扱われ、非同期タイマーはキャンセルされ、hover・grab・選択中のノードとしても扱われなくなります。\n- App が終わるときは、`App::exit()` のあとに、子ノード、App の順に `cleanup()` が呼ばれます。ヘッドレス App でも同じ順番です。その前にオーディオは切り離されているため、オーディオ関係の後片付けをここで行えます。全体の順番は `App::exit` を参照してください。\n- セッション終了（ログアウト、再起動、シャットダウン）のとき、メインスレッドで App のコードが実行中でなければ、通常の終了と同じように `cleanup()` が呼ばれます。実行中だった場合は OS がプロセスを終了させ、`App::exit` も `cleanup()` も呼ばれません。`App::exit` を参照してください。\n- ある子ノードの `cleanup()` が例外を投げても、ほかの子ノードと App の後片付けは行われます。",
+                    "details_ko": "- `destroy()`는 표시만 합니다. `cleanup()`은 부모가 다음에 update되면서 그 노드를 정리할 때 실행됩니다. 부모가 비활성이거나 update되지 않고 있으면 부모가 다시 update될 때까지 기다립니다.\n- 자식의 cleanup이 부모보다 먼저 실행됩니다.\n- `removeChild()` / `removeAllChildren()`은 `cleanup()`을 호출하지 않습니다. 노드를 떼어내기만 합니다.\n- `setup()`이 한 번도 실행되지 않은 노드(예: 처음 update되기 전에 끝난 App)에서도 호출될 수 있습니다. `setup()`에서 만든 것이 있다고 가정하지 마세요.\n- `cleanup()` 전에 노드는 dead로 표시되고, 비동기 타이머가 취소되며, hover·grab·선택 중인 노드로도 더 이상 다뤄지지 않습니다.\n- App이 끝날 때는 `App::exit()` 다음에 자식 노드, App 순서로 `cleanup()`이 호출됩니다. 헤드리스 App에서도 같은 순서로 실행합니다. 그전에 오디오가 분리되므로, 여기서 오디오 관련 정리를 할 수 있습니다. 전체 순서는 `App::exit`를 참조하세요.\n- 세션 종료(로그아웃, 재시작, 시스템 종료) 때 메인 스레드에서 App 코드가 실행 중이 아니면 일반 종료와 같이 `cleanup()`이 호출됩니다. 실행 중이었다면 OS가 프로세스를 종료하며 `App::exit`도 `cleanup()`도 호출되지 않습니다. `App::exit`를 참조하세요.\n- 어떤 자식 노드의 `cleanup()`이 예외를 던져도 다른 자식 노드와 App의 정리는 진행됩니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid cleanup() override;\nvector<Vec2> trail;\n\n// Ball.cpp\nvoid Ball::cleanup() {\n    trail.clear();   // setup() may never have run, so do not assume members are filled\n}\n",
+                    "keywords": [
+                        "shutdown",
+                        "destroy",
+                        "teardown",
+                        "sweep",
+                        "children first",
+                        "onCleanupStart",
+                        "release"
+                    ],
+                    "related": [
+                        "Node::destroy",
+                        "Node::removeChild",
+                        "App::exit",
+                        "Node::setup",
+                        "Node::cancelAllAsyncTimers"
+                    ]
+                },
+                {
+                    "name": "destroy",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Marks this node for deferred removal.",
+                    "inherited": "Node",
+                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "keywords": [
+                        "delete",
+                        "remove",
+                        "kill",
+                        "free",
+                        "dispose"
+                    ],
+                    "related": [
+                        "Node::isDead",
+                        "getNodeCount",
+                        "Node::addChild",
+                        "Node::cleanup",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "disableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Disables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `disableEvents()` sets this node's event-enabled flag to `false`; tree searches skip this node's and its Mods' hit tests, while its children are still tested.\n- This does not cancel an existing pointer grab or suppress key callbacks; see `Node::onMousePress` and `Node::hitTest` for the input rules.",
+                    "details_ja": "- `disableEvents()` は、このノードのイベントフラグを `false` にします。ツリーの検索は自身と付属 Mod のヒット判定を省略しますが、子のヒット判定は続きます。\n- 既存のポインタのつかみ状態やキーのコールバックは解除しません。入力の規則については `Node::onMousePress` と `Node::hitTest` を参照してください。",
+                    "details_ko": "- `disableEvents()`는 이 노드의 이벤트 플래그를 `false`로 설정합니다. 트리 검색은 이 노드와 연결된 Mod의 히트 검사를 건너뛰지만 자식의 히트 검사는 계속합니다.\n- 기존 포인터 잡기 상태를 해제하거나 키 콜백을 차단하지 않습니다. 입력 규칙은 `Node::onMousePress`와 `Node::hitTest`를 참조하세요.",
+                    "keywords": [
+                        "input",
+                        "hit test"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::onMousePress",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "draw",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on each drawn frame to draw the node, in its own local coordinates and starting from the default style.",
+                    "inherited": "Node",
+                    "details": "- The parent's transform and the node's own transform are already applied, so draw in local coordinates, for example `drawRect(0, 0, getWidth(), getHeight())`.\n- `resetStyle()` runs before every node's `draw()`. The style starts from the default and does not carry over from the parent.\n- Children draw after this node, in list order, so later children end up on top.\n- The order is `beginDraw()` → `draw()` → mods' `draw()` → children → style reset → `endDraw()`. `BeforeApp` `events().draw` listeners run before the App's draw tree.\n- Pair every `pushMatrix` / `pushStyle` with a pop inside the same `draw()`. An extra pop beyond what the node pushed is refused, and a missing pop is restored after the node draws. Both cases print a warning with the node's name.\n\n```cpp\npushMatrix();\ntranslate(20, 0); drawCircle(0, 0, 10);\npopMatrix();   // pop inside the same draw()\n```\n\n- `setVisible(false)` skips this node's `draw()`, its mods' draw and all its children. `setActive(false)` skips the whole subtree. `setup()` always runs before the first `draw()`.\n- It is called only on frames that draw, so a new `update()` does not always come right before it (with independent fps or in event-driven mode).",
+                    "details_ja": "- 親の変換とノード自身の変換はすでに適用されているため、`drawRect(0, 0, getWidth(), getHeight())` のようにローカル座標で描いてください。\n- 各ノードの `draw()` の前に `resetStyle()` が実行されます。スタイルはデフォルトから始まり、親のスタイルは引き継がれません。\n- 子はこのノードの後にリスト順で描かれるため、後ろの子ほど上に重なります。\n- 呼ばれる順番は `beginDraw()` → `draw()` → mod の `draw()` → 子 → スタイルのリセット → `endDraw()` です。`BeforeApp` の `events().draw` リスナーは App の draw ツリーより先に呼ばれます。\n- `pushMatrix` / `pushStyle` は、同じ `draw()` の中で必ず pop と対にしてください。ノードが push した分を超える pop は拒否され、pop し忘れた分は描画後に元に戻されます。どちらの場合もノード名付きで警告が出ます。\n\n```cpp\npushMatrix();\ntranslate(20, 0); drawCircle(0, 0, 10);\npopMatrix();   // pop inside the same draw()\n```\n\n- `setVisible(false)` にすると、このノードの `draw()`、mod の draw、すべての子が飛ばされます。`setActive(false)` ではサブツリー全体が飛ばされます。最初の `draw()` の前には必ず `setup()` が実行されます。\n- 描画するフレームでだけ呼ばれるため、直前に新しい `update()` があるとは限りません（独立 fps やイベント駆動モードのとき）。",
+                    "details_ko": "- 부모의 변환과 노드 자신의 변환이 이미 적용되어 있으므로 `drawRect(0, 0, getWidth(), getHeight())`처럼 로컬 좌표로 그리세요.\n- 각 노드의 `draw()` 전에 `resetStyle()`이 실행됩니다. 스타일은 기본값에서 시작하며 부모의 스타일은 이어받지 않습니다.\n- 자식은 이 노드 다음에 목록 순서대로 그려지므로 뒤의 자식일수록 위에 겹칩니다.\n- 호출 순서는 `beginDraw()` → `draw()` → mod의 `draw()` → 자식 → 스타일 리셋 → `endDraw()`입니다. `BeforeApp`의 `events().draw` 리스너는 App의 draw 트리보다 먼저 호출됩니다.\n- `pushMatrix` / `pushStyle`은 같은 `draw()` 안에서 반드시 pop과 짝을 맞추세요. 노드가 push한 만큼을 넘는 pop은 거부되고, 빠뜨린 pop은 그린 뒤 원래대로 복원됩니다. 두 경우 모두 노드 이름이 붙은 경고가 출력됩니다.\n\n```cpp\npushMatrix();\ntranslate(20, 0); drawCircle(0, 0, 10);\npopMatrix();   // pop inside the same draw()\n```\n\n- `setVisible(false)`로 하면 이 노드의 `draw()`, mod의 draw, 모든 자식을 건너뜁니다. `setActive(false)`는 서브트리 전체를 건너뜁니다. 첫 `draw()` 전에는 항상 `setup()`이 실행됩니다.\n- 그리는 프레임에서만 호출되므로, 바로 전에 새 `update()`가 있다고는 할 수 없습니다(독립 fps나 이벤트 구동 모드일 때).",
+                    "snippet": "// Card.h (inside class Card : public RectNode)\nvoid draw() override;\n\n// Card.cpp\nvoid Card::draw() {\n    setColor(0.2f, 0.6f, 1.0f);\n    drawRect(0, 0, getWidth(), getHeight());   // local coordinates\n}\n",
+                    "keywords": [
+                        "render",
+                        "paint",
+                        "display",
+                        "show",
+                        "frame",
+                        "local coordinates",
+                        "default style",
+                        "draw order",
+                        "children on top",
+                        "invisible"
+                    ],
+                    "related": [
+                        "Node::update",
+                        "Node::setup",
+                        "Node::setVisible",
+                        "pushMatrix",
+                        "pushStyle",
+                        "resetStyle",
+                        "CoreEvents::draw",
+                        "clear"
+                    ]
+                },
+                {
+                    "name": "enableEvents",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Enables this node's event flag.",
+                    "inherited": "Node",
+                    "details": "- `enableEvents()` sets this node's event-enabled flag to `true`; the flag is initially `false`.\n- Tree searches check this flag before calling any node's or its Mods' hit tests; a plain `Node` also needs a hit shape as described in `Node::hitTest`.\n- See `Node::onMousePress` for input handling; this flag does not gate key callbacks or events passed from a child to its parents.",
+                    "details_ja": "- `enableEvents()` は、このノードのイベントフラグを `true` にします。初期値は `false` です。\n- ツリーの検索は、すべてのノードと付属 Mod のヒット判定を呼ぶ前にこのフラグを確認します。通常の `Node` には、`Node::hitTest` で説明するヒット形状も必要です。\n- 入力処理については `Node::onMousePress` を参照してください。このフラグは、キーのコールバックや子から親へ渡されるイベントを制限しません。",
+                    "details_ko": "- `enableEvents()`는 이 노드의 이벤트 플래그를 `true`로 설정합니다. 초기값은 `false`입니다.\n- 트리 검색은 모든 노드와 연결된 Mod의 히트 검사를 호출하기 전에 이 플래그를 확인합니다. 일반 `Node`에는 `Node::hitTest`에서 설명하는 히트 영역도 필요합니다.\n- 입력 처리는 `Node::onMousePress`를 참조하세요. 이 플래그는 키 콜백이나 자식에서 부모로 전달되는 이벤트를 제한하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<RectNode>();\n    node->setSize(120, 40);\n    node->enableEvents();\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "interactive",
+                        "clickable",
+                        "mouse",
+                        "input"
+                    ],
+                    "related": [
+                        "isOverlayHovered",
+                        "getMousePos",
+                        "Node::disableEvents",
+                        "Node::isEventsEnabled",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "findByInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "Node *",
+                            "params": "uint64_t id"
+                        }
+                    ],
+                    "desc": "Finds a node in this subtree by instance ID.",
+                    "inherited": "Node",
+                    "details": "- `findByInstanceId(uint64_t id)` checks this node first, then searches descendants depth-first in child-list order. It returns `Node*`, or `nullptr` if no match exists.\n- Searches the current tree without filtering inactive, invisible, or dead nodes that are still attached.\n- The returned raw pointer does not keep the node alive. Retain a shared pointer if the node must survive later tree changes; see `Node` for ownership.",
+                    "details_ja": "- `findByInstanceId(uint64_t id)` はこのノード自身を最初に調べ、その後、子リスト順に子孫を深さ優先で検索します。`Node*` を返し、見つからなければ `nullptr` を返します。\n- 現在のツリーを検索し、無効、非表示、削除予約済みでも、まだ接続されているノードは除外しません。\n- 返された生ポインタはノードを保持しません。その後のツリー変更をまたいでノードを保持する場合は共有ポインタを保持してください。所有権は `Node` を参照してください。",
+                    "details_ko": "- `findByInstanceId(uint64_t id)`는 이 노드 자신을 먼저 확인한 뒤 자식 목록 순서대로 자손을 깊이 우선 검색합니다. `Node*`를 반환하며 찾지 못하면 `nullptr`을 반환합니다.\n- 현재 트리를 검색하며 비활성, 비표시, 제거 대상 상태라도 아직 연결된 노드는 제외하지 않습니다.\n- 반환된 원시 포인터는 노드를 유지하지 않습니다. 이후 트리 변경에도 노드를 유지해야 한다면 공유 포인터를 보관하세요. 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "instance id",
+                        "search",
+                        "subtree"
+                    ],
+                    "related": [
+                        "Node::getInstanceId",
+                        "getRootNode",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "findHitNode",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "const Ray & globalRay"
+                        }
+                    ],
+                    "desc": "Finds a node hit by a global ray.",
+                    "inherited": "Node",
+                    "details": "- `findHitNode(const Ray& globalRay)` searches this node and its descendants and returns a `Node::HitResult`; use `result.hit()` to check for a hit.\n- The first hit in reverse draw order wins, rather than the hit with the smallest distance; see `Node::hitTest` for hit-testing rules.\n- The supplied ray is used throughout the search, regardless of each node's camera context.\n- The starting node's inverse local transform is applied in addition to its inverse global transform; an identity-transformed root avoids this extra transform.",
+                    "details_ja": "- `findHitNode(const Ray& globalRay)` は、このノードと子孫を検索し、`Node::HitResult` を返します。ヒットの有無は `result.hit()` で確認します。\n- 距離が最小のヒットではなく、描画の逆順で最初に見つかったヒットを返します。ヒット判定の規則については `Node::hitTest` を参照してください。\n- 各ノードのカメラ情報にかかわらず、検索全体で引数のレイを使います。\n- 検索を始めるノードには、グローバル変換の逆行列に加えてローカル変換の逆行列も適用されます。変換が単位行列のルートから検索すると、この追加の変換を避けられます。",
+                    "details_ko": "- `findHitNode(const Ray& globalRay)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 히트 여부는 `result.hit()`으로 확인합니다.\n- 거리가 가장 짧은 히트가 아니라 그리기 역순으로 처음 발견한 히트를 반환합니다. 히트 검사 규칙은 `Node::hitTest`를 참조하세요.\n- 각 노드의 카메라 정보와 관계없이 검색 전체에서 전달한 레이를 사용합니다.\n- 검색을 시작하는 노드에는 전역 변환의 역행렬에 더해 로컬 변환의 역행렬도 적용합니다. 변환이 단위 행렬인 루트에서 검색하면 이 추가 변환을 피할 수 있습니다.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "hit test",
+                        "ray"
+                    ],
+                    "related": [
+                        "Node::findHitNodeFromScreen",
+                        "Ray",
+                        "Node::HitResult",
+                        "Node::hitTest"
+                    ]
+                },
+                {
+                    "name": "findHitNodeFromScreen",
+                    "signatures": [
+                        {
+                            "ret": "HitResult",
+                            "params": "float screenX, float screenY"
+                        }
+                    ],
+                    "desc": "Finds a node hit at a screen position.",
+                    "inherited": "Node",
+                    "details": "- `findHitNodeFromScreen(float screenX, float screenY)` searches this node and its descendants and returns a `Node::HitResult`; screen coordinates have their origin at the top left.\n- Each node uses the camera context recorded when it was drawn; a node without its own context inherits its parent's context.\n- The search uses `Ray::fromScreenPoint2D(screenX, screenY)` if there is no camera context, either viewport dimension is nonpositive, or the near or mid-depth unprojected point has a homogeneous `w` with magnitude below `1e-7`.\n- See `Node::hitTest` for hit-testing rules and `Node::findHitNode` for the starting node's extra inverse local transform.",
+                    "details_ja": "- `findHitNodeFromScreen(float screenX, float screenY)` は、このノードと子孫を検索し、`Node::HitResult` を返します。画面座標の原点は左上です。\n- 各ノードは、描画時に記録されたカメラ情報を使います。自身のカメラ情報がないノードは、親の情報を引き継ぎます。\n- カメラ情報がない場合、ビューポートの幅か高さが 0 以下の場合、または逆投影した近クリップ面か中間深度の点の同次座標 `w` の絶対値が `1e-7` 未満の場合は、`Ray::fromScreenPoint2D(screenX, screenY)` を使います。\n- ヒット判定の規則については `Node::hitTest`、検索を始めるノードに追加で適用されるローカル変換の逆行列については `Node::findHitNode` を参照してください。",
+                    "details_ko": "- `findHitNodeFromScreen(float screenX, float screenY)`는 이 노드와 자손을 검색하고 `Node::HitResult`를 반환합니다. 화면 좌표의 원점은 왼쪽 위입니다.\n- 각 노드는 그릴 때 기록한 카메라 정보를 사용합니다. 자체 카메라 정보가 없는 노드는 부모의 정보를 상속합니다.\n- 카메라 정보가 없거나, 뷰포트의 너비나 높이가 0 이하이거나, 역투영한 근평면 또는 중간 깊이 점의 동차 좌표 `w`의 절댓값이 `1e-7` 미만이면 `Ray::fromScreenPoint2D(screenX, screenY)`를 사용합니다.\n- 히트 검사 규칙은 `Node::hitTest`를, 검색을 시작하는 노드에 추가로 적용하는 로컬 변환의 역행렬은 `Node::findHitNode`를 참조하세요.",
+                    "keywords": [
+                        "pick",
+                        "hit test",
+                        "camera"
+                    ],
+                    "related": [
+                        "Node::findHitNode",
+                        "Node::HitResult",
+                        "Node::hitTest",
+                        "Node::getCameraContext"
+                    ]
+                },
+                {
+                    "name": "getActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's active flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isActive() instead. Will be removed in v1.0.0",
+                        "replacement": "isActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isActive()`; use `isActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isActive()` と同じ値を返します。新しいコードでは `isActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isActive()`와 같은 값을 반환합니다. 새 코드에서는 `isActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isActive",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "getCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "std::shared_ptr<const CameraContext>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a `shared_ptr<const CameraContext>`; it is initially `nullptr` until a context is recorded during drawing or assigned with `setCameraContext()`.\n- For an active node, drawing records the current camera context before `beginDraw()`, even when the node is invisible. If no current context exists, the stored context is retained.\n- Returns only this node's stored context, without searching its parents; inherited context selection for picking is handled by `Node::resolvePickRay`.",
+                    "details_ja": "- `shared_ptr<const CameraContext>` を返します。描画中にコンテキストが記録されるか、`setCameraContext()` で設定されるまでは `nullptr` です。\n- アクティブなノードでは、非表示でも `beginDraw()` の前に現在のカメラコンテキストが記録されます。現在のコンテキストがない場合は、保存済みのコンテキストを保持します。\n- 親を検索せず、このノードに保存されたコンテキストだけを返します。ヒットテストで親から引き継ぐコンテキストの選択は `Node::resolvePickRay` が行います。",
+                    "details_ko": "- `shared_ptr<const CameraContext>`를 반환합니다. 그리기 중 컨텍스트가 기록되거나 `setCameraContext()`로 설정되기 전까지는 `nullptr`입니다.\n- 활성 노드는 보이지 않는 상태에서도 `beginDraw()` 전에 현재 카메라 컨텍스트를 기록합니다. 현재 컨텍스트가 없으면 저장된 컨텍스트를 유지합니다.\n- 부모를 검색하지 않고 이 노드에 저장된 컨텍스트만 반환합니다. 히트 테스트에서 부모로부터 상속할 컨텍스트의 선택은 `Node::resolvePickRay`가 처리합니다."
+                },
+                {
+                    "name": "getChildCount",
+                    "signatures": [
+                        {
+                            "ret": "size_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the number of direct children.",
+                    "inherited": "Node",
+                    "details": "- Returns the current child-list size as `size_t`; descendants below those children are not counted.\n- Children marked dead are counted until removed. See `Node::addChild` for removal timing.",
+                    "details_ja": "- 現在の子リストの要素数を `size_t` で返します。子より下の子孫は数えません。\n- 削除予約済みの子も、リストから外されるまでは数えます。削除のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 자식 목록의 크기를 `size_t`로 반환합니다. 자식 아래의 자손은 세지 않습니다.\n- 제거 대상으로 표시된 자식도 목록에서 분리될 때까지 셉니다. 제거 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "children",
+                        "number"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildIndex",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's position in its parent's child list.",
+                    "inherited": "Node",
+                    "details": "- Returns a zero-based `int` index in the current parent list, or `-1` if there is no parent or the node is absent from that list.\n- The index reflects the live list and can change after insertion, removal, or reordering; see `Node::addChild` for traversal timing.",
+                    "details_ja": "- 現在の親の子リスト内での、0 から始まる `int` のインデックスを返します。親がない場合や、そのリストにこのノードがない場合は `-1` を返します。\n- インデックスは実際のリストを反映し、挿入、取り外し、並べ替えで変わる場合があります。走査への反映時点は `Node::addChild` を参照してください。",
+                    "details_ko": "- 현재 부모의 자식 목록에서 0부터 시작하는 `int` 인덱스를 반환합니다. 부모가 없거나 해당 목록에 이 노드가 없으면 `-1`을 반환합니다.\n- 인덱스는 실제 목록을 반영하며 삽입, 분리, 순서 변경으로 바뀔 수 있습니다. 순회에 반영되는 시점은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "sibling",
+                        "order",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::indexOfChild",
+                        "Node::getParent",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getChildren",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Ptr>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a copy of the child list.",
+                    "inherited": "Node",
+                    "details": "- Returns `vector<Node::Ptr>` in child-list order, which is also the default drawing order. The result is a snapshot, not a live view.\n- The vector is copied, but the nodes are shared. Iterating the result remains valid while the tree changes, and its shared pointers keep those nodes alive; editing the vector does not edit the tree.\n- Children marked dead remain in the result until removed from the live list. See `Node::addChild` for removal and traversal timing.",
+                    "details_ja": "- 子リスト順の `vector<Node::Ptr>` を返します。この順番は標準の描画順でもあります。結果は取得時点のコピーで、実際のリストに追従しません。\n- ベクターはコピーしますが、ノードは共有します。ツリーを変更しても取得結果の走査は有効で、その共有ポインタがノードを保持します。取得したベクターを編集してもツリーは変わりません。\n- 削除予約済みの子も、実際のリストから外されるまでは結果に含まれます。削除と走査のタイミングは `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록 순서의 `vector<Node::Ptr>`를 반환합니다. 이 순서는 기본 그리기 순서이기도 합니다. 결과는 조회 시점의 복사본이며 실제 목록의 변경을 따라가지 않습니다.\n- 벡터는 복사하지만 노드는 공유합니다. 트리를 변경해도 조회 결과의 순회는 유효하며 공유 포인터가 노드를 유지합니다. 반환된 벡터를 편집해도 트리는 바뀌지 않습니다.\n- 제거 대상으로 표시된 자식도 실제 목록에서 분리될 때까지 결과에 포함됩니다. 제거와 순회 시점은 `Node::addChild`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto group = make_shared<Node>();\n    group->addChild(make_shared<Node>());\n    addChild(group);\n    for (auto child : group->getChildren()) {\n        group->removeChild(child);\n    }\n}\n",
+                    "keywords": [
+                        "list",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildCount",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "getDisplayName",
+                    "signatures": [
+                        {
+                            "ret": "std::string",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns a short type-based display label.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `string` containing the unqualified type name, followed by the instance name in parentheses when present, such as `RectNode` or `RectNode (play)`.\n- The label is nonempty and intended for trees, inspectors, and logs. Use `getTypeName()` for the namespace-qualified type name.",
+                    "details_ja": "- 名前空間を除いた型名を含む、新しい `string` を返します。インスタンス名があれば括弧付きで追加し、`RectNode` や `RectNode (play)` のようになります。\n- ラベルは空にならず、ツリー、インスペクタ、ログでの表示に使えます。名前空間付きの型名には `getTypeName()` を使ってください。",
+                    "details_ko": "- 네임스페이스를 제외한 타입 이름을 담은 새 `string`을 반환합니다. 인스턴스 이름이 있으면 괄호 안에 추가하여 `RectNode` 또는 `RectNode (play)`와 같은 형태가 됩니다.\n- 라벨은 비어 있지 않으며 트리, 인스펙터, 로그 표시에 사용할 수 있습니다. 네임스페이스를 포함한 타입 이름은 `getTypeName()`을 사용하세요.",
+                    "keywords": [
+                        "label",
+                        "tree",
+                        "inspector"
+                    ],
+                    "related": [
+                        "Node::getTypeName",
+                        "Node::getName",
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "getEuler",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` calculated from the stored quaternion, with pitch in X, yaw in Y, and roll in Z.\n- See `Node::setRot` for the Euler convention, angle ranges, and conversion behavior near gimbal lock.",
+                    "details_ja": "- 保存されているクォータニオンから計算した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約、角度の範囲、ジンバルロック付近での変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 쿼터니언에서 계산한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약, 각도 범위, 짐벌 락 부근의 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setEuler",
+                        "Node::getEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation as Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` with each component of `getEuler()` converted to degrees; X is pitch, Y is yaw, and Z is roll.\n- See `Node::setRot` for the Euler convention and quaternion conversion behavior.",
+                    "details_ja": "- `getEuler()` の各成分を度に変換した `Vec3` を返します。X が pitch、Y が yaw、Z が roll です。\n- オイラー角の規約とクォータニオンからの変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler()`의 각 성분을 도 단위로 변환한 `Vec3`를 반환합니다. X는 pitch, Y는 yaw, Z는 roll입니다.\n- 오일러 각 규약과 쿼터니언 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setEulerDeg",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getGlobalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when necessary.\n- The reference belongs to this node; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global coordinate spaces and how parent transforms are included.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、必要なときに再計算します。\n- 参照先はこのノードが保持しています。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル座標とグローバル座標、および親の変換の扱いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 필요할 때 다시 계산합니다.\n- 참조 대상은 이 노드가 보유합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 좌표와 글로벌 좌표 및 부모 변환의 적용 방식은 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "world",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::getLocalMatrix",
+                        "Node::getGlobalMatrixInverse",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getGlobalMatrixInverse",
+                    "signatures": [
+                        {
+                            "ret": "Mat4",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the inverse of this node's global transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Mat4` by value and calculates the inverse on every call; only the original global matrix is cached.\n- Returns the identity matrix when the absolute determinant is less than `1e-10`, including transforms with an axis scaled to zero; no failure flag is returned.\n- See `Node::localToGlobal` for coordinate spaces; use `getGlobalMatrix().tryInvert(result)` when inversion failure must be detected.",
+                    "details_ja": "- `Mat4` を値で返し、呼び出すたびに逆行列を計算します。キャッシュされるのは元のグローバル行列だけです。\n- 行列式の絶対値が `1e-10` 未満の場合は単位行列を返します。いずれかの軸のスケールがゼロの場合もこれに含まれ、失敗を示すフラグは返しません。\n- 座標系については `Node::localToGlobal` を参照してください。逆行列の計算失敗を検出するには `getGlobalMatrix().tryInvert(result)` を使用してください。",
+                    "details_ko": "- `Mat4`를 값으로 반환하며 호출할 때마다 역행렬을 계산합니다. 원래 글로벌 행렬만 캐시됩니다.\n- 행렬식의 절댓값이 `1e-10` 미만이면 단위 행렬을 반환합니다. 어느 축의 배율이 0인 경우도 포함되며 실패 여부를 나타내는 플래그는 반환하지 않습니다.\n- 좌표계는 `Node::localToGlobal`을 참조하세요. 역행렬 계산 실패를 감지하려면 `getGlobalMatrix().tryInvert(result)`를 사용하세요.",
+                    "keywords": [
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::globalToLocal",
+                        "Node::localToGlobal",
+                        "Mat4::tryInvert"
+                    ]
+                },
+                {
+                    "name": "getGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's origin in global space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec3` equivalent to `localToGlobal(Vec3(0, 0, 0))`.\n- See `Node::localToGlobal` for coordinate spaces and the distinction between global positions and projected screen positions.",
+                    "details_ja": "- `localToGlobal(Vec3(0, 0, 0))` と同じ `Vec3` を返します。\n- 座標系、およびグローバル位置と投影後の画面位置の違いは `Node::localToGlobal` を参照してください。",
+                    "details_ko": "- `localToGlobal(Vec3(0, 0, 0))`과 같은 `Vec3`를 반환합니다.\n- 좌표계 및 글로벌 위치와 투영된 화면 위치의 차이는 `Node::localToGlobal`을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::setGlobalPos",
+                        "Node::getPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getInstanceId",
+                    "signatures": [
+                        {
+                            "ret": "uint64_t",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's instance ID.",
+                    "inherited": "Node",
+                    "details": "- Returns a read-only `uint64_t` ID assigned at construction from a process-wide atomic counter starting at zero.\n- IDs are unique within the process, including Windows hot-reload generations, and do not change when a node is renamed or reparented.",
+                    "details_ja": "- 生成時に、0 から始まるプロセス共通のアトミックなカウンターから割り当てられた、読み取り専用の `uint64_t` ID を返します。\n- ID は Windows のホットリロードの世代をまたいでもプロセス内で一意で、ノードの名前や親を変更しても変わりません。",
+                    "details_ko": "- 생성 시 0부터 시작하는 프로세스 공통 원자적 카운터에서 할당한 읽기 전용 `uint64_t` ID를 반환합니다.\n- ID는 Windows 핫 리로드 세대에 걸쳐서도 프로세스 안에서 고유하며 노드의 이름이나 부모를 바꿔도 변하지 않습니다.",
+                    "keywords": [
+                        "instance id",
+                        "unique",
+                        "identity",
+                        "handle"
+                    ],
+                    "related": [
+                        "Node::findByInstanceId"
+                    ]
+                },
+                {
+                    "name": "getLocalMatrix",
+                    "signatures": [
+                        {
+                            "ret": "const Mat4 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's local transform matrix.",
+                    "inherited": "Node",
+                    "details": "- Returns the cached matrix as `const Mat4&`, recalculating it when this node's transform changes; copy it into a `Mat4` to preserve a snapshot.\n- See `Node::localToGlobal` for local and global matrices, and `Node::setPos`, `Node::setRot`, and `Node::setScale` for the local transform.",
+                    "details_ja": "- キャッシュされた行列を `const Mat4&` で返し、このノードの変換が変わったときに再計算します。現在の値を保存するには `Mat4` にコピーしてください。\n- ローカル行列とグローバル行列については `Node::localToGlobal`、ローカル変換については `Node::setPos`、`Node::setRot`、`Node::setScale` を参照してください。",
+                    "details_ko": "- 캐시된 행렬을 `const Mat4&`로 반환하며 이 노드의 변환이 바뀌면 다시 계산합니다. 현재 값을 보존하려면 `Mat4`에 복사하세요.\n- 로컬 행렬과 글로벌 행렬은 `Node::localToGlobal`을, 로컬 변환은 `Node::setPos`, `Node::setRot`, `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "transform",
+                        "cached"
+                    ],
+                    "related": [
+                        "Node::getGlobalMatrix",
+                        "Node::localToGlobal",
+                        "Node::setPos",
+                        "Node::setRot",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getMod",
+                    "signatures": [
+                        {
+                            "ret": "T *",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `getMod<T>()` returns `T*`, or `nullptr` if this node has no Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- The pointer remains owned by the node. See `Node::addMod` for Mod ownership, lifetime, and main-thread rules.",
+                    "details_ja": "- `getMod<T>()` は `T*` を返し、このノードにその C++ の型で保存された Mod がなければ `nullptr` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- ポインタの所有権はノードに残ります。Mod の所有権、寿命、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `getMod<T>()`는 `T*`를 반환하며 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 없으면 `nullptr`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 소유권, 수명, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "find",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Node::getModByTypeName"
+                    ]
+                },
+                {
+                    "name": "getModByTypeName",
+                    "signatures": [
+                        {
+                            "ret": "Mod *",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Finds an attached Mod by its short type name.",
+                    "inherited": "Node",
+                    "details": "- Matches the unqualified dynamic type name exactly, for example `\"LayoutMod\"`, and returns `Mod*` or `nullptr` if absent. Only this node is searched.\n- If multiple types share the same short name, the first match is returned in unspecified iteration order.\n- The pointer remains owned by the node. See `Node::addMod` for Mod lifetime and main-thread rules.",
+                    "details_ja": "- `\"LayoutMod\"` など、名前空間を除いた実際の型名と完全一致する Mod を探し、`Mod*` を返します。見つからなければ `nullptr` を返します。検索対象はこのノードだけです。\n- 同じ短い名前を持つ型が複数ある場合は、未規定の順番で最初に一致したものを返します。\n- ポインタの所有権はノードに残ります。Mod の寿命とメインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `\"LayoutMod\"`처럼 네임스페이스를 제외한 실제 타입 이름과 정확히 일치하는 Mod를 찾아 `Mod*`를 반환합니다. 없으면 `nullptr`를 반환합니다. 이 노드만 검색합니다.\n- 같은 짧은 이름을 가진 타입이 여러 개이면 정해지지 않은 순회 순서에서 처음 일치한 것을 반환합니다.\n- 포인터의 소유권은 노드에 남습니다. Mod의 수명과 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "find",
+                        "type name",
+                        "component"
+                    ],
+                    "related": [
+                        "Node::getMods",
+                        "Node::getModTypeNames",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getModTypeNames",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<std::string>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the short type names of this node's attached Mods.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<string>` of unqualified dynamic type names in unspecified order. Returns an empty vector if no Mods are attached; descendants are not searched.\n- Names are not necessarily unique when different namespaces contain types with the same short name.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- 名前空間を除いた実際の型名を、新しい `vector<string>` で返します。順番は未規定です。Mod がなければ空の vector を返し、子孫は検索しません。\n- 異なる名前空間に同じ短い名前の型がある場合、名前は重複することがあります。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 네임스페이스를 제외한 실제 타입 이름을 새 `vector<string>`으로 반환합니다. 순서는 정해져 있지 않습니다. 부착된 Mod가 없으면 빈 vector를 반환하며 자손은 검색하지 않습니다.\n- 서로 다른 네임스페이스에 같은 짧은 이름의 타입이 있으면 이름이 중복될 수 있습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "mods",
+                        "type names",
+                        "list",
+                        "components"
+                    ]
+                },
+                {
+                    "name": "getMods",
+                    "signatures": [
+                        {
+                            "ret": "std::vector<Mod *>",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns pointers to all Mods attached to this node.",
+                    "inherited": "Node",
+                    "details": "- Returns a new `vector<Mod*>` containing this node's attached Mods in unspecified order; returns an empty vector if none are attached. Descendants are not searched.\n- The vector owns no Mods, and changing it does not change the attachments. See `Node::addMod` for pointer lifetime, ownership, and main-thread rules.",
+                    "details_ja": "- このノードに取り付けた Mod を含む新しい `vector<Mod*>` を返します。順番は未規定で、Mod がなければ空の vector を返します。子孫は検索しません。\n- vector は Mod を所有せず、vector を変更しても取り付け状態は変わりません。ポインタの寿命、所有権、メインスレッドの規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- 이 노드에 부착된 Mod를 담은 새 `vector<Mod*>`를 반환합니다. 순서는 정해져 있지 않으며 부착된 Mod가 없으면 빈 vector를 반환합니다. 자손은 검색하지 않습니다.\n- vector는 Mod를 소유하지 않으며 vector를 변경해도 부착 상태는 바뀌지 않습니다. 포인터의 수명, 소유권, 메인 스레드 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "list",
+                        "components"
+                    ],
+                    "related": [
+                        "Node::getModTypeNames",
+                        "Node::getModByTypeName",
+                        "Node::addMod"
+                    ]
+                },
+                {
+                    "name": "getMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "getMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's current mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの現在のマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 현재 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
+                    "snippet": "class CursorNode : public Node {\npublic:\n    void draw() override {\n        drawCircle(getMouseX(), getMouseY(), 5.0f);\n    }\n};\n",
+                    "keywords": [
+                        "cursor",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored name as `const string&`; it is empty by default and does not fall back to the class name.\n- The reference belongs to the node. Copy the string if it must remain independent of later name changes or the node's lifetime.",
+                    "details_ja": "- 保存されている名前を `const string&` で返します。既定では空で、クラス名による補完はしません。\n- 参照先はノードが所有します。後の名前変更やノードの寿命に影響されずに保持する場合は、文字列をコピーしてください。",
+                    "details_ko": "- 저장된 이름을 `const string&`로 반환합니다. 기본값은 빈 문자열이며 클래스 이름으로 대체하지 않습니다.\n- 참조 대상은 노드가 소유합니다. 이후 이름 변경이나 노드의 수명과 무관하게 보관해야 한다면 문자열을 복사하세요.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName",
+                        "Node::getTypeName",
+                        "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMouseX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse X coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の X 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 X 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getPMouseY",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getPMouseY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous-frame mouse Y coordinate in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of the receiver-plane point as a `float`, using the current window's saved previous-frame mouse position. Uses the current node transform and camera snapshot, including for previous-frame positions.\n- Unproject the screen position through the receiving node's picking camera and intersect the ray with its own local z = 0 plane. Camera stamps are inherited; within a composed LayerNode/ViewportNode subtree, descendant camera stamps are ignored and the enclosing camera is used. Without a camera stamp, use the vertical screen ray.\n- If there is no forward plane intersection or the node transform cannot be inverted, fall back to `globalToLocal(Vec3(screenX, screenY, 0))`. Each bubbled receiver computes its own position; `globalPos` remains in screen coordinates.",
+                    "details_ja": "- 現在のウィンドウの保存された前フレームのマウス位置から求めた受信ノードの平面上の点の Y 成分を `float` で返します。前フレームの位置にも現在のノード変換とカメラ情報を使います。\n- スクリーン位置を受信ノードのピッキング用カメラで逆投影し、レイと自身のローカル z = 0 平面との交点を求めます。カメラ情報は親から継承します。合成される LayerNode/ViewportNode のサブツリー内では子孫のカメラ情報を無視し、外側のカメラを使います。カメラ情報がなければスクリーンに垂直なレイを使います。\n- 前方の交点がない場合やノード変換の逆行列を求められない場合は `globalToLocal(Vec3(screenX, screenY, 0))` に戻ります。バブリング先ごとに位置を計算し、`globalPos` はスクリーン座標を保持します。",
+                    "details_ko": "- 현재 창의 저장된 이전 프레임의 마우스 위치로 구한 수신 노드 평면 위 점의 Y 성분을 `float`로 반환합니다. 이전 프레임 위치에도 현재 노드 변환과 카메라 정보를 사용합니다.\n- 화면 위치를 수신 노드의 피킹 카메라로 역투영하고 레이와 자신의 로컬 z = 0 평면의 교점을 구합니다. 카메라 정보는 부모에서 상속합니다. 합성되는 LayerNode/ViewportNode 서브트리에서는 자손의 카메라 정보를 무시하고 바깥쪽 카메라를 사용합니다. 카메라 정보가 없으면 화면에 수직인 레이를 사용합니다.\n- 전방 교점이 없거나 노드 변환을 역변환할 수 없으면 `globalToLocal(Vec3(screenX, screenY, 0))`로 대체합니다. 버블링 수신 노드마다 위치를 계산하며 `globalPos`는 화면 좌표를 유지합니다.",
+                    "keywords": [
+                        "previous",
+                        "local"
+                    ],
+                    "related": [
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "getParent",
+                    "signatures": [
+                        {
+                            "ret": "Ptr",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the parent node.",
+                    "inherited": "Node",
+                    "details": "- Returns `Node::Ptr`, or an empty shared pointer if no parent is assigned or the parent has expired.\n- The child stores its parent weakly, but a nonempty returned shared pointer keeps the parent alive while retained. See `Node` for tree ownership.",
+                    "details_ja": "- `Node::Ptr` を返します。親が設定されていない場合や、親がすでに破棄されている場合は空の共有ポインタを返します。\n- 子が保持する親参照は弱参照ですが、取得した空でない共有ポインタを保持している間は親も保持されます。ツリーの所有権は `Node` を参照してください。",
+                    "details_ko": "- `Node::Ptr`를 반환합니다. 부모가 지정되지 않았거나 이미 소멸했으면 빈 공유 포인터를 반환합니다.\n- 자식은 부모를 약한 참조로 저장하지만 반환된 비어 있지 않은 공유 포인터를 보관하면 부모도 유지됩니다. 트리 소유권은 `Node`를 참조하세요.",
+                    "keywords": [
+                        "ancestor",
+                        "tree",
+                        "hierarchy"
+                    ],
+                    "related": [
+                        "Node::getChildren",
+                        "Node::getChildIndex",
+                        "Node"
+                    ]
+                },
+                {
+                    "name": "getPos",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local position.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored position as `const Vec3&`; the initial value is `(0, 0, 0)`.\n- See `Node::setPos` for position units and transform order.",
+                    "details_ja": "- 保存されている位置を `const Vec3&` で返します。初期値は `(0, 0, 0)` です。\n- 位置の単位と変換の順序は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치를 `const Vec3&`로 반환합니다. 초깃값은 `(0, 0, 0)`입니다.\n- 위치의 단위와 변환 순서는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "location",
+                        "transform"
+                    ],
+                    "related": [
+                        "Node::setPos",
+                        "Node::getGlobalPos"
+                    ]
+                },
+                {
+                    "name": "getQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "const Quaternion &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local rotation quaternion.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored rotation as `const Quaternion&`; initially, its components are `w = 1` and `x = y = z = 0`.\n- See `Node::setRot` for the rotation representation and its relationship to Euler angles.",
+                    "details_ja": "- 保存されている回転を `const Quaternion&` で返します。初期状態の成分は `w = 1`、`x = y = z = 0` です。\n- 回転の表現とオイラー角との関係は `Node::setRot` を参照してください。",
+                    "details_ko": "- 저장된 회전을 `const Quaternion&`로 반환합니다. 초기 성분은 `w = 1`, `x = y = z = 0`입니다.\n- 회전 표현과 오일러 각의 관계는 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::setQuaternion",
+                        "Node::getEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getRot",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in radians.",
+                    "inherited": "Node",
+                    "details": "- Returns `getEuler().z` as `float`; the initial value is `0.0f`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getEuler().z` を `float` で返します。初期値は `0.0f` です。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getEuler().z`를 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::setRot",
+                        "Node::getRotDeg"
+                    ]
+                },
+                {
+                    "name": "getRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z Euler angle in degrees.",
+                    "inherited": "Node",
+                    "details": "- Returns `getRot()` converted from radians to degrees as `float`.\n- See `Node::setRot` for the rotation representation and Euler conversion behavior.",
+                    "details_ja": "- `getRot()` の値をラジアンから度に変換し、`float` で返します。\n- 回転の表現とオイラー角への変換動作は `Node::setRot` を参照してください。",
+                    "details_ko": "- `getRot()` 값을 라디안에서 도 단위로 변환하여 `float`로 반환합니다.\n- 회전 표현과 오일러 각 변환 동작은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::setRotDeg",
+                        "Node::getRot",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "getScale",
+                    "signatures": [
+                        {
+                            "ret": "const Vec3 &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the stored scale as `const Vec3&`; the initial value is `(1, 1, 1)`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- 保存されているスケールを `const Vec3&` で返します。初期値は `(1, 1, 1)` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- 저장된 배율을 `const Vec3&`로 반환합니다. 초깃값은 `(1, 1, 1)`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "size",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::setScale",
+                        "Node::getScaleX"
+                    ]
+                },
+                {
+                    "name": "getScaleX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the X scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- X 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- X축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Y 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Y축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z scale factor as `float`; the initial value is `1.0f`.\n- See `Node::setScale` for scale factors and their effect.",
+                    "details_ja": "- Z 軸の倍率を `float` で返します。初期値は `1.0f` です。\n- スケールの倍率とその効果は `Node::setScale` を参照してください。",
+                    "details_ko": "- Z축 배율을 `float`로 반환합니다. 초깃값은 `1.0f`입니다.\n- 배율 값과 그 효과는 `Node::setScale`을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "getTypeName",
+                    "signatures": [
+                        {
+                            "ret": "const std::string &",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's C++ class name.",
+                    "inherited": "Node",
+                    "details": "- Uses RTTI to return the dynamic, most-derived type name as `const string&`, including its namespace, such as `trussc::RectNode`. RTTI must be enabled.\n- Names are cached per type. GCC and Clang names are demangled when possible; on other compilers, a leading `class`, `struct`, or `enum` keyword is removed.\n- The reference points into the type-name cache rather than the node's instance name. Use `getDisplayName()` for a short label that also includes the optional instance name.",
+                    "details_ja": "- RTTI を使い、実行時の最派生型の名前を `const string&` で返します。`trussc::RectNode` のように名前空間を含みます。RTTI を有効にする必要があります。\n- 名前は型ごとにキャッシュします。GCC と Clang では可能な場合に名前をデマングルし、ほかのコンパイラでは先頭の `class`、`struct`、`enum` キーワードを取り除きます。\n- 参照先はノードのインスタンス名ではなく、型名のキャッシュです。任意のインスタンス名も含む短いラベルには `getDisplayName()` を使ってください。",
+                    "details_ko": "- RTTI를 사용하여 실행 시점의 최종 파생 타입 이름을 `const string&`로 반환합니다. `trussc::RectNode`처럼 네임스페이스를 포함합니다. RTTI를 활성화해야 합니다.\n- 이름은 타입별로 캐시합니다. GCC와 Clang에서는 가능한 경우 이름을 디맹글링하며 다른 컴파일러에서는 앞의 `class`, `struct`, `enum` 키워드를 제거합니다.\n- 참조 대상은 노드의 인스턴스 이름이 아니라 타입 이름 캐시입니다. 선택적인 인스턴스 이름도 포함하는 짧은 라벨은 `getDisplayName()`을 사용하세요.",
+                    "keywords": [
+                        "class name",
+                        "rtti",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::getDisplayName",
+                        "typeName"
+                    ]
+                },
+                {
+                    "name": "getVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "",
+                            "deprecated": {
+                                "reason": "Use isVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use isVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "isVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Returns the same value as `isVisible()`; use `isVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `isVisible()` と同じ値を返します。新しいコードでは `isVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `isVisible()`와 같은 값을 반환합니다. 새 코드에서는 `isVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "getX",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local X position.",
+                    "inherited": "Node",
+                    "details": "- Returns the X component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の X 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 X 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::getZ",
+                        "Node::setX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getY",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Y component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Y 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Y 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getZ",
+                        "Node::setY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "getZ",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Returns the Z component of the stored position as `float`; the initial value is `0.0f`.\n- See `Node::setPos` for position units.",
+                    "details_ja": "- 保存されている位置の Z 成分を `float` で返します。初期値は `0.0f` です。\n- 位置の単位は `Node::setPos` を参照してください。",
+                    "details_ko": "- 저장된 위치의 Z 성분을 `float`로 반환합니다. 초깃값은 `0.0f`입니다.\n- 위치의 단위는 `Node::setPos`를 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::getY",
+                        "Node::setZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "globalToLocal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float globalX, float globalY, float & localX, float & localY",
+                            "deprecated": {
+                                "reason": "Use globalToLocal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a global position to this node's local space.",
+                    "inherited": "Node",
+                    "details": "- `globalToLocal(const Vec3& global)` returns a `Vec3` calculated with `getGlobalMatrixInverse()`.\n- See `Node::localToGlobal` for coordinate spaces and camera projection; this conversion does not unproject a screen position through a camera.\n- The deprecated overload `globalToLocal(float globalX, float globalY, float& localX, float& localY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.\n- If inversion falls back to the identity matrix, the input position is returned unchanged; see `Node::getGlobalMatrixInverse`.",
+                    "details_ja": "- `globalToLocal(const Vec3& global)` は、`getGlobalMatrixInverse()` で計算した `Vec3` を返します。\n- 座標系とカメラ投影については `Node::localToGlobal` を参照してください。この変換は画面位置をカメラで逆投影しません。\n- 非推奨の `globalToLocal(float globalX, float globalY, float& localX, float& localY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。\n- 逆行列の計算で単位行列にフォールバックした場合は、入力位置をそのまま返します。`Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `globalToLocal(const Vec3& global)`은 `getGlobalMatrixInverse()`로 계산한 `Vec3`를 반환합니다.\n- 좌표계와 카메라 투영은 `Node::localToGlobal`을 참조하세요. 이 변환은 화면 위치를 카메라로 역투영하지 않습니다.\n- 사용이 권장되지 않는 `globalToLocal(float globalX, float globalY, float& localX, float& localY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.\n- 역행렬 계산이 단위 행렬로 대체되면 입력 위치를 그대로 반환합니다. `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 local = node->globalToLocal(Vec3(120, 80, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "global to local",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "hasMod",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Reports whether this node has a Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `hasMod<T>()` returns `true` only when this node has a Mod stored under that exact C++ type. It does not search descendants or match derived types through a base type.\n- See `Node::addMod` for the shared Mod rules.",
+                    "details_ja": "- `hasMod<T>()` は、このノードにその C++ の型で保存された Mod がある場合だけ `true` を返します。子孫は検索せず、基底型を指定して派生型を探すこともありません。\n- Mod 共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `hasMod<T>()`는 이 노드에 정확히 해당 C++ 타입으로 저장된 Mod가 있을 때만 `true`를 반환합니다. 자손을 검색하지 않으며 기본 타입으로 파생 타입을 찾지도 않습니다.\n- Mod의 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "query",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::getMod",
+                        "Node::removeMod"
+                    ]
+                },
+                {
+                    "name": "hasName",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the instance name is nonempty.",
+                    "inherited": "Node",
+                    "details": "- Returns `!getName().empty()`. It is `false` initially and after `setName(\"\")`; a whitespace-only name still returns `true`.",
+                    "details_ja": "- `!getName().empty()` を返します。初期状態と `setName(\"\")` の後は `false` です。空白だけの名前でも `true` を返します。",
+                    "details_ko": "- `!getName().empty()`를 반환합니다. 초기 상태와 `setName(\"\")` 이후에는 `false`입니다. 공백만 있는 이름도 `true`를 반환합니다.",
+                    "keywords": [
+                        "named",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::setName"
+                    ]
+                },
+                {
+                    "name": "indexOfChild",
+                    "signatures": [
+                        {
+                            "ret": "int",
+                            "params": "const Node * child"
+                        }
+                    ],
+                    "desc": "Returns a child's position in this node's child list.",
+                    "inherited": "Node",
+                    "details": "- `indexOfChild(const Node* child)` searches direct children by pointer identity and returns a zero-based `int` index. For a shared pointer, pass `child.get()`.\n- Returns `-1` for null or a node outside the current child list; descendants are not searched.",
+                    "details_ja": "- `indexOfChild(const Node* child)` は直接の子のポインタを比較し、0 から始まる `int` のインデックスを返します。共有ポインタの場合は `child.get()` を渡してください。\n- null または現在の子リストにないノードには `-1` を返します。子孫までは検索しません。",
+                    "details_ko": "- `indexOfChild(const Node* child)`는 직접 자식의 포인터를 비교하고 0부터 시작하는 `int` 인덱스를 반환합니다. 공유 포인터는 `child.get()`으로 전달하세요.\n- null이거나 현재 자식 목록에 없는 노드이면 `-1`을 반환합니다. 자손까지 검색하지는 않습니다.",
+                    "keywords": [
+                        "find child",
+                        "position",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::getChildIndex",
+                        "Node::getChildren"
+                    ]
+                },
+                {
+                    "name": "insertChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "size_t index, Ptr child, bool keepGlobalPosition = false"
+                        }
+                    ],
+                    "desc": "Inserts a child node at a specified position.",
+                    "inherited": "Node",
+                    "details": "- Call `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` with a zero-based index. An index at or beyond the current child count appends the child.\n- An existing parent removes the child before the index is applied. When moving a child within the same parent, the index therefore refers to the list after removal.\n- Insertion calls `onChildAdded`. Reparenting, position preservation, ignored arguments, traversal timing, and main-thread requirements follow `Node::addChild`.",
+                    "details_ja": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)` に、0 から始まるインデックスを指定します。インデックスが現在の子の数以上なら末尾に追加します。\n- 既存の親から子を外した後にインデックスを適用します。同じ親の中で移動する場合も、インデックスは子を外した後のリストに対する位置です。\n- 挿入すると `onChildAdded` を呼びます。親の変更、位置の保持、無視する引数、走査への反映時点、メインスレッドの要件は `Node::addChild` と共通です。",
+                    "details_ko": "- `insertChild(size_t index, Ptr child, bool keepGlobalPosition = false)`에 0부터 시작하는 인덱스를 지정합니다. 인덱스가 현재 자식 수 이상이면 끝에 추가합니다.\n- 기존 부모에서 자식을 분리한 뒤 인덱스를 적용합니다. 같은 부모 안에서 이동할 때도 인덱스는 자식을 분리한 뒤의 목록을 기준으로 합니다.\n- 삽입하면 `onChildAdded`를 호출합니다. 부모 변경, 위치 보존, 무시하는 인수, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`와 같습니다.",
+                    "keywords": [
+                        "index",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeChild"
+                    ]
+                },
+                {
+                    "name": "isActive",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's active flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check whether an ancestor is inactive.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、祖先が非アクティブかどうかは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 조상이 비활성인지 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enabled",
+                        "update",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive",
+                        "Node::isVisible"
+                    ]
+                },
+                {
+                    "name": "isDead",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is marked dead.",
+                    "inherited": "Node",
+                    "details": "- Returns `false` initially and `true` after `destroy()` or framework subtree cleanup marks the node dead. There is no API to clear the flag.\n- Reads an atomic flag and can be called from any thread. A `true` result does not mean that removal or memory release has finished; see `Node::destroy`.",
+                    "details_ja": "- 初期値は `false` です。`destroy()` またはフレームワークのサブツリーのクリーンアップによって削除予約状態になると `true` を返します。フラグを解除する API はありません。\n- アトミックなフラグを読み取るため、任意のスレッドから呼び出せます。`true` でも取り外しやメモリ解放の完了を意味しません。`Node::destroy` を参照してください。",
+                    "details_ko": "- 초기에는 `false`를 반환하며 `destroy()` 또는 프레임워크의 하위 트리 정리로 제거 대상이 되면 `true`를 반환합니다. 플래그를 해제하는 API는 없습니다.\n- 원자적 플래그를 읽으므로 어느 스레드에서나 호출할 수 있습니다. `true`가 분리나 메모리 해제의 완료를 뜻하지는 않습니다. `Node::destroy`를 참조하세요.",
+                    "keywords": [
+                        "destroyed",
+                        "removed",
+                        "killed",
+                        "marked",
+                        "alive"
+                    ],
+                    "related": [
+                        "Node::destroy"
+                    ]
+                },
+                {
+                    "name": "isEventsEnabled",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns this node's event-enabled flag.",
+                    "inherited": "Node",
+                    "details": "- `isEventsEnabled()` returns a `bool`; the initial value is `false`, and `enableEvents()` and `disableEvents()` change it.\n- This reads only this node's flag; see `Node::hitTest` and `Node::onMousePress` for when that flag affects input.",
+                    "details_ja": "- `isEventsEnabled()` は `bool` を返します。初期値は `false` で、`enableEvents()` と `disableEvents()` で変更できます。\n- このノード自身のフラグだけを返します。フラグが入力に影響する条件については `Node::hitTest` と `Node::onMousePress` を参照してください。",
+                    "details_ko": "- `isEventsEnabled()`는 `bool`을 반환합니다. 초기값은 `false`이며 `enableEvents()`와 `disableEvents()`로 변경합니다.\n- 이 노드 자체의 플래그만 반환합니다. 플래그가 입력에 영향을 주는 조건은 `Node::hitTest`와 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "input"
+                    ],
+                    "related": [
+                        "Node::enableEvents",
+                        "Node::disableEvents",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isMouseOver",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether this node is the current hovered node.",
+                    "inherited": "Node",
+                    "details": "- Returns a cached `bool` in O(1) time without running a hit test; the framework updates the hovered node after tree updates.\n- Only the frontmost hit node is hovered; its ancestors are not automatically hovered. When an overlay reports that it is hovered, the tree has no hovered node.\n- See `Node::hitTest` for hit testing and `Node::onMousePress` for input handling.",
+                    "details_ja": "- ヒットテストを実行せず、キャッシュされた状態を O(1) で `bool` として返します。ホバーノードはツリーの更新後にフレームワークが更新します。\n- ヒットした最前面のノードだけがホバー状態になり、その祖先は自動的にはホバー状態になりません。オーバーレイがホバー状態を報告している間、ツリーにはホバーノードがありません。\n- ヒットテストについては `Node::hitTest`、入力処理については `Node::onMousePress` を参照してください。",
+                    "details_ko": "- 히트 테스트를 실행하지 않고 캐시된 상태를 O(1) 시간에 `bool`로 반환합니다. 프레임워크는 트리 업데이트 후 호버된 노드를 갱신합니다.\n- 히트한 맨 앞의 노드만 호버 상태가 되며 상위 노드는 자동으로 호버 상태가 되지 않습니다. 오버레이가 호버 상태를 보고하는 동안 트리에는 호버된 노드가 없습니다.\n- 히트 테스트는 `Node::hitTest`를, 입력 처리는 `Node::onMousePress`를 참조하세요.",
+                    "keywords": [
+                        "hover",
+                        "mouse over",
+                        "pointer",
+                        "hit"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::hitTest",
+                        "Node::onMousePress"
+                    ]
+                },
+                {
+                    "name": "isVisible",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the node's visible flag.",
+                    "inherited": "Node",
+                    "details": "- Returns this node's stored flag, which defaults to `true`; it does not check this node's active state or any ancestor's flags.\n- See `Node::setActive` for the active and visible state rules.\n- This API is available in C++ only.",
+                    "details_ja": "- このノードが保持するフラグを返します。既定値は `true` で、このノードのアクティブ状態や祖先のフラグは確認しません。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 이 노드가 저장한 플래그를 반환합니다. 기본값은 `true`이며 이 노드의 활성 상태나 조상의 플래그는 확인하지 않습니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "shown",
+                        "draw",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "localToGlobal",
+                    "signatures": [
+                        {
+                            "ret": "Vec3",
+                            "params": "const Vec3 & local"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float localX, float localY, float & globalX, float & globalY",
+                            "deprecated": {
+                                "reason": "Use localToGlobal(Vec3) instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Converts a local position to global space.",
+                    "inherited": "Node",
+                    "details": "- `localToGlobal(const Vec3& local)` returns a `Vec3` calculated with this node's global matrix.\n- Local coordinates describe positions relative to this node. The local matrix maps them into the parent's space; the global matrix includes this node and all ancestors.\n- The global matrix is the parent's global matrix multiplied by this node's local matrix, or just the local matrix when there is no parent. Both matrices are cached and recalculated when needed.\n- These conversions use only the node hierarchy's transforms. They do not include camera view or projection matrices, or extra drawing transforms applied outside the hierarchy; global coordinates are not necessarily screen coordinates.\n- For projected screen positions, use `CameraContext::worldToScreen()` with the node's camera context. For camera-aware picking from a screen position, use `Node::findHitNodeFromScreen`.\n- The deprecated overload `localToGlobal(float localX, float localY, float& globalX, float& globalY)` uses an input Z of zero and writes only the resulting X and Y. It is scheduled for removal in v1.0.0; use the `Vec3` overload.",
+                    "details_ja": "- `localToGlobal(const Vec3& local)` は、このノードのグローバル行列で計算した `Vec3` を返します。\n- ローカル座標は、このノードを基準とする位置です。ローカル行列はその位置を親の座標系に変換し、グローバル行列はこのノードとすべての祖先の変換を含みます。\n- グローバル行列は、親のグローバル行列にこのノードのローカル行列を掛けたものです。親がない場合はローカル行列と同じです。どちらの行列もキャッシュされ、必要なときに再計算されます。\n- これらの変換はノード階層の変換だけを使用します。カメラのビュー行列や投影行列、および階層の外で追加した描画変換は含まれないため、グローバル座標が画面座標と一致するとは限りません。\n- 投影後の画面位置には、ノードのカメラコンテキストで `CameraContext::worldToScreen()` を使用してください。画面位置からカメラを考慮したヒットテストを行うには `Node::findHitNodeFromScreen` を使用してください。\n- 非推奨の `localToGlobal(float localX, float localY, float& globalX, float& globalY)` は入力の Z をゼロとし、結果の X と Y だけを書き込みます。v1.0.0 で削除予定のため、`Vec3` 版を使用してください。",
+                    "details_ko": "- `localToGlobal(const Vec3& local)`은 이 노드의 글로벌 행렬로 계산한 `Vec3`를 반환합니다.\n- 로컬 좌표는 이 노드를 기준으로 하는 위치입니다. 로컬 행렬은 이 위치를 부모 좌표계로 변환하며, 글로벌 행렬은 이 노드와 모든 상위 노드의 변환을 포함합니다.\n- 글로벌 행렬은 부모의 글로벌 행렬에 이 노드의 로컬 행렬을 곱한 값입니다. 부모가 없으면 로컬 행렬과 같습니다. 두 행렬 모두 캐시되며 필요할 때 다시 계산됩니다.\n- 이 변환은 노드 계층의 변환만 사용합니다. 카메라의 뷰 행렬이나 투영 행렬 및 계층 외부에서 추가한 그리기 변환은 포함하지 않으므로 글로벌 좌표가 화면 좌표와 항상 같지는 않습니다.\n- 투영된 화면 위치에는 노드의 카메라 컨텍스트로 `CameraContext::worldToScreen()`을 사용하세요. 화면 위치에서 카메라를 고려한 히트 테스트를 수행하려면 `Node::findHitNodeFromScreen`을 사용하세요.\n- 사용이 권장되지 않는 `localToGlobal(float localX, float localY, float& globalX, float& globalY)`는 입력 Z를 0으로 사용하고 결과의 X와 Y만 기록합니다. v1.0.0에서 제거될 예정이므로 `Vec3` 버전을 사용하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100, 50);\n    addChild(node);\n    Vec3 global = node->localToGlobal(Vec3(10, 20, 0));\n}\n",
+                    "keywords": [
+                        "coordinate",
+                        "local to global",
+                        "convert",
+                        "space"
+                    ],
+                    "related": [
+                        "Node::globalToLocal",
+                        "Node::getGlobalMatrix",
+                        "Node::getLocalMatrix",
+                        "Node::getCameraContext",
+                        "CameraContext",
+                        "Node::findHitNodeFromScreen"
+                    ]
+                },
+                {
+                    "name": "moveToBack",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the beginning of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the beginning of its parent's child list, so the default traversal draws it before its siblings. This places it behind them in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already first. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの先頭に移動し、標準の走査では兄弟より先に描画します。通常の 2D 描画では兄弟の奥に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに先頭の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 처음으로 이동하므로 기본 순회에서는 형제들보다 먼저 그립니다. 일반적인 2D 그리기에서는 형제들 뒤에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 처음이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "send to back",
+                        "bottom",
+                        "lower",
+                        "z order",
+                        "behind"
+                    ],
+                    "related": [
+                        "Node::moveToFront",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "moveToFront",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Moves this node to the end of its sibling list.",
+                    "inherited": "Node",
+                    "details": "- Moves this node to the end of its parent's child list, so the default traversal draws it after its siblings. This places it in front in ordinary 2D drawing.\n- Does nothing if there is no parent, the node is absent from the parent's list, or it is already last. Other siblings retain their relative order, and no child-added or child-removed callback runs.\n- The reorder is immediate; see `Node::addChild` for traversal timing and main-thread requirements.",
+                    "details_ja": "- 親の子リストの末尾に移動し、標準の走査では兄弟の後に描画します。通常の 2D 描画では手前に表示されます。\n- 親がない場合、親のリストにこのノードがない場合、すでに末尾の場合は何もしません。ほかの兄弟の相対的な順番は保ち、子の追加・取り外しのコールバックは呼びません。\n- 並べ替えは即座に反映されます。走査への反映時点とメインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 부모의 자식 목록 끝으로 이동하므로 기본 순회에서는 형제들 다음에 그립니다. 일반적인 2D 그리기에서는 앞에 표시됩니다.\n- 부모가 없거나 부모 목록에 이 노드가 없거나 이미 마지막이면 아무 작업도 하지 않습니다. 다른 형제들의 상대적인 순서는 유지하며 자식 추가 또는 분리 콜백은 호출하지 않습니다.\n- 순서 변경은 즉시 반영됩니다. 순회에 반영되는 시점과 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "bring to front",
+                        "top",
+                        "raise",
+                        "z order",
+                        "above"
+                    ],
+                    "related": [
+                        "Node::moveToBack",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "onChildAdded",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is added.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildAdded(Node::Ptr child)` in a Node subclass to react to `addChild()` and `insertChild()`. The default implementation does nothing.\n- Runs synchronously after insertion, parent assignment, and any requested position adjustment. The callback can query the updated list or make further tree changes; it does not mean that the child's `setup()` has run.\n- See `Node::addChild` for reparenting, traversal timing, and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildAdded(Node::Ptr child)` をオーバーライドすると、`addChild()` と `insertChild()` による追加に対応できます。既定の実装は何もしません。\n- 挿入、親参照の設定、指定された位置調整が終わった後に同期的に呼びます。コールバック内で更新後のリストを取得したり、さらにツリーを変更したりできます。子の `setup()` が実行済みであることは意味しません。\n- 親の変更、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildAdded(Node::Ptr child)`를 오버라이드하면 `addChild()`와 `insertChild()`에 의한 추가에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 삽입, 부모 참조 설정, 요청한 위치 조정이 끝난 뒤 동기적으로 호출합니다. 콜백에서 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다. 자식의 `setup()`이 실행되었다는 뜻은 아닙니다.\n- 부모 변경, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildAdded(Node::Ptr child) override {\n        logNotice() << \"Added \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child added",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::onChildRemoved",
+                        "Node::insertChild"
+                    ]
+                },
+                {
+                    "name": "onChildRemoved",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Called when a direct child is removed.",
+                    "inherited": "Node",
+                    "details": "- Override `void onChildRemoved(Node::Ptr child)` in a Node subclass to react to explicit removal, reparenting, or deferred removal of a dead child. The default implementation does nothing.\n- Runs synchronously after the child leaves the live list, and the argument keeps that child alive during the call. The callback can query the updated list or make further tree changes.\n- With `removeChild()` and `removeAllChildren()`, the child's parent pointer is already cleared. During deferred removal after `destroy()`, subtree cleanup has finished but the parent pointer is cleared only after this callback returns.\n- See `Node::addChild` for removal and traversal timing and main-thread requirements.",
+                    "details_ja": "- Node の派生クラスで `void onChildRemoved(Node::Ptr child)` をオーバーライドすると、明示的な取り外し、親の変更、削除予約済みの子の遅延取り外しに対応できます。既定の実装は何もしません。\n- 子が実際のリストから外された後に同期的に呼び、引数の共有ポインタが呼び出し中の子を保持します。更新後のリストを取得したり、さらにツリーを変更したりできます。\n- `removeChild()` と `removeAllChildren()` では、子の親参照はすでに解除されています。`destroy()` 後の遅延取り外しでは、サブツリーのクリーンアップは完了していますが、親参照の解除はこのコールバックから戻った後です。\n- 取り外しと走査のタイミング、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- Node 파생 클래스에서 `void onChildRemoved(Node::Ptr child)`를 오버라이드하면 명시적인 분리, 부모 변경, 제거 대상 자식의 지연 분리에 대응할 수 있습니다. 기본 구현은 아무 작업도 하지 않습니다.\n- 자식이 실제 목록에서 분리된 뒤 동기적으로 호출하며 인수의 공유 포인터가 호출 중에 자식을 유지합니다. 갱신된 목록을 조회하거나 트리를 추가로 변경할 수 있습니다.\n- `removeChild()`와 `removeAllChildren()`에서는 자식의 부모 참조가 이미 해제되어 있습니다. `destroy()` 이후의 지연 분리에서는 하위 트리 정리가 끝났지만 부모 참조는 이 콜백이 반환된 뒤 해제합니다.\n- 분리와 순회 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "snippet": "class Group : public Node {\npublic:\n    void onChildRemoved(Node::Ptr child) override {\n        logNotice() << \"Removed \" << child->getDisplayName();\n    }\n};\n",
+                    "keywords": [
+                        "callback",
+                        "child removed",
+                        "hook",
+                        "override"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::onChildAdded",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::addChild"
+                    ]
+                },
+                {
+                    "name": "removeAllChildren",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Detaches all direct child nodes.",
+                    "inherited": "Node",
+                    "details": "- Immediately clears the child list, then processes the former children in their previous order. Each child's parent pointer is cleared immediately before its `onChildRemoved` callback.\n- The list is cleared before any callback runs. Children added by callbacks are not part of this removal batch; an empty list requires no work.\n- Each detached child's own subtree and local transforms remain unchanged. This call neither marks nodes dead nor calls `cleanup()`; see `Node::addChild` for ownership effects, traversal timing, and main-thread requirements.",
+                    "details_ja": "- 子リストを即座に空にしてから、元の子を以前の順番で処理します。各子の親参照は、その子に対する `onChildRemoved` の直前に解除します。\n- コールバックを呼ぶ前にリストを空にします。コールバックが追加した子は今回の取り外し対象に含まれません。リストが空なら何もしません。\n- 外した子自身のサブツリーとローカル変換は変わりません。削除予約や `cleanup()` の呼び出しは行いません。所有権への影響、走査への反映時点、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- 자식 목록을 즉시 비운 다음 이전 자식들을 원래 순서대로 처리합니다. 각 자식의 부모 참조는 해당 자식의 `onChildRemoved` 콜백 직전에 해제합니다.\n- 콜백을 호출하기 전에 목록을 비웁니다. 콜백이 추가한 자식은 이번 분리 대상에 포함되지 않습니다. 목록이 비어 있으면 아무 작업도 하지 않습니다.\n- 분리한 자식 자체의 하위 트리와 로컬 변환은 바뀌지 않습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 소유권에 미치는 영향, 순회에 반영되는 시점, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "clear",
+                        "remove all",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::removeChild",
+                        "Node::addChild",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeCamera",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "std::shared_ptr<CameraNode> camera"
+                        }
+                    ],
+                    "desc": "Unregisters a camera without removing it from the Node tree. An unregistered camera is ignored.",
+                    "snippet": "void tcApp::setup() {\n    auto scene = make_shared<Scene3D>();\n    auto camera = make_shared<CameraNode>();\n    scene->addCamera(camera);\n    scene->removeCamera(camera);\n}\n"
+                },
+                {
+                    "name": "removeChild",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "Ptr child"
+                        }
+                    ],
+                    "desc": "Detaches a child node.",
+                    "inherited": "Node",
+                    "details": "- `removeChild(Ptr child)` immediately removes a direct child and clears its parent pointer before calling `onChildRemoved`. A null pointer or a node outside the child list is ignored; no status is returned.\n- Local transforms remain unchanged, so detaching can change global coordinates. This call does not mark the child dead or call `cleanup()`; shared pointers held elsewhere can keep the child and its subtree alive.\n- See `Node::addChild` for traversal timing, the distinction from `destroy()`, and main-thread requirements.",
+                    "details_ja": "- `removeChild(Ptr child)` は直接の子を即座にリストから外し、親参照を解除してから `onChildRemoved` を呼びます。null または子リストにないノードは無視し、結果を示す値は返しません。\n- ローカル変換は変わらないため、外すことでグローバル座標が変わる場合があります。削除予約や `cleanup()` の呼び出しは行いません。ほかに共有ポインタがあれば、子とそのサブツリーは保持されます。\n- 走査への反映時点、`destroy()` との違い、メインスレッドの要件は `Node::addChild` を参照してください。",
+                    "details_ko": "- `removeChild(Ptr child)`는 직접 자식을 목록에서 즉시 분리하고 부모 참조를 해제한 뒤 `onChildRemoved`를 호출합니다. null이거나 자식 목록에 없는 노드는 무시하며 상태 값을 반환하지 않습니다.\n- 로컬 변환은 바뀌지 않으므로 분리하면 전역 좌표가 바뀔 수 있습니다. 제거 대상으로 표시하거나 `cleanup()`을 호출하지 않습니다. 다른 공유 포인터가 있으면 자식과 하위 트리는 유지됩니다.\n- 순회에 반영되는 시점, `destroy()`와의 차이, 메인 스레드 요건은 `Node::addChild`를 참조하세요.",
+                    "keywords": [
+                        "detach",
+                        "tree"
+                    ],
+                    "related": [
+                        "Node::addChild",
+                        "Node::removeAllChildren",
+                        "Node::destroy",
+                        "Node::onChildRemoved"
+                    ]
+                },
+                {
+                    "name": "removeMod",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Removes the attached Mod of type T.",
+                    "inherited": "Node",
+                    "details": "- `removeMod<T>()` removes the Mod stored under that exact C++ type. If absent, it does nothing; no value is returned.\n- During Mod update, draw, or event iteration, removal immediately excludes the Mod from lookups but defers `onDestroy()` and destruction until the outermost iteration finishes. A Mod can remove itself with `Mod::removeSelf()`.\n- See `Node::addMod` for the shared Mod ownership, destruction, and main-thread rules.",
+                    "details_ja": "- `removeMod<T>()` は、その C++ の型で保存された Mod を取り外します。該当する Mod がなければ何もせず、戻り値はありません。\n- Mod の更新、描画、イベントの処理中に取り外すと、検索からは直ちに除外しますが、`onDestroy()` と破棄は一番外側の処理が終わるまで延期します。Mod は `Mod::removeSelf()` で自分自身を取り外せます。\n- Mod の所有権、破棄、メインスレッドに関する共通の規則は `Node::addMod` を参照してください。",
+                    "details_ko": "- `removeMod<T>()`는 정확히 해당 C++ 타입으로 저장된 Mod를 제거합니다. 해당 Mod가 없으면 아무 작업도 하지 않으며 반환값은 없습니다.\n- Mod의 업데이트, 그리기, 이벤트 순회 중 제거하면 검색에서는 즉시 제외하지만 `onDestroy()`와 소멸은 가장 바깥쪽 순회가 끝날 때까지 미룹니다. Mod는 `Mod::removeSelf()`로 자신을 제거할 수 있습니다.\n- Mod의 소유권, 소멸, 메인 스레드에 관한 공통 규칙은 `Node::addMod`를 참조하세요.",
+                    "keywords": [
+                        "behaviors",
+                        "components",
+                        "detach",
+                        "mod"
+                    ],
+                    "related": [
+                        "Node::addMod",
+                        "Node::hasMod",
+                        "Mod"
+                    ]
+                },
+                {
+                    "name": "setActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active"
+                        }
+                    ],
+                    "desc": "Sets the node's active state.",
+                    "inherited": "Node",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "enable",
+                        "disable",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible",
+                        "Node::isActive",
+                        "Node::onActiveChanged"
+                    ]
+                },
+                {
+                    "name": "setCameraContext",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "std::shared_ptr<const CameraContext> ctx"
+                        }
+                    ],
+                    "desc": "Sets the camera context stored on this node.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `shared_ptr<const CameraContext>` for a manually managed node; pass `nullptr` to clear the stored context.\n- Changes only this node's stored context for picking; it does not change the active rendering camera or assign contexts to children.\n- Normal tree drawing records the current camera context automatically and replaces this value when a current context exists; see `Node::getCameraContext`.",
+                    "details_ja": "- 手動管理するノード用に `shared_ptr<const CameraContext>` を受け取ります。保存されたコンテキストを解除するには `nullptr` を渡してください。\n- ヒットテストに使うこのノードの保存済みコンテキストだけを変更します。描画中のカメラは変更せず、子にもコンテキストを設定しません。\n- 通常のツリー描画では現在のカメラコンテキストが自動的に記録され、現在のコンテキストがあればこの値を置き換えます。`Node::getCameraContext` を参照してください。",
+                    "details_ko": "- 수동으로 관리하는 노드에 사용할 `shared_ptr<const CameraContext>`를 받습니다. 저장된 컨텍스트를 해제하려면 `nullptr`를 전달하세요.\n- 히트 테스트에 사용하는 이 노드의 저장된 컨텍스트만 변경합니다. 현재 렌더링 카메라를 변경하거나 자식에 컨텍스트를 설정하지 않습니다.\n- 일반적인 트리 그리기는 현재 카메라 컨텍스트를 자동으로 기록하며 현재 컨텍스트가 있으면 이 값을 대체합니다. `Node::getCameraContext`를 참조하세요."
+                },
+                {
+                    "name": "setEuler",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & euler"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float pitch, float yaw, float roll"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in radians.",
+                    "inherited": "Node",
+                    "details": "- Uses `Y * X * Z` (yaw → pitch → roll), the same Euler convention as Unity and `Quaternion::fromEuler`. Euler gimbal lock occurs only when looking straight up or down (pitch = ±`TAU / 4`). This differs from the `X * Y * Z` composition of the three-angle and `Vec3` `rotate()` overloads.\n- Accepts `setEuler(const Vec3& euler)` or `setEuler(float pitch, float yaw, float roll)`, with pitch in X, yaw in Y, and roll in Z. Converts the angles to a quaternion and replaces the current orientation.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- Unity および `Quaternion::fromEuler` と同じ `Y * X * Z`（yaw → pitch → roll）のオイラー角規約を使います。オイラー角のジンバルロックは、真上または真下を向く場合（pitch = ±`TAU / 4`）だけで生じます。3 つの角度または `Vec3` を渡す `rotate()` の `X * Y * Z` の合成とは異なります。\n- `setEuler(const Vec3& euler)` または `setEuler(float pitch, float yaw, float roll)` を使います。X が pitch、Y が yaw、Z が roll です。角度をクォータニオンに変換して現在の姿勢を置き換えます。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- Unity 및 `Quaternion::fromEuler`와 같은 `Y * X * Z`(yaw → pitch → roll) 오일러 각 규약을 사용합니다. 오일러 각의 짐벌 락은 바로 위나 아래를 바라볼 때(pitch = ±`TAU / 4`)만 발생합니다. 각도 3개 또는 `Vec3`를 전달하는 `rotate()`의 `X * Y * Z` 합성과 다릅니다.\n- `setEuler(const Vec3& euler)` 또는 `setEuler(float pitch, float yaw, float roll)`를 사용합니다. X는 pitch, Y는 yaw, Z는 roll입니다. 각도를 쿼터니언으로 변환하여 현재 방향을 교체합니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getEuler",
+                        "Node::setEulerDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setEulerDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & deg"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from Euler angles in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` containing pitch in X, yaw in Y, and roll in Z, all in degrees. Converts each component to radians and calls `setEuler()`; for example, `setEulerDeg(Vec3(15, 30, 45))`.\n- See `Node::setRot` for the Euler convention, matrix invalidation, and change notifications.",
+                    "details_ja": "- X に pitch、Y に yaw、Z に roll を度で指定した `Vec3` を受け取ります。各成分をラジアンに変換して `setEuler()` を呼び出します。使用例は `setEulerDeg(Vec3(15, 30, 45))` です。\n- オイラー角の規約、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- X에 pitch, Y에 yaw, Z에 roll을 도 단위로 지정한 `Vec3`를 받습니다. 각 성분을 라디안으로 변환한 뒤 `setEuler()`를 호출합니다. 사용 예는 `setEulerDeg(Vec3(15, 30, 45))`입니다.\n- 오일러 각 규약, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getEulerDeg",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setGlobalPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & global"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets this node's position in global space.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `Vec3` or `setGlobalPos(float x, float y, float z = 0.0f)` and returns no value.\n- Converts the requested position into the parent's local space and passes it to `setPos()`; without a parent, it passes the position directly to `setPos()`.\n- See `Node::localToGlobal` for coordinate spaces and `Node::getGlobalMatrixInverse` for the fallback used when the parent's matrix cannot be inverted.",
+                    "details_ja": "- `Vec3` または `setGlobalPos(float x, float y, float z = 0.0f)` を受け取り、戻り値はありません。\n- 指定位置を親のローカル座標に変換して `setPos()` に渡します。親がない場合は、指定位置をそのまま `setPos()` に渡します。\n- 座標系については `Node::localToGlobal`、親の逆行列を計算できない場合の代替動作については `Node::getGlobalMatrixInverse` を参照してください。",
+                    "details_ko": "- `Vec3` 또는 `setGlobalPos(float x, float y, float z = 0.0f)`를 받으며 반환값은 없습니다.\n- 지정한 위치를 부모의 로컬 좌표로 변환하여 `setPos()`에 전달합니다. 부모가 없으면 지정한 위치를 그대로 `setPos()`에 전달합니다.\n- 좌표계는 `Node::localToGlobal`을, 부모의 역행렬을 계산할 수 없을 때의 대체 동작은 `Node::getGlobalMatrixInverse`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto parent = make_shared<Node>();\n    parent->setPos(100, 50);\n    auto child = make_shared<Node>();\n    parent->addChild(child);\n    addChild(parent);\n    child->setGlobalPos(300, 200);\n}\n",
+                    "keywords": [
+                        "position",
+                        "world"
+                    ],
+                    "related": [
+                        "Node::getGlobalPos",
+                        "Node::setPos",
+                        "Node::localToGlobal",
+                        "Node::getGlobalMatrixInverse"
+                    ]
+                },
+                {
+                    "name": "setIsActive",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool active",
+                            "deprecated": {
+                                "reason": "Use setActive() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the active state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setActive() instead. Will be removed in v1.0.0",
+                        "replacement": "setActive"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setActive(active)` with identical behavior; use `setActive()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setActive(active)` を呼び、動作は同じです。新しいコードでは `setActive()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setActive(active)`를 호출하며 동작은 같습니다. 새 코드에서는 `setActive()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setActive"
+                    ]
+                },
+                {
+                    "name": "setIsVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible",
+                            "deprecated": {
+                                "reason": "Use setVisible() instead. Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the visible state through a deprecated alias.",
+                    "deprecated": {
+                        "reason": "Use setVisible() instead. Will be removed in v1.0.0",
+                        "replacement": "setVisible"
+                    },
+                    "inherited": "Node",
+                    "details": "- Calls `setVisible(visible)` with identical behavior; use `setVisible()` in new code. This alias is scheduled for removal in v1.0.0.\n- See `Node::setActive` for the active and visible state rules.",
+                    "details_ja": "- `setVisible(visible)` を呼び、動作は同じです。新しいコードでは `setVisible()` を使用してください。この別名は v1.0.0 で削除予定です。\n- アクティブ状態と表示状態の規則は `Node::setActive` を参照してください。",
+                    "details_ko": "- `setVisible(visible)`를 호출하며 동작은 같습니다. 새 코드에서는 `setVisible()`를 사용하세요. 이 별칭은 v1.0.0에서 제거될 예정입니다.\n- 활성 상태와 표시 상태의 규칙은 `Node::setActive`를 참조하세요.",
+                    "keywords": [
+                        "deprecated",
+                        "alias",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::setVisible"
+                    ]
+                },
+                {
+                    "name": "setName",
+                    "signatures": [
+                        {
+                            "ret": "Node &",
+                            "params": "const std::string & name"
+                        }
+                    ],
+                    "desc": "Sets the optional instance name.",
+                    "inherited": "Node",
+                    "details": "- `setName(const string& name)` copies the string and returns `Node&` for chaining. An empty string clears the name, making `hasName()` return `false`.\n- Names need not be unique and do not change the instance ID or C++ type name.",
+                    "details_ja": "- `setName(const string& name)` は文字列をコピーし、メソッドチェーン用に `Node&` を返します。空文字列を渡すと名前が空になり、`hasName()` は `false` を返します。\n- 名前は重複しても構いません。インスタンス ID や C++ の型名は変わりません。",
+                    "details_ko": "- `setName(const string& name)`는 문자열을 복사하고 메서드 연결을 위해 `Node&`를 반환합니다. 빈 문자열을 전달하면 이름이 지워지고 `hasName()`은 `false`를 반환합니다.\n- 이름은 중복될 수 있으며 인스턴스 ID나 C++ 타입 이름을 바꾸지 않습니다.",
+                    "keywords": [
+                        "label",
+                        "identity"
+                    ],
+                    "related": [
+                        "Node::hasName",
+                        "Node::getName",
+                        "Node::getDisplayName",
+                        "Node::getInstanceId"
+                    ]
+                },
+                {
+                    "name": "setPos",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & pos"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float z = 0.0"
+                        }
+                    ],
+                    "desc": "Sets the local position.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setPos(const Vec3& pos)` or `setPos(float x, float y, float z = 0.0f)`. Calling the two-argument form sets Z to zero rather than preserving it.\n- Position is expressed in the parent's coordinate units, without unit conversion; the initial value is `(0, 0, 0)`. See `Node::localToGlobal` for local and global coordinates.\n- The local matrix is `T * R * S`, where T is translation, R is quaternion rotation, and S is scale. A point is therefore scaled first, rotated second, and translated last, regardless of setter call order.\n- After moving a parent, you do not need to update its children's cached matrices manually: the next `getGlobalMatrix()` call recalculates the child's matrix using the parent's current matrix. If any position component differs by exact comparison, the node's local and global matrix caches and all descendants' global matrix caches are invalidated. Matrices are recalculated when requested; `onLocalMatrixChanged()` is called immediately, followed by the `localMatrixChanged` event. Setting the same value does nothing.",
+                    "details_ja": "- `setPos(const Vec3& pos)` または `setPos(float x, float y, float z = 0.0f)` を使います。引数を 2 つだけ渡すと、Z は保持されずゼロになります。\n- 位置は親の座標系の単位で指定し、単位の変換は行いません。初期値は `(0, 0, 0)` です。ローカル座標とグローバル座標については `Node::localToGlobal` を参照してください。\n- ローカル行列は `T * R * S` で、T は平行移動、R はクォータニオンによる回転、S はスケールです。このため、セッターを呼ぶ順序に関係なく、点にはスケール、回転、平行移動の順に適用されます。\n- 親を動かした後に、子のキャッシュ済み行列を手動で更新する必要はありません。次の `getGlobalMatrix()` 呼び出しで、親の現在の行列を使って子の行列を再計算します。位置のいずれかの成分が完全一致の比較で異なる場合、このノードのローカル行列とグローバル行列、およびすべての子孫のグローバル行列のキャッシュを無効にします。行列は取得時に再計算され、`onLocalMatrixChanged()` と `localMatrixChanged` イベントはこの順に即座に呼ばれます。同じ値を設定しても何も行いません。",
+                    "details_ko": "- `setPos(const Vec3& pos)` 또는 `setPos(float x, float y, float z = 0.0f)`를 사용합니다. 인수를 두 개만 전달하면 Z를 유지하지 않고 0으로 설정합니다.\n- 위치는 부모 좌표계의 단위로 지정하며 단위 변환은 수행하지 않습니다. 초깃값은 `(0, 0, 0)`입니다. 로컬 좌표와 전역 좌표는 `Node::localToGlobal`을 참조하세요.\n- 로컬 행렬은 `T * R * S`이며 T는 평행 이동, R은 쿼터니언 회전, S는 배율입니다. 따라서 세터 호출 순서와 관계없이 점에는 배율, 회전, 평행 이동 순서로 적용됩니다.\n- 부모를 이동한 뒤 자식의 캐시된 행렬을 수동으로 업데이트할 필요는 없습니다. 다음 `getGlobalMatrix()` 호출에서 부모의 현재 행렬을 사용해 자식의 행렬을 다시 계산합니다. 위치 성분 중 하나라도 정확한 값 비교에서 다르면 이 노드의 로컬 및 전역 행렬 캐시와 모든 자손의 전역 행렬 캐시를 무효화합니다. 행렬은 요청할 때 다시 계산하며, `onLocalMatrixChanged()`와 `localMatrixChanged` 이벤트는 이 순서로 즉시 호출됩니다. 같은 값을 설정하면 아무 작업도 수행하지 않습니다.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setPos(100.0f, 80.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "translate",
+                        "place",
+                        "move parent",
+                        "child matrix",
+                        "cached global matrix",
+                        "automatic update",
+                        "getGlobalMatrix"
+                    ],
+                    "related": [
+                        "Node::getPos",
+                        "Node::setGlobalPos",
+                        "Node::localToGlobal"
+                    ]
+                },
+                {
+                    "name": "setQuaternion",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Quaternion & q"
+                        }
+                    ],
+                    "desc": "Sets the local rotation from a quaternion.",
+                    "inherited": "Node",
+                    "details": "- Copies the supplied `Quaternion` to replace the current orientation, without normalization or validation. Supply a unit quaternion for a rotation.\n- See `Node::setRot` for the rotation representation, matrix invalidation, and change notifications.",
+                    "details_ja": "- 渡された `Quaternion` をコピーして現在の姿勢を置き換えます。正規化や検証は行いません。回転には単位クォータニオンを渡してください。\n- 回転の表現、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 전달된 `Quaternion`을 복사하여 현재 방향을 교체하며 정규화나 검증은 수행하지 않습니다. 회전에는 단위 쿼터니언을 전달하세요.\n- 회전 표현, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "orientation"
+                    ],
+                    "related": [
+                        "Node::getQuaternion",
+                        "Node::setEuler",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setRot",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float radians"
+                        }
+                    ],
+                    "desc": "Sets a local rotation around the Z axis.",
+                    "inherited": "Node",
+                    "details": "- `setRot(float radians)` replaces the entire orientation with a Z-axis rotation for 2D use; it does not preserve existing X or Y rotations. One full turn is `TAU` radians.\n- Rotation is stored as a quaternion, initially the identity rotation. Euler accessors use X for pitch, Y for yaw, and Z for roll, in radians unless the name ends in `Deg`.\n- Euler rotation uses `Ry * Rx * Rz`, so a point is rotated around Z first, X second, and Y last.\n- Euler getters calculate angles from the quaternion rather than returning the original inputs or preserving full turns. Pitch is within `[-TAU / 4, TAU / 4]`, and yaw and roll are within `[-TAU / 2, TAU / 2]`.\n- When the quaternion components satisfy `abs(2 * (w * x - y * z)) >= 0.9999f`, Euler conversion sets pitch to the corresponding signed `TAU / 4` and roll to zero.\n- A change in the stored quaternion components uses the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setRot(float radians)` は姿勢全体を 2D 用の Z 軸回転で置き換えます。既存の X 軸や Y 軸の回転は保持しません。1 回転は `TAU` ラジアンです。\n- 回転はクォータニオンで保存し、初期値は回転なしです。オイラー角のアクセサーでは X が pitch、Y が yaw、Z が roll で、名前が `Deg` で終わるもの以外はラジアンを使います。\n- オイラー角による回転は `Ry * Rx * Rz` で、点には Z 軸、X 軸、Y 軸の順に回転を適用します。\n- オイラー角のゲッターはクォータニオンから角度を計算するため、元の入力値や回転数は保持しません。pitch の範囲は `[-TAU / 4, TAU / 4]`、yaw と roll の範囲は `[-TAU / 2, TAU / 2]` です。\n- クォータニオンの成分が `abs(2 * (w * x - y * z)) >= 0.9999f` を満たす場合、オイラー角への変換では pitch を対応する符号の `TAU / 4` にし、roll をゼロにします。\n- 保存されるクォータニオンの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setRot(float radians)`는 전체 방향을 2D용 Z축 회전으로 교체하며 기존 X축 및 Y축 회전을 유지하지 않습니다. 한 바퀴는 `TAU` 라디안입니다.\n- 회전은 쿼터니언으로 저장하며 초깃값은 회전이 없는 상태입니다. 오일러 각 접근자에서는 X가 pitch, Y가 yaw, Z가 roll이며 이름이 `Deg`로 끝나지 않으면 라디안을 사용합니다.\n- 오일러 각 회전은 `Ry * Rx * Rz`이며 점에는 Z축, X축, Y축 순서로 회전을 적용합니다.\n- 오일러 각 게터는 쿼터니언에서 각도를 계산하므로 원래 입력값이나 회전 횟수를 유지하지 않습니다. pitch 범위는 `[-TAU / 4, TAU / 4]`이며 yaw와 roll 범위는 `[-TAU / 2, TAU / 2]`입니다.\n- 쿼터니언 성분이 `abs(2 * (w * x - y * z)) >= 0.9999f`를 만족하면 오일러 각 변환은 pitch를 해당 부호의 `TAU / 4`로 설정하고 roll을 0으로 설정합니다.\n- 저장되는 쿼터니언 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setRot(TAU / 4);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "radians"
+                    ],
+                    "related": [
+                        "Node::getRot",
+                        "Node::setRotDeg",
+                        "Node::setEuler",
+                        "Node::setQuaternion",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setRotDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float degrees"
+                        }
+                    ],
+                    "desc": "Sets a local Z-axis rotation in degrees.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` angle in degrees, converts it to radians, and calls `setRot()`. One full turn is `360.0f` degrees.\n- See `Node::setRot` for orientation replacement, matrix invalidation, and change notifications.",
+                    "details_ja": "- 度で表した `float` の角度を受け取り、ラジアンに変換して `setRot()` を呼び出します。1 回転は `360.0f` 度です。\n- 姿勢の置き換え、行列キャッシュの無効化、変更通知は `Node::setRot` を参照してください。",
+                    "details_ko": "- 도 단위의 `float` 각도를 받아 라디안으로 변환한 뒤 `setRot()`를 호출합니다. 한 바퀴는 `360.0f`도입니다.\n- 방향 교체, 행렬 캐시 무효화, 변경 알림은 `Node::setRot`를 참조하세요.",
+                    "keywords": [
+                        "rotation",
+                        "2d",
+                        "z axis",
+                        "degrees"
+                    ],
+                    "related": [
+                        "Node::getRotDeg",
+                        "Node::setRot"
+                    ]
+                },
+                {
+                    "name": "setScale",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & s"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float uniform"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float sx, float sy, float sz = 1.0"
+                        }
+                    ],
+                    "desc": "Sets the local scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts `setScale(const Vec3& s)`, `setScale(float uniform)`, or `setScale(float sx, float sy, float sz = 1.0f)`. The uniform form sets all three axes; the two-argument form sets Z to one rather than preserving it.\n- Scale factors are dimensionless and initially `(1, 1, 1)`. Values are stored without validation or clamping; a negative factor mirrors that axis, and zero collapses it.\n- Changed scale components use the matrix invalidation and notifications described in `Node::setPos`; see that entry also for transform order.",
+                    "details_ja": "- `setScale(const Vec3& s)`、`setScale(float uniform)`、`setScale(float sx, float sy, float sz = 1.0f)` を使います。倍率を 1 つ渡す形式は全 3 軸を設定し、引数を 2 つ渡す形式は Z を保持せず 1 に設定します。\n- スケールは単位のない倍率で、初期値は `(1, 1, 1)` です。値の検証や範囲制限は行いません。負の倍率はその軸を反転し、ゼロはその軸をつぶします。\n- スケールの成分が変わると、`Node::setPos` に記載した行列キャッシュの無効化と変更通知を行います。変換の順序もそちらを参照してください。",
+                    "details_ko": "- `setScale(const Vec3& s)`, `setScale(float uniform)`, `setScale(float sx, float sy, float sz = 1.0f)`를 사용합니다. 배율 하나를 전달하면 세 축 모두에 적용하며 인수를 두 개 전달하면 Z를 유지하지 않고 1로 설정합니다.\n- 배율은 단위가 없으며 초깃값은 `(1, 1, 1)`입니다. 값을 검증하거나 범위를 제한하지 않습니다. 음수는 해당 축을 반전시키고 0은 해당 축을 압축하여 없앱니다.\n- 배율 성분이 변경되면 `Node::setPos`에 설명된 행렬 캐시 무효화와 변경 알림을 수행합니다. 변환 순서도 해당 항목을 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    auto node = make_shared<Node>();\n    node->setScale(2.0f);\n    addChild(node);\n}\n",
+                    "keywords": [
+                        "resize",
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScale",
+                        "Node::setScaleX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setScaleX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sx"
+                        }
+                    ],
+                    "desc": "Sets the local X scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only X, preserving the Y and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、X だけを変更します。Y と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 X만 변경하며 Y와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleX",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sy"
+                        }
+                    ],
+                    "desc": "Sets the local Y scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Y, preserving the X and Z factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Y だけを変更します。X と Z の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Y만 변경하며 X와 Z 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleY",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setScaleZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float sz"
+                        }
+                    ],
+                    "desc": "Sets the local Z scale.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` scale factor and changes only Z, preserving the X and Y factors.\n- Delegates to `Node::setScale`; see that entry for scale behavior, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` の倍率を受け取り、Z だけを変更します。X と Y の倍率は保持します。\n- `Node::setScale` を呼び出します。スケールの動作、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float` 배율을 받아 Z만 변경하며 X와 Y 배율은 유지합니다.\n- `Node::setScale`을 호출합니다. 배율 동작, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "zoom"
+                    ],
+                    "related": [
+                        "Node::getScaleZ",
+                        "Node::setScale"
+                    ]
+                },
+                {
+                    "name": "setVisible",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool visible"
+                        }
+                    ],
+                    "desc": "Sets the node's visible state.",
+                    "inherited": "Node",
+                    "details": "- The flag defaults to `true`. When its value changes, the setter stores it and immediately calls `onVisibleChanged(visible)` on this node; setting the same value does nothing.\n- See `Node::setActive` for how visibility affects descendants, drawing, events, and timers.\n- This API is available in C++ only.",
+                    "details_ja": "- フラグの既定値は `true` です。値が変わると、新しい値を保存してから、このノードの `onVisibleChanged(visible)` を直ちに呼びます。同じ値を設定しても何もしません。\n- 表示状態が子孫、描画、イベント、タイマーに与える影響は `Node::setActive` を参照してください。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- 플래그의 기본값은 `true`입니다. 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onVisibleChanged(visible)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않습니다.\n- 표시 상태가 자손, 그리기, 이벤트, 타이머에 미치는 영향은 `Node::setActive`를 참조하세요.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "keywords": [
+                        "show",
+                        "hide",
+                        "state"
+                    ],
+                    "related": [
+                        "Node::isVisible",
+                        "Node::setActive",
+                        "Node::onVisibleChanged"
+                    ]
+                },
+                {
+                    "name": "setX",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float x"
+                        }
+                    ],
+                    "desc": "Sets the local X position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's X component, preserving Y and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の X 成分だけを変更します。Y と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 X 성분만 변경하며 Y와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "horizontal"
+                    ],
+                    "related": [
+                        "Node::getX",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setY",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float y"
+                        }
+                    ],
+                    "desc": "Sets the local Y position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Y component, preserving X and Z.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Y 成分だけを変更します。X と Z は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Y 성분만 변경하며 X와 Z는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "vertical"
+                    ],
+                    "related": [
+                        "Node::getY",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setZ",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "float z"
+                        }
+                    ],
+                    "desc": "Sets the local Z position.",
+                    "inherited": "Node",
+                    "details": "- Accepts a `float` and changes only the position's Z component, preserving X and Y.\n- Delegates to `Node::setPos`; see that entry for units, matrix invalidation, and change notifications.",
+                    "details_ja": "- `float` を受け取り、位置の Z 成分だけを変更します。X と Y は保持します。\n- `Node::setPos` を呼び出します。単位、行列キャッシュの無効化、変更通知はそちらを参照してください。",
+                    "details_ko": "- `float`를 받아 위치의 Z 성분만 변경하며 X와 Y는 유지합니다.\n- `Node::setPos`를 호출합니다. 단위, 행렬 캐시 무효화, 변경 알림은 해당 항목을 참조하세요.",
+                    "keywords": [
+                        "position",
+                        "move",
+                        "depth"
+                    ],
+                    "related": [
+                        "Node::getZ",
+                        "Node::setPos"
+                    ]
+                },
+                {
+                    "name": "setup",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here.",
+                    "inherited": "Node",
+                    "details": "- It runs inside `addChild()` / `insertChild()` when the new parent is already set up in the running App's tree. A node never runs it more than once, even if it is removed and added again.\n- **Configure a node before `addChild()`, or in its constructor.** Values you set after `addChild()` returns are not there yet when `setup()` runs.\n- A subtree built while it is not in the tree is set up as a whole when it is attached: parents before children, in child order, and each node's Mods right after the node.\n- The App is set up on its first update or draw after it becomes a window's root (`runApp()`, `Window::setApp()`, `runHeadlessApp()`). Children added to it before that are set up right after its `setup()`; children it adds inside `setup()` are set up at once.\n- **Do not call `addChild()` in the constructor.** `weak_from_this()` is still empty at that point, so the call stops on an assert. Put `addChild`, `addMod` and `callEvery` in `setup()`, and limit the constructor to setting plain values.\n- For an App, the data path root is already set before `setup()`, and `audioOut()` / `audioIn()` are connected only after `setup()` returns. For the whole App flow, see `App`.\n- An inactive node (`setActive(false)`) is also set up when it joins.\n- Every node that gets `update()` has been set up. A child added inside a parent's `update()` is set up inside `addChild()`, and is first updated in the next frame, because the parent walks a copy of its child list.",
+                    "details_ja": "- 新しい親が実行中の App のツリーで setup 済みなら、`addChild()` / `insertChild()` の中で実行されます。ノードを外して再び追加しても、1 つのノードにつき一度しか呼ばれません。\n- **ノードの設定は `addChild()` の前か、コンストラクタで行ってください。** `addChild()` が戻った後に設定した値は、`setup()` の実行時にはまだ入っていません。\n- ツリーの外で組み立てたサブツリーは、追加したときにまとめて setup します。親が子より先、子は並び順で、各ノードの Mod はそのノードの直後です。\n- App は、ウィンドウのルートになった後（`runApp()`、`Window::setApp()`、`runHeadlessApp()`）の最初の update か draw で setup します。それより前に App に追加した子は、App の `setup()` の直後に setup します。App が `setup()` の中で追加した子は、その場で setup します。\n- **コンストラクタでは `addChild()` を呼ばないでください。** コンストラクタの時点では `weak_from_this()` がまだ空のため、assert で停止します。`addChild` / `addMod` / `callEvery` は `setup()` に書き、コンストラクタでは単純な値の初期化だけを行ってください。\n- App の場合、`setup()` の前に data path のルートは設定済みです。`audioOut()` / `audioIn()` が接続されるのは `setup()` が戻った後です。App 全体の流れについては `App` を参照してください。\n- 非アクティブなノード（`setActive(false)`）も、ツリーに加わったときに setup します。\n- `update()` が呼ばれるノードは、すべて setup 済みです。親の `update()` の中で追加した子は `addChild()` の中で setup し、最初の update は次のフレームです。親は子のリストのコピーを順に処理しているためです。",
+                    "details_ko": "- 새 부모가 실행 중인 App의 트리에서 이미 setup되었다면 `addChild()` / `insertChild()` 안에서 실행됩니다. 노드를 분리했다가 다시 추가해도 노드마다 한 번만 호출됩니다.\n- **노드 설정은 `addChild()` 전이나 생성자에서 하세요.** `addChild()`가 반환된 뒤에 설정한 값은 `setup()`이 실행될 때 아직 들어 있지 않습니다.\n- 트리 밖에서 만든 하위 트리는 추가할 때 한꺼번에 setup합니다. 부모가 자식보다 먼저, 자식은 목록 순서대로, 각 노드의 Mod는 그 노드 바로 다음입니다.\n- App은 윈도우의 루트가 된 뒤(`runApp()`, `Window::setApp()`, `runHeadlessApp()`) 처음 update 또는 draw될 때 setup합니다. 그 전에 App에 추가한 자식은 App의 `setup()` 직후에 setup합니다. App이 `setup()` 안에서 추가한 자식은 그 자리에서 setup합니다.\n- **생성자에서는 `addChild()`를 호출하지 마세요.** 생성자 시점에는 `weak_from_this()`가 아직 비어 있으므로 assert로 멈춥니다. `addChild` / `addMod` / `callEvery`는 `setup()`에 작성하고, 생성자에서는 단순한 값 초기화만 하세요.\n- App의 경우 `setup()` 전에 data path 루트가 이미 설정되어 있습니다. `audioOut()` / `audioIn()`이 연결되는 것은 `setup()`이 반환된 뒤입니다. App 전체 흐름은 `App`을 참고하세요.\n- 비활성 노드(`setActive(false)`)도 트리에 들어갈 때 setup합니다.\n- `update()`가 호출되는 노드는 모두 setup된 상태입니다. 부모의 `update()` 안에서 추가한 자식은 `addChild()` 안에서 setup하며, 처음 update되는 것은 다음 프레임입니다. 부모가 자식 목록의 복사본을 순서대로 처리하기 때문입니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nfloat radius = 10;\nvoid setup() override;\nRectNode::Ptr label;\n\n// Ball.cpp\nvoid Ball::setup() {\n    label = make_shared<RectNode>();\n    label->setSize(radius * 2, radius * 2);\n    addChild(label);   // safe here; asserts in the constructor\n}\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    auto ball = make_shared<Ball>();\n    ball->radius = 30;   // configure before addChild\n    addChild(ball);      // Ball::setup() runs here\n}\n",
+                    "keywords": [
+                        "init",
+                        "start",
+                        "load",
+                        "first frame",
+                        "constructor",
+                        "initialize",
+                        "once",
+                        "addChild",
+                        "weak_from_this",
+                        "join tree"
+                    ],
+                    "related": [
+                        "Node::update",
+                        "Node::draw",
+                        "Node::cleanup",
+                        "Node::addChild",
+                        "Node::addMod",
+                        "Mod::setup",
+                        "Node::setActive",
+                        "App"
+                    ]
+                },
+                {
+                    "name": "update",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Called on every update step while the node is active, before its mods and its children update.",
+                    "inherited": "Node",
+                    "details": "- A parent runs before its children. The order for each node is: skip it if it is inactive, remove destroyed children, `setup()` (first time only), the mods' `earlyUpdate()`, timers (`callAfter` / `callEvery`), `update()`, the mods' `update()`, and then each child in list order.\n- `setActive(false)` stops `update()` for the node and everything under it. `setVisible(false)` only hides the node.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- Updates and draws are not 1:1. With independent or fixed-Hz update (see `setIndependentFps`), there can be zero or several updates per drawn frame.\n- Changes to the tree made inside `update()` take effect from the next frame, because children are walked from a copy of the list.\n- In a windowed app, `BeforeApp` `events().update` listeners run before the App's update tree. After each main update, the matrix and style stack depth is restored.\n- `runHeadlessApp` uses the same update tree and timing scope as windowed Apps: children, Mods, node timers and removal of destroyed children run on each fixed step. Drawing and hover updates are window-only.",
+                    "details_ja": "- 親が子より先に実行されます。ノードごとの処理順は、非アクティブならスキップ、destroy された子の片付け、`setup()`（初回のみ）、mod の `earlyUpdate()`、タイマー（`callAfter` / `callEvery`）、`update()`、mod の `update()`、最後に各子をリスト順に、という流れです。\n- `setActive(false)` にすると、そのノードと下にあるすべてのノードの `update()` が止まります。`setVisible(false)` は見えなくするだけです。\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update と draw は 1:1 ではありません。独立 fps や固定 Hz の update（`setIndependentFps` を参照）では、描画 1 フレームの間に update が 0 回のことも、複数回のこともあります。\n- `update()` の中でツリーを変更しても、反映されるのは次のフレームからです。子はリストのコピーを使って順に処理されるためです。\n- ウィンドウのあるアプリでは、`BeforeApp` の `events().update` リスナーが App の update ツリーより先に呼ばれます。メインの update が終わるたびに、matrix と style のスタックの深さは元に戻されます。\n- `runHeadlessApp` はウィンドウのある App と同じ update ツリーと時間スコープを使います。固定ステップごとに子ノード、Mod、ノードタイマー、destroy された子の片付けを処理します。描画と hover の更新はウィンドウのある App だけで行います。",
+                    "details_ko": "- 부모가 자식보다 먼저 실행됩니다. 노드별 처리 순서는 비활성이면 건너뛰기, destroy된 자식 정리, `setup()`(처음만), mod의 `earlyUpdate()`, 타이머(`callAfter` / `callEvery`), `update()`, mod의 `update()`, 마지막으로 각 자식을 목록 순서대로 처리하는 흐름입니다.\n- `setActive(false)`로 하면 그 노드와 아래의 모든 노드의 `update()`가 멈춥니다. `setVisible(false)`는 숨기기만 합니다.\n\n```cpp\nball->setVisible(false);   // hidden, but update() and timers keep running\nball->setActive(false);    // update() stops for ball and all its children\n```\n\n- update와 draw는 1:1이 아닙니다. 독립 fps나 고정 Hz update(`setIndependentFps` 참고)에서는 그리는 1 프레임 동안 update가 0번일 수도, 여러 번일 수도 있습니다.\n- `update()` 안에서 트리를 바꿔도 반영되는 것은 다음 프레임부터입니다. 자식은 목록의 복사본으로 순서대로 처리되기 때문입니다.\n- 윈도우가 있는 앱에서는 `BeforeApp`의 `events().update` 리스너가 App의 update 트리보다 먼저 호출됩니다. 메인 update가 끝날 때마다 matrix와 style 스택 깊이는 원래대로 돌아갑니다.\n- `runHeadlessApp`은 창이 있는 App과 같은 update 트리와 시간 범위를 사용합니다. 고정 단계마다 자식 노드, Mod, 노드 타이머와 destroy된 자식 정리를 실행합니다. 그리기와 hover 갱신은 창이 있는 App에서만 실행합니다.",
+                    "snippet": "// Ball.h (inside class Ball : public Node)\nvoid update() override;\nfloat angle = 0;\n\n// Ball.cpp\nvoid Ball::update() {\n    angle += getDeltaTime() * TAU * 0.25f;   // quarter turn per second\n    setRot(angle);\n}\n",
+                    "keywords": [
+                        "tick",
+                        "step",
+                        "frame",
+                        "per frame",
+                        "update order",
+                        "parent before children",
+                        "inactive",
+                        "timers",
+                        "mods"
+                    ],
+                    "related": [
+                        "Node::setup",
+                        "Node::draw",
+                        "Node::setActive",
+                        "Node::setVisible",
+                        "CoreEvents::update",
+                        "getDeltaTime",
+                        "getFrameCount",
+                        "setIndependentFps"
+                    ]
+                }
+            ],
+            "nested": [
+                {
+                    "name": "Scene3D::HitResult",
+                    "short": "HitResult",
+                    "kind": "type",
+                    "desc": "Stores the result of a node hit search.",
+                    "desc_ja": "ノードのヒット検索結果を保持する。",
+                    "desc_ko": "노드 히트 검색 결과를 저장한다.",
+                    "details": "- `Node::findHitNode()` and `Node::findHitNodeFromScreen()` return this structure; call `result.hit()` before using its hit data.\n- `node` holds the hit node, `distance` is the parameter along the normalized local ray, and `localPoint` is the hit position in that node's coordinates.\n- A search with no hit returns a null `node`, zero `distance`, and a zero `localPoint`; a local declaration without braces does not initialize `distance`, so use `Node::HitResult result{};` when creating an empty result.",
+                    "details_ja": "- `Node::findHitNode()` と `Node::findHitNodeFromScreen()` が返す構造体です。ヒット情報を使う前に `result.hit()` を確認してください。\n- `node` はヒットしたノード、`distance` は正規化されたローカルのレイに沿ったパラメータ、`localPoint` はそのノードの座標でのヒット位置です。\n- 検索でヒットしなかった場合、`node` は null、`distance` は 0、`localPoint` はゼロベクトルです。波括弧なしのローカル変数宣言では `distance` が初期化されないため、空の結果を作る場合は `Node::HitResult result{};` としてください。",
+                    "details_ko": "- `Node::findHitNode()`와 `Node::findHitNodeFromScreen()`이 반환하는 구조체입니다. 히트 정보를 사용하기 전에 `result.hit()`을 확인하세요.\n- `node`는 히트한 노드이고, `distance`는 정규화한 로컬 레이를 따른 매개변수이며, `localPoint`는 해당 노드 좌표의 히트 위치입니다.\n- 검색에서 히트하지 않으면 `node`는 null, `distance`는 0, `localPoint`는 영벡터입니다. 중괄호 없는 지역 변수 선언은 `distance`를 초기화하지 않으므로 빈 결과를 만들 때는 `Node::HitResult result{};`를 사용하세요.",
+                    "keywords": [
+                        "pick",
+                        "raycast",
+                        "collision",
+                        "test",
+                        "select"
+                    ],
+                    "related": [
+                        "Ray",
+                        "Node",
+                        "Node::findHitNode",
+                        "Node::findHitNodeFromScreen",
+                        "Node::HitResult::hit"
+                    ]
+                }
+            ]
+        },
+        {
             "name": "ScreenRecorder",
             "desc": "Records rendered window or Fbo frames to a video file.",
             "keywords": [
@@ -61340,9 +63953,9 @@ const TrussCAPI = {
                 "Fbo::readPixels",
                 "grabScreen"
             ],
-            "details": "- Captures automatically after each frame of the window that was current when recording began, using an underlying `VideoWriter`.\n- The recording size is fixed in framebuffer pixels. Frames whose dimensions no longer match are skipped; a change in the source format, GPU device, or window owner stops the take with a failure.\n- `VideoRecordSettings::fps` controls capture pacing and defaults to 60. Slower rendering produces fewer frames while preserving real-time playback; timestamps normally use a clock unaffected by `resetElapsedTimeCounter()`.\n- A positive `duration` sets a cutoff in seconds, checked after each frame; its default of 0 records until stopped. Recording also stops on the owning window's exit, recorder destruction, or destruction of the recorded Fbo.\n- With `audio = true`, the recorder taps the audio engine's master mix and uses the audio device clock for video timestamps. An uninitialized audio engine causes a Warning and video-only recording; missing sample rate and channel settings are filled from the engine.\n- Capture runs in the owning window's frame callback; macOS window readback completes on a background thread. See `ScreenRecorder::stop` for completion waits and `VideoWriter` for submission failures.\n- The recorder cannot be copied. Each take owns its recording state, and pending callbacks retain that state and its writer until completion.\n\nWindow recording, including MCP `tc_start_recording`, reads window alpha with the precision described in `grabScreen`; use an Fbo source for exact alpha before encoding.\n\n- Vulkan beta in v0.9 does not support window or Fbo readback for recording; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-            "details_ja": "- 録画開始時に現在のウィンドウだったウィンドウの各フレーム終了後に、内部の `VideoWriter` を使って自動的にキャプチャします。\n- 録画サイズはフレームバッファのピクセル単位で固定されます。寸法が一致しなくなったフレームはスキップされます。入力の形式、GPU デバイス、所有ウィンドウが変わると、録画は失敗として停止します。\n- `VideoRecordSettings::fps` はキャプチャの間隔を制御し、既定値は 60 です。描画が遅い場合は実時間の再生速度を保ったままフレーム数が減ります。通常のタイムスタンプには、`resetElapsedTimeCounter()` の影響を受けない時計を使います。\n- `duration` が正の場合は秒単位の終了時刻を設定し、各フレーム終了後に確認します。既定値の 0 では停止するまで録画します。所有ウィンドウの終了時、レコーダーの破棄時、録画対象の Fbo の破棄時にも停止します。\n- `audio = true` では音声エンジンのマスターミックスを取り込み、映像のタイムスタンプに音声デバイスの時計を使います。音声エンジンが未初期化の場合は Warning を記録して映像のみを録画します。未指定のサンプルレートとチャンネル数には、エンジンの値を設定します。\n- キャプチャは所有ウィンドウのフレームコールバックで実行します。macOS のウィンドウ読み戻しはバックグラウンドスレッドで完了します。完了待ちは `ScreenRecorder::stop`、フレーム追加の失敗は `VideoWriter` を参照してください。\n- レコーダーはコピーできません。各録画は専用の状態を持ち、処理中のコールバックは完了までその状態とライターを保持します。\n\nMCP の `tc_start_recording` を含むウィンドウの録画では、`grabScreen` に記載した精度でアルファ値を読み戻します。エンコード前の正確なアルファ値には Fbo を入力に使います。\n\n- v0.9 の Vulkan ベータ版は録画用のウィンドウや Fbo の読み戻しに対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-            "details_ko": "- 녹화를 시작할 때 현재 윈도우였던 윈도우의 각 프레임이 끝난 후, 내부 `VideoWriter`를 사용하여 자동으로 캡처합니다.\n- 녹화 크기는 프레임버퍼 픽셀 단위로 고정됩니다. 크기가 일치하지 않는 프레임은 건너뜁니다. 입력 형식, GPU 장치 또는 소유 윈도우가 변경되면 녹화를 실패로 중지합니다.\n- `VideoRecordSettings::fps`는 캡처 간격을 제어하며 기본값은 60입니다. 렌더링이 느리면 실시간 재생 속도를 유지하면서 프레임 수가 줄어듭니다. 일반적인 타임스탬프에는 `resetElapsedTimeCounter()`의 영향을 받지 않는 시계를 사용합니다.\n- 양수인 `duration`은 초 단위의 종료 시점을 설정하며 각 프레임이 끝난 후 확인합니다. 기본값인 0에서는 중지할 때까지 녹화합니다. 소유 윈도우가 종료되거나 레코더 또는 녹화 대상 Fbo가 소멸할 때도 중지합니다.\n- `audio = true`이면 오디오 엔진의 마스터 믹스를 녹음하고 비디오 타임스탬프에 오디오 장치 시계를 사용합니다. 오디오 엔진이 초기화되지 않았으면 Warning을 기록하고 비디오만 녹화합니다. 지정하지 않은 샘플 레이트와 채널 수는 엔진의 값으로 설정합니다.\n- 캡처는 소유 윈도우의 프레임 콜백에서 실행합니다. macOS 윈도우 읽기는 백그라운드 스레드에서 완료됩니다. 완료 대기는 `ScreenRecorder::stop`, 프레임 제출 실패는 `VideoWriter`를 참조하세요.\n- 레코더는 복사할 수 없습니다. 각 녹화는 자체 상태를 소유하며, 처리 중인 콜백은 완료될 때까지 해당 상태와 작성기를 유지합니다.\n\nMCP의 `tc_start_recording`을 포함한 윈도우 녹화는 `grabScreen`에 설명된 정밀도로 알파 값을 읽으며, 인코딩 전의 정확한 알파 값에는 Fbo 입력을 사용합니다.\n\n- v0.9의 Vulkan 베타는 녹화를 위한 윈도우 또는 Fbo 읽기를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+            "details": "- Captures automatically after each frame of the window that was current when recording began, using an underlying `VideoWriter`.\n- The recording size is fixed in framebuffer pixels. Frames whose dimensions no longer match are skipped; a change in the source format, GPU device, or window owner stops the take with a failure.\n- `VideoRecordSettings::fps` controls capture pacing and defaults to 60. Slower rendering produces fewer frames while preserving real-time playback; timestamps normally use a clock unaffected by `resetElapsedTimeCounter()`.\n- A positive `duration` sets a cutoff in seconds, checked after each frame; its default of 0 records until stopped. Recording also stops on the owning window's exit, recorder destruction, or destruction of the recorded Fbo.\n- With `audio = true`, the recorder taps the audio engine's master mix and uses the audio device clock for video timestamps. An uninitialized audio engine causes a Warning and video-only recording; missing sample rate and channel settings are filled from the engine.\n- Capture runs in the owning window's frame callback; macOS window readback completes on a background thread. See `ScreenRecorder::stop` for completion waits and `VideoWriter` for submission failures.\n- The recorder cannot be copied. Each take owns its recording state, and pending callbacks retain that state and its writer until completion.\n\nWindow recording, including MCP `tc_start_recording`, reads window alpha with the precision described in `grabScreen`; use an Fbo source for exact alpha before encoding.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+            "details_ja": "- 録画開始時に現在のウィンドウだったウィンドウの各フレーム終了後に、内部の `VideoWriter` を使って自動的にキャプチャします。\n- 録画サイズはフレームバッファのピクセル単位で固定されます。寸法が一致しなくなったフレームはスキップされます。入力の形式、GPU デバイス、所有ウィンドウが変わると、録画は失敗として停止します。\n- `VideoRecordSettings::fps` はキャプチャの間隔を制御し、既定値は 60 です。描画が遅い場合は実時間の再生速度を保ったままフレーム数が減ります。通常のタイムスタンプには、`resetElapsedTimeCounter()` の影響を受けない時計を使います。\n- `duration` が正の場合は秒単位の終了時刻を設定し、各フレーム終了後に確認します。既定値の 0 では停止するまで録画します。所有ウィンドウの終了時、レコーダーの破棄時、録画対象の Fbo の破棄時にも停止します。\n- `audio = true` では音声エンジンのマスターミックスを取り込み、映像のタイムスタンプに音声デバイスの時計を使います。音声エンジンが未初期化の場合は Warning を記録して映像のみを録画します。未指定のサンプルレートとチャンネル数には、エンジンの値を設定します。\n- キャプチャは所有ウィンドウのフレームコールバックで実行します。macOS のウィンドウ読み戻しはバックグラウンドスレッドで完了します。完了待ちは `ScreenRecorder::stop`、フレーム追加の失敗は `VideoWriter` を参照してください。\n- レコーダーはコピーできません。各録画は専用の状態を持ち、処理中のコールバックは完了までその状態とライターを保持します。\n\nMCP の `tc_start_recording` を含むウィンドウの録画では、`grabScreen` に記載した精度でアルファ値を読み戻します。エンコード前の正確なアルファ値には Fbo を入力に使います。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+            "details_ko": "- 녹화를 시작할 때 현재 윈도우였던 윈도우의 각 프레임이 끝난 후, 내부 `VideoWriter`를 사용하여 자동으로 캡처합니다.\n- 녹화 크기는 프레임버퍼 픽셀 단위로 고정됩니다. 크기가 일치하지 않는 프레임은 건너뜁니다. 입력 형식, GPU 장치 또는 소유 윈도우가 변경되면 녹화를 실패로 중지합니다.\n- `VideoRecordSettings::fps`는 캡처 간격을 제어하며 기본값은 60입니다. 렌더링이 느리면 실시간 재생 속도를 유지하면서 프레임 수가 줄어듭니다. 일반적인 타임스탬프에는 `resetElapsedTimeCounter()`의 영향을 받지 않는 시계를 사용합니다.\n- 양수인 `duration`은 초 단위의 종료 시점을 설정하며 각 프레임이 끝난 후 확인합니다. 기본값인 0에서는 중지할 때까지 녹화합니다. 소유 윈도우가 종료되거나 레코더 또는 녹화 대상 Fbo가 소멸할 때도 중지합니다.\n- `audio = true`이면 오디오 엔진의 마스터 믹스를 녹음하고 비디오 타임스탬프에 오디오 장치 시계를 사용합니다. 오디오 엔진이 초기화되지 않았으면 Warning을 기록하고 비디오만 녹화합니다. 지정하지 않은 샘플 레이트와 채널 수는 엔진의 값으로 설정합니다.\n- 캡처는 소유 윈도우의 프레임 콜백에서 실행합니다. macOS 윈도우 읽기는 백그라운드 스레드에서 완료됩니다. 완료 대기는 `ScreenRecorder::stop`, 프레임 제출 실패는 `VideoWriter`를 참조하세요.\n- 레코더는 복사할 수 없습니다. 각 녹화는 자체 상태를 소유하며, 처리 중인 콜백은 완료될 때까지 해당 상태와 작성기를 유지합니다.\n\nMCP의 `tc_start_recording`을 포함한 윈도우 녹화는 `grabScreen`에 설명된 정밀도로 알파 값을 읽으며, 인코딩 전의 정확한 알파 값에는 Fbo 입력을 사용합니다.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
             "platforms": [
                 "macos",
                 "windows",
@@ -61481,9 +64094,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Starts recording the window or an Fbo to a video file.",
-                    "details": "- `start(path)` records the window, and `start(fbo, path)` records the contents of an Fbo (without the on-screen UI). After that, a frame is captured automatically at the end of every frame until you call `stop()`. Keep the `ScreenRecorder` as a member of your tcApp. When you need only one recording at a time, `startRecording()` does the same with a shared recorder.\n- A relative `path` is resolved with `getDataPath()`, and missing folders are created. Pass `VideoRecordSettings` to choose the codec, the frame rate or audio. To record for a fixed time, pass the length in seconds, as in `start(\"clip.mp4\", 5.0f)`; the recording then stops and the file is finalized automatically.\n- The video size is fixed at the actual pixel size of the source when recording starts. For the window this is the framebuffer size, which is twice the logical size on a Retina display. If the source changes size during recording, frames of the wrong size are skipped and counted by `getRejectedFrameCount()`, and recording continues once the original size returns.\n- The returned `SaveResult` only tells you whether the file could be prepared and the encoder opened. Whether the file was written correctly is reported by the result of `stop()`.\n- Calling `start()` while a recording is running first stops and finalizes the previous one. If frames of the previous recording are still being processed after that wait, `start()` returns that failure and does not begin a new recording.\n- The recorder belongs to the window that is current when `start()` is called, and it stops automatically when that window closes. When you record an Fbo, keep the Fbo alive; if it is destroyed, the recording stops and the file is finalized.\n- On macOS the window is read back in the background, one frame at a time. If the previous frame is still being processed, that frame is skipped, and the video keeps real-time timing.\n\nFor window readback alpha precision and the Fbo alternative for exact alpha, see `grabScreen`.\n\n- Vulkan beta in v0.9 does not support window or Fbo readback for recording; it intentionally fails with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- `start(path)` でウィンドウを、`start(fbo, path)` で Fbo の内容を録画します（Fbo の場合、画面上の UI は映りません）。開始すると、`stop()` を呼ぶまで毎フレームの終わりに自動で録画されます。`ScreenRecorder` は tcApp のメンバーとして持っておいてください。同時に 1 本だけ録画できればよい場合は、共有のレコーダーを使う `startRecording()` でも同じことができます。\n- 相対パスは `getDataPath()` で解決され、存在しないフォルダーは作成されます。コーデック、フレームレート、音声は `VideoRecordSettings` で指定します。決まった時間だけ録画したい場合は、`start(\"clip.mp4\", 5.0f)` のように秒数を渡してください。その時間が経つと自動的に停止し、ファイルが確定されます。\n- 動画のサイズは、録画を始めた時点のソースの実際のピクセル数で固定されます。ウィンドウの場合はフレームバッファのサイズなので、Retina ディスプレイでは論理サイズの 2 倍になります。録画中にソースのサイズが変わると、サイズの合わないフレームはスキップされて `getRejectedFrameCount()` に数えられ、元のサイズに戻ると録画が再開されます。\n- 戻り値の `SaveResult` が示すのは、ファイルの準備とエンコーダーの起動に成功したかどうかだけです。ファイルが正しく書き込まれたかどうかは、`stop()` の戻り値で確認してください。\n- 録画中に `start()` を呼ぶと、まず前の録画を停止して確定します。その待ち時間のあとも前の録画のフレームが処理中の場合は、その失敗を返し、新しい録画は始めません。\n- レコーダーは `start()` を呼んだときのウィンドウに結び付き、そのウィンドウが閉じると自動的に停止します。Fbo を録画するときは、その Fbo を破棄しないでください。破棄された場合は録画が停止し、ファイルが確定されます。\n- macOS では、ウィンドウの読み戻しを 1 フレームずつバックグラウンドで行います。前のフレームがまだ処理中の場合はそのフレームをスキップし、動画の時間は実時間のまま保たれます。\n\nウィンドウの読み戻しのアルファ精度と、正確なアルファ値に Fbo を使う方法は `grabScreen` を参照してください。\n\n- v0.9 の Vulkan ベータ版は録画用のウィンドウや Fbo の読み戻しに対応しておらず、警告を出して意図的に失敗します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- `start(path)`는 윈도우를, `start(fbo, path)`는 Fbo의 내용을 녹화합니다(Fbo의 경우 화면의 UI는 찍히지 않습니다). 시작하면 `stop()`을 호출할 때까지 매 프레임이 끝날 때 자동으로 녹화됩니다. `ScreenRecorder`는 tcApp의 멤버로 가지고 있으세요. 한 번에 하나만 녹화하면 되는 경우에는 공유 레코더를 쓰는 `startRecording()`으로도 같은 일을 할 수 있습니다.\n- 상대 경로는 `getDataPath()`로 해석되며, 없는 폴더는 만들어집니다. 코덱, 프레임 레이트, 오디오는 `VideoRecordSettings`로 지정합니다. 정해진 시간만 녹화하려면 `start(\"clip.mp4\", 5.0f)`처럼 초 단위 길이를 넘깁니다. 그 시간이 지나면 자동으로 멈추고 파일이 확정됩니다.\n- 비디오 크기는 녹화를 시작한 시점의 소스 실제 픽셀 크기로 고정됩니다. 윈도우는 프레임버퍼 크기이므로 Retina 디스플레이에서는 논리 크기의 2배가 됩니다. 녹화 중에 소스 크기가 바뀌면 크기가 맞지 않는 프레임은 건너뛰고 `getRejectedFrameCount()`에 집계되며, 원래 크기로 돌아오면 녹화가 다시 이어집니다.\n- 반환되는 `SaveResult`는 파일 준비와 인코더 시작이 성공했는지만 알려 줍니다. 파일이 올바르게 기록되었는지는 `stop()`의 반환값으로 확인합니다.\n- 녹화 중에 `start()`를 호출하면 먼저 이전 녹화를 멈추고 확정합니다. 그 대기 후에도 이전 녹화의 프레임이 처리 중이면 그 실패를 반환하고 새 녹화는 시작하지 않습니다.\n- 레코더는 `start()`를 호출한 시점의 윈도우에 묶이며, 그 윈도우가 닫히면 자동으로 멈춥니다. Fbo를 녹화하는 동안에는 그 Fbo가 살아 있어야 합니다. 파괴되면 녹화가 멈추고 파일이 확정됩니다.\n- macOS에서는 윈도우 읽기를 한 프레임씩 백그라운드에서 처리합니다. 이전 프레임이 아직 처리 중이면 그 프레임은 건너뛰며, 비디오의 시간은 실제 시간 그대로 유지됩니다.\n\n윈도우 읽기의 알파 정밀도와 정확한 알파 값을 위해 Fbo를 사용하는 방법은 `grabScreen`을 참조합니다.\n\n- v0.9의 Vulkan 베타는 녹화를 위한 윈도우 또는 Fbo 읽기를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- `start(path)` records the window, and `start(fbo, path)` records the contents of an Fbo (without the on-screen UI). After that, a frame is captured automatically at the end of every frame until you call `stop()`. Keep the `ScreenRecorder` as a member of your tcApp. When you need only one recording at a time, `startRecording()` does the same with a shared recorder.\n- A relative `path` is resolved with `getDataPath()`, and missing folders are created. Pass `VideoRecordSettings` to choose the codec, the frame rate or audio. To record for a fixed time, pass the length in seconds, as in `start(\"clip.mp4\", 5.0f)`; the recording then stops and the file is finalized automatically.\n- The video size is fixed at the actual pixel size of the source when recording starts. For the window this is the framebuffer size, which is twice the logical size on a Retina display. If the source changes size during recording, frames of the wrong size are skipped and counted by `getRejectedFrameCount()`, and recording continues once the original size returns.\n- The returned `SaveResult` only tells you whether the file could be prepared and the encoder opened. Whether the file was written correctly is reported by the result of `stop()`.\n- Calling `start()` while a recording is running first stops and finalizes the previous one. If frames of the previous recording are still being processed after that wait, `start()` returns that failure and does not begin a new recording.\n- The recorder belongs to the window that is current when `start()` is called, and it stops automatically when that window closes. When you record an Fbo, keep the Fbo alive; if it is destroyed, the recording stops and the file is finalized.\n- On macOS the window is read back in the background, one frame at a time. If the previous frame is still being processed, that frame is skipped, and the video keeps real-time timing.\n\nFor window readback alpha precision and the Fbo alternative for exact alpha, see `grabScreen`.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+                    "details_ja": "- `start(path)` でウィンドウを、`start(fbo, path)` で Fbo の内容を録画します（Fbo の場合、画面上の UI は映りません）。開始すると、`stop()` を呼ぶまで毎フレームの終わりに自動で録画されます。`ScreenRecorder` は tcApp のメンバーとして持っておいてください。同時に 1 本だけ録画できればよい場合は、共有のレコーダーを使う `startRecording()` でも同じことができます。\n- 相対パスは `getDataPath()` で解決され、存在しないフォルダーは作成されます。コーデック、フレームレート、音声は `VideoRecordSettings` で指定します。決まった時間だけ録画したい場合は、`start(\"clip.mp4\", 5.0f)` のように秒数を渡してください。その時間が経つと自動的に停止し、ファイルが確定されます。\n- 動画のサイズは、録画を始めた時点のソースの実際のピクセル数で固定されます。ウィンドウの場合はフレームバッファのサイズなので、Retina ディスプレイでは論理サイズの 2 倍になります。録画中にソースのサイズが変わると、サイズの合わないフレームはスキップされて `getRejectedFrameCount()` に数えられ、元のサイズに戻ると録画が再開されます。\n- 戻り値の `SaveResult` が示すのは、ファイルの準備とエンコーダーの起動に成功したかどうかだけです。ファイルが正しく書き込まれたかどうかは、`stop()` の戻り値で確認してください。\n- 録画中に `start()` を呼ぶと、まず前の録画を停止して確定します。その待ち時間のあとも前の録画のフレームが処理中の場合は、その失敗を返し、新しい録画は始めません。\n- レコーダーは `start()` を呼んだときのウィンドウに結び付き、そのウィンドウが閉じると自動的に停止します。Fbo を録画するときは、その Fbo を破棄しないでください。破棄された場合は録画が停止し、ファイルが確定されます。\n- macOS では、ウィンドウの読み戻しを 1 フレームずつバックグラウンドで行います。前のフレームがまだ処理中の場合はそのフレームをスキップし、動画の時間は実時間のまま保たれます。\n\nウィンドウの読み戻しのアルファ精度と、正確なアルファ値に Fbo を使う方法は `grabScreen` を参照してください。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+                    "details_ko": "- `start(path)`는 윈도우를, `start(fbo, path)`는 Fbo의 내용을 녹화합니다(Fbo의 경우 화면의 UI는 찍히지 않습니다). 시작하면 `stop()`을 호출할 때까지 매 프레임이 끝날 때 자동으로 녹화됩니다. `ScreenRecorder`는 tcApp의 멤버로 가지고 있으세요. 한 번에 하나만 녹화하면 되는 경우에는 공유 레코더를 쓰는 `startRecording()`으로도 같은 일을 할 수 있습니다.\n- 상대 경로는 `getDataPath()`로 해석되며, 없는 폴더는 만들어집니다. 코덱, 프레임 레이트, 오디오는 `VideoRecordSettings`로 지정합니다. 정해진 시간만 녹화하려면 `start(\"clip.mp4\", 5.0f)`처럼 초 단위 길이를 넘깁니다. 그 시간이 지나면 자동으로 멈추고 파일이 확정됩니다.\n- 비디오 크기는 녹화를 시작한 시점의 소스 실제 픽셀 크기로 고정됩니다. 윈도우는 프레임버퍼 크기이므로 Retina 디스플레이에서는 논리 크기의 2배가 됩니다. 녹화 중에 소스 크기가 바뀌면 크기가 맞지 않는 프레임은 건너뛰고 `getRejectedFrameCount()`에 집계되며, 원래 크기로 돌아오면 녹화가 다시 이어집니다.\n- 반환되는 `SaveResult`는 파일 준비와 인코더 시작이 성공했는지만 알려 줍니다. 파일이 올바르게 기록되었는지는 `stop()`의 반환값으로 확인합니다.\n- 녹화 중에 `start()`를 호출하면 먼저 이전 녹화를 멈추고 확정합니다. 그 대기 후에도 이전 녹화의 프레임이 처리 중이면 그 실패를 반환하고 새 녹화는 시작하지 않습니다.\n- 레코더는 `start()`를 호출한 시점의 윈도우에 묶이며, 그 윈도우가 닫히면 자동으로 멈춥니다. Fbo를 녹화하는 동안에는 그 Fbo가 살아 있어야 합니다. 파괴되면 녹화가 멈추고 파일이 확정됩니다.\n- macOS에서는 윈도우 읽기를 한 프레임씩 백그라운드에서 처리합니다. 이전 프레임이 아직 처리 중이면 그 프레임은 건너뛰며, 비디오의 시간은 실제 시간 그대로 유지됩니다.\n\n윈도우 읽기의 알파 정밀도와 정확한 알파 값을 위해 Fbo를 사용하는 방법은 `grabScreen`을 참조합니다.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
                     "snippet": "// tcApp.h (inside class tcApp : public App)\nScreenRecorder recorder;\n\n// tcApp.cpp\nvoid tcApp::keyPressed(int key) {\n    if (key != 'R') return;   // letters arrive uppercase\n    if (!recorder.isRecording()) {\n        if (!recorder.start(\"capture.mp4\")) logError() << \"Could not start recording\";\n    } else if (auto result = recorder.stop(); !result) {\n        logError() << \"Recording failed: \" << result.message;\n    }\n}\n",
                     "keywords": [
                         "begin",
@@ -68913,14 +71526,18 @@ const TrussCAPI = {
                         },
                         {
                             "ret": "void",
+                            "params": "int slot, const Texture & texture"
+                        },
+                        {
+                            "ret": "void",
                             "params": "int slot, sg_view view, sg_sampler sampler"
                         }
                     ],
                     "desc": "Stores a texture binding for a shader slot.",
-                    "details": "- Accepts `(int slot, sg_view view, sg_sampler sampler)` or `(int slot, sg_image image, sg_sampler sampler)` and replaces the stored binding for that slot; binding to the GPU occurs when drawing.\n- View slots are 0–31. Slots outside this range are ignored with a warning emitted only once.\n- A sampler is bound at the same slot only for slots 0–13. For slots 14–31, a supplied nonzero sampler is ignored with a warning emitted only once; for sampled reads, provide a sampler at binding 0–13 through another call or `setupBindings()`.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- The image overload creates and caches a texture view per slot, recreating it only when the image handle changes. Prefer the view overload when a view is already available.\n- Supplied images, views, and samplers remain externally owned; only views created by the image overload are owned by the shader. Draw submissions copy handles rather than texture contents, so referenced resources must remain valid until execution; see `Shader::clear` for deferred resource retirement.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
-                    "details_ja": "- `(int slot, sg_view view, sg_sampler sampler)` または `(int slot, sg_image image, sg_sampler sampler)` を受け取り、そのスロットの保存済みバインディングを置き換えます。GPU へのバインドは描画時に行います。\n- ビュースロットは 0～31 です。範囲外のスロットは無視し、警告を一度だけログに出します。\n- 同じ番号のスロットにサンプラーを設定するのは 0～13 の場合だけです。14～31 に渡された非ゼロのサンプラーは無視し、警告を一度だけログに出します。サンプリングには、別の呼び出しまたは `setupBindings()` でバインディング 0～13 にサンプラーを設定してください。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- image 版はスロットごとにテクスチャビューを生成してキャッシュし、画像ハンドルが変わった場合だけ再生成します。既存のビューがある場合は view 版を使用してください。\n- 渡した画像・ビュー・サンプラーの所有権は移りません。シェーダーが所有するのは image 版で生成したビューだけです。描画の送信ではテクスチャの内容ではなくハンドルをコピーするため、参照先のリソースは実行まで有効に保つ必要があります。リソースの遅延解放は `Shader::clear` を参照してください。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
-                    "details_ko": "- `(int slot, sg_view view, sg_sampler sampler)` 또는 `(int slot, sg_image image, sg_sampler sampler)`를 받아 해당 슬롯의 저장된 바인딩을 교체합니다. GPU 바인딩은 그리기 시점에 수행합니다.\n- 뷰 슬롯은 0–31입니다. 범위를 벗어난 슬롯은 무시하고 경고를 한 번만 기록합니다.\n- 같은 번호의 슬롯에 샘플러를 설정하는 범위는 0–13입니다. 슬롯 14–31에 전달된 0이 아닌 샘플러는 무시하고 경고를 한 번만 기록합니다. 샘플링에는 다른 호출이나 `setupBindings()`를 통해 바인딩 0–13에 샘플러를 제공해야 합니다.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- image 오버로드는 슬롯마다 텍스처 뷰를 생성하고 캐시하며 이미지 핸들이 바뀔 때만 다시 생성합니다. 이미 뷰가 있으면 view 오버로드를 사용하세요.\n- 전달한 이미지, 뷰 및 샘플러의 소유권은 이전되지 않습니다. 셰이더는 image 오버로드가 생성한 뷰만 소유합니다. 그리기 제출은 텍스처 내용이 아닌 핸들을 복사하므로 참조하는 리소스는 실행될 때까지 유효해야 합니다. 지연된 리소스 해제는 `Shader::clear`를 참조하세요.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
-                    "snippet": "void tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n",
+                    "details": "- Accepts `(int slot, const Texture& texture)`, `(int slot, sg_view view, sg_sampler sampler)` or `(int slot, sg_image image, sg_sampler sampler)` and replaces the stored binding for that slot; binding to the GPU occurs when drawing.\n- The `Texture` overload uses its existing view and sampler. Binding remains explicit with `pushShader()`.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(0, image.getTexture());\n    pushShader(shader); image.draw(0, 0); popShader();\n}\n```\n- View slots are 0–31. Slots outside this range are ignored with a warning emitted only once.\n- A sampler is bound at the same slot only for slots 0–13. For slots 14–31, a supplied nonzero sampler is ignored with a warning emitted only once; for sampled reads, provide a sampler at binding 0–13 through another call or `setupBindings()`.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- The image overload creates and caches a texture view per slot, recreating it only when the image handle changes. Prefer the view overload when a view is already available.\n- Supplied images, views, and samplers remain externally owned; only views created by the image overload are owned by the shader. Draw submissions copy handles rather than texture contents, so referenced resources must remain valid until execution; see `Shader::clear` for deferred resource retirement.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
+                    "details_ja": "- `(int slot, const Texture& texture)`、`(int slot, sg_view view, sg_sampler sampler)` または `(int slot, sg_image image, sg_sampler sampler)` を受け取り、そのスロットの保存済みバインディングを置き換えます。GPU へのバインドは描画時に行います。\n- `Texture` 版は既存のビューとサンプラーを使用します。`pushShader()` でのバインドは明示的に設定します。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(0, image.getTexture());\n    pushShader(shader); image.draw(0, 0); popShader();\n}\n```\n- ビュースロットは 0～31 です。範囲外のスロットは無視し、警告を一度だけログに出します。\n- 同じ番号のスロットにサンプラーを設定するのは 0～13 の場合だけです。14～31 に渡された非ゼロのサンプラーは無視し、警告を一度だけログに出します。サンプリングには、別の呼び出しまたは `setupBindings()` でバインディング 0～13 にサンプラーを設定してください。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- image 版はスロットごとにテクスチャビューを生成してキャッシュし、画像ハンドルが変わった場合だけ再生成します。既存のビューがある場合は view 版を使用してください。\n- 渡した画像・ビュー・サンプラーの所有権は移りません。シェーダーが所有するのは image 版で生成したビューだけです。描画の送信ではテクスチャの内容ではなくハンドルをコピーするため、参照先のリソースは実行まで有効に保つ必要があります。リソースの遅延解放は `Shader::clear` を参照してください。\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
+                    "details_ko": "- `(int slot, const Texture& texture)`, `(int slot, sg_view view, sg_sampler sampler)` 또는 `(int slot, sg_image image, sg_sampler sampler)`를 받아 해당 슬롯의 저장된 바인딩을 교체합니다. GPU 바인딩은 그리기 시점에 수행합니다.\n- `Texture` 오버로드는 기존 뷰와 샘플러를 사용합니다. `pushShader()`에서도 바인딩은 명시적으로 설정합니다.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(0, image.getTexture());\n    pushShader(shader); image.draw(0, 0); popShader();\n}\n```\n- 뷰 슬롯은 0–31입니다. 범위를 벗어난 슬롯은 무시하고 경고를 한 번만 기록합니다.\n- 같은 번호의 슬롯에 샘플러를 설정하는 범위는 0–13입니다. 슬롯 14–31에 전달된 0이 아닌 샘플러는 무시하고 경고를 한 번만 기록합니다. 샘플링에는 다른 호출이나 `setupBindings()`를 통해 바인딩 0–13에 샘플러를 제공해야 합니다.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```\n- image 오버로드는 슬롯마다 텍스처 뷰를 생성하고 캐시하며 이미지 핸들이 바뀔 때만 다시 생성합니다. 이미 뷰가 있으면 view 오버로드를 사용하세요.\n- 전달한 이미지, 뷰 및 샘플러의 소유권은 이전되지 않습니다. 셰이더는 image 오버로드가 생성한 뷰만 소유합니다. 그리기 제출은 텍스처 내용이 아닌 핸들을 복사하므로 참조하는 리소스는 실행될 때까지 유효해야 합니다. 지연된 리소스 해제는 `Shader::clear`를 참조하세요.\n```cpp\nvoid tcApp::draw() {\n    shader.setTexture(13, texture.getView(), texture.getSampler());\n    shader.setTexture(14, texture.getView(), sg_sampler{});\n}\n```",
+                    "snippet": "void tcApp::draw() {\n    shader.setTexture(0, image.getTexture());\n    pushShader(shader);\n    image.draw(0, 0);\n    popShader();\n}\n",
                     "keywords": [
                         "sampler",
                         "image",
@@ -71161,9 +73778,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reads bytes from the start of storage and blocks until GPU completion (native only; use readAsync() on Web).",
-                    "details": "- `read(values)` fills a writable vector, array or span without resizing and returns the pointer overload’s bool.\n- read(destination, bytes) immediately submits preceding recorded draws and dispatches in order and blocks until completion. The frame stalls while it waits; calling it every frame can lower fps. No frame commit occurs, and later drawing continues normally. Available on Metal, D3D11, GL 4.3 and GLES 3.1, including Raspberry Pi 5. It is not available on Web: calling it there is a compile error.\n\nUse asynchronous readback to avoid blocking, including on Web:\n```cpp\nvoid tcApp::update() {\n    buffer.readAsync([](ReadbackResult result) { logNotice() << result.ok(); });\n}\n```\n- Copies bytes from offset zero without conversion. Partial reads, including byte counts not divisible by four, are allowed. A zero-byte read succeeds without allocated storage or a destination and submits no work. A nonzero read requires allocated storage, a non-null destination with room for bytes, and bytes <= getSize(). Invalid input or native readback failure returns false with a warning (at most once every 5 seconds per buffer), and leaves the destination untouched. A successful result is a CPU snapshot that later GPU writes cannot change.\n- Every StorageBuffer allocation includes copy-source usage automatically. Call on the main thread with an initialized windowed GPU; this API does not enable headless compute.\n\n- Vulkan beta in v0.9 rejects nonzero reads with a warning; zero-byte reads still succeed. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- `read(values)` は書き込み可能な vector、array、span にサイズを変更せず書き込み、ポインタ版と同じ bool を返します。\n- read(destination, bytes) は先行する記録済みの描画と dispatch を順番どおり直ちに送信し、完了までブロックします。待機中はフレームが停止し、毎フレーム呼ぶと fps が低下する場合があります。フレームの commit は行わず、その後も描画を続けられます。Metal、D3D11、GL 4.3、GLES 3.1（Raspberry Pi 5 を含みます）に対応します。Web では利用できず、呼ぶとコンパイルエラーになります。\n\nWeb を含め、ブロックを避けるには非同期で読み取ります。\n```cpp\nvoid tcApp::update() {\n    buffer.readAsync([](ReadbackResult result) { logNotice() << result.ok(); });\n}\n```\n- オフセット 0 から bytes バイトを変換せずコピーします。4 の倍数でないバイト数を含め、部分読み取りができます。0 バイトなら確保済み領域や出力先は不要で、GPU へ送信せず true を返します。0 より大きい場合は、確保済み領域、bytes バイト以上の null でない出力先、bytes <= getSize() が必要です。不正な入力やネイティブ読み取り失敗では、警告を出して false を返し、出力先を変更しません。警告はバッファごとに 5 秒に 1 回までです。成功時の CPU スナップショットは、その後の GPU 書き込みでは変わりません。\n- すべての StorageBuffer は自動的にコピー元として確保します。ウィンドウの GPU が初期化された状態で、メインスレッドから呼びます。ヘッドレス compute を有効にする API ではありません。\n\n- v0.9 の Vulkan ベータ版は 0 より大きいバイト数の読み取りを警告付きで拒否します。0 バイトの読み取りは成功します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- `read(values)`는 쓰기 가능한 vector, array, span에 크기를 변경하지 않고 쓰며 포인터 버전과 같은 bool을 반환합니다.\n- read(destination, bytes)는 앞서 기록된 그리기와 dispatch를 순서대로 즉시 제출하고 완료까지 차단합니다. 기다리는 동안 프레임이 멈추며 매 프레임 호출하면 fps가 낮아질 수 있습니다. 프레임 commit은 수행하지 않으며 이후 그리기를 계속합니다. Metal, D3D11, GL 4.3, GLES 3.1(Raspberry Pi 5 포함)을 지원합니다. Web에서는 사용할 수 없으며 호출하면 컴파일 오류가 발생합니다.\n\nWeb을 포함하여 차단을 피하려면 비동기로 읽습니다.\n```cpp\nvoid tcApp::update() {\n    buffer.readAsync([](ReadbackResult result) { logNotice() << result.ok(); });\n}\n```\n- 오프셋 0부터 bytes바이트를 변환 없이 복사합니다. 4의 배수가 아닌 바이트 수를 포함하여 부분 읽기를 허용합니다. 0바이트 읽기는 할당된 저장소나 출력 대상 없이 성공하며 GPU 작업을 제출하지 않습니다. 0보다 큰 읽기는 할당된 저장소, bytes바이트 이상을 담는 null이 아닌 출력 대상, bytes <= getSize()를 요구합니다. 잘못된 입력이나 네이티브 읽기 실패 시 경고하고 false를 반환하며 출력 대상을 변경하지 않습니다. 경고는 버퍼마다 5초에 한 번까지 출력합니다. 성공한 CPU 스냅샷은 이후 GPU 쓰기로 변경되지 않습니다.\n- 모든 StorageBuffer는 자동으로 복사 원본 용도를 포함하여 할당합니다. 창의 GPU를 초기화한 상태에서 메인 스레드에서 호출합니다. 이 API는 헤드리스 compute를 활성화하지 않습니다.\n\n- v0.9의 Vulkan 베타는 0보다 큰 바이트 수의 읽기를 경고와 함께 거부합니다. 0바이트 읽기는 성공합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- `read(values)` fills a writable vector, array or span without resizing and returns the pointer overload’s bool.\n- read(destination, bytes) immediately submits preceding recorded draws and dispatches in order and blocks until completion. The frame stalls while it waits; calling it every frame can lower fps. No frame commit occurs, and later drawing continues normally. Available on Metal, D3D11, Vulkan, GL 4.3 and GLES 3.1, including Raspberry Pi 5. It is not available on Web: calling it there is a compile error.\n\nUse asynchronous readback to avoid blocking, including on Web:\n```cpp\nvoid tcApp::update() {\n    buffer.readAsync([](ReadbackResult result) { logNotice() << result.ok(); });\n}\n```\n- Copies bytes from offset zero without conversion. Partial reads, including byte counts not divisible by four, are allowed. A zero-byte read succeeds without allocated storage or a destination and submits no work. A nonzero read requires allocated storage, a non-null destination with room for bytes, and bytes <= getSize(). Invalid input or native readback failure returns false with a warning (at most once every 5 seconds per buffer), and leaves the destination untouched. A successful result is a CPU snapshot that later GPU writes cannot change.\n- Every StorageBuffer allocation includes copy-source usage automatically. Call on the main thread with an initialized windowed GPU; this API does not enable headless compute.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+                    "details_ja": "- `read(values)` は書き込み可能な vector、array、span にサイズを変更せず書き込み、ポインタ版と同じ bool を返します。\n- read(destination, bytes) は先行する記録済みの描画と dispatch を順番どおり直ちに送信し、完了までブロックします。待機中はフレームが停止し、毎フレーム呼ぶと fps が低下する場合があります。フレームの commit は行わず、その後も描画を続けられます。Metal、D3D11、Vulkan、GL 4.3、GLES 3.1（Raspberry Pi 5 を含みます）に対応します。Web では利用できず、呼ぶとコンパイルエラーになります。\n\nWeb を含め、ブロックを避けるには非同期で読み取ります。\n```cpp\nvoid tcApp::update() {\n    buffer.readAsync([](ReadbackResult result) { logNotice() << result.ok(); });\n}\n```\n- オフセット 0 から bytes バイトを変換せずコピーします。4 の倍数でないバイト数を含め、部分読み取りができます。0 バイトなら確保済み領域や出力先は不要で、GPU へ送信せず true を返します。0 より大きい場合は、確保済み領域、bytes バイト以上の null でない出力先、bytes <= getSize() が必要です。不正な入力やネイティブ読み取り失敗では、警告を出して false を返し、出力先を変更しません。警告はバッファごとに 5 秒に 1 回までです。成功時の CPU スナップショットは、その後の GPU 書き込みでは変わりません。\n- すべての StorageBuffer は自動的にコピー元として確保します。ウィンドウの GPU が初期化された状態で、メインスレッドから呼びます。ヘッドレス compute を有効にする API ではありません。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+                    "details_ko": "- `read(values)`는 쓰기 가능한 vector, array, span에 크기를 변경하지 않고 쓰며 포인터 버전과 같은 bool을 반환합니다.\n- read(destination, bytes)는 앞서 기록된 그리기와 dispatch를 순서대로 즉시 제출하고 완료까지 차단합니다. 기다리는 동안 프레임이 멈추며 매 프레임 호출하면 fps가 낮아질 수 있습니다. 프레임 commit은 수행하지 않으며 이후 그리기를 계속합니다. Metal, D3D11, Vulkan, GL 4.3, GLES 3.1(Raspberry Pi 5 포함)을 지원합니다. Web에서는 사용할 수 없으며 호출하면 컴파일 오류가 발생합니다.\n\nWeb을 포함하여 차단을 피하려면 비동기로 읽습니다.\n```cpp\nvoid tcApp::update() {\n    buffer.readAsync([](ReadbackResult result) { logNotice() << result.ok(); });\n}\n```\n- 오프셋 0부터 bytes바이트를 변환 없이 복사합니다. 4의 배수가 아닌 바이트 수를 포함하여 부분 읽기를 허용합니다. 0바이트 읽기는 할당된 저장소나 출력 대상 없이 성공하며 GPU 작업을 제출하지 않습니다. 0보다 큰 읽기는 할당된 저장소, bytes바이트 이상을 담는 null이 아닌 출력 대상, bytes <= getSize()를 요구합니다. 잘못된 입력이나 네이티브 읽기 실패 시 경고하고 false를 반환하며 출력 대상을 변경하지 않습니다. 경고는 버퍼마다 5초에 한 번까지 출력합니다. 성공한 CPU 스냅샷은 이후 GPU 쓰기로 변경되지 않습니다.\n- 모든 StorageBuffer는 자동으로 복사 원본 용도를 포함하여 할당합니다. 창의 GPU를 초기화한 상태에서 메인 스레드에서 호출합니다. 이 API는 헤드리스 compute를 활성화하지 않습니다.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
                     "snippet": "void tcApp::update() {\n    vector<float> values(4);\n    if (buffer.read(values)) logNotice() << values[0];\n}\n",
                     "related": [
                         "StorageBuffer::allocate",
@@ -71186,9 +73803,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Reads the whole buffer on supported backends, including WebGPU, with a callback in a later main-thread update (C++ only).",
-                    "details": "- Call readAsync(callback) on the main thread. The callback receives ReadbackResult by value in request order, in an update later than the request. The result owns its bytes; clearing or destroying the StorageBuffer after requesting does not cancel delivery or change the snapshot. Keep the result to retain its bytes after the callback returns.\n- The callback runs in the requesting App's context and is dropped if that App ends first. Requests made outside any App have no App ownership and run in the polling update's current scope. Requests still pending when app shutdown begins are dropped without calling their callbacks. Native staging resources retire safely. Warnings use the same per-buffer 5-second gate as read().\n- All native backends (Metal, D3D11, GL 4.3 and GLES 3.1) and WebGPU are supported. GL/GLES submits a staging copy and fence immediately; D3D11 submits a staging copy and event query immediately, mapping only after the query completes. WebGPU records a staging copy in the current frame and maps it asynchronously after frame submission. Metal records a blit into shared staging on the current command buffer; the ordinary frame commit submits it. Later updates check completion without waiting before copying the snapshot into owned bytes. WebGL does not support storage buffers and delivers deferred !ok(). Empty storage and readback failure also deliver !ok(), with size() == 0. This does not enable headless compute.\n\n- Vulkan beta in v0.9 does not support allocated-buffer readback; readAsync delivers deferred failure with a warning. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- メインスレッドから readAsync(callback) を呼びます。要求より後の更新で、要求順に ReadbackResult を値で受け取ります。結果はバイト列を所有するため、要求後に StorageBuffer を消去・破棄しても配送を取り消さず、スナップショットも変わりません。結果を保持するとコールバック終了後もバイト列を使えます。\n- コールバックは要求元 App のコンテキストで実行し、その App が先に終了した場合は破棄します。App の外での要求は App に所有されず、キューを処理する更新の現在のスコープで実行します。アプリの shutdown 開始時に保留中の要求は、コールバックを呼ばず破棄します。ネイティブのステージング資源も安全に解放します。警告は read() と同じ、バッファごとに 5 秒に 1 回の制限を共有します。\n- すべてのネイティブバックエンド（Metal、D3D11、GL 4.3、GLES 3.1）と WebGPU に対応します。GL/GLES はステージングへのコピーと fence を即座に送信します。D3D11 はステージングへのコピーとイベントクエリを即座に送信し、クエリの完了後にだけマップします。WebGPU は現在のフレームにステージングへのコピーを記録し、フレーム送信後に非同期でマップします。Metal は現在のコマンドバッファに共有ステージングへの blit を記録し、通常のフレーム commit で送信します。後続の更新で完了を待機せず確認し、スナップショットを所有バイト列にコピーします。WebGL は storage buffer に対応せず、後続の更新で !ok() を返します。空の領域や読み取り失敗も !ok()、size() == 0 を返します。ヘッドレス compute は有効にしません。\n\n- v0.9 の Vulkan ベータ版は確保済みバッファの読み戻しに対応しておらず、readAsync は警告付きの失敗を後から通知します。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- 메인 스레드에서 readAsync(callback)을 호출합니다. 요청 이후 업데이트에서 요청 순서대로 ReadbackResult를 값으로 받습니다. 결과가 바이트를 소유하므로 요청 후 StorageBuffer를 지우거나 소멸해도 전달을 취소하지 않으며 스냅샷도 바뀌지 않습니다. 결과를 보관하면 콜백 반환 후에도 바이트를 사용할 수 있습니다.\n- 콜백은 요청한 App의 컨텍스트에서 실행되며 해당 App이 먼저 종료되면 폐기합니다. App 밖의 요청은 App에 소유되지 않으며 큐를 처리하는 업데이트의 현재 스코프에서 실행됩니다. 앱 종료가 시작될 때 보류 중인 요청은 콜백을 호출하지 않고 폐기합니다. 네이티브 스테이징 리소스도 안전하게 해제합니다. 경고는 read()와 버퍼별 5초 제한을 공유합니다.\n- 모든 네이티브 백엔드(Metal, D3D11, GL 4.3, GLES 3.1)와 WebGPU를 지원합니다. GL/GLES는 스테이징 복사와 fence를 즉시 제출합니다. D3D11은 스테이징 복사와 이벤트 쿼리를 즉시 제출하고 쿼리가 완료된 후에만 매핑합니다. WebGPU는 현재 프레임에 스테이징 복사를 기록하고 프레임 제출 후 비동기로 매핑합니다. Metal은 현재 커맨드 버퍼에 공유 스테이징으로의 blit을 기록하고 일반 프레임 commit으로 제출합니다. 이후 업데이트에서 기다리지 않고 완료를 확인한 뒤 스냅샷을 소유 바이트로 복사합니다. WebGL은 storage buffer를 지원하지 않으며 이후 업데이트에서 !ok()를 전달합니다. 빈 저장소와 읽기 실패도 !ok(), size() == 0을 전달합니다. 헤드리스 compute를 활성화하지 않습니다.\n\n- v0.9의 Vulkan 베타는 할당된 버퍼 읽기를 지원하지 않으며 readAsync는 경고와 함께 실패를 나중에 전달합니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- Call readAsync(callback) on the main thread. The callback receives ReadbackResult by value in request order, in an update later than the request. The result owns its bytes; clearing or destroying the StorageBuffer after requesting does not cancel delivery or change the snapshot. Keep the result to retain its bytes after the callback returns.\n- The callback runs in the requesting App's context and is dropped if that App ends first. Requests made outside any App have no App ownership and run in the polling update's current scope. Requests still pending when app shutdown begins are dropped without calling their callbacks. Native staging resources retire safely. Warnings use the same per-buffer 5-second gate as read().\n- All native backends (Metal, D3D11, Vulkan, GL 4.3 and GLES 3.1) and WebGPU are supported. GL/GLES submits a staging copy and fence immediately; D3D11 submits a staging copy and event query immediately, mapping only after the query completes. WebGPU records a staging copy in the current frame and maps it asynchronously after frame submission. Metal records a blit into shared staging on the current command buffer; the ordinary frame commit submits it. Later updates check completion without waiting before copying the snapshot into owned bytes. WebGL does not support storage buffers and delivers deferred !ok(). Empty storage and readback failure also deliver !ok(), with size() == 0. This does not enable headless compute.\n\n- Vulkan records a staging copy in the current frame; the ordinary commit submits it, and later updates poll completion without waiting.",
+                    "details_ja": "- メインスレッドから readAsync(callback) を呼びます。要求より後の更新で、要求順に ReadbackResult を値で受け取ります。結果はバイト列を所有するため、要求後に StorageBuffer を消去・破棄しても配送を取り消さず、スナップショットも変わりません。結果を保持するとコールバック終了後もバイト列を使えます。\n- コールバックは要求元 App のコンテキストで実行し、その App が先に終了した場合は破棄します。App の外での要求は App に所有されず、キューを処理する更新の現在のスコープで実行します。アプリの shutdown 開始時に保留中の要求は、コールバックを呼ばず破棄します。ネイティブのステージング資源も安全に解放します。警告は read() と同じ、バッファごとに 5 秒に 1 回の制限を共有します。\n- すべてのネイティブバックエンド（Metal、D3D11、Vulkan、GL 4.3、GLES 3.1）と WebGPU に対応します。GL/GLES はステージングへのコピーと fence を即座に送信します。D3D11 はステージングへのコピーとイベントクエリを即座に送信し、クエリの完了後にだけマップします。WebGPU は現在のフレームにステージングへのコピーを記録し、フレーム送信後に非同期でマップします。Metal は現在のコマンドバッファに共有ステージングへの blit を記録し、通常のフレーム commit で送信します。後続の更新で完了を待機せず確認し、スナップショットを所有バイト列にコピーします。WebGL は storage buffer に対応せず、後続の更新で !ok() を返します。空の領域や読み取り失敗も !ok()、size() == 0 を返します。ヘッドレス compute は有効にしません。\n\n- Vulkan は現在のフレームにステージングコピーを記録し、通常の commit で送信します。後続の更新は待機せず完了を確認します。",
+                    "details_ko": "- 메인 스레드에서 readAsync(callback)을 호출합니다. 요청 이후 업데이트에서 요청 순서대로 ReadbackResult를 값으로 받습니다. 결과가 바이트를 소유하므로 요청 후 StorageBuffer를 지우거나 소멸해도 전달을 취소하지 않으며 스냅샷도 바뀌지 않습니다. 결과를 보관하면 콜백 반환 후에도 바이트를 사용할 수 있습니다.\n- 콜백은 요청한 App의 컨텍스트에서 실행되며 해당 App이 먼저 종료되면 폐기합니다. App 밖의 요청은 App에 소유되지 않으며 큐를 처리하는 업데이트의 현재 스코프에서 실행됩니다. 앱 종료가 시작될 때 보류 중인 요청은 콜백을 호출하지 않고 폐기합니다. 네이티브 스테이징 리소스도 안전하게 해제합니다. 경고는 read()와 버퍼별 5초 제한을 공유합니다.\n- 모든 네이티브 백엔드(Metal, D3D11, Vulkan, GL 4.3, GLES 3.1)와 WebGPU를 지원합니다. GL/GLES는 스테이징 복사와 fence를 즉시 제출합니다. D3D11은 스테이징 복사와 이벤트 쿼리를 즉시 제출하고 쿼리가 완료된 후에만 매핑합니다. WebGPU는 현재 프레임에 스테이징 복사를 기록하고 프레임 제출 후 비동기로 매핑합니다. Metal은 현재 커맨드 버퍼에 공유 스테이징으로의 blit을 기록하고 일반 프레임 commit으로 제출합니다. 이후 업데이트에서 기다리지 않고 완료를 확인한 뒤 스냅샷을 소유 바이트로 복사합니다. WebGL은 storage buffer를 지원하지 않으며 이후 업데이트에서 !ok()를 전달합니다. 빈 저장소와 읽기 실패도 !ok(), size() == 0을 전달합니다. 헤드리스 compute를 활성화하지 않습니다.\n\n- Vulkan은 현재 프레임에 스테이징 복사를 기록하고 일반 commit에서 제출합니다. 이후 업데이트는 기다리지 않고 완료를 확인합니다.",
                     "snippet": "buffer.readAsync([](ReadbackResult result) {\n    if (result.ok()) logNotice() << result.size() << \" bytes\";\n});\n",
                     "related": [
                         "ReadbackResult",
@@ -82142,9 +84759,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the current video image.",
-                    "details": "- `draw(x, y)` draws at the video dimensions; `draw(x, y, w, h)` scales the image to the specified rectangle.\n- Draws the latest uploaded frame or active poster without advancing playback; call `update()` separately. Without an allocated texture, it draws nothing.\n- Linux NV12 playback converts the Y and UV textures during drawing; an active poster uses an RGBA texture. See `VideoPlayer::load` for main-thread requirements and `Texture::draw` for the RGBA drawing path.",
-                    "details_ja": "- `draw(x, y)` は動画の寸法で描画し、`draw(x, y, w, h)` は指定した矩形に画像を拡大・縮小して描画します。\n- 再生を進めずに、最後にアップロードしたフレームまたは有効なポスターを描画します。`update()` は別途呼んでください。テクスチャが未確保の場合は何も描画しません。\n- Linux の NV12 再生では、描画時に Y と UV のテクスチャを変換します。有効なポスターは RGBA テクスチャを使用します。メインスレッドの要件は `VideoPlayer::load`、RGBA の描画経路は `Texture::draw` を参照してください。",
-                    "details_ko": "- `draw(x, y)`는 비디오 크기로 그리고, `draw(x, y, w, h)`는 지정한 사각형에 맞게 이미지를 확대하거나 축소하여 그립니다.\n- 재생을 진행하지 않고 마지막으로 업로드한 프레임 또는 활성 포스터를 그립니다. `update()`는 별도로 호출해야 합니다. 할당된 텍스처가 없으면 아무것도 그리지 않습니다.\n- Linux의 NV12 재생은 그릴 때 Y와 UV 텍스처를 변환합니다. 활성 포스터는 RGBA 텍스처를 사용합니다. 메인 스레드 요구 사항은 `VideoPlayer::load`, RGBA 그리기 경로는 `Texture::draw`를 참조하세요.",
+                    "details": "- `draw(x, y)` draws at the video dimensions; `draw(x, y, w, h)` scales the image to the specified rectangle.\n- Draws the latest uploaded frame or active poster without advancing playback; call `update()` separately. Without an allocated texture, it draws nothing.\n- Linux NV12 playback converts the Y and UV textures during drawing; an active poster uses an RGBA texture. See `VideoPlayer::load` for main-thread requirements and `Texture::draw` for the RGBA drawing path.\n- Both NV12 and RGBA drawing multiply RGB and alpha by the current `setColor()` value, including subsection drawing through `TextureNode`. The output uses straight alpha (RGB is not multiplied by alpha); the current blend mode controls compositing. NV12 frames have source alpha 1, so their output alpha is the drawing color's alpha.",
+                    "details_ja": "- `draw(x, y)` は動画の寸法で描画し、`draw(x, y, w, h)` は指定した矩形に画像を拡大・縮小して描画します。\n- 再生を進めずに、最後にアップロードしたフレームまたは有効なポスターを描画します。`update()` は別途呼んでください。テクスチャが未確保の場合は何も描画しません。\n- Linux の NV12 再生では、描画時に Y と UV のテクスチャを変換します。有効なポスターは RGBA テクスチャを使用します。メインスレッドの要件は `VideoPlayer::load`、RGBA の描画経路は `Texture::draw` を参照してください。\n- NV12 と RGBA のどちらも、RGB とアルファに現在の `setColor()` の値を乗算します。`TextureNode` 経由の部分描画にも適用されます。出力はストレートアルファ（RGB にアルファを乗算しない）で、合成には現在のブレンドモードを使用します。NV12 フレームの元のアルファは 1 のため、出力アルファは描画色のアルファになります。",
+                    "details_ko": "- `draw(x, y)`는 비디오 크기로 그리고, `draw(x, y, w, h)`는 지정한 사각형에 맞게 이미지를 확대하거나 축소하여 그립니다.\n- 재생을 진행하지 않고 마지막으로 업로드한 프레임 또는 활성 포스터를 그립니다. `update()`는 별도로 호출해야 합니다. 할당된 텍스처가 없으면 아무것도 그리지 않습니다.\n- Linux의 NV12 재생은 그릴 때 Y와 UV 텍스처를 변환합니다. 활성 포스터는 RGBA 텍스처를 사용합니다. 메인 스레드 요구 사항은 `VideoPlayer::load`, RGBA 그리기 경로는 `Texture::draw`를 참조하세요.\n- NV12와 RGBA 모두 RGB와 알파에 현재 `setColor()` 값을 곱하며, `TextureNode`를 통한 부분 그리기에도 적용됩니다. 출력은 스트레이트 알파(RGB에 알파를 곱하지 않음)를 사용하고, 현재 블렌드 모드로 합성합니다. NV12 프레임의 원본 알파는 1이므로 출력 알파는 그리기 색상의 알파입니다.",
                     "snippet": "void tcApp::draw() {\n    video.draw(0, 0, 640, 360);\n}\n",
                     "keywords": [
                         "render",
@@ -85754,9 +88371,9 @@ const TrussCAPI = {
                 "ScreenRecorder",
                 "videoCodecName"
             ],
-            "details": "- Call `open(path, width, height, settings)`, append frames with `addFrame()` or `addFrameAt()`, then call `close()` to finalize the file. These operations return `SaveResult`; destruction also calls `close()`.\n- Relative paths resolve through `getDataPath()`, and missing parent directories are created. Output is written directly to the destination without a temporary file or rename.\n- Dimensions are in pixels and must be positive; odd dimensions produce a Warning and may be refused by the backend. Source frames must match the recording size.\n- `addFrame()` uses the accepted frame count divided by fps as its timestamp; `addFrameAt()` takes an explicit timestamp in seconds. The default codec is H.264 and the default fps is 60; non-positive fps also falls back to 60. `duration` is ignored by this class.\n- Pixels input must use `PixelFormat::U8`; non-RGBA input is expanded to RGBA with opaque alpha. Fbo input must be RGBA8 and requires synchronous GPU readback after public Fbo passes have ended; see `Fbo` for GPU thread rules.\n- On backends that support audio, enable `audio`, set `audioSampleRate` and `audioChannels`, and pass matching interleaved float samples to `writeAudio()` with a timestamp in seconds on the video timeline. If a backend falls back to video-only while `audio` remains enabled, `writeAudio()` can retain a backend failure that prevents further submissions.\n- Invalid calls, including calls while closed, null data, non-positive audio frame counts, or audio submission with `settings.audio == false`, fail only that operation. Size or layout mismatches and transient Fbo readback or frame-buffer acquisition failures also allow later valid submissions.\n- Backend failures are retained and logged once when first observed. `close()` reports a new finalization failure only when no earlier backend failure was retained; repeated closes retain the result.\n- The first caller mistake logs one Error per take; later mistakes still return their own failed `SaveResult` without another Error. `open()` resets this limit. Closing a take with caller mistakes and no accepted frames logs one Warning.\n- The writer cannot be copied or moved, and its public operations do not serialize concurrent access. Serialize access to a standalone writer; see `ScreenRecorder` for automatic capture.\n\n- Vulkan beta in v0.9 does not support window or Fbo readback for recording; it intentionally fails with a warning. CPU-supplied Pixels do not require readback. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-            "details_ja": "- `open(path, width, height, settings)` で開き、`addFrame()` または `addFrameAt()` でフレームを追加してから、`close()` でファイルを確定します。各操作は `SaveResult` を返します。破棄時にも `close()` を呼び出します。\n- 相対パスは `getDataPath()` で解決し、存在しない親ディレクトリは作成します。一時ファイルや名前変更を使わず、出力先へ直接書き込みます。\n- 寸法はピクセル単位の正の値で指定します。奇数の寸法では Warning を記録し、バックエンドが拒否する場合があります。入力フレームの寸法は録画サイズと一致させてください。\n- `addFrame()` は受理済みフレーム数を fps で割った値をタイムスタンプに使います。`addFrameAt()` は秒単位のタイムスタンプを受け取ります。既定のコーデックは H.264、fps は 60 です。fps が 0 以下の場合も 60 を使います。このクラスでは `duration` を使いません。\n- Pixels の入力は `PixelFormat::U8` にしてください。RGBA 以外の入力は、不透明なアルファを付けた RGBA に展開します。Fbo の入力は RGBA8 に限られ、公開 API の Fbo パスを終了した後に GPU から同期的に読み戻します。GPU のスレッド制約は `Fbo` を参照してください。\n- 音声に対応するバックエンドで手動で追加する場合は `audio` を有効にし、`audioSampleRate` と `audioChannels` を設定して、一致する形式のインターリーブされた float サンプルを `writeAudio()` に渡してください。タイムスタンプは映像と同じ時間軸の秒単位です。`audio` が有効なままバックエンドが映像のみの録画に切り替わると、`writeAudio()` がバックエンドの失敗を保持し、その後の追加を続けられなくなる場合があります。\n- 未オープンでの呼び出し、null データ、0 以下の音声フレーム数、`settings.audio == false` での音声追加などは、その操作だけが失敗します。寸法やレイアウトの不一致、Fbo 読み戻しやフレームバッファ取得の一時的な失敗の後も、正常な追加を続けられます。\n- バックエンドの失敗は保持し、最初に検出したときに一度だけ記録します。`close()` は、それ以前のバックエンド失敗がない場合だけ新たな終了処理の失敗を報告します。繰り返し閉じても結果を保持します。\n- 呼び出しの誤りは、各録画の最初の一度だけ Error を記録します。その後の誤りも個別の失敗した `SaveResult` を返しますが、Error は追加しません。`open()` でこの制限をリセットします。呼び出しの誤りがあり、受理済みフレームがない録画を閉じると Warning を一度記録します。\n- ライターはコピーもムーブもできず、公開操作は同時アクセスを直列化しません。単独のライターへのアクセスは直列化してください。自動キャプチャは `ScreenRecorder` を参照してください。\n\n- v0.9 の Vulkan ベータ版は録画用のウィンドウや Fbo の読み戻しに対応しておらず、警告を出して意図的に失敗します。CPU から渡す Pixels は読み戻しを必要としません。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-            "details_ko": "- `open(path, width, height, settings)`으로 열고 `addFrame()` 또는 `addFrameAt()`으로 프레임을 추가한 다음, `close()`로 파일을 마무리합니다. 각 작업은 `SaveResult`를 반환합니다. 소멸 시에도 `close()`를 호출합니다.\n- 상대 경로는 `getDataPath()`로 해석하며, 없는 상위 디렉터리는 생성합니다. 임시 파일이나 이름 변경 없이 출력 경로에 직접 기록합니다.\n- 크기는 픽셀 단위의 양수로 지정합니다. 홀수 크기는 Warning을 기록하며 백엔드가 거부할 수 있습니다. 입력 프레임 크기는 녹화 크기와 일치해야 합니다.\n- `addFrame()`은 수락된 프레임 수를 fps로 나눈 값을 타임스탬프로 사용합니다. `addFrameAt()`은 초 단위의 타임스탬프를 받습니다. 기본 코덱은 H.264이고 기본 fps는 60입니다. fps가 0 이하인 경우에도 60을 사용합니다. 이 클래스는 `duration`을 사용하지 않습니다.\n- Pixels 입력은 `PixelFormat::U8`이어야 합니다. RGBA가 아닌 입력은 불투명 알파를 가진 RGBA로 확장합니다. Fbo 입력은 RGBA8이어야 하며, 공개 API의 Fbo 패스를 종료한 후 GPU에서 동기적으로 읽습니다. GPU 스레드 제약은 `Fbo`를 참조하세요.\n- 오디오를 지원하는 백엔드에서 직접 제출하려면 `audio`를 활성화하고 `audioSampleRate`와 `audioChannels`를 설정한 다음, 일치하는 형식의 인터리브된 float 샘플을 `writeAudio()`에 전달합니다. 타임스탬프는 비디오와 같은 시간축의 초 단위입니다. `audio`가 활성화된 채로 백엔드가 비디오만 녹화하도록 전환되면, `writeAudio()`가 백엔드 실패를 유지하여 이후 제출을 계속할 수 없게 될 수 있습니다.\n- 닫힌 상태의 호출, null 데이터, 0 이하의 오디오 프레임 수, `settings.audio == false`인 오디오 제출 등의 잘못된 호출은 해당 작업만 실패합니다. 크기나 레이아웃 불일치, 일시적인 Fbo 읽기 또는 프레임 버퍼 확보 실패 후에도 올바른 제출을 계속할 수 있습니다.\n- 백엔드 실패는 유지하며 처음 감지했을 때 한 번만 기록합니다. `close()`는 이전 백엔드 실패가 없을 때만 새로운 종료 처리 실패를 보고합니다. 반복해서 닫아도 결과를 유지합니다.\n- 잘못된 호출은 녹화당 처음 한 번만 Error를 기록합니다. 이후 잘못된 호출도 각각 실패한 `SaveResult`를 반환하지만 Error를 추가하지 않습니다. `open()`은 이 제한을 초기화합니다. 잘못된 호출이 있었고 수락된 프레임이 없는 녹화를 닫으면 Warning을 한 번 기록합니다.\n- 작성기는 복사하거나 이동할 수 없으며 공개 작업은 동시 접근을 직렬화하지 않습니다. 독립된 작성기에 대한 접근은 직렬화해야 합니다. 자동 캡처는 `ScreenRecorder`를 참조하세요.\n\n- v0.9의 Vulkan 베타는 녹화를 위한 윈도우 또는 Fbo 읽기를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. CPU에서 제공하는 Pixels는 읽기가 필요하지 않습니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+            "details": "- Call `open(path, width, height, settings)`, append frames with `addFrame()` or `addFrameAt()`, then call `close()` to finalize the file. These operations return `SaveResult`; destruction also calls `close()`.\n- Relative paths resolve through `getDataPath()`, and missing parent directories are created. Output is written directly to the destination without a temporary file or rename.\n- Dimensions are in pixels and must be positive; odd dimensions produce a Warning and may be refused by the backend. Source frames must match the recording size.\n- `addFrame()` uses the accepted frame count divided by fps as its timestamp; `addFrameAt()` takes an explicit timestamp in seconds. The default codec is H.264 and the default fps is 60; non-positive fps also falls back to 60. `duration` is ignored by this class.\n- Pixels input must use `PixelFormat::U8`; non-RGBA input is expanded to RGBA with opaque alpha. Fbo input must be RGBA8 and requires synchronous GPU readback after public Fbo passes have ended; see `Fbo` for GPU thread rules.\n- On backends that support audio, enable `audio`, set `audioSampleRate` and `audioChannels`, and pass matching interleaved float samples to `writeAudio()` with a timestamp in seconds on the video timeline. If a backend falls back to video-only while `audio` remains enabled, `writeAudio()` can retain a backend failure that prevents further submissions.\n- Invalid calls, including calls while closed, null data, non-positive audio frame counts, or audio submission with `settings.audio == false`, fail only that operation. Size or layout mismatches and transient Fbo readback or frame-buffer acquisition failures also allow later valid submissions.\n- Backend failures are retained and logged once when first observed. `close()` reports a new finalization failure only when no earlier backend failure was retained; repeated closes retain the result.\n- The first caller mistake logs one Error per take; later mistakes still return their own failed `SaveResult` without another Error. `open()` resets this limit. Closing a take with caller mistakes and no accepted frames logs one Warning.\n- The writer cannot be copied or moved, and its public operations do not serialize concurrent access. Serialize access to a standalone writer; see `ScreenRecorder` for automatic capture.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+            "details_ja": "- `open(path, width, height, settings)` で開き、`addFrame()` または `addFrameAt()` でフレームを追加してから、`close()` でファイルを確定します。各操作は `SaveResult` を返します。破棄時にも `close()` を呼び出します。\n- 相対パスは `getDataPath()` で解決し、存在しない親ディレクトリは作成します。一時ファイルや名前変更を使わず、出力先へ直接書き込みます。\n- 寸法はピクセル単位の正の値で指定します。奇数の寸法では Warning を記録し、バックエンドが拒否する場合があります。入力フレームの寸法は録画サイズと一致させてください。\n- `addFrame()` は受理済みフレーム数を fps で割った値をタイムスタンプに使います。`addFrameAt()` は秒単位のタイムスタンプを受け取ります。既定のコーデックは H.264、fps は 60 です。fps が 0 以下の場合も 60 を使います。このクラスでは `duration` を使いません。\n- Pixels の入力は `PixelFormat::U8` にしてください。RGBA 以外の入力は、不透明なアルファを付けた RGBA に展開します。Fbo の入力は RGBA8 に限られ、公開 API の Fbo パスを終了した後に GPU から同期的に読み戻します。GPU のスレッド制約は `Fbo` を参照してください。\n- 音声に対応するバックエンドで手動で追加する場合は `audio` を有効にし、`audioSampleRate` と `audioChannels` を設定して、一致する形式のインターリーブされた float サンプルを `writeAudio()` に渡してください。タイムスタンプは映像と同じ時間軸の秒単位です。`audio` が有効なままバックエンドが映像のみの録画に切り替わると、`writeAudio()` がバックエンドの失敗を保持し、その後の追加を続けられなくなる場合があります。\n- 未オープンでの呼び出し、null データ、0 以下の音声フレーム数、`settings.audio == false` での音声追加などは、その操作だけが失敗します。寸法やレイアウトの不一致、Fbo 読み戻しやフレームバッファ取得の一時的な失敗の後も、正常な追加を続けられます。\n- バックエンドの失敗は保持し、最初に検出したときに一度だけ記録します。`close()` は、それ以前のバックエンド失敗がない場合だけ新たな終了処理の失敗を報告します。繰り返し閉じても結果を保持します。\n- 呼び出しの誤りは、各録画の最初の一度だけ Error を記録します。その後の誤りも個別の失敗した `SaveResult` を返しますが、Error は追加しません。`open()` でこの制限をリセットします。呼び出しの誤りがあり、受理済みフレームがない録画を閉じると Warning を一度記録します。\n- ライターはコピーもムーブもできず、公開操作は同時アクセスを直列化しません。単独のライターへのアクセスは直列化してください。自動キャプチャは `ScreenRecorder` を参照してください。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+            "details_ko": "- `open(path, width, height, settings)`으로 열고 `addFrame()` 또는 `addFrameAt()`으로 프레임을 추가한 다음, `close()`로 파일을 마무리합니다. 각 작업은 `SaveResult`를 반환합니다. 소멸 시에도 `close()`를 호출합니다.\n- 상대 경로는 `getDataPath()`로 해석하며, 없는 상위 디렉터리는 생성합니다. 임시 파일이나 이름 변경 없이 출력 경로에 직접 기록합니다.\n- 크기는 픽셀 단위의 양수로 지정합니다. 홀수 크기는 Warning을 기록하며 백엔드가 거부할 수 있습니다. 입력 프레임 크기는 녹화 크기와 일치해야 합니다.\n- `addFrame()`은 수락된 프레임 수를 fps로 나눈 값을 타임스탬프로 사용합니다. `addFrameAt()`은 초 단위의 타임스탬프를 받습니다. 기본 코덱은 H.264이고 기본 fps는 60입니다. fps가 0 이하인 경우에도 60을 사용합니다. 이 클래스는 `duration`을 사용하지 않습니다.\n- Pixels 입력은 `PixelFormat::U8`이어야 합니다. RGBA가 아닌 입력은 불투명 알파를 가진 RGBA로 확장합니다. Fbo 입력은 RGBA8이어야 하며, 공개 API의 Fbo 패스를 종료한 후 GPU에서 동기적으로 읽습니다. GPU 스레드 제약은 `Fbo`를 참조하세요.\n- 오디오를 지원하는 백엔드에서 직접 제출하려면 `audio`를 활성화하고 `audioSampleRate`와 `audioChannels`를 설정한 다음, 일치하는 형식의 인터리브된 float 샘플을 `writeAudio()`에 전달합니다. 타임스탬프는 비디오와 같은 시간축의 초 단위입니다. `audio`가 활성화된 채로 백엔드가 비디오만 녹화하도록 전환되면, `writeAudio()`가 백엔드 실패를 유지하여 이후 제출을 계속할 수 없게 될 수 있습니다.\n- 닫힌 상태의 호출, null 데이터, 0 이하의 오디오 프레임 수, `settings.audio == false`인 오디오 제출 등의 잘못된 호출은 해당 작업만 실패합니다. 크기나 레이아웃 불일치, 일시적인 Fbo 읽기 또는 프레임 버퍼 확보 실패 후에도 올바른 제출을 계속할 수 있습니다.\n- 백엔드 실패는 유지하며 처음 감지했을 때 한 번만 기록합니다. `close()`는 이전 백엔드 실패가 없을 때만 새로운 종료 처리 실패를 보고합니다. 반복해서 닫아도 결과를 유지합니다.\n- 잘못된 호출은 녹화당 처음 한 번만 Error를 기록합니다. 이후 잘못된 호출도 각각 실패한 `SaveResult`를 반환하지만 Error를 추가하지 않습니다. `open()`은 이 제한을 초기화합니다. 잘못된 호출이 있었고 수락된 프레임이 없는 녹화를 닫으면 Warning을 한 번 기록합니다.\n- 작성기는 복사하거나 이동할 수 없으며 공개 작업은 동시 접근을 직렬화하지 않습니다. 독립된 작성기에 대한 접근은 직렬화해야 합니다. 자동 캡처는 `ScreenRecorder`를 참조하세요.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
             "snippet": "void tcApp::setup() {\n    Pixels pixels; pixels.allocate(640, 480, 4);\n    VideoWriter writer;\n    if (!writer.open(\"output.mp4\", 640, 480)) return;\n    if (!writer.addFrame(pixels)) logError() << \"Frame submission failed\";\n    if (!writer.close()) logError() << \"Video finalization failed\";\n}\n",
             "platforms": [
                 "macos",
@@ -85788,9 +88405,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Appends a frame using the fixed frame-rate clock.",
-                    "details": "- Accepts an `Fbo` or `Pixels` and calls `addFrameAt` with `getFrameCount() / getFps()` seconds. The first frame uses time zero, and failed submissions do not advance this clock.\n- Source dimensions must match the writer. See `VideoWriter::addFrameAt` for supported formats, Fbo readback requirements, and submission results.\n\n- Vulkan beta in v0.9 does not support window or Fbo readback for recording; it intentionally fails with a warning. CPU-supplied Pixels do not require readback. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- `Fbo` または `Pixels` を受け取り、`getFrameCount() / getFps()` 秒を指定して `addFrameAt` を呼びます。最初のフレームは 0 秒になり、追加に失敗してもこの時刻は進みません。\n- 入力の寸法はライターと一致する必要があります。対応形式、Fbo の読み戻し条件、追加結果は `VideoWriter::addFrameAt` を参照してください。\n\n- v0.9 の Vulkan ベータ版は録画用のウィンドウや Fbo の読み戻しに対応しておらず、警告を出して意図的に失敗します。CPU から渡す Pixels は読み戻しを必要としません。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- `Fbo` 또는 `Pixels`를 받아 `getFrameCount() / getFps()`초를 지정하여 `addFrameAt`을 호출합니다. 첫 프레임은 0초이며 제출에 실패해도 이 시각은 진행되지 않습니다.\n- 입력 크기는 라이터와 일치해야 합니다. 지원 형식, Fbo 읽기 조건, 제출 결과는 `VideoWriter::addFrameAt`을 참조하세요.\n\n- v0.9의 Vulkan 베타는 녹화를 위한 윈도우 또는 Fbo 읽기를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. CPU에서 제공하는 Pixels는 읽기가 필요하지 않습니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- Accepts an `Fbo` or `Pixels` and calls `addFrameAt` with `getFrameCount() / getFps()` seconds. The first frame uses time zero, and failed submissions do not advance this clock.\n- Source dimensions must match the writer. See `VideoWriter::addFrameAt` for supported formats, Fbo readback requirements, and submission results.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+                    "details_ja": "- `Fbo` または `Pixels` を受け取り、`getFrameCount() / getFps()` 秒を指定して `addFrameAt` を呼びます。最初のフレームは 0 秒になり、追加に失敗してもこの時刻は進みません。\n- 入力の寸法はライターと一致する必要があります。対応形式、Fbo の読み戻し条件、追加結果は `VideoWriter::addFrameAt` を参照してください。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+                    "details_ko": "- `Fbo` 또는 `Pixels`를 받아 `getFrameCount() / getFps()`초를 지정하여 `addFrameAt`을 호출합니다. 첫 프레임은 0초이며 제출에 실패해도 이 시각은 진행되지 않습니다.\n- 입력 크기는 라이터와 일치해야 합니다. 지원 형식, Fbo 읽기 조건, 제출 결과는 `VideoWriter::addFrameAt`을 참조하세요.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
                     "snippet": "void tcApp::setup() {\n    Pixels frame;\n    frame.allocate(640, 480, 4);\n    VideoWriter writer;\n    if (!writer.open(\"render.mp4\", 640, 480)) return;\n    auto added = writer.addFrame(frame);\n    auto saved = writer.close();\n}\n",
                     "keywords": [
                         "append",
@@ -85828,9 +88445,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Appends a frame at a specified presentation time.",
-                    "details": "- Accepts an `Fbo`, `Pixels`, or `addFrameAt(rgba, width, height, timeSec)`. Dimensions must match the writer, and `timeSec` is the presentation time in seconds.\n- `Pixels` must be allocated in `PixelFormat::U8`. Four-channel data is used as RGBA; other channel counts are expanded on the CPU with alpha 255: one channel becomes `(R, R, R)`, two become `(R, G, R)`, and three remain `(R, G, B)`.\n- An `Fbo` must be allocated with `TextureFormat::RGBA8`. End every active Fbo pass before calling; this overload synchronously reads GPU pixels into CPU memory.\n- The raw-pointer overload expects tightly packed RGBA8 rows from top to bottom. The caller must provide at least `width * height * 4` readable bytes; buffer capacity is not checked.\n- A successful `SaveResult` means the backend accepted the submission and `getFrameCount()` increased. Linux checks `gst_app_src_push_buffer` and polls recording bus errors, Apple backends check the append result and AVAssetWriter status/error, and Windows checks the `WriteSample` HRESULT.\n- Submission success does not mean the file is finalized. Check `VideoWriter::close`; see `VideoWriter` for shared failure handling and `VideoWriter::open` for threading and input lifetime.\n\n- Vulkan beta in v0.9 does not support window or Fbo readback for recording; it intentionally fails with a warning. CPU-supplied Pixels do not require readback. For capture work, clear the Vulkan override and rebuild with the platform's default backend (there is no runtime backend switch):\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ja": "- `Fbo`、`Pixels`、または `addFrameAt(rgba, width, height, timeSec)` を使えます。寸法はライターと一致する必要があり、`timeSec` は秒単位の表示時刻です。\n- `Pixels` は `PixelFormat::U8` で確保してください。4 チャンネルは RGBA として使い、それ以外は CPU でアルファ 255 の RGBA に展開します。1 チャンネルは `(R, R, R)`、2 チャンネルは `(R, G, R)`、3 チャンネルは `(R, G, B)` になります。\n- `Fbo` は `TextureFormat::RGBA8` で確保してください。呼び出し前に、アクティブな Fbo の描画をすべて終了してください。この形式は GPU のピクセルを CPU メモリへ同期的に読み戻します。\n- 生ポインタの形式は、上から下へ隙間なく並べた RGBA8 の行を受け取ります。呼び出し側で少なくとも `width * height * 4` バイトの読み取り可能な領域を用意してください。バッファ容量は確認しません。\n- 成功の `SaveResult` はバックエンドが追加を受理し、`getFrameCount()` が増えたことを示します。Linux は `gst_app_src_push_buffer` と録画中の bus エラー、Apple のバックエンドは追加結果と AVAssetWriter の status/error、Windows は `WriteSample` の HRESULT を確認します。\n- 追加の成功はファイルの確定を意味しません。確定結果は `VideoWriter::close`、共通の失敗処理は `VideoWriter`、スレッドと入力の寿命は `VideoWriter::open` を参照してください。\n\n- v0.9 の Vulkan ベータ版は録画用のウィンドウや Fbo の読み戻しに対応しておらず、警告を出して意図的に失敗します。CPU から渡す Pixels は読み戻しを必要としません。キャプチャには Vulkan の指定を外し、プラットフォーム標準のバックエンドで再ビルドしてください（実行時にバックエンドを切り替える API はありません）。\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
-                    "details_ko": "- `Fbo`, `Pixels` 또는 `addFrameAt(rgba, width, height, timeSec)`를 사용할 수 있습니다. 크기는 라이터와 일치해야 하며 `timeSec`는 초 단위의 표시 시각입니다.\n- `Pixels`는 `PixelFormat::U8`로 할당해야 합니다. 4채널 데이터는 RGBA로 사용하고 다른 채널 수는 CPU에서 알파 255인 RGBA로 확장합니다. 1채널은 `(R, R, R)`, 2채널은 `(R, G, R)`, 3채널은 `(R, G, B)`가 됩니다.\n- `Fbo`는 `TextureFormat::RGBA8`로 할당해야 합니다. 호출 전에 활성 상태인 모든 Fbo 그리기를 종료해야 합니다. 이 오버로드는 GPU 픽셀을 CPU 메모리로 동기적으로 읽습니다.\n- 원시 포인터 오버로드는 위에서 아래 순서로 빈틈없이 저장된 RGBA8 행을 받습니다. 호출자는 최소 `width * height * 4`바이트의 읽을 수 있는 메모리를 제공해야 하며 버퍼 용량은 확인하지 않습니다.\n- 성공 `SaveResult`는 백엔드가 제출을 수락하고 `getFrameCount()`가 증가했음을 의미합니다. Linux는 `gst_app_src_push_buffer`와 녹화 중 bus 오류를 확인하고, Apple 백엔드는 추가 결과와 AVAssetWriter status/error를 확인하며, Windows는 `WriteSample`의 HRESULT를 확인합니다.\n- 제출 성공은 파일 마무리를 의미하지 않습니다. 마무리 결과는 `VideoWriter::close`, 공통 실패 처리는 `VideoWriter`, 스레드와 입력 수명은 `VideoWriter::open`을 참조하세요.\n\n- v0.9의 Vulkan 베타는 녹화를 위한 윈도우 또는 Fbo 읽기를 지원하지 않으며 경고와 함께 의도적으로 실패합니다. CPU에서 제공하는 Pixels는 읽기가 필요하지 않습니다. 캡처 작업에는 Vulkan 지정을 해제하고 플랫폼 기본 백엔드로 다시 빌드합니다(실행 중 백엔드를 전환하는 API는 없습니다).\n\n```bash\ncmake --preset linux -DTC_GFX_BACKEND=\ncmake --build --preset linux\n```\n\n```powershell\ncmake --preset windows -DTC_GFX_BACKEND=\ncmake --build --preset windows --config Debug\n```",
+                    "details": "- Accepts an `Fbo`, `Pixels`, or `addFrameAt(rgba, width, height, timeSec)`. Dimensions must match the writer, and `timeSec` is the presentation time in seconds.\n- `Pixels` must be allocated in `PixelFormat::U8`. Four-channel data is used as RGBA; other channel counts are expanded on the CPU with alpha 255: one channel becomes `(R, R, R)`, two become `(R, G, R)`, and three remain `(R, G, B)`.\n- An `Fbo` must be allocated with `TextureFormat::RGBA8`. End every active Fbo pass before calling; this overload synchronously reads GPU pixels into CPU memory.\n- The raw-pointer overload expects tightly packed RGBA8 rows from top to bottom. The caller must provide at least `width * height * 4` readable bytes; buffer capacity is not checked.\n- A successful `SaveResult` means the backend accepted the submission and `getFrameCount()` increased. Linux checks `gst_app_src_push_buffer` and polls recording bus errors, Apple backends check the append result and AVAssetWriter status/error, and Windows checks the `WriteSample` HRESULT.\n- Submission success does not mean the file is finalized. Check `VideoWriter::close`; see `VideoWriter` for shared failure handling and `VideoWriter::open` for threading and input lifetime.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
+                    "details_ja": "- `Fbo`、`Pixels`、または `addFrameAt(rgba, width, height, timeSec)` を使えます。寸法はライターと一致する必要があり、`timeSec` は秒単位の表示時刻です。\n- `Pixels` は `PixelFormat::U8` で確保してください。4 チャンネルは RGBA として使い、それ以外は CPU でアルファ 255 の RGBA に展開します。1 チャンネルは `(R, R, R)`、2 チャンネルは `(R, G, R)`、3 チャンネルは `(R, G, B)` になります。\n- `Fbo` は `TextureFormat::RGBA8` で確保してください。呼び出し前に、アクティブな Fbo の描画をすべて終了してください。この形式は GPU のピクセルを CPU メモリへ同期的に読み戻します。\n- 生ポインタの形式は、上から下へ隙間なく並べた RGBA8 の行を受け取ります。呼び出し側で少なくとも `width * height * 4` バイトの読み取り可能な領域を用意してください。バッファ容量は確認しません。\n- 成功の `SaveResult` はバックエンドが追加を受理し、`getFrameCount()` が増えたことを示します。Linux は `gst_app_src_push_buffer` と録画中の bus エラー、Apple のバックエンドは追加結果と AVAssetWriter の status/error、Windows は `WriteSample` の HRESULT を確認します。\n- 追加の成功はファイルの確定を意味しません。確定結果は `VideoWriter::close`、共通の失敗処理は `VideoWriter`、スレッドと入力の寿命は `VideoWriter::open` を参照してください。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
+                    "details_ko": "- `Fbo`, `Pixels` 또는 `addFrameAt(rgba, width, height, timeSec)`를 사용할 수 있습니다. 크기는 라이터와 일치해야 하며 `timeSec`는 초 단위의 표시 시각입니다.\n- `Pixels`는 `PixelFormat::U8`로 할당해야 합니다. 4채널 데이터는 RGBA로 사용하고 다른 채널 수는 CPU에서 알파 255인 RGBA로 확장합니다. 1채널은 `(R, R, R)`, 2채널은 `(R, G, R)`, 3채널은 `(R, G, B)`가 됩니다.\n- `Fbo`는 `TextureFormat::RGBA8`로 할당해야 합니다. 호출 전에 활성 상태인 모든 Fbo 그리기를 종료해야 합니다. 이 오버로드는 GPU 픽셀을 CPU 메모리로 동기적으로 읽습니다.\n- 원시 포인터 오버로드는 위에서 아래 순서로 빈틈없이 저장된 RGBA8 행을 받습니다. 호출자는 최소 `width * height * 4`바이트의 읽을 수 있는 메모리를 제공해야 하며 버퍼 용량은 확인하지 않습니다.\n- 성공 `SaveResult`는 백엔드가 제출을 수락하고 `getFrameCount()`가 증가했음을 의미합니다. Linux는 `gst_app_src_push_buffer`와 녹화 중 bus 오류를 확인하고, Apple 백엔드는 추가 결과와 AVAssetWriter status/error를 확인하며, Windows는 `WriteSample`의 HRESULT를 확인합니다.\n- 제출 성공은 파일 마무리를 의미하지 않습니다. 마무리 결과는 `VideoWriter::close`, 공통 실패 처리는 `VideoWriter`, 스레드와 입력 수명은 `VideoWriter::open`을 참조하세요.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
                     "snippet": "void tcApp::setup() {\n    Pixels frame;\n    frame.allocate(640, 480, 4);\n    VideoWriter writer;\n    if (!writer.open(\"timed.mp4\", 640, 480)) return;\n    auto added = writer.addFrameAt(frame, 0.0);\n    auto saved = writer.close();\n}\n",
                     "keywords": [
                         "append",
@@ -90944,6 +93561,40 @@ const TrussCAPI = {
         }
     ],
     "enums": [
+        {
+            "name": "AlphaMode",
+            "desc": "Controls GPU PBR alpha handling: Opaque, Cutout or Blend.",
+            "keywords": [],
+            "values": [
+                {
+                    "name": "Opaque",
+                    "value": 0,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Cutout",
+                    "value": 1,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                },
+                {
+                    "name": "Blend",
+                    "value": 2,
+                    "desc": "",
+                    "desc_ja": "",
+                    "desc_ko": ""
+                }
+            ],
+            "desc_ja": "GPU PBR のアルファ処理を Opaque、Cutout、Blend から選ぶ。",
+            "desc_ko": "GPU PBR 알파 처리를 Opaque, Cutout, Blend 중에서 선택한다.",
+            "related": [
+                "Material",
+                "setMaterial"
+            ]
+        },
         {
             "name": "Appearance",
             "desc": "Selects automatic, light, or dark native window appearance.",

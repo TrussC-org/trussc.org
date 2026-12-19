@@ -84,7 +84,7 @@ const TrussSketchAPI = {
     {
      "name": "getAbsolutePath",
      "snippet": "getAbsolutePath(${1:path})",
-     "desc": "Returns an absolute path."
+     "desc": "Returns an absolute path in the data folder."
     },
     {
      "name": "getBaseName",
@@ -94,7 +94,7 @@ const TrussSketchAPI = {
     {
      "name": "getDataPath",
      "snippet": "getDataPath(${1:filename})",
-     "desc": "Resolves a path relative to the application data directory."
+     "desc": "Returns an absolute path inside the data folder."
     },
     {
      "name": "getDataPathRoot",
@@ -140,6 +140,11 @@ const TrussSketchAPI = {
      "name": "getUserDataPath",
      "snippet": "getUserDataPath()",
      "desc": "Return a path for files the app writes and keeps."
+    },
+    {
+     "name": "getWorkingDir",
+     "snippet": "getWorkingDir()",
+     "desc": "Returns the current working directory."
     },
     {
      "name": "joinPath",
@@ -2703,6 +2708,30 @@ const TrussSketchAPI = {
  ],
  "types": [
   {
+   "name": "AlphaMode",
+   "desc": "Controls GPU PBR alpha handling: Opaque, Cutout or Blend.",
+   "static_methods": [
+    {
+     "name": "Opaque",
+     "snippet": "Opaque",
+     "return": "AlphaMode",
+     "desc": "= 0"
+    },
+    {
+     "name": "Cutout",
+     "snippet": "Cutout",
+     "return": "AlphaMode",
+     "desc": "= 1"
+    },
+    {
+     "name": "Blend",
+     "snippet": "Blend",
+     "return": "AlphaMode",
+     "desc": "= 2"
+    }
+   ]
+  },
+  {
    "name": "App",
    "desc": "The base class your app inherits from; TrussC calls its setup(), update() and draw() for you.",
    "constructor": {
@@ -4945,7 +4974,7 @@ const TrussSketchAPI = {
      "name": "setFarClip",
      "snippet": "setFarClip(${1:farClip})",
      "return": "void",
-     "desc": "Updates the stored far clip. Requires a finite value greater than the stored near clip."
+     "desc": "Updates the stored far clip. Requires a finite value greater than the stored near clip. A valid call selects the computed lens and Node pose."
     },
     {
      "name": "setFbo",
@@ -4957,13 +4986,13 @@ const TrussSketchAPI = {
      "name": "setFov",
      "snippet": "setFov(${1:fovRadians})",
      "return": "void",
-     "desc": "Updates the stored perspective fov in radians without changing projection mode. Accepts finite values in (0, TAU / 2)."
+     "desc": "Updates the stored perspective fov in radians and selects the computed lens and Node pose, preserving the stored perspective/ortho choice. Accepts finite values in (0, TAU / 2)."
     },
     {
      "name": "setFovDeg",
      "snippet": "setFovDeg(${1:fovDegrees})",
      "return": "void",
-     "desc": "Updates the stored perspective fov in degrees without changing projection mode. Accepts finite values in (0, 180)."
+     "desc": "Updates the stored perspective fov in degrees and selects the computed lens and Node pose, preserving the stored perspective/ortho choice. Accepts finite values in (0, 180)."
     },
     {
      "name": "setGlobalPos",
@@ -4987,25 +5016,31 @@ const TrussSketchAPI = {
      "name": "setNearClip",
      "snippet": "setNearClip(${1:nearClip})",
      "return": "void",
-     "desc": "Updates the stored near clip. Requires a finite positive value less than the stored far clip."
+     "desc": "Updates the stored near clip. Requires a finite positive value less than the stored far clip. A valid call selects the computed lens and Node pose."
     },
     {
      "name": "setOrtho",
      "snippet": "setOrtho(${1:viewHeight}, ${2:nearClip}, ${3:farClip})",
      "return": "void",
-     "desc": "Stores an orthographic lens with a positive finite world-space view height. Width follows the viewport aspect, independent of camera distance. Clips follow setPerspective(). Direct matrix mode remains active until useNodePose()."
+     "desc": "Stores an orthographic lens with a positive finite world-space view height. Width follows the viewport aspect, independent of camera distance. Clips follow setPerspective(). A valid call selects this computed lens and the Node pose."
     },
     {
      "name": "setPerspective",
      "snippet": "setPerspective(${1:fovRadians}, ${2:nearClip}, ${3:farClip})",
      "return": "void",
-     "desc": "Stores the perspective lens. Fov is in radians, greater than zero and less than TAU / 2. Clips must be finite with 0 < nearClip < farClip. Invalid input retains the previous settings. In direct matrix mode, call useNodePose() to use the stored lens."
+     "desc": "Stores the perspective lens. Fov is in radians, greater than zero and less than TAU / 2. Clips must be finite with 0 < nearClip < farClip. Invalid input retains the previous settings. A valid call selects this computed lens and the Node pose."
     },
     {
      "name": "setPos",
      "snippet": "setPos(${1:pos})",
      "return": "void",
      "desc": "Sets the local position."
+    },
+    {
+     "name": "setProjection",
+     "snippet": "setProjection(${1:projection})",
+     "return": "void",
+     "desc": "Supplies a GL clip-Z [-1, 1] projection while the view and lighting eye follow the Node and its parents. The matrix is converted once per scope. Singular or non-finite input retains the previous settings. The last valid lens call wins: setPerspective, setOrtho, setFov, setFovDeg, setNearClip and setFarClip select the computed lens and Node pose; setMatrices overrides both matrices. useNodePose preserves a setProjection lens, but returns from setMatrices to the computed lens. OrbitMod pose and distance updates preserve a supplied projection. To restore the computed perspective lens, call setPerspective."
     },
     {
      "name": "setQuaternion",
@@ -5095,7 +5130,7 @@ const TrussSketchAPI = {
      "name": "useNodePose",
      "snippet": "useNodePose()",
      "return": "void",
-     "desc": "Returns to the stored lens and inherited node pose. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; use an if condition or check active() before drawing."
+     "desc": "Uses the inherited Node pose, preserving a setProjection lens; after setMatrices, returns to the stored computed lens. Parent scale transforms the eye but does not zoom the lens; forward and up are orthonormalized. A degenerate pose skips the pass; use an if condition or check active() before drawing."
     }
    ]
   },
@@ -11391,6 +11426,12 @@ const TrussSketchAPI = {
      "desc": "Checks whether the mesh has enough texture coordinates for its vertices."
     },
     {
+     "name": "isValid",
+     "snippet": "isValid()",
+     "return": "bool",
+     "desc": "Checks attribute counts and index bounds without drawing or logging."
+    },
+    {
      "name": "markGpuDirty",
      "snippet": "markGpuDirty()",
      "return": "void",
@@ -15177,6 +15218,523 @@ const TrussSketchAPI = {
      "snippet": "success()",
      "return": "SaveResult",
      "desc": "Creates a successful operation result."
+    }
+   ]
+  },
+  {
+   "name": "Scene3D",
+   "desc": "A Node holding an independent 3D world. Its transform does not move the world. Each explicitly registered camera draws the children in tree order, once per camera in registration order. Nested scenes repeat for each outer camera. Without a registered camera it skips children and warns once until registration changes; register a camera with addCamera(). Unregistered CameraNodes do not activate a pass. Picking uses only screen views; TextureNode-to-world picking has no API in v1.",
+   "properties": [
+    {
+     "name": "localMatrixChanged",
+     "type": "Event<void>",
+     "desc": "Signals a change to this node's local transform."
+    }
+   ],
+   "methods": [
+    {
+     "name": "addCamera",
+     "snippet": "addCamera(${1:camera})",
+     "return": "void",
+     "desc": "Registers and retains a camera at the end of the pass order. Null and duplicate registrations are ignored. Parenting is separate: use addChild() to place its pose in the world. Changes during drawing apply to the next traversal."
+    },
+    {
+     "name": "addChild",
+     "snippet": "addChild(${1:child})",
+     "return": "void",
+     "desc": "Appends a child node."
+    },
+    {
+     "name": "callAfter",
+     "snippet": "callAfter(${1:delay}, ${2:callback})",
+     "return": "uint64_t",
+     "desc": "Schedules a callback to run once after a delay."
+    },
+    {
+     "name": "callEvery",
+     "snippet": "callEvery(${1:interval}, ${2:callback})",
+     "return": "uint64_t",
+     "desc": "Schedules a callback to run repeatedly at an interval."
+    },
+    {
+     "name": "callEveryCatchUp",
+     "snippet": "callEveryCatchUp(${1:interval}, ${2:callback}, ${3:maxCatchUp})",
+     "return": "uint64_t",
+     "desc": "Schedules a repeating callback that catches up on missed intervals."
+    },
+    {
+     "name": "cancelAllTimers",
+     "snippet": "cancelAllTimers()",
+     "return": "void",
+     "desc": "Cancels all frame timers on this node."
+    },
+    {
+     "name": "cancelTimer",
+     "snippet": "cancelTimer(${1:id})",
+     "return": "void",
+     "desc": "Cancels a frame timer by ID."
+    },
+    {
+     "name": "cleanup",
+     "snippet": "cleanup()",
+     "return": "void",
+     "desc": "Called when a node you destroy() is removed from the tree, and on every node of an App when the App ends (children first)."
+    },
+    {
+     "name": "destroy",
+     "snippet": "destroy()",
+     "return": "void",
+     "desc": "Marks this node for deferred removal."
+    },
+    {
+     "name": "disableEvents",
+     "snippet": "disableEvents()",
+     "return": "void",
+     "desc": "Disables this node's event flag."
+    },
+    {
+     "name": "draw",
+     "snippet": "draw()",
+     "return": "void",
+     "desc": "Called on each drawn frame to draw the node, in its own local coordinates and starting from the default style."
+    },
+    {
+     "name": "enableEvents",
+     "snippet": "enableEvents()",
+     "return": "void",
+     "desc": "Enables this node's event flag."
+    },
+    {
+     "name": "findByInstanceId",
+     "snippet": "findByInstanceId(${1:id})",
+     "return": "Node *",
+     "desc": "Finds a node in this subtree by instance ID."
+    },
+    {
+     "name": "findHitNode",
+     "snippet": "findHitNode(${1:globalRay})",
+     "return": "HitResult",
+     "desc": "Finds a node hit by a global ray."
+    },
+    {
+     "name": "findHitNodeFromScreen",
+     "snippet": "findHitNodeFromScreen(${1:screenX}, ${2:screenY})",
+     "return": "HitResult",
+     "desc": "Finds a node hit at a screen position."
+    },
+    {
+     "name": "getCameraContext",
+     "snippet": "getCameraContext()",
+     "return": "std::shared_ptr<const CameraContext>",
+     "desc": "Returns the camera context stored on this node."
+    },
+    {
+     "name": "getChildCount",
+     "snippet": "getChildCount()",
+     "return": "size_t",
+     "desc": "Returns the number of direct children."
+    },
+    {
+     "name": "getChildIndex",
+     "snippet": "getChildIndex()",
+     "return": "int",
+     "desc": "Returns this node's position in its parent's child list."
+    },
+    {
+     "name": "getChildren",
+     "snippet": "getChildren()",
+     "return": "std::vector<Ptr>",
+     "desc": "Returns a copy of the child list."
+    },
+    {
+     "name": "getDisplayName",
+     "snippet": "getDisplayName()",
+     "return": "std::string",
+     "desc": "Returns a short type-based display label."
+    },
+    {
+     "name": "getEuler",
+     "snippet": "getEuler()",
+     "return": "Vec3",
+     "desc": "Returns the local rotation as Euler angles in radians."
+    },
+    {
+     "name": "getEulerDeg",
+     "snippet": "getEulerDeg()",
+     "return": "Vec3",
+     "desc": "Returns the local rotation as Euler angles in degrees."
+    },
+    {
+     "name": "getGlobalMatrix",
+     "snippet": "getGlobalMatrix()",
+     "return": "const Mat4 &",
+     "desc": "Returns this node's global transform matrix."
+    },
+    {
+     "name": "getGlobalMatrixInverse",
+     "snippet": "getGlobalMatrixInverse()",
+     "return": "Mat4",
+     "desc": "Returns the inverse of this node's global transform matrix."
+    },
+    {
+     "name": "getGlobalPos",
+     "snippet": "getGlobalPos()",
+     "return": "Vec3",
+     "desc": "Returns this node's origin in global space."
+    },
+    {
+     "name": "getInstanceId",
+     "snippet": "getInstanceId()",
+     "return": "uint64_t",
+     "desc": "Returns this node's instance ID."
+    },
+    {
+     "name": "getLocalMatrix",
+     "snippet": "getLocalMatrix()",
+     "return": "const Mat4 &",
+     "desc": "Returns this node's local transform matrix."
+    },
+    {
+     "name": "getModByTypeName",
+     "snippet": "getModByTypeName(${1:name})",
+     "return": "Mod *",
+     "desc": "Finds an attached Mod by its short type name."
+    },
+    {
+     "name": "getModTypeNames",
+     "snippet": "getModTypeNames()",
+     "return": "std::vector<std::string>",
+     "desc": "Returns the short type names of this node's attached Mods."
+    },
+    {
+     "name": "getMods",
+     "snippet": "getMods()",
+     "return": "std::vector<Mod *>",
+     "desc": "Returns pointers to all Mods attached to this node."
+    },
+    {
+     "name": "getMouseX",
+     "snippet": "getMouseX()",
+     "return": "float",
+     "desc": "Returns the mouse X coordinate in this node's local space."
+    },
+    {
+     "name": "getMouseY",
+     "snippet": "getMouseY()",
+     "return": "float",
+     "desc": "Returns the mouse Y coordinate in this node's local space."
+    },
+    {
+     "name": "getName",
+     "snippet": "getName()",
+     "return": "const std::string &",
+     "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMouseX",
+     "snippet": "getPMouseX()",
+     "return": "float",
+     "desc": "Returns the previous-frame mouse X coordinate in this node's local space."
+    },
+    {
+     "name": "getPMouseY",
+     "snippet": "getPMouseY()",
+     "return": "float",
+     "desc": "Returns the previous-frame mouse Y coordinate in this node's local space."
+    },
+    {
+     "name": "getParent",
+     "snippet": "getParent()",
+     "return": "Ptr",
+     "desc": "Returns the parent node."
+    },
+    {
+     "name": "getPos",
+     "snippet": "getPos()",
+     "return": "const Vec3 &",
+     "desc": "Returns the local position."
+    },
+    {
+     "name": "getQuaternion",
+     "snippet": "getQuaternion()",
+     "return": "const Quaternion &",
+     "desc": "Returns the local rotation quaternion."
+    },
+    {
+     "name": "getRot",
+     "snippet": "getRot()",
+     "return": "float",
+     "desc": "Returns the local Z Euler angle in radians."
+    },
+    {
+     "name": "getRotDeg",
+     "snippet": "getRotDeg()",
+     "return": "float",
+     "desc": "Returns the local Z Euler angle in degrees."
+    },
+    {
+     "name": "getScale",
+     "snippet": "getScale()",
+     "return": "const Vec3 &",
+     "desc": "Returns the local scale."
+    },
+    {
+     "name": "getScaleX",
+     "snippet": "getScaleX()",
+     "return": "float",
+     "desc": "Returns the local X scale."
+    },
+    {
+     "name": "getScaleY",
+     "snippet": "getScaleY()",
+     "return": "float",
+     "desc": "Returns the local Y scale."
+    },
+    {
+     "name": "getScaleZ",
+     "snippet": "getScaleZ()",
+     "return": "float",
+     "desc": "Returns the local Z scale."
+    },
+    {
+     "name": "getTypeName",
+     "snippet": "getTypeName()",
+     "return": "const std::string &",
+     "desc": "Returns the node's C++ class name."
+    },
+    {
+     "name": "getX",
+     "snippet": "getX()",
+     "return": "float",
+     "desc": "Returns the local X position."
+    },
+    {
+     "name": "getY",
+     "snippet": "getY()",
+     "return": "float",
+     "desc": "Returns the local Y position."
+    },
+    {
+     "name": "getZ",
+     "snippet": "getZ()",
+     "return": "float",
+     "desc": "Returns the local Z position."
+    },
+    {
+     "name": "globalToLocal",
+     "snippet": "globalToLocal(${1:global})",
+     "return": "Vec3",
+     "desc": "Converts a global position to this node's local space."
+    },
+    {
+     "name": "hasName",
+     "snippet": "hasName()",
+     "return": "bool",
+     "desc": "Returns whether the instance name is nonempty."
+    },
+    {
+     "name": "insertChild",
+     "snippet": "insertChild(${1:index}, ${2:child})",
+     "return": "void",
+     "desc": "Inserts a child node at a specified position."
+    },
+    {
+     "name": "isActive",
+     "snippet": "isActive()",
+     "return": "bool",
+     "desc": "Returns the node's active flag."
+    },
+    {
+     "name": "isDead",
+     "snippet": "isDead()",
+     "return": "bool",
+     "desc": "Returns whether this node is marked dead."
+    },
+    {
+     "name": "isEventsEnabled",
+     "snippet": "isEventsEnabled()",
+     "return": "bool",
+     "desc": "Returns this node's event-enabled flag."
+    },
+    {
+     "name": "isMouseOver",
+     "snippet": "isMouseOver()",
+     "return": "bool",
+     "desc": "Returns whether this node is the current hovered node."
+    },
+    {
+     "name": "isVisible",
+     "snippet": "isVisible()",
+     "return": "bool",
+     "desc": "Returns the node's visible flag."
+    },
+    {
+     "name": "localToGlobal",
+     "snippet": "localToGlobal(${1:local})",
+     "return": "Vec3",
+     "desc": "Converts a local position to global space."
+    },
+    {
+     "name": "moveToBack",
+     "snippet": "moveToBack()",
+     "return": "void",
+     "desc": "Moves this node to the beginning of its sibling list."
+    },
+    {
+     "name": "moveToFront",
+     "snippet": "moveToFront()",
+     "return": "void",
+     "desc": "Moves this node to the end of its sibling list."
+    },
+    {
+     "name": "onChildAdded",
+     "snippet": "onChildAdded(${1:child})",
+     "return": "void",
+     "desc": "Called when a direct child is added."
+    },
+    {
+     "name": "onChildRemoved",
+     "snippet": "onChildRemoved(${1:child})",
+     "return": "void",
+     "desc": "Called when a direct child is removed."
+    },
+    {
+     "name": "removeAllChildren",
+     "snippet": "removeAllChildren()",
+     "return": "void",
+     "desc": "Detaches all direct child nodes."
+    },
+    {
+     "name": "removeCamera",
+     "snippet": "removeCamera(${1:camera})",
+     "return": "void",
+     "desc": "Unregisters a camera without removing it from the Node tree. An unregistered camera is ignored."
+    },
+    {
+     "name": "removeChild",
+     "snippet": "removeChild(${1:child})",
+     "return": "void",
+     "desc": "Detaches a child node."
+    },
+    {
+     "name": "setActive",
+     "snippet": "setActive(${1:active})",
+     "return": "void",
+     "desc": "Sets the node's active state."
+    },
+    {
+     "name": "setCameraContext",
+     "snippet": "setCameraContext(${1:ctx})",
+     "return": "void",
+     "desc": "Sets the camera context stored on this node."
+    },
+    {
+     "name": "setEuler",
+     "snippet": "setEuler(${1:euler})",
+     "return": "void",
+     "desc": "Sets the local rotation from Euler angles in radians."
+    },
+    {
+     "name": "setEulerDeg",
+     "snippet": "setEulerDeg(${1:deg})",
+     "return": "void",
+     "desc": "Sets the local rotation from Euler angles in degrees."
+    },
+    {
+     "name": "setGlobalPos",
+     "snippet": "setGlobalPos(${1:global})",
+     "return": "void",
+     "desc": "Sets this node's position in global space."
+    },
+    {
+     "name": "setName",
+     "snippet": "setName(${1:name})",
+     "return": "Node &",
+     "desc": "Sets the optional instance name."
+    },
+    {
+     "name": "setPos",
+     "snippet": "setPos(${1:pos})",
+     "return": "void",
+     "desc": "Sets the local position."
+    },
+    {
+     "name": "setQuaternion",
+     "snippet": "setQuaternion(${1:q})",
+     "return": "void",
+     "desc": "Sets the local rotation from a quaternion."
+    },
+    {
+     "name": "setRot",
+     "snippet": "setRot(${1:radians})",
+     "return": "void",
+     "desc": "Sets a local rotation around the Z axis."
+    },
+    {
+     "name": "setRotDeg",
+     "snippet": "setRotDeg(${1:degrees})",
+     "return": "void",
+     "desc": "Sets a local Z-axis rotation in degrees."
+    },
+    {
+     "name": "setScale",
+     "snippet": "setScale(${1:s})",
+     "return": "void",
+     "desc": "Sets the local scale."
+    },
+    {
+     "name": "setScaleX",
+     "snippet": "setScaleX(${1:sx})",
+     "return": "void",
+     "desc": "Sets the local X scale."
+    },
+    {
+     "name": "setScaleY",
+     "snippet": "setScaleY(${1:sy})",
+     "return": "void",
+     "desc": "Sets the local Y scale."
+    },
+    {
+     "name": "setScaleZ",
+     "snippet": "setScaleZ(${1:sz})",
+     "return": "void",
+     "desc": "Sets the local Z scale."
+    },
+    {
+     "name": "setVisible",
+     "snippet": "setVisible(${1:visible})",
+     "return": "void",
+     "desc": "Sets the node's visible state."
+    },
+    {
+     "name": "setX",
+     "snippet": "setX(${1:x})",
+     "return": "void",
+     "desc": "Sets the local X position."
+    },
+    {
+     "name": "setY",
+     "snippet": "setY(${1:y})",
+     "return": "void",
+     "desc": "Sets the local Y position."
+    },
+    {
+     "name": "setZ",
+     "snippet": "setZ(${1:z})",
+     "return": "void",
+     "desc": "Sets the local Z position."
+    },
+    {
+     "name": "setup",
+     "snippet": "setup()",
+     "return": "void",
+     "desc": "Called once, when the node joins the running App's tree. Build child nodes and timers here."
+    },
+    {
+     "name": "update",
+     "snippet": "update()",
+     "return": "void",
+     "desc": "Called on every update step while the node is active, before its mods and its children update."
     }
    ]
   },
