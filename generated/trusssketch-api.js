@@ -187,8 +187,8 @@ const TrussSketchAPI = {
      "desc": "Removes a file or an empty directory."
     },
     {
-     "name": "saveJson",
-     "snippet": "saveJson(${1:j}, ${2:path})",
+     "name": "saveJsonFile",
+     "snippet": "saveJsonFile(${1:path}, ${2:j})",
      "desc": "Serializes a Json value and saves it to a file."
     },
     {
@@ -2287,6 +2287,11 @@ const TrussSketchAPI = {
      "desc": "Selects a save destination, with an extension-list overload that appends a missing allowed extension before overwrite confirmation."
     },
     {
+     "name": "saveFileDialogAsync",
+     "snippet": "saveFileDialogAsync(${1:title}, ${2:message}, ${3:sourcePath}, ${4:callback})",
+     "desc": "Saves an existing file through an asynchronous save picker or browser download."
+    },
+    {
      "name": "setCursor",
      "snippet": "setCursor(${1:cursor})",
      "desc": "Sets the mouse cursor shape."
@@ -2968,6 +2973,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -2984,6 +2995,12 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -4701,6 +4718,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -4729,6 +4752,12 @@ const TrussSketchAPI = {
      "snippet": "getOrthoHeight()",
      "return": "float",
      "desc": "Returns the stored orthographic view height in world units."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -9455,6 +9484,12 @@ const TrussSketchAPI = {
      "desc": "Returns a copy of the child list."
     },
     {
+     "name": "getClearColor",
+     "snippet": "getClearColor()",
+     "return": "Color",
+     "desc": "Returns the configured clear color; the default is transparent black."
+    },
+    {
      "name": "getDisplayName",
      "snippet": "getDisplayName()",
      "return": "std::string",
@@ -9539,6 +9574,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -9555,6 +9596,18 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getOpacity",
+     "snippet": "getOpacity()",
+     "return": "float",
+     "desc": "Returns the stored group opacity after clamping to 0–1; the default is 1."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -9699,6 +9752,12 @@ const TrussSketchAPI = {
      "snippet": "isActive()",
      "return": "bool",
      "desc": "Returns the node's active flag."
+    },
+    {
+     "name": "isClearEnabled",
+     "snippet": "isClearEnabled()",
+     "return": "bool",
+     "desc": "Returns whether the layer is cleared each frame; the default is true."
     },
     {
      "name": "isClipping",
@@ -12211,6 +12270,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -12227,6 +12292,12 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -12781,15 +12852,9 @@ const TrussSketchAPI = {
     },
     {
      "name": "arc",
-     "snippet": "arc(${1:center}, ${2:radiusX}, ${3:radiusY}, ${4:angleBegin}, ${5:angleEnd})",
+     "snippet": "arc(${1:center}, ${2:radius}, ${3:angleBegin}, ${4:angleEnd})",
      "return": "void",
-     "desc": "Appends a circular or elliptical arc."
-    },
-    {
-     "name": "arcDeg",
-     "snippet": "arcDeg(${1:center}, ${2:radiusX}, ${3:radiusY}, ${4:angleBegin}, ${5:angleEnd})",
-     "return": "void",
-     "desc": "Appends an elliptical arc using angles in degrees."
+     "desc": "Appends a circular arc."
     },
     {
      "name": "bezierTo",
@@ -12838,6 +12903,18 @@ const TrussSketchAPI = {
      "snippet": "drawStroke()",
      "return": "void",
      "desc": "Draws a thick outline for each subpath."
+    },
+    {
+     "name": "ellipseArc",
+     "snippet": "ellipseArc(${1:center}, ${2:radiusX}, ${3:radiusY}, ${4:angleBegin}, ${5:angleEnd})",
+     "return": "void",
+     "desc": "Appends an elliptical arc."
+    },
+    {
+     "name": "ellipseArcDeg",
+     "snippet": "ellipseArcDeg(${1:center}, ${2:radiusX}, ${3:radiusY}, ${4:angleBegin}, ${5:angleEnd})",
+     "return": "void",
+     "desc": "Appends an elliptical arc using angles in degrees."
     },
     {
      "name": "empty",
@@ -13907,6 +13984,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -13923,6 +14006,12 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -14601,6 +14690,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -14617,6 +14712,12 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -15413,6 +15514,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -15429,6 +15536,12 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -16041,6 +16154,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -16063,6 +16182,12 @@ const TrussSketchAPI = {
      "snippet": "getOffset()",
      "return": "float",
      "desc": "Returns the rounded half-thickness offset."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -16707,6 +16832,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -16723,6 +16854,12 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -19387,6 +19524,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -19403,6 +19546,12 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -20930,10 +21079,16 @@ const TrussSketchAPI = {
      "desc": "Sets the OS socket receive buffer size."
     },
     {
-     "name": "setReceiveTimeout",
-     "snippet": "setReceiveTimeout(${1:timeoutMs})",
+     "name": "setReceiveTimeoutMs",
+     "snippet": "setReceiveTimeoutMs(${1:timeoutMs})",
      "return": "bool",
      "desc": "Sets the timeout for blocking reception."
+    },
+    {
+     "name": "setReceiveTimeoutSec",
+     "snippet": "setReceiveTimeoutSec(${1:seconds})",
+     "return": "bool",
+     "desc": "Sets the timeout for blocking reception in seconds."
     },
     {
      "name": "setReuseAddress",
@@ -22832,6 +22987,12 @@ const TrussSketchAPI = {
      "desc": "Returns pointers to all Mods attached to this node."
     },
     {
+     "name": "getMousePos",
+     "snippet": "getMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the mouse position in this node's local space."
+    },
+    {
      "name": "getMouseX",
      "snippet": "getMouseX()",
      "return": "float",
@@ -22848,6 +23009,12 @@ const TrussSketchAPI = {
      "snippet": "getName()",
      "return": "const std::string &",
      "desc": "Returns the optional instance name."
+    },
+    {
+     "name": "getPMousePos",
+     "snippet": "getPMousePos()",
+     "return": "Vec2",
+     "desc": "Returns the previous frame's mouse position in this node's local space."
     },
     {
      "name": "getPMouseX",
@@ -23683,13 +23850,13 @@ const TrussSketchAPI = {
     {
      "name": "load",
      "snippet": "load(${1:path})",
-     "return": "bool",
+     "return": "LoadResult",
      "desc": "Loads an XML document from a file."
     },
     {
      "name": "parse",
      "snippet": "parse(${1:str})",
-     "return": "bool",
+     "return": "LoadResult",
      "desc": "Parses an XML document from a string."
     },
     {

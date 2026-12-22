@@ -3546,7 +3546,7 @@ const TrussCAPI = {
                     "details": "- With stroke enabled, shapes (`drawRect()`, `drawCircle()`, and `beginShape()` outlines) are drawn as 1px outlines using the current color, regardless of `setStrokeWeight()`; `fill()` switches back to solid shapes. Fill and stroke are mutually exclusive: turning one on turns the other off.\n- For thick lines or outlines, use `drawStroke()`, `beginStroke()` / `endStroke()`, `Path::drawStroke()`, or `StrokeMesh`; these follow `setStrokeWeight()`.\n- Default is fill enabled, so `noFill()` is needed to see outlines.\n- `pushStyle()` / `popStyle()` save and restore this along with the rest of the drawing style; `resetStyle()` restores fill enabled (stroke disabled).\n- Check the current state with `isStrokeEnabled()`.",
                     "details_ja": "- ストロークが有効な間は、シェイプ（`drawRect()`、`drawCircle()`、`beginShape()` の輪郭）は、`setStrokeWeight()` に関わらず現在の色で 1px の輪郭として描かれます。`fill()` にすると、再び塗りつぶしに戻ります。塗りつぶしとストロークは排他的で、どちらかを有効にすると、もう一方は無効になります。\n- 太い線や輪郭には `drawStroke()`、`beginStroke()` / `endStroke()`、`Path::drawStroke()`、`StrokeMesh` を使います。これらは `setStrokeWeight()` に従います。\n- デフォルトは塗りつぶし有効なので、輪郭を見るには `noFill()` が必要です。\n- `pushStyle()` / `popStyle()` を使うと、他の描画スタイルと一緒にこの状態も保存・復元できます。`resetStyle()` は塗りつぶし有効（ストローク無効）に戻します。\n- 現在の状態は `isStrokeEnabled()` で確認できます。",
                     "details_ko": "- stroke가 켜져 있는 동안 도형(`drawRect()`, `drawCircle()`, `beginShape()`의 외곽선)은 `setStrokeWeight()`와 관계없이 현재 색상의 1px 외곽선으로 그려집니다. `fill()`을 사용하면 다시 채우기로 돌아갑니다. 채우기와 stroke는 서로 배타적이며, 하나를 켜면 다른 하나는 꺼집니다.\n- 두꺼운 선이나 외곽선에는 `drawStroke()`, `beginStroke()` / `endStroke()`, `Path::drawStroke()`, `StrokeMesh`를 사용합니다. 이들은 `setStrokeWeight()`를 따릅니다.\n- 기본값은 채우기 켜짐이므로, 외곽선을 보려면 `noFill()`이 필요합니다.\n- `pushStyle()` / `popStyle()`을 사용하면 다른 드로잉 스타일과 함께 이 상태도 저장·복원할 수 있습니다. `resetStyle()`은 채우기 켜짐(stroke 꺼짐)으로 되돌립니다.\n- 현재 상태는 `isStrokeEnabled()`로 확인할 수 있습니다.",
-                    "snippet": "void tcApp::draw() {\n    noFill();\n    drawRect(20, 20, 100, 60);  // 1px outline\n\n    Path ring;\n    ring.arc(200, 50, 30, 30, 0, TAU);\n    ring.close();\n    setStrokeWeight(5.0f);\n    ring.drawStroke();          // 5px outline\n}\n",
+                    "snippet": "void tcApp::draw() {\n    noFill();\n    drawRect(20, 20, 100, 60);  // 1px outline\n\n    Path ring;\n    ring.ellipseArc(200, 50, 30, 30, 0, TAU);\n    ring.close();\n    setStrokeWeight(5.0f);\n    ring.drawStroke();          // 5px outline\n}\n",
                     "examples": [
                         {
                             "name": "graphicsExample",
@@ -5186,9 +5186,9 @@ const TrussCAPI = {
                         "confirmDialogAsync",
                         "alertDialog"
                     ],
-                    "details": "- `alertDialogAsync(title, message, callback)` displays a heading and body text; the optional `void()` callback defaults to `nullptr` and is called after dismissal or completion of the platform fallback.\n- Call the Async dialog family on the main thread; Windows, Linux, macOS, and iOS deliver callbacks on the main thread, while Android and Web invoke them on the calling thread without starting a worker.\n- On Web and Android, Async does not guarantee a deferred callback: Web blocks until its supported dialogs close and Android completes immediately; callbacks can run before the function returns.\n- On iOS, callbacks are delivered only while the app run that requested them remains active; ending that run or replacing it during hot reload suppresses pending callbacks.\n- On macOS, all four Async functions copy their inputs and return at once, including when there is no key window. They present at the next host-turn prelude and deliver results at a later prelude on main. Other windows keep running. Closing the requesting Window or ending/replacing its App dismisses the dialog and drops its callback, including queued results. Accepted quit dismisses open dialogs and delivers cancel exactly once before App exit/cleanup (alert has no result, confirm receives `false`, load/save receive an empty unsuccessful result). This applies to `exitApp()`, Cmd+Q/menu Quit, Dock Quit, and SIGTERM. A vetoed quit keeps every dialog open and delivers no callback. Concurrent dialogs are not limited; the app bounds its requests. Avoid calling a blocking short-name dialog while an Async dialog is open.\n- On iOS, a missing root view controller logs an error and invokes the callback without showing a dialog.\n- On Linux, all four Async functions copy their inputs and return at once. They present at the start of the next host turn and deliver the result at the start of a later turn on the main thread, including GTK initialization failure. Other windows keep running while a dialog is open. GTK's internal overwrite confirmation pauses all windows while it is up.\n- On Linux, concurrent dialogs are not limited; the app must manage how many it requests. Closing the owning window or ending/replacing the requesting App dismisses the dialog and drops its callback, including a result already queued. Accepted process quit drops pending callbacks. Avoid calling a blocking short-name dialog while an Async dialog is open.\n- On Windows, all four Async functions copy their inputs and return at once. They start the dialog at the next host turn and deliver results at a later turn on the main thread. Other windows keep running. The requesting window owns the dialog and cannot be used until the dialog closes; requests outside a window have no owner. Closing the requesting window or ending/replacing its App drops the callback. Accepted process quit also drops pending callbacks without waiting for dialog threads. There is no limit on concurrent dialogs; the app manages its requests. Avoid calling a blocking short-name dialog while an Async dialog is open.",
-                    "details_ja": "- `alertDialogAsync(title, message, callback)` は見出しと本文を表示します。省略可能な `void()` コールバックの既定値は `nullptr` で、ダイアログを閉じた後、またはプラットフォームの代替処理が完了した後に呼ばれます。\n- Async ダイアログ群はメインスレッドで呼んでください。Windows、Linux、macOS、iOS のコールバックはメインスレッドで呼ばれ、Android、Web ではワーカースレッドを作らず、呼び出したスレッドで呼ばれます。\n- Web と Android では、Async という名前でもコールバックが後回しになるとは限りません。Web では対応するダイアログを閉じるまで処理が止まり、Android は即座に完了します。関数から戻る前にコールバックが呼ばれる場合があります。\n- iOS では、要求したアプリの実行が有効な間だけコールバックを呼びます。その実行が終了した場合やホットリロードで置き換わった場合は、保留中のコールバックを呼びません。\n- macOS では、4 種類の Async 関数はキーウィンドウがない場合も入力をコピーしてすぐに戻ります。次のホストターンの冒頭で表示し、後のターンの冒頭でメインスレッドに結果を届けます。他のウィンドウは動き続けます。要求元の Window を閉じた場合や、その App が終了・置換された場合は、ダイアログを閉じ、配送待ちの結果も含めてコールバックを呼びません。終了が承認されると、開いているダイアログを閉じ、App の exit/cleanup 前にキャンセルを 1 回だけ届けます（alert は戻り値なし、confirm は `false`、load/save は空の失敗結果）。これは `exitApp()`、Cmd+Q／メニューの Quit、Dock の Quit、SIGTERM に適用されます。終了が拒否された場合は、どのダイアログも開いたままになり、コールバックを呼びません。同時に開く数に制限はなく、要求数はアプリ側で管理します。Async ダイアログが開いている間は、待機する短い名前のダイアログ関数を呼ばないでください。\n- iOS でルートビューコントローラーがない場合は、エラーをログに出力し、ダイアログを表示せずにコールバックを呼びます。\n- Linux では、4 種類の Async 関数は入力をコピーしてすぐに戻ります。次の外側のホストターンの冒頭で表示し、後のターンの冒頭でメインスレッドに結果を届けます。GTK の初期化に失敗した場合も同じです。ダイアログが開いている間も他のウィンドウは動き続けます。ただし、GTK 内部の上書き確認が出ている間はすべてのウィンドウが停止します。\n- Linux では同時に開く数に制限はありません。要求数はアプリ側で管理してください。所有ウィンドウを閉じた場合や要求元の App が終了・置換された場合は、ダイアログを閉じ、配送待ちの結果も含めてコールバックを呼びません。プロセスの終了が承認された場合も保留中のコールバックを呼びません。Async ダイアログが開いている間は、待機する短い名前のダイアログ関数を呼ばないでください。\n- Windows では、4 種類の Async 関数は入力をコピーしてすぐに戻ります。次のホストターンでダイアログを開き、後のターンでメインスレッドに結果を届けます。他のウィンドウは動き続けます。要求元のウィンドウがダイアログの所有者となり、ダイアログが閉じるまで操作できません。ウィンドウ外からの要求には所有者がありません。要求元のウィンドウを閉じた場合や、その App が終了・置換された場合はコールバックを呼びません。プロセスの終了が承認された場合も、ダイアログのスレッドを待たず、保留中のコールバックを呼びません。同時に開く数に制限はなく、要求数はアプリ側で管理します。Async ダイアログが開いている間は、待機する短い名前のダイアログ関数を呼ばないでください。",
-                    "details_ko": "- `alertDialogAsync(title, message, callback)`은 제목과 본문을 표시합니다. 선택적인 `void()` 콜백의 기본값은 `nullptr`이며 대화상자를 닫거나 플랫폼의 대체 처리가 끝나면 호출합니다.\n- Async 대화상자 계열은 메인 스레드에서 호출해야 합니다. Windows, Linux, macOS, iOS는 메인 스레드에서 콜백을 호출하며, Android, Web은 작업 스레드를 만들지 않고 호출한 스레드에서 콜백을 호출합니다.\n- Web과 Android에서는 Async라는 이름이 콜백의 지연 실행을 보장하지는 않습니다. Web에서는 지원하는 대화상자가 닫힐 때까지 실행이 멈추고 Android는 즉시 완료합니다. 함수가 반환하기 전에 콜백이 실행될 수 있습니다.\n- iOS는 요청한 앱 실행이 활성 상태인 동안에만 콜백을 호출합니다. 해당 실행이 끝나거나 핫 리로드로 교체되면 대기 중인 콜백을 호출하지 않습니다.\n- macOS에서는 네 가지 Async 함수가 키 윈도우가 없어도 입력을 복사하고 즉시 반환합니다. 다음 호스트 턴의 시작 부분에서 표시하고 이후 턴의 시작 부분에서 메인 스레드로 결과를 전달합니다. 다른 윈도우는 계속 실행됩니다. 요청한 Window를 닫거나 해당 App이 종료 또는 교체되면 대화상자를 닫고 대기열의 결과를 포함하여 콜백을 버립니다. 종료가 승인되면 열린 대화상자를 닫고 App의 exit/cleanup 전에 취소를 정확히 한 번 전달합니다(alert는 결과 없음, confirm은 `false`, load/save는 빈 실패 결과). 이는 `exitApp()`, Cmd+Q/메뉴 Quit, Dock Quit, SIGTERM에 적용됩니다. 종료가 거부되면 모든 대화상자가 열린 채로 유지되며 콜백을 호출하지 않습니다. 동시 대화상자 수에는 제한이 없으며 앱에서 요청 수를 관리합니다. Async 대화상자가 열린 동안에는 대기하는 짧은 이름의 대화상자 함수를 호출하지 마십시오.\n- iOS에서 루트 뷰 컨트롤러가 없으면 오류를 로그에 출력하고 대화상자를 표시하지 않은 채 콜백을 호출합니다.\n- Linux에서는 네 가지 Async 함수가 입력을 복사하고 즉시 반환합니다. 다음 바깥쪽 호스트 턴의 시작 부분에서 표시하고 이후 턴의 시작 부분에서 메인 스레드로 결과를 전달합니다. GTK 초기화 실패도 같은 방식으로 처리합니다. 대화상자가 열려 있는 동안 다른 윈도우는 계속 실행됩니다. 단, GTK 내부의 덮어쓰기 확인이 표시되는 동안에는 모든 윈도우가 멈춥니다.\n- Linux에서는 동시 대화상자 수를 제한하지 않으므로 앱에서 요청 수를 관리해야 합니다. 소유 윈도우가 닫히거나 요청한 App이 종료 또는 교체되면 대화상자를 닫고 이미 대기열에 들어간 결과를 포함하여 콜백을 버립니다. 프로세스 종료가 승인되어도 대기 중인 콜백을 버립니다. Async 대화상자가 열린 동안에는 대기하는 짧은 이름의 대화상자 함수를 호출하지 마십시오.\n- Windows에서는 네 가지 Async 함수가 입력을 복사하고 즉시 반환합니다. 다음 호스트 턴에서 대화상자를 열고 이후 턴에서 메인 스레드로 결과를 전달합니다. 다른 윈도우는 계속 실행됩니다. 요청한 윈도우가 대화상자의 소유자이며 대화상자를 닫을 때까지 조작할 수 없습니다. 윈도우 밖에서 요청하면 소유자가 없습니다. 요청한 윈도우를 닫거나 해당 App이 종료 또는 교체되면 콜백을 버립니다. 프로세스 종료가 승인되면 대화상자 스레드를 기다리지 않고 대기 중인 콜백을 버립니다. 동시 대화상자 수에는 제한이 없으며 앱에서 요청 수를 관리합니다. Async 대화상자가 열린 동안에는 대기하는 짧은 이름의 대화상자 함수를 호출하지 마십시오.",
+                    "details": "- `alertDialogAsync(title, message, callback)` displays a heading and body text; the optional `void()` callback defaults to `nullptr` and is called after dismissal or completion of the platform fallback.\n- Call the Async dialog family on the main thread. Native callbacks run on main; Android and Web alert/confirm callbacks run on the calling thread. Web file-picker completion runs on main from the frame loop.\n- Web alert/confirm and Android dialogs can call back before returning. Web file pickers complete later, but validation and busy failures can call back immediately. Open Web file pickers from an input handler during browser user activation:\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n- On iOS, callbacks are delivered only while the app run that requested them remains active; ending that run or replacing it during hot reload suppresses pending callbacks.\n- On macOS, all four Async functions copy their inputs and return at once, including when there is no key window. They present at the next host-turn prelude and deliver results at a later prelude on main. Other windows keep running. Closing the requesting Window or ending/replacing its App dismisses the dialog and drops its callback, including queued results. Accepted quit dismisses open dialogs and delivers cancel exactly once before App exit/cleanup (alert has no result, confirm receives `false`, load/save receive an empty unsuccessful result). This applies to `exitApp()`, Cmd+Q/menu Quit, Dock Quit, and SIGTERM. A vetoed quit keeps every dialog open and delivers no callback. Concurrent dialogs are not limited; the app bounds its requests. Avoid calling a blocking short-name dialog while an Async dialog is open.\n- On iOS, a missing root view controller logs an error and invokes the callback without showing a dialog.\n- On Linux, all four Async functions copy their inputs and return at once. They present at the start of the next host turn and deliver the result at the start of a later turn on the main thread, including GTK initialization failure. Other windows keep running while a dialog is open. GTK's internal overwrite confirmation pauses all windows while it is up.\n- On Linux, concurrent dialogs are not limited; the app must manage how many it requests. Closing the owning window or ending/replacing the requesting App dismisses the dialog and drops its callback, including a result already queued. Accepted process quit drops pending callbacks. Avoid calling a blocking short-name dialog while an Async dialog is open.\n- On Windows, all four Async functions copy their inputs and return at once. They start the dialog at the next host turn and deliver results at a later turn on the main thread. Other windows keep running. The requesting window owns the dialog and cannot be used until the dialog closes; requests outside a window have no owner. Closing the requesting window or ending/replacing its App drops the callback. Accepted process quit also drops pending callbacks without waiting for dialog threads. There is no limit on concurrent dialogs; the app manages its requests. Avoid calling a blocking short-name dialog while an Async dialog is open.",
+                    "details_ja": "- `alertDialogAsync(title, message, callback)` は見出しと本文を表示します。省略可能な `void()` コールバックの既定値は `nullptr` で、ダイアログを閉じた後、またはプラットフォームの代替処理が完了した後に呼ばれます。\n- Async ダイアログ群はメインスレッドで呼ぶ。ネイティブのコールバックはメインで実行する。Android と Web の alert/confirm は呼び出し元のスレッドで実行する。Web のファイル選択の完了通知はフレーム処理からメインで実行する。\n- Web の alert/confirm と Android のダイアログは、関数が戻る前にコールバックを呼ぶ場合がある。Web のファイル選択は後で完了するが、引数の確認や使用中による失敗は即座に通知する場合がある。Web のファイル選択はブラウザーのユーザー操作が有効な入力ハンドラーから呼ぶ。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n- iOS では、要求したアプリの実行が有効な間だけコールバックを呼びます。その実行が終了した場合やホットリロードで置き換わった場合は、保留中のコールバックを呼びません。\n- macOS では、4 種類の Async 関数はキーウィンドウがない場合も入力をコピーしてすぐに戻ります。次のホストターンの冒頭で表示し、後のターンの冒頭でメインスレッドに結果を届けます。他のウィンドウは動き続けます。要求元の Window を閉じた場合や、その App が終了・置換された場合は、ダイアログを閉じ、配送待ちの結果も含めてコールバックを呼びません。終了が承認されると、開いているダイアログを閉じ、App の exit/cleanup 前にキャンセルを 1 回だけ届けます（alert は戻り値なし、confirm は `false`、load/save は空の失敗結果）。これは `exitApp()`、Cmd+Q／メニューの Quit、Dock の Quit、SIGTERM に適用されます。終了が拒否された場合は、どのダイアログも開いたままになり、コールバックを呼びません。同時に開く数に制限はなく、要求数はアプリ側で管理します。Async ダイアログが開いている間は、待機する短い名前のダイアログ関数を呼ばないでください。\n- iOS でルートビューコントローラーがない場合は、エラーをログに出力し、ダイアログを表示せずにコールバックを呼びます。\n- Linux では、4 種類の Async 関数は入力をコピーしてすぐに戻ります。次の外側のホストターンの冒頭で表示し、後のターンの冒頭でメインスレッドに結果を届けます。GTK の初期化に失敗した場合も同じです。ダイアログが開いている間も他のウィンドウは動き続けます。ただし、GTK 内部の上書き確認が出ている間はすべてのウィンドウが停止します。\n- Linux では同時に開く数に制限はありません。要求数はアプリ側で管理してください。所有ウィンドウを閉じた場合や要求元の App が終了・置換された場合は、ダイアログを閉じ、配送待ちの結果も含めてコールバックを呼びません。プロセスの終了が承認された場合も保留中のコールバックを呼びません。Async ダイアログが開いている間は、待機する短い名前のダイアログ関数を呼ばないでください。\n- Windows では、4 種類の Async 関数は入力をコピーしてすぐに戻ります。次のホストターンでダイアログを開き、後のターンでメインスレッドに結果を届けます。他のウィンドウは動き続けます。要求元のウィンドウがダイアログの所有者となり、ダイアログが閉じるまで操作できません。ウィンドウ外からの要求には所有者がありません。要求元のウィンドウを閉じた場合や、その App が終了・置換された場合はコールバックを呼びません。プロセスの終了が承認された場合も、ダイアログのスレッドを待たず、保留中のコールバックを呼びません。同時に開く数に制限はなく、要求数はアプリ側で管理します。Async ダイアログが開いている間は、待機する短い名前のダイアログ関数を呼ばないでください。",
+                    "details_ko": "- `alertDialogAsync(title, message, callback)`은 제목과 본문을 표시합니다. 선택적인 `void()` 콜백의 기본값은 `nullptr`이며 대화상자를 닫거나 플랫폼의 대체 처리가 끝나면 호출합니다.\n- Async 대화상자는 메인 스레드에서 호출한다. 네이티브 콜백은 메인에서 실행한다. Android와 Web의 alert/confirm은 호출 스레드에서 실행한다. Web 파일 선택 완료는 프레임 처리의 메인 스레드에서 실행한다.\n- Web의 alert/confirm과 Android 대화상자는 함수가 반환되기 전에 콜백을 호출할 수 있다. Web 파일 선택은 이후에 완료되지만 인수 확인이나 사용 중 실패는 즉시 알릴 수 있다. Web 파일 선택기는 브라우저 사용자 활성화가 유효한 입력 핸들러에서 호출한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n- iOS는 요청한 앱 실행이 활성 상태인 동안에만 콜백을 호출합니다. 해당 실행이 끝나거나 핫 리로드로 교체되면 대기 중인 콜백을 호출하지 않습니다.\n- macOS에서는 네 가지 Async 함수가 키 윈도우가 없어도 입력을 복사하고 즉시 반환합니다. 다음 호스트 턴의 시작 부분에서 표시하고 이후 턴의 시작 부분에서 메인 스레드로 결과를 전달합니다. 다른 윈도우는 계속 실행됩니다. 요청한 Window를 닫거나 해당 App이 종료 또는 교체되면 대화상자를 닫고 대기열의 결과를 포함하여 콜백을 버립니다. 종료가 승인되면 열린 대화상자를 닫고 App의 exit/cleanup 전에 취소를 정확히 한 번 전달합니다(alert는 결과 없음, confirm은 `false`, load/save는 빈 실패 결과). 이는 `exitApp()`, Cmd+Q/메뉴 Quit, Dock Quit, SIGTERM에 적용됩니다. 종료가 거부되면 모든 대화상자가 열린 채로 유지되며 콜백을 호출하지 않습니다. 동시 대화상자 수에는 제한이 없으며 앱에서 요청 수를 관리합니다. Async 대화상자가 열린 동안에는 대기하는 짧은 이름의 대화상자 함수를 호출하지 마십시오.\n- iOS에서 루트 뷰 컨트롤러가 없으면 오류를 로그에 출력하고 대화상자를 표시하지 않은 채 콜백을 호출합니다.\n- Linux에서는 네 가지 Async 함수가 입력을 복사하고 즉시 반환합니다. 다음 바깥쪽 호스트 턴의 시작 부분에서 표시하고 이후 턴의 시작 부분에서 메인 스레드로 결과를 전달합니다. GTK 초기화 실패도 같은 방식으로 처리합니다. 대화상자가 열려 있는 동안 다른 윈도우는 계속 실행됩니다. 단, GTK 내부의 덮어쓰기 확인이 표시되는 동안에는 모든 윈도우가 멈춥니다.\n- Linux에서는 동시 대화상자 수를 제한하지 않으므로 앱에서 요청 수를 관리해야 합니다. 소유 윈도우가 닫히거나 요청한 App이 종료 또는 교체되면 대화상자를 닫고 이미 대기열에 들어간 결과를 포함하여 콜백을 버립니다. 프로세스 종료가 승인되어도 대기 중인 콜백을 버립니다. Async 대화상자가 열린 동안에는 대기하는 짧은 이름의 대화상자 함수를 호출하지 마십시오.\n- Windows에서는 네 가지 Async 함수가 입력을 복사하고 즉시 반환합니다. 다음 호스트 턴에서 대화상자를 열고 이후 턴에서 메인 스레드로 결과를 전달합니다. 다른 윈도우는 계속 실행됩니다. 요청한 윈도우가 대화상자의 소유자이며 대화상자를 닫을 때까지 조작할 수 없습니다. 윈도우 밖에서 요청하면 소유자가 없습니다. 요청한 윈도우를 닫거나 해당 App이 종료 또는 교체되면 콜백을 버립니다. 프로세스 종료가 승인되면 대화상자 스레드를 기다리지 않고 대기 중인 콜백을 버립니다. 동시 대화상자 수에는 제한이 없으며 앱에서 요청 수를 관리합니다. Async 대화상자가 열린 동안에는 대기하는 짧은 이름의 대화상자 함수를 호출하지 마십시오.",
                     "snippet": "void tcApp::setup() {\n    alertDialogAsync(\"Notice\", \"Settings loaded.\", []() {\n        logNotice() << \"Alert completed\";\n    });\n}\n",
                     "examples": [
                         {
@@ -5613,10 +5613,10 @@ const TrussCAPI = {
                         "getMouseButton",
                         "isMousePressed"
                     ],
-                    "details": "- Returns a `Vec2` containing the current window's stored mouse position, initially `(0, 0)`. It reads the state updated by input events rather than polling the operating system.\n- The origin is the window's upper-left corner, with X increasing rightward and Y downward. Main and secondary coordinates use logical points, or framebuffer pixels when global `WindowSettings::pixelPerfect` is enabled. Drawing transforms and node transforms do not change this result.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and returns 0 (see `events`).",
-                    "details_ja": "- 現在のウィンドウが保持するマウス座標を `Vec2` で返し、初期値は `(0, 0)` です。OS に問い合わせるのではなく、入力イベントで更新された状態を読み取ります。\n- 原点はウィンドウの左上で、X は右向き、Y は下向きに増えます。主副窓とも論理ポイントを使い、グローバルな `WindowSettings::pixelPerfect` が有効ならフレームバッファのピクセルを使います。描画やノードの座標変換は、この戻り値に影響しません。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して 0 を返します（`events` を参照）。",
-                    "details_ko": "- 현재 윈도우에 저장된 마우스 좌표를 `Vec2`로 반환하며, 초기값은 `(0, 0)`입니다. 운영체제에 직접 조회하지 않고 입력 이벤트로 갱신된 상태를 읽습니다.\n- 원점은 창의 왼쪽 위이며, X는 오른쪽으로, Y는 아래쪽으로 증가합니다. 모든 창에서 논리 포인트를 사용하며, 전역 `WindowSettings::pixelPerfect`가 활성화되면 프레임버퍼 픽셀을 사용합니다.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 0을 반환합니다(`events` 참조).",
-                    "snippet": "void tcApp::draw() {\n    Vec2 pos = getMousePos();\n    drawCircle(pos.x, pos.y, 12.0f);\n}\n",
+                    "details": "- Inside `Node` or `App` methods, the local member hides this function. Use the qualified call below or `getGlobalMousePos()` for window coordinates.\n- Returns a `Vec2` containing the current window's stored mouse position, initially `(0, 0)`. It reads the state updated by input events rather than polling the operating system.\n- The origin is the window's upper-left corner, with X increasing rightward and Y downward. Main and secondary coordinates use logical points, or framebuffer pixels when global `WindowSettings::pixelPerfect` is enabled. Drawing transforms and node transforms do not change this result.\n- In App code it uses the App's own window; elsewhere it needs exactly one open window, and otherwise logs an error and returns 0 (see `events`).",
+                    "details_ja": "- `Node` や `App` のメソッド内ではローカル座標のメンバーがこの関数を隠します。ウィンドウ座標には下の例の修飾付き呼び出し、または `getGlobalMousePos()` を使います。\n- 現在のウィンドウが保持するマウス座標を `Vec2` で返し、初期値は `(0, 0)` です。OS に問い合わせるのではなく、入力イベントで更新された状態を読み取ります。\n- 原点はウィンドウの左上で、X は右向き、Y は下向きに増えます。主副窓とも論理ポイントを使い、グローバルな `WindowSettings::pixelPerfect` が有効ならフレームバッファのピクセルを使います。描画やノードの座標変換は、この戻り値に影響しません。\n- App のコードではその App のウィンドウが対象です。それ以外の場所では、開いているウィンドウがちょうど 1 つのときだけ動き、そうでなければエラーを記録して 0 を返します（`events` を参照）。",
+                    "details_ko": "- `Node` 또는 `App` 메서드 안에서는 로컬 좌표 멤버가 이 함수를 가립니다. 윈도우 좌표에는 아래 예의 한정된 호출이나 `getGlobalMousePos()`를 사용하세요.\n- 현재 윈도우에 저장된 마우스 좌표를 `Vec2`로 반환하며, 초기값은 `(0, 0)`입니다. 운영체제에 직접 조회하지 않고 입력 이벤트로 갱신된 상태를 읽습니다.\n- 원점은 창의 왼쪽 위이며, X는 오른쪽으로, Y는 아래쪽으로 증가합니다. 모든 창에서 논리 포인트를 사용하며, 전역 `WindowSettings::pixelPerfect`가 활성화되면 프레임버퍼 픽셀을 사용합니다.\n- App 코드에서는 그 App의 창이 대상입니다. 그 밖의 곳에서는 열린 창이 정확히 하나일 때만 동작하며, 그렇지 않으면 오류를 기록하고 0을 반환합니다(`events` 참조).",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(tc::getMousePos(), 12.0f);\n}\n",
                     "examples": [
                         {
                             "name": "vectorMathExample",
@@ -6131,9 +6131,9 @@ const TrussCAPI = {
                         "linux",
                         "android"
                     ],
-                    "platformNote": "- macOS, Windows, and Linux provide native selection dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows file selection uses a `MAX_PATH` buffer and fails if the selected path does not fit. Folder selection uses a separate modern folder picker.\n- iOS logs an error and returns an empty result; use `loadDialogAsync()`. Android has no implemented picker and returns an empty result. Web/WASM logs a warning and returns an empty result.\n",
-                    "platformNote_ja": "- macOS、Windows、Linux はネイティブの選択ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows のファイル選択は `MAX_PATH` のバッファを使い、選択したパスが収まらなければ失敗します。フォルダー選択には別のモダンなフォルダーピッカーを使います。\n- iOS はエラーをログに出して空の結果を返します。`loadDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。Web/WASM は警告をログに出して空の結果を返します。\n",
-                    "platformNote_ko": "- macOS, Windows, Linux는 네이티브 선택 대화상자를 제공합니다. `message`는 macOS에서만 표시하며 Windows와 Linux는 무시합니다. Linux에서 GTK 초기화에 실패하면 빈 결과를 반환합니다.\n- Windows의 파일 선택은 `MAX_PATH` 버퍼를 사용하며, 선택한 경로가 버퍼에 들어가지 않으면 실패합니다. 폴더 선택은 별도의 현대적인 폴더 선택기를 사용합니다.\n- iOS는 오류를 로그에 기록하고 빈 결과를 반환합니다. `loadDialogAsync()`를 사용해야 합니다. Android는 선택기가 구현되어 있지 않아 빈 결과를 반환합니다. Web/WASM은 경고를 로그에 기록하고 빈 결과를 반환합니다.\n"
+                    "platformNote": "- macOS, Windows, and Linux provide native selection dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows file selection uses a `MAX_PATH` buffer and fails if the selected path does not fit. Folder selection uses a separate modern folder picker.\n- iOS logs an error and returns an empty result; use `loadDialogAsync()`. Android has no implemented picker and returns an empty result.\n\n- Web path-returning loadDialog is unsupported; use `loadDialogAsync`.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ja": "- macOS、Windows、Linux はネイティブの選択ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows のファイル選択は `MAX_PATH` のバッファを使い、選択したパスが収まらなければ失敗します。フォルダー選択には別のモダンなフォルダーピッカーを使います。\n- iOS はエラーをログに出して空の結果を返します。`loadDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。\n\n- Web の loadDialog は未対応。`loadDialogAsync` を使う。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ko": "- macOS, Windows, Linux는 네이티브 선택 대화상자를 제공합니다. `message`는 macOS에서만 표시하며 Windows와 Linux는 무시합니다. Linux에서 GTK 초기화에 실패하면 빈 결과를 반환합니다.\n- Windows의 파일 선택은 `MAX_PATH` 버퍼를 사용하며, 선택한 경로가 버퍼에 들어가지 않으면 실패합니다. 폴더 선택은 별도의 현대적인 폴더 선택기를 사용합니다.\n- iOS는 오류를 로그에 기록하고 빈 결과를 반환합니다. `loadDialogAsync()`를 사용해야 합니다. Android는 선택기가 구현되어 있지 않아 빈 결과를 반환합니다.\n\n- Web의 loadDialog는 지원하지 않는다. `loadDialogAsync`를 사용한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
                 },
                 {
                     "name": "loadDialog",
@@ -6176,9 +6176,9 @@ const TrussCAPI = {
                         "linux",
                         "android"
                     ],
-                    "platformNote": "- macOS, Windows, and Linux provide native selection dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows file selection uses a `MAX_PATH` buffer and fails if the selected path does not fit. Folder selection uses a separate modern folder picker.\n- iOS logs an error and returns an empty result; use `loadDialogAsync()`. Android has no implemented picker and returns an empty result. Web/WASM logs a warning and returns an empty result.\n",
-                    "platformNote_ja": "- macOS、Windows、Linux はネイティブの選択ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows のファイル選択は `MAX_PATH` のバッファを使い、選択したパスが収まらなければ失敗します。フォルダー選択には別のモダンなフォルダーピッカーを使います。\n- iOS はエラーをログに出して空の結果を返します。`loadDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。Web/WASM は警告をログに出して空の結果を返します。\n",
-                    "platformNote_ko": "- macOS, Windows, Linux는 네이티브 선택 대화상자를 제공합니다. `message`는 macOS에서만 표시하며 Windows와 Linux는 무시합니다. Linux에서 GTK 초기화에 실패하면 빈 결과를 반환합니다.\n- Windows의 파일 선택은 `MAX_PATH` 버퍼를 사용하며, 선택한 경로가 버퍼에 들어가지 않으면 실패합니다. 폴더 선택은 별도의 현대적인 폴더 선택기를 사용합니다.\n- iOS는 오류를 로그에 기록하고 빈 결과를 반환합니다. `loadDialogAsync()`를 사용해야 합니다. Android는 선택기가 구현되어 있지 않아 빈 결과를 반환합니다. Web/WASM은 경고를 로그에 기록하고 빈 결과를 반환합니다.\n"
+                    "platformNote": "- macOS, Windows, and Linux provide native selection dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows file selection uses a `MAX_PATH` buffer and fails if the selected path does not fit. Folder selection uses a separate modern folder picker.\n- iOS logs an error and returns an empty result; use `loadDialogAsync()`. Android has no implemented picker and returns an empty result.\n\n- Web path-returning loadDialog is unsupported; use `loadDialogAsync`.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ja": "- macOS、Windows、Linux はネイティブの選択ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows のファイル選択は `MAX_PATH` のバッファを使い、選択したパスが収まらなければ失敗します。フォルダー選択には別のモダンなフォルダーピッカーを使います。\n- iOS はエラーをログに出して空の結果を返します。`loadDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。\n\n- Web の loadDialog は未対応。`loadDialogAsync` を使う。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ko": "- macOS, Windows, Linux는 네이티브 선택 대화상자를 제공합니다. `message`는 macOS에서만 표시하며 Windows와 Linux는 무시합니다. Linux에서 GTK 초기화에 실패하면 빈 결과를 반환합니다.\n- Windows의 파일 선택은 `MAX_PATH` 버퍼를 사용하며, 선택한 경로가 버퍼에 들어가지 않으면 실패합니다. 폴더 선택은 별도의 현대적인 폴더 선택기를 사용합니다.\n- iOS는 오류를 로그에 기록하고 빈 결과를 반환합니다. `loadDialogAsync()`를 사용해야 합니다. Android는 선택기가 구현되어 있지 않아 빈 결과를 반환합니다.\n\n- Web의 loadDialog는 지원하지 않는다. `loadDialogAsync`를 사용한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
                 },
                 {
                     "name": "loadDialogAsync",
@@ -6199,19 +6199,19 @@ const TrussCAPI = {
                         "saveDialogAsync",
                         "loadDialog"
                     ],
-                    "details": "- The overload takes `const vector<string>& extensions` before `callback`. Extensions are ASCII letters and digits, such as png or jsonl, without dots; matching ignores ASCII case and an empty list keeps the original behavior. Folder selection ignores the list.\n\nSelect allowed file types:\n```cpp\nvoid tcApp::setup() {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- Takes `title`, `message`, `defaultPath`, `folderSelection`, and `callback`, with no default arguments; `defaultPath` is the initial directory, and `folderSelection` selects folders when `true` or files when `false`.\n- Pass `{}` for no initial directory; paths are passed to the platform picker without resolution through `getDataPath()`.\n- The `void(const FileDialogResult&)` callback receives `success = true`, the selected full `filePath`, and its `fileName` on selection; cancellation or failure gives `success = false` and empty paths. The picker does not read the selected file.\n- The result reference is valid only during the callback; copy the result or its paths if you need to keep them. This also applies to `saveDialogAsync`.\n- On iOS, a missing root view controller logs an error and supplies an empty result; load and save pickers share one retained delegate, so finish one picker before opening another.\n- See `alertDialogAsync` for shared threading, callback timing, and app run lifetime rules.",
-                    "details_ja": "- オーバーロードは `const vector<string>& extensions` を `callback` の直前に受け取ります。拡張子は png や jsonl のような ASCII の英数字で、ドットなしで指定します。ASCII の大文字と小文字は区別せず、空のリストは従来どおりに動作します。フォルダーの選択ではリストを使いません。\n\n選択する拡張子を指定します。\n```cpp\nvoid tcApp::setup() {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- `title`、`message`、`defaultPath`、`folderSelection`、`callback` を受け取り、既定の引数はありません。`defaultPath` は初期ディレクトリで、`folderSelection` が `true` ならフォルダー、`false` ならファイルを選択します。\n- 初期ディレクトリを指定しない場合は `{}` を渡してください。パスは `getDataPath()` で解決せず、プラットフォームの選択画面へ渡します。\n- 選択時は `void(const FileDialogResult&)` コールバックに `success = true`、選択したフルパス `filePath`、ファイル名 `fileName` を渡します。キャンセルや失敗では `success = false` となり、パスは空になります。選択したファイルの読み込みは行いません。\n- 結果の参照はコールバックの実行中だけ有効です。保持する場合は結果やパスをコピーしてください。これは `saveDialogAsync` にも適用されます。\n- iOS でルートビューコントローラーがない場合は、エラーをログに出力して空の結果を渡します。読み込み用と保存用の選択画面は保持するデリゲートを 1 個共有するため、1 つを完了してから次を開いてください。\n- 共通のスレッドの扱い、コールバックのタイミング、アプリの実行期間に関する規則は `alertDialogAsync` を参照してください。",
-                    "details_ko": "- 오버로드는 `const vector<string>& extensions`를 `callback` 바로 앞으로 받습니다. 확장자는 png나 jsonl처럼 ASCII 영문자와 숫자로, 점 없이 지정합니다. ASCII 대소문자를 구분하지 않으며 빈 목록은 기존 동작을 유지합니다. 폴더 선택에서는 목록을 사용하지 않습니다.\n\n선택할 확장자를 지정합니다.\n```cpp\nvoid tcApp::setup() {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- `title`, `message`, `defaultPath`, `folderSelection`, `callback`을 받으며 기본 인수는 없습니다. `defaultPath`는 초기 디렉터리이며 `folderSelection`이 `true`이면 폴더를, `false`이면 파일을 선택합니다.\n- 초기 디렉터리를 지정하지 않으려면 `{}`를 전달하세요. 경로는 `getDataPath()`로 해석하지 않고 플랫폼 선택 화면에 전달합니다.\n- 선택하면 `void(const FileDialogResult&)` 콜백에 `success = true`, 선택한 전체 경로 `filePath`, 파일 이름 `fileName`을 전달합니다. 취소하거나 실패하면 `success = false`이며 경로는 비어 있습니다. 선택한 파일을 읽지는 않습니다.\n- 결과 참조는 콜백 실행 중에만 유효합니다. 보관하려면 결과나 경로를 복사하세요. 이는 `saveDialogAsync`에도 적용됩니다.\n- iOS에서 루트 뷰 컨트롤러가 없으면 오류를 로그에 출력하고 빈 결과를 전달합니다. 읽기와 저장 선택 화면은 보관하는 델리게이트 하나를 공유하므로 하나를 완료한 뒤 다음 화면을 여세요.\n- 공통 스레드 처리, 콜백 실행 시점, 앱 실행 수명 규칙은 `alertDialogAsync`를 참조하세요.",
-                    "snippet": "void tcApp::setup() {\n    loadDialogAsync(\"Open XML\", \"\", getDataPath(\"\"), false, [](const FileDialogResult& result) {\n        if (!result.success) return;\n        Xml xml;\n        if (xml.load(result.filePath)) logNotice() << xml.root().name();\n    });\n}\n",
+                    "details": "- The overload takes `const vector<string>& extensions` before `callback`. Extensions are ASCII letters and digits, such as png or jsonl, without dots; matching ignores ASCII case and an empty list keeps the original behavior. Folder selection ignores the list.\n\nSelect allowed file types:\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- Takes `title`, `message`, `defaultPath`, `folderSelection`, and `callback`, with no default arguments; `defaultPath` is the initial directory, and `folderSelection` selects folders when `true` or files when `false`.\n- Pass `{}` for no initial directory; paths are passed to the platform picker without resolution through `getDataPath()`.\n- The `void(const FileDialogResult&)` callback receives `success = true`, the selected full `filePath`, and its `fileName` on selection; cancellation or failure gives `success = false` and empty paths. Native pickers do not read the selected file.\n- The result reference is valid only during the callback; copy the result or its paths if you need to keep them. This also applies to `saveDialogAsync`.\n- On iOS, a missing root view controller logs an error and supplies an empty result; load and save pickers share one retained delegate, so finish one picker before opening another.\n- See `alertDialogAsync` for shared threading, callback timing, and app run lifetime rules.",
+                    "details_ja": "- オーバーロードは `const vector<string>& extensions` を `callback` の直前に受け取ります。拡張子は png や jsonl のような ASCII の英数字で、ドットなしで指定します。ASCII の大文字と小文字は区別せず、空のリストは従来どおりに動作します。フォルダーの選択ではリストを使いません。\n\n選択する拡張子を指定します。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- `title`、`message`、`defaultPath`、`folderSelection`、`callback` を受け取り、既定の引数はありません。`defaultPath` は初期ディレクトリで、`folderSelection` が `true` ならフォルダー、`false` ならファイルを選択します。\n- 初期ディレクトリを指定しない場合は `{}` を渡してください。パスは `getDataPath()` で解決せず、プラットフォームの選択画面へ渡します。\n- 選択時は `void(const FileDialogResult&)` コールバックに `success = true`、選択したフルパス `filePath`、ファイル名 `fileName` を渡します。キャンセルや失敗では `success = false` となり、パスは空になります。ネイティブでは選択したファイルの読み込みは行わない。\n- 結果の参照はコールバックの実行中だけ有効です。保持する場合は結果やパスをコピーしてください。これは `saveDialogAsync` にも適用されます。\n- iOS でルートビューコントローラーがない場合は、エラーをログに出力して空の結果を渡します。読み込み用と保存用の選択画面は保持するデリゲートを 1 個共有するため、1 つを完了してから次を開いてください。\n- 共通のスレッドの扱い、コールバックのタイミング、アプリの実行期間に関する規則は `alertDialogAsync` を参照してください。",
+                    "details_ko": "- 오버로드는 `const vector<string>& extensions`를 `callback` 바로 앞으로 받습니다. 확장자는 png나 jsonl처럼 ASCII 영문자와 숫자로, 점 없이 지정합니다. ASCII 대소문자를 구분하지 않으며 빈 목록은 기존 동작을 유지합니다. 폴더 선택에서는 목록을 사용하지 않습니다.\n\n선택할 확장자를 지정합니다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- `title`, `message`, `defaultPath`, `folderSelection`, `callback`을 받으며 기본 인수는 없습니다. `defaultPath`는 초기 디렉터리이며 `folderSelection`이 `true`이면 폴더를, `false`이면 파일을 선택합니다.\n- 초기 디렉터리를 지정하지 않으려면 `{}`를 전달하세요. 경로는 `getDataPath()`로 해석하지 않고 플랫폼 선택 화면에 전달합니다.\n- 선택하면 `void(const FileDialogResult&)` 콜백에 `success = true`, 선택한 전체 경로 `filePath`, 파일 이름 `fileName`을 전달합니다. 취소하거나 실패하면 `success = false`이며 경로는 비어 있습니다. 네이티브에서는 선택한 파일을 읽지 않는다.\n- 결과 참조는 콜백 실행 중에만 유효합니다. 보관하려면 결과나 경로를 복사하세요. 이는 `saveDialogAsync`에도 적용됩니다.\n- iOS에서 루트 뷰 컨트롤러가 없으면 오류를 로그에 출력하고 빈 결과를 전달합니다. 읽기와 저장 선택 화면은 보관하는 델리게이트 하나를 공유하므로 하나를 완료한 뒤 다음 화면을 여세요.\n- 공통 스레드 처리, 콜백 실행 시점, 앱 실행 수명 규칙은 `alertDialogAsync`를 참조하세요.",
+                    "snippet": "void tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open XML\", \"\", getDataPath(\"\"), false, [](const FileDialogResult& result) {\n        if (!result.success) return;\n        Xml xml;\n        if (xml.load(result.filePath)) logNotice() << xml.root().name();\n    });\n}\n",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
                     ],
-                    "platformNote": "- iOS uses `UIDocumentPickerViewController` for a single file or folder, ignores `title` and `message`, and ends security-scoped resource access before invoking the callback.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no JNI Intent implementation and immediately supplies an empty result without a picker; Web/WASM logs a warning and supplies an empty result.\n",
-                    "platformNote_ja": "- iOS は `UIDocumentPickerViewController` でファイルまたはフォルダーを 1 個選択し、`title` と `message` は使いません。セキュリティスコープ付きリソースへのアクセスは、コールバックを呼ぶ前に終了します。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android は JNI Intent が未実装で、選択画面を表示せず即座に空の結果を渡します。Web/WASM は警告をログに出力して空の結果を渡します。\n",
-                    "platformNote_ko": "- iOS는 `UIDocumentPickerViewController`로 파일 또는 폴더 하나를 선택하며 `title`과 `message`는 사용하지 않습니다. 보안 범위 리소스 접근은 콜백을 호출하기 전에 종료합니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android는 JNI Intent가 구현되지 않아 선택 화면 없이 즉시 빈 결과를 전달합니다. Web/WASM은 경고를 로그에 출력하고 빈 결과를 전달합니다.\n"
+                    "platformNote": "- iOS uses `UIDocumentPickerViewController` for a single file or folder, ignores `title` and `message`, and ends security-scoped resource access before invoking the callback.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no picker API yet.\n- Web reads a single file into `/trussc-file-dialog/<original filename>` and overwrites a previous file with that name. The load limit is 64 MB. Extensions, `defaultPath`, and `message` are ignored; folder selection fails with a warning. No Web filtering or folder-picker API is available. Call from an input handler during browser user activation; a busy picker fails without queuing. Callbacks run on the main thread in a later frame.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ja": "- iOS は `UIDocumentPickerViewController` でファイルまたはフォルダーを 1 個選択し、`title` と `message` は使いません。セキュリティスコープ付きリソースへのアクセスは、コールバックを呼ぶ前に終了します。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android のピッカー API は未実装。\n- Web は単一ファイルを `/trussc-file-dialog/<元のファイル名>` に読み込み、同名のファイルを上書きする。上限は 64 MB。拡張子、`defaultPath`、`message` は使わず、フォルダー選択は警告と失敗結果を返す。Web のフィルターとフォルダーピッカーの API はない。ブラウザーのユーザー操作が有効な入力ハンドラーから呼ぶ。使用中はキューに入れず失敗する。コールバックは後のフレームでメインスレッド上で実行する。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ko": "- iOS는 `UIDocumentPickerViewController`로 파일 또는 폴더 하나를 선택하며 `title`과 `message`는 사용하지 않습니다. 보안 범위 리소스 접근은 콜백을 호출하기 전에 종료합니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android 선택기 API는 아직 없다.\n- Web은 단일 파일을 `/trussc-file-dialog/<원래 파일 이름>`에 읽고 같은 이름의 파일을 덮어쓴다. 한도는 64 MB다. 확장자, `defaultPath`, `message`는 무시하고 폴더 선택은 경고와 실패 결과를 반환한다. Web 필터와 폴더 선택기 API는 없다. 브라우저 사용자 활성화가 유효한 입력 핸들러에서 호출한다. 사용 중이면 대기열 없이 실패한다. 콜백은 이후 프레임의 메인 스레드에서 실행한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
                 },
                 {
                     "name": "loadDialogAsync",
@@ -6232,19 +6232,19 @@ const TrussCAPI = {
                         "saveDialogAsync",
                         "loadDialog"
                     ],
-                    "details": "- The overload takes `const vector<string>& extensions` before `callback`. Extensions are ASCII letters and digits, such as png or jsonl, without dots; matching ignores ASCII case and an empty list keeps the original behavior. Folder selection ignores the list.\n\nSelect allowed file types:\n```cpp\nvoid tcApp::setup() {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- Takes `title`, `message`, `defaultPath`, `folderSelection`, and `callback`, with no default arguments; `defaultPath` is the initial directory, and `folderSelection` selects folders when `true` or files when `false`.\n- Pass `{}` for no initial directory; paths are passed to the platform picker without resolution through `getDataPath()`.\n- The `void(const FileDialogResult&)` callback receives `success = true`, the selected full `filePath`, and its `fileName` on selection; cancellation or failure gives `success = false` and empty paths. The picker does not read the selected file.\n- The result reference is valid only during the callback; copy the result or its paths if you need to keep them. This also applies to `saveDialogAsync`.\n- On iOS, a missing root view controller logs an error and supplies an empty result; load and save pickers share one retained delegate, so finish one picker before opening another.\n- See `alertDialogAsync` for shared threading, callback timing, and app run lifetime rules.",
-                    "details_ja": "- オーバーロードは `const vector<string>& extensions` を `callback` の直前に受け取ります。拡張子は png や jsonl のような ASCII の英数字で、ドットなしで指定します。ASCII の大文字と小文字は区別せず、空のリストは従来どおりに動作します。フォルダーの選択ではリストを使いません。\n\n選択する拡張子を指定します。\n```cpp\nvoid tcApp::setup() {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- `title`、`message`、`defaultPath`、`folderSelection`、`callback` を受け取り、既定の引数はありません。`defaultPath` は初期ディレクトリで、`folderSelection` が `true` ならフォルダー、`false` ならファイルを選択します。\n- 初期ディレクトリを指定しない場合は `{}` を渡してください。パスは `getDataPath()` で解決せず、プラットフォームの選択画面へ渡します。\n- 選択時は `void(const FileDialogResult&)` コールバックに `success = true`、選択したフルパス `filePath`、ファイル名 `fileName` を渡します。キャンセルや失敗では `success = false` となり、パスは空になります。選択したファイルの読み込みは行いません。\n- 結果の参照はコールバックの実行中だけ有効です。保持する場合は結果やパスをコピーしてください。これは `saveDialogAsync` にも適用されます。\n- iOS でルートビューコントローラーがない場合は、エラーをログに出力して空の結果を渡します。読み込み用と保存用の選択画面は保持するデリゲートを 1 個共有するため、1 つを完了してから次を開いてください。\n- 共通のスレッドの扱い、コールバックのタイミング、アプリの実行期間に関する規則は `alertDialogAsync` を参照してください。",
-                    "details_ko": "- 오버로드는 `const vector<string>& extensions`를 `callback` 바로 앞으로 받습니다. 확장자는 png나 jsonl처럼 ASCII 영문자와 숫자로, 점 없이 지정합니다. ASCII 대소문자를 구분하지 않으며 빈 목록은 기존 동작을 유지합니다. 폴더 선택에서는 목록을 사용하지 않습니다.\n\n선택할 확장자를 지정합니다.\n```cpp\nvoid tcApp::setup() {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- `title`, `message`, `defaultPath`, `folderSelection`, `callback`을 받으며 기본 인수는 없습니다. `defaultPath`는 초기 디렉터리이며 `folderSelection`이 `true`이면 폴더를, `false`이면 파일을 선택합니다.\n- 초기 디렉터리를 지정하지 않으려면 `{}`를 전달하세요. 경로는 `getDataPath()`로 해석하지 않고 플랫폼 선택 화면에 전달합니다.\n- 선택하면 `void(const FileDialogResult&)` 콜백에 `success = true`, 선택한 전체 경로 `filePath`, 파일 이름 `fileName`을 전달합니다. 취소하거나 실패하면 `success = false`이며 경로는 비어 있습니다. 선택한 파일을 읽지는 않습니다.\n- 결과 참조는 콜백 실행 중에만 유효합니다. 보관하려면 결과나 경로를 복사하세요. 이는 `saveDialogAsync`에도 적용됩니다.\n- iOS에서 루트 뷰 컨트롤러가 없으면 오류를 로그에 출력하고 빈 결과를 전달합니다. 읽기와 저장 선택 화면은 보관하는 델리게이트 하나를 공유하므로 하나를 완료한 뒤 다음 화면을 여세요.\n- 공통 스레드 처리, 콜백 실행 시점, 앱 실행 수명 규칙은 `alertDialogAsync`를 참조하세요.",
-                    "snippet": "void tcApp::setup() {\n    loadDialogAsync(\"Open XML\", \"\", getDataPath(\"\"), false, [](const FileDialogResult& result) {\n        if (!result.success) return;\n        Xml xml;\n        if (xml.load(result.filePath)) logNotice() << xml.root().name();\n    });\n}\n",
+                    "details": "- The overload takes `const vector<string>& extensions` before `callback`. Extensions are ASCII letters and digits, such as png or jsonl, without dots; matching ignores ASCII case and an empty list keeps the original behavior. Folder selection ignores the list.\n\nSelect allowed file types:\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- Takes `title`, `message`, `defaultPath`, `folderSelection`, and `callback`, with no default arguments; `defaultPath` is the initial directory, and `folderSelection` selects folders when `true` or files when `false`.\n- Pass `{}` for no initial directory; paths are passed to the platform picker without resolution through `getDataPath()`.\n- The `void(const FileDialogResult&)` callback receives `success = true`, the selected full `filePath`, and its `fileName` on selection; cancellation or failure gives `success = false` and empty paths. Native pickers do not read the selected file.\n- The result reference is valid only during the callback; copy the result or its paths if you need to keep them. This also applies to `saveDialogAsync`.\n- On iOS, a missing root view controller logs an error and supplies an empty result; load and save pickers share one retained delegate, so finish one picker before opening another.\n- See `alertDialogAsync` for shared threading, callback timing, and app run lifetime rules.",
+                    "details_ja": "- オーバーロードは `const vector<string>& extensions` を `callback` の直前に受け取ります。拡張子は png や jsonl のような ASCII の英数字で、ドットなしで指定します。ASCII の大文字と小文字は区別せず、空のリストは従来どおりに動作します。フォルダーの選択ではリストを使いません。\n\n選択する拡張子を指定します。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- `title`、`message`、`defaultPath`、`folderSelection`、`callback` を受け取り、既定の引数はありません。`defaultPath` は初期ディレクトリで、`folderSelection` が `true` ならフォルダー、`false` ならファイルを選択します。\n- 初期ディレクトリを指定しない場合は `{}` を渡してください。パスは `getDataPath()` で解決せず、プラットフォームの選択画面へ渡します。\n- 選択時は `void(const FileDialogResult&)` コールバックに `success = true`、選択したフルパス `filePath`、ファイル名 `fileName` を渡します。キャンセルや失敗では `success = false` となり、パスは空になります。ネイティブでは選択したファイルの読み込みは行わない。\n- 結果の参照はコールバックの実行中だけ有効です。保持する場合は結果やパスをコピーしてください。これは `saveDialogAsync` にも適用されます。\n- iOS でルートビューコントローラーがない場合は、エラーをログに出力して空の結果を渡します。読み込み用と保存用の選択画面は保持するデリゲートを 1 個共有するため、1 つを完了してから次を開いてください。\n- 共通のスレッドの扱い、コールバックのタイミング、アプリの実行期間に関する規則は `alertDialogAsync` を参照してください。",
+                    "details_ko": "- 오버로드는 `const vector<string>& extensions`를 `callback` 바로 앞으로 받습니다. 확장자는 png나 jsonl처럼 ASCII 영문자와 숫자로, 점 없이 지정합니다. ASCII 대소문자를 구분하지 않으며 빈 목록은 기존 동작을 유지합니다. 폴더 선택에서는 목록을 사용하지 않습니다.\n\n선택할 확장자를 지정합니다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open image\", \"\", {}, false, {\"png\", \"jpg\"}, [](const FileDialogResult& result) {\n        if (result.success) logNotice() << result.filePath;\n    });\n}\n```\n\n- `title`, `message`, `defaultPath`, `folderSelection`, `callback`을 받으며 기본 인수는 없습니다. `defaultPath`는 초기 디렉터리이며 `folderSelection`이 `true`이면 폴더를, `false`이면 파일을 선택합니다.\n- 초기 디렉터리를 지정하지 않으려면 `{}`를 전달하세요. 경로는 `getDataPath()`로 해석하지 않고 플랫폼 선택 화면에 전달합니다.\n- 선택하면 `void(const FileDialogResult&)` 콜백에 `success = true`, 선택한 전체 경로 `filePath`, 파일 이름 `fileName`을 전달합니다. 취소하거나 실패하면 `success = false`이며 경로는 비어 있습니다. 네이티브에서는 선택한 파일을 읽지 않는다.\n- 결과 참조는 콜백 실행 중에만 유효합니다. 보관하려면 결과나 경로를 복사하세요. 이는 `saveDialogAsync`에도 적용됩니다.\n- iOS에서 루트 뷰 컨트롤러가 없으면 오류를 로그에 출력하고 빈 결과를 전달합니다. 읽기와 저장 선택 화면은 보관하는 델리게이트 하나를 공유하므로 하나를 완료한 뒤 다음 화면을 여세요.\n- 공통 스레드 처리, 콜백 실행 시점, 앱 실행 수명 규칙은 `alertDialogAsync`를 참조하세요.",
+                    "snippet": "void tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open XML\", \"\", getDataPath(\"\"), false, [](const FileDialogResult& result) {\n        if (!result.success) return;\n        Xml xml;\n        if (xml.load(result.filePath)) logNotice() << xml.root().name();\n    });\n}\n",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
                     ],
-                    "platformNote": "- iOS uses `UIDocumentPickerViewController` for a single file or folder, ignores `title` and `message`, and ends security-scoped resource access before invoking the callback.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no JNI Intent implementation and immediately supplies an empty result without a picker; Web/WASM logs a warning and supplies an empty result.\n",
-                    "platformNote_ja": "- iOS は `UIDocumentPickerViewController` でファイルまたはフォルダーを 1 個選択し、`title` と `message` は使いません。セキュリティスコープ付きリソースへのアクセスは、コールバックを呼ぶ前に終了します。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android は JNI Intent が未実装で、選択画面を表示せず即座に空の結果を渡します。Web/WASM は警告をログに出力して空の結果を渡します。\n",
-                    "platformNote_ko": "- iOS는 `UIDocumentPickerViewController`로 파일 또는 폴더 하나를 선택하며 `title`과 `message`는 사용하지 않습니다. 보안 범위 리소스 접근은 콜백을 호출하기 전에 종료합니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android는 JNI Intent가 구현되지 않아 선택 화면 없이 즉시 빈 결과를 전달합니다. Web/WASM은 경고를 로그에 출력하고 빈 결과를 전달합니다.\n"
+                    "platformNote": "- iOS uses `UIDocumentPickerViewController` for a single file or folder, ignores `title` and `message`, and ends security-scoped resource access before invoking the callback.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no picker API yet.\n- Web reads a single file into `/trussc-file-dialog/<original filename>` and overwrites a previous file with that name. The load limit is 64 MB. Extensions, `defaultPath`, and `message` are ignored; folder selection fails with a warning. No Web filtering or folder-picker API is available. Call from an input handler during browser user activation; a busy picker fails without queuing. Callbacks run on the main thread in a later frame.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ja": "- iOS は `UIDocumentPickerViewController` でファイルまたはフォルダーを 1 個選択し、`title` と `message` は使いません。セキュリティスコープ付きリソースへのアクセスは、コールバックを呼ぶ前に終了します。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android のピッカー API は未実装。\n- Web は単一ファイルを `/trussc-file-dialog/<元のファイル名>` に読み込み、同名のファイルを上書きする。上限は 64 MB。拡張子、`defaultPath`、`message` は使わず、フォルダー選択は警告と失敗結果を返す。Web のフィルターとフォルダーピッカーの API はない。ブラウザーのユーザー操作が有効な入力ハンドラーから呼ぶ。使用中はキューに入れず失敗する。コールバックは後のフレームでメインスレッド上で実行する。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ko": "- iOS는 `UIDocumentPickerViewController`로 파일 또는 폴더 하나를 선택하며 `title`과 `message`는 사용하지 않습니다. 보안 범위 리소스 접근은 콜백을 호출하기 전에 종료합니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android 선택기 API는 아직 없다.\n- Web은 단일 파일을 `/trussc-file-dialog/<원래 파일 이름>`에 읽고 같은 이름의 파일을 덮어쓴다. 한도는 64 MB다. 확장자, `defaultPath`, `message`는 무시하고 폴더 선택은 경고와 실패 결과를 반환한다. Web 필터와 폴더 선택기 API는 없다. 브라우저 사용자 활성화가 유효한 입력 핸들러에서 호출한다. 사용 중이면 대기열 없이 실패한다. 콜백은 이후 프레임의 메인 스레드에서 실행한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
                 },
                 {
                     "name": "saveDialog",
@@ -6286,9 +6286,9 @@ const TrussCAPI = {
                         "linux",
                         "android"
                     ],
-                    "platformNote": "- macOS, Windows, and Linux provide native save dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows uses a `MAX_PATH` buffer: an oversized `defaultName` is truncated before display, and a selected path that does not fit causes failure.\n- iOS logs an error and returns an empty result; use `saveDialogAsync()`. Android has no implemented picker and returns an empty result. Web/WASM logs a warning and returns an empty result.\n",
-                    "platformNote_ja": "- macOS、Windows、Linux はネイティブの保存ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows は `MAX_PATH` のバッファを使います。長すぎる `defaultName` は表示前に切り詰め、選択したパスが収まらない場合は失敗します。\n- iOS はエラーをログに出して空の結果を返します。`saveDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。Web/WASM は警告をログに出して空の結果を返します。\n",
-                    "platformNote_ko": "- macOS, Windows, Linux는 네이티브 저장 대화상자를 제공합니다. `message`는 macOS에서만 표시하며 Windows와 Linux는 무시합니다. Linux에서 GTK 초기화에 실패하면 빈 결과를 반환합니다.\n- Windows는 `MAX_PATH` 버퍼를 사용합니다. 너무 긴 `defaultName`은 표시 전에 자르며, 선택한 경로가 버퍼에 들어가지 않으면 실패합니다.\n- iOS는 오류를 로그에 기록하고 빈 결과를 반환합니다. `saveDialogAsync()`를 사용해야 합니다. Android는 선택기가 구현되어 있지 않아 빈 결과를 반환합니다. Web/WASM은 경고를 로그에 기록하고 빈 결과를 반환합니다.\n"
+                    "platformNote": "- macOS, Windows, and Linux provide native save dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows uses a `MAX_PATH` buffer: an oversized `defaultName` is truncated before display, and a selected path that does not fit causes failure.\n- iOS logs an error and returns an empty result; use `saveDialogAsync()`. Android has no implemented picker and returns an empty result.\n\n- Web path-returning saveDialog is unsupported; use `saveFileDialogAsync` with an existing file.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ja": "- macOS、Windows、Linux はネイティブの保存ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows は `MAX_PATH` のバッファを使います。長すぎる `defaultName` は表示前に切り詰め、選択したパスが収まらない場合は失敗します。\n- iOS はエラーをログに出して空の結果を返します。`saveDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。\n\n- Web の saveDialog は未対応。作成済みファイルを `saveFileDialogAsync` に渡す。\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ko": "- macOS, Windows, Linux는 네이티브 저장 대화상자를 제공합니다. `message`는 macOS에서만 표시하며 Windows와 Linux는 무시합니다. Linux에서 GTK 초기화에 실패하면 빈 결과를 반환합니다.\n- Windows는 `MAX_PATH` 버퍼를 사용합니다. 너무 긴 `defaultName`은 표시 전에 자르며, 선택한 경로가 버퍼에 들어가지 않으면 실패합니다.\n- iOS는 오류를 로그에 기록하고 빈 결과를 반환합니다. `saveDialogAsync()`를 사용해야 합니다. Android는 선택기가 구현되어 있지 않아 빈 결과를 반환합니다.\n\n- Web의 saveDialog는 지원하지 않는다. 작성한 파일을 `saveFileDialogAsync`에 전달한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
                 },
                 {
                     "name": "saveDialog",
@@ -6330,9 +6330,9 @@ const TrussCAPI = {
                         "linux",
                         "android"
                     ],
-                    "platformNote": "- macOS, Windows, and Linux provide native save dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows uses a `MAX_PATH` buffer: an oversized `defaultName` is truncated before display, and a selected path that does not fit causes failure.\n- iOS logs an error and returns an empty result; use `saveDialogAsync()`. Android has no implemented picker and returns an empty result. Web/WASM logs a warning and returns an empty result.\n",
-                    "platformNote_ja": "- macOS、Windows、Linux はネイティブの保存ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows は `MAX_PATH` のバッファを使います。長すぎる `defaultName` は表示前に切り詰め、選択したパスが収まらない場合は失敗します。\n- iOS はエラーをログに出して空の結果を返します。`saveDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。Web/WASM は警告をログに出して空の結果を返します。\n",
-                    "platformNote_ko": "- macOS, Windows, Linux는 네이티브 저장 대화상자를 제공합니다. `message`는 macOS에서만 표시하며 Windows와 Linux는 무시합니다. Linux에서 GTK 초기화에 실패하면 빈 결과를 반환합니다.\n- Windows는 `MAX_PATH` 버퍼를 사용합니다. 너무 긴 `defaultName`은 표시 전에 자르며, 선택한 경로가 버퍼에 들어가지 않으면 실패합니다.\n- iOS는 오류를 로그에 기록하고 빈 결과를 반환합니다. `saveDialogAsync()`를 사용해야 합니다. Android는 선택기가 구현되어 있지 않아 빈 결과를 반환합니다. Web/WASM은 경고를 로그에 기록하고 빈 결과를 반환합니다.\n"
+                    "platformNote": "- macOS, Windows, and Linux provide native save dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows uses a `MAX_PATH` buffer: an oversized `defaultName` is truncated before display, and a selected path that does not fit causes failure.\n- iOS logs an error and returns an empty result; use `saveDialogAsync()`. Android has no implemented picker and returns an empty result.\n\n- Web path-returning saveDialog is unsupported; use `saveFileDialogAsync` with an existing file.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ja": "- macOS、Windows、Linux はネイティブの保存ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows は `MAX_PATH` のバッファを使います。長すぎる `defaultName` は表示前に切り詰め、選択したパスが収まらない場合は失敗します。\n- iOS はエラーをログに出して空の結果を返します。`saveDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。\n\n- Web の saveDialog は未対応。作成済みファイルを `saveFileDialogAsync` に渡す。\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ko": "- macOS, Windows, Linux는 네이티브 저장 대화상자를 제공합니다. `message`는 macOS에서만 표시하며 Windows와 Linux는 무시합니다. Linux에서 GTK 초기화에 실패하면 빈 결과를 반환합니다.\n- Windows는 `MAX_PATH` 버퍼를 사용합니다. 너무 긴 `defaultName`은 표시 전에 자르며, 선택한 경로가 버퍼에 들어가지 않으면 실패합니다.\n- iOS는 오류를 로그에 기록하고 빈 결과를 반환합니다. `saveDialogAsync()`를 사용해야 합니다. Android는 선택기가 구현되어 있지 않아 빈 결과를 반환합니다.\n\n- Web의 saveDialog는 지원하지 않는다. 작성한 파일을 `saveFileDialogAsync`에 전달한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
                 },
                 {
                     "name": "saveDialogAsync",
@@ -6362,9 +6362,9 @@ const TrussCAPI = {
                             "group": "tests"
                         }
                     ],
-                    "platformNote": "- iOS uses `UIDocumentPickerViewController` for export and ignores `title`, `message`, and `defaultPath`.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no JNI Intent implementation and immediately supplies an empty result without a picker; Web/WASM logs a warning and supplies an empty result.\n",
-                    "platformNote_ja": "- iOS は書き出し用の `UIDocumentPickerViewController` を使い、`title`、`message`、`defaultPath` は使いません。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android は JNI Intent が未実装で、選択画面を表示せず即座に空の結果を渡します。Web/WASM は警告をログに出力して空の結果を渡します。\n",
-                    "platformNote_ko": "- iOS는 내보내기용 `UIDocumentPickerViewController`를 사용하며 `title`, `message`, `defaultPath`는 사용하지 않습니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android는 JNI Intent가 구현되지 않아 선택 화면 없이 즉시 빈 결과를 전달합니다. Web/WASM은 경고를 로그에 출력하고 빈 결과를 전달합니다.\n"
+                    "platformNote": "- iOS uses `UIDocumentPickerViewController` for export and ignores `title`, `message`, and `defaultPath`.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no JNI Intent implementation and immediately supplies an empty result without a picker.\n\n- Web path-returning saveDialogAsync is unsupported; use `saveFileDialogAsync` with an existing file.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ja": "- iOS は書き出し用の `UIDocumentPickerViewController` を使い、`title`、`message`、`defaultPath` は使いません。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android は JNI Intent が未実装で、選択画面を表示せず即座に空の結果を渡します。\n\n- Web の saveDialogAsync は未対応。作成済みファイルを `saveFileDialogAsync` に渡す。\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ko": "- iOS는 내보내기용 `UIDocumentPickerViewController`를 사용하며 `title`, `message`, `defaultPath`는 사용하지 않습니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android는 JNI Intent가 구현되지 않아 선택 화면 없이 즉시 빈 결과를 전달합니다.\n\n- Web의 saveDialogAsync는 지원하지 않는다. 작성한 파일을 `saveFileDialogAsync`에 전달한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
                 },
                 {
                     "name": "saveDialogAsync",
@@ -6394,9 +6394,50 @@ const TrussCAPI = {
                             "group": "tests"
                         }
                     ],
-                    "platformNote": "- iOS uses `UIDocumentPickerViewController` for export and ignores `title`, `message`, and `defaultPath`.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no JNI Intent implementation and immediately supplies an empty result without a picker; Web/WASM logs a warning and supplies an empty result.\n",
-                    "platformNote_ja": "- iOS は書き出し用の `UIDocumentPickerViewController` を使い、`title`、`message`、`defaultPath` は使いません。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android は JNI Intent が未実装で、選択画面を表示せず即座に空の結果を渡します。Web/WASM は警告をログに出力して空の結果を渡します。\n",
-                    "platformNote_ko": "- iOS는 내보내기용 `UIDocumentPickerViewController`를 사용하며 `title`, `message`, `defaultPath`는 사용하지 않습니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android는 JNI Intent가 구현되지 않아 선택 화면 없이 즉시 빈 결과를 전달합니다. Web/WASM은 경고를 로그에 출력하고 빈 결과를 전달합니다.\n"
+                    "platformNote": "- iOS uses `UIDocumentPickerViewController` for export and ignores `title`, `message`, and `defaultPath`.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no JNI Intent implementation and immediately supplies an empty result without a picker.\n\n- Web path-returning saveDialogAsync is unsupported; use `saveFileDialogAsync` with an existing file.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ja": "- iOS は書き出し用の `UIDocumentPickerViewController` を使い、`title`、`message`、`defaultPath` は使いません。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android は JNI Intent が未実装で、選択画面を表示せず即座に空の結果を渡します。\n\n- Web の saveDialogAsync は未対応。作成済みファイルを `saveFileDialogAsync` に渡す。\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
+                    "platformNote_ko": "- iOS는 내보내기용 `UIDocumentPickerViewController`를 사용하며 `title`, `message`, `defaultPath`는 사용하지 않습니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android는 JNI Intent가 구현되지 않아 선택 화면 없이 즉시 빈 결과를 전달합니다.\n\n- Web의 saveDialogAsync는 지원하지 않는다. 작성한 파일을 `saveFileDialogAsync`에 전달한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
+                },
+                {
+                    "name": "saveFileDialogAsync",
+                    "params": "title, message, sourcePath, callback",
+                    "params_typed": "const std::string & title, const std::string & message, const fs::path & sourcePath, std::function<void (const FileDialogResult &)> callback",
+                    "return_type": "void",
+                    "desc": "Saves an existing file through an asynchronous save picker or browser download.",
+                    "keywords": [
+                        "save",
+                        "file",
+                        "download",
+                        "callback"
+                    ],
+                    "desc_ja": "作成済みのファイルを非同期の保存ピッカーまたはブラウザーのダウンロードで保存する。",
+                    "desc_ko": "작성한 파일을 비동기 저장 선택기 또는 브라우저 다운로드로 저장한다.",
+                    "related": [
+                        "FileDialogResult",
+                        "loadDialogAsync",
+                        "saveDialogAsync",
+                        "saveTextFile"
+                    ],
+                    "details": "- Takes `title`, `message`, `sourcePath`, and a `void(const FileDialogResult&)` callback. Relative sources resolve through `getDataPath()`. Write the source first; its filename is the suggested name.\n- Native platforms reuse `saveDialogAsync`, filter by the source extension, then copy to the chosen path with replacement. Saving onto the source itself succeeds without copying. Missing sources and copy errors log a warning and return a failed result; missing sources fail before showing a picker. Cancellation also fails.\n- Web reads the source before opening the picker. Chromium uses a save picker; Firefox and Safari download the file. `filePath` and `fileName` contain only the saved filename. A download success reports browser handoff. `message` is ignored.\n- Call on the main thread. On Web, call from an input handler during browser user activation; a busy dialog fails with a warning without queuing. Completion runs on the main thread. Copy the callback result if it must outlive the callback.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveTextFile(\"result.txt\", \"Hello\"); saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```",
+                    "details_ja": "- `title`、`message`、`sourcePath`、`void(const FileDialogResult&)` コールバックを受け取る。相対パスは `getDataPath()` で解決する。先に元ファイルを書き込む。元のファイル名を保存名の候補にする。\n- ネイティブでは `saveDialogAsync` を使い、元ファイルの拡張子で絞り込み、選択した保存先へ上書きコピーする。同じファイルへの保存はコピーせず成功する。元ファイルがない場合とコピーの失敗は警告と失敗結果を返す。元ファイルがない場合は選択画面を開かない。キャンセルも失敗になる。\n- Web は選択画面を開く前に元ファイルを読む。Chromium は保存ピッカー、Firefox と Safari はダウンロードを使う。`filePath` と `fileName` は保存したファイル名だけになる。ダウンロードの成功はブラウザーへの引き渡しを表す。`message` は使わない。\n- メインスレッドから呼ぶ。Web はブラウザーのユーザー操作が有効な入力ハンドラーから呼ぶ。使用中はキューに入れず警告と失敗結果を返す。完了通知はメインスレッドで行う。コールバック後も結果が必要ならコピーする。\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveTextFile(\"result.txt\", \"Hello\"); saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```",
+                    "details_ko": "- `title`, `message`, `sourcePath`, `void(const FileDialogResult&)` 콜백을 받는다. 상대 경로는 `getDataPath()`로 해석한다. 먼저 원본 파일을 기록한다. 원본 파일 이름을 저장 이름으로 제안한다.\n- 네이티브에서는 `saveDialogAsync`로 원본 확장자를 필터링하고 선택한 위치에 덮어쓰기 복사한다. 원본 자체에 저장하면 복사 없이 성공한다. 원본 누락과 복사 오류는 경고와 실패 결과를 반환한다. 원본이 없으면 선택기를 열지 않는다. 취소도 실패다.\n- Web은 선택기를 열기 전에 원본을 읽는다. Chromium은 저장 선택기를, Firefox와 Safari는 다운로드를 사용한다. `filePath`와 `fileName`은 저장한 파일 이름만 담는다. 다운로드 성공은 브라우저에 넘겼다는 뜻이다. `message`는 무시한다.\n- 메인 스레드에서 호출한다. Web에서는 브라우저 사용자 활성화가 유효한 입력 핸들러에서 호출한다. 사용 중이면 경고와 실패 결과를 반환하고 대기열에 넣지 않는다. 완료 콜백은 메인 스레드에서 실행한다. 콜백 이후에도 결과가 필요하면 복사한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveTextFile(\"result.txt\", \"Hello\"); saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```",
+                    "snippet": "void tcApp::keyPressed(int) {\n    saveTextFile(\"result.txt\", \"Hello\"); saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "web"
+                    ],
+                    "platformNote": "Android has no picker API yet; it returns failure. iOS uses the existing document-export picker.",
+                    "platformNote_ja": "Android のピッカー API は未実装で失敗結果を返す。iOS は既存のドキュメント書き出しピッカーを使う。",
+                    "platformNote_ko": "Android 선택기 API는 아직 없어 실패를 반환한다. iOS는 기존 문서 내보내기 선택기를 사용한다."
                 },
                 {
                     "name": "setCursor",
@@ -13358,12 +13399,41 @@ const TrussCAPI = {
                     "desc_ko": "XML 문자열을 파싱하여 Xml 객체를 반환한다.",
                     "related": [
                         "Xml",
-                        "loadXml"
+                        "loadXml",
+                        "LoadResult"
                     ],
-                    "details": "- Accepts a UTF-8 XML string and returns an `Xml` object.\n- Returns an empty object if parsing fails; use `Xml::parse` when you need to check success, and refer to it for parsing behavior.",
-                    "details_ja": "- UTF-8 の XML 文字列を受け取り、`Xml` オブジェクトを返します。\n- 解析に失敗した場合は空のオブジェクトを返します。成否を確認する場合は `Xml::parse` を使ってください。解析時の動作もそちらを参照してください。",
-                    "details_ko": "- UTF-8 XML 문자열을 받아 `Xml` 객체를 반환합니다.\n- 파싱에 실패하면 빈 객체를 반환합니다. 성공 여부를 확인하려면 `Xml::parse`를 사용하고 파싱 동작도 해당 항목을 참조하세요.",
-                    "snippet": "void tcApp::setup() {\n    auto xml = parseXml(\"<settings><title>Demo</title></settings>\");\n    logNotice() << xml.root().child(\"title\").text().as_string();\n}\n",
+                    "details": "- Accepts a UTF-8 XML string and returns an `Xml` object.\n- The one-argument form returns an `Xml` object, empty on failure. Use `parseXml(input, xml)` to receive a `LoadResult`; failure preserves `xml` and its node handles. Errors and messages follow `Xml::parse`.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!parseXml(\"<settings/>\", xml)) return; }\n```",
+                    "details_ja": "- UTF-8 の XML 文字列を受け取り、`Xml` オブジェクトを返します。\n- 引数が一つの形式は `Xml` を返し、失敗時は空になります。`parseXml(input, xml)` は `LoadResult` を返し、失敗時は `xml` とノードハンドルを保持します。エラーとメッセージは `Xml::parse` と同じです。\n```cpp\nvoid tcApp::setup() { Xml xml; if (!parseXml(\"<settings/>\", xml)) return; }\n```",
+                    "details_ko": "- UTF-8 XML 문자열을 받아 `Xml` 객체를 반환합니다.\n- 인수가 하나인 형식은 `Xml`을 반환하며 실패하면 비어 있습니다. `parseXml(input, xml)`은 `LoadResult`를 반환하고 실패 시 `xml`과 노드 핸들을 유지합니다. 오류와 메시지는 `Xml::parse`를 따릅니다.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!parseXml(\"<settings/>\", xml)) return; }\n```",
+                    "snippet": "void tcApp::setup() {\n    Xml xml;\n    auto result = parseXml(\"<settings/>\", xml);\n    if (!result) return;\n    logNotice() << xml.root().name();\n}\n",
+                    "examples": [
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "parseXml",
+                    "params": "str, out",
+                    "params_typed": "const std::string & str, Xml & out",
+                    "return_type": "LoadResult",
+                    "desc": "Parses an XML string into an Xml object.",
+                    "keywords": [
+                        "deserialize",
+                        "decode"
+                    ],
+                    "desc_ja": "XML 文字列を解析して Xml オブジェクトを返す。",
+                    "desc_ko": "XML 문자열을 파싱하여 Xml 객체를 반환한다.",
+                    "related": [
+                        "Xml",
+                        "loadXml",
+                        "LoadResult"
+                    ],
+                    "details": "- Accepts a UTF-8 XML string and returns an `Xml` object.\n- The one-argument form returns an `Xml` object, empty on failure. Use `parseXml(input, xml)` to receive a `LoadResult`; failure preserves `xml` and its node handles. Errors and messages follow `Xml::parse`.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!parseXml(\"<settings/>\", xml)) return; }\n```",
+                    "details_ja": "- UTF-8 の XML 文字列を受け取り、`Xml` オブジェクトを返します。\n- 引数が一つの形式は `Xml` を返し、失敗時は空になります。`parseXml(input, xml)` は `LoadResult` を返し、失敗時は `xml` とノードハンドルを保持します。エラーとメッセージは `Xml::parse` と同じです。\n```cpp\nvoid tcApp::setup() { Xml xml; if (!parseXml(\"<settings/>\", xml)) return; }\n```",
+                    "details_ko": "- UTF-8 XML 문자열을 받아 `Xml` 객체를 반환합니다.\n- 인수가 하나인 형식은 `Xml`을 반환하며 실패하면 비어 있습니다. `parseXml(input, xml)`은 `LoadResult`를 반환하고 실패 시 `xml`과 노드 핸들을 유지합니다. 오류와 메시지는 `Xml::parse`를 따릅니다.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!parseXml(\"<settings/>\", xml)) return; }\n```",
+                    "snippet": "void tcApp::setup() {\n    Xml xml;\n    auto result = parseXml(\"<settings/>\", xml);\n    if (!result) return;\n    logNotice() << xml.root().name();\n}\n",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -14660,7 +14730,7 @@ const TrussCAPI = {
                     "related": [
                         "Json",
                         "parseJson",
-                        "saveJson"
+                        "saveJsonFile"
                     ],
                     "details": "- `toJsonString(j, indent = 2)` returns a `string` without writing a file.\n- Nonnegative `indent` sets the number of spaces per indentation level; any negative value produces compact output.\n- Serialization exceptions, including errors for invalid UTF-8 in strings, propagate to the caller.",
                     "details_ja": "- `toJsonString(j, indent = 2)` はファイルへ書き込まずに `string` を返します。\n- `indent` が 0 以上なら階層ごとの字下げのスペース数を指定し、負値ならコンパクトに出力します。\n- 文字列内の不正な UTF-8 によるエラーを含め、変換中の例外は呼び出し元へ伝わります。",
@@ -15518,7 +15588,7 @@ const TrussCAPI = {
                         "setUserDataPathRoot",
                         "getTempPath",
                         "getDataPath",
-                        "saveJson"
+                        "saveJsonFile"
                     ],
                     "details": "- Use this path for settings, presets, logs, and recordings. Both development and packaged apps use the OS per-user app folder unless `setUserDataPathRoot` overrides it.\n- Omit `path` or pass an empty path to get the root as `fs::path`; relative paths are joined to it, and absolute paths are returned unchanged. Use the same path for saving and reading back.\n- On macOS the default is `~/Library/Application Support/<bundle id>/`, using the executable name if no bundle ID exists. On Windows it is `%LOCALAPPDATA%/<app>/`, falling back to `%USERPROFILE%/AppData/Local/<app>/`; `<app>` is the executable name without `.exe`.\n- On Linux the default is `$XDG_DATA_HOME/<app>/`, or `~/.local/share/<app>/` when `XDG_DATA_HOME` is missing or relative; `<app>` is the executable name. Windows and Linux fall back to the temporary root if no user-data base can be found.\n- On iOS the default is the app's `Library/Application Support/`; on Android it is the app's internal files folder. On web it is in-memory `/userdata/` and disappears on reload.\n- For this function and `getTempPath`, the default root is cached on first use and shared across the process. Root state is synchronized for calls from multiple threads.\n- For a relative or empty `path`, the root directory is created on first use, but subdirectories in `path` are not created. Creation errors are logged and the path is still returned; absolute paths bypass root initialization and creation.",
                     "details_ja": "- 設定、プリセット、ログ、録画の保存に使います。開発中もパッケージ後も、`setUserDataPathRoot` で変更しない限り OS のユーザーごとのアプリフォルダを使います。\n- `path` を省略するか空にするとルートを `fs::path` で返します。相対パスはその下につなげ、絶対パスはそのまま返します。保存と読み戻しには同じパスを使ってください。\n- macOS の既定値は `~/Library/Application Support/<bundle id>/` で、バンドル ID がない場合は実行ファイル名を使います。Windows は `%LOCALAPPDATA%/<app>/` で、取得できない場合は `%USERPROFILE%/AppData/Local/<app>/` を使います。`<app>` は `.exe` を除いた実行ファイル名です。\n- Linux の既定値は `$XDG_DATA_HOME/<app>/` で、`XDG_DATA_HOME` が未設定または相対パスの場合は `~/.local/share/<app>/` を使います。`<app>` は実行ファイル名です。Windows と Linux ではユーザーデータの基準フォルダを取得できない場合、一時フォルダのルートを使います。\n- iOS の既定値はアプリの `Library/Application Support/`、Android はアプリの内部ファイルフォルダです。web はメモリ上の `/userdata/` で、再読み込み時に消えます。\n- この関数と `getTempPath` は、既定のルートを初回使用時にキャッシュし、プロセス全体で共有します。ルートの状態は複数スレッドからの呼び出しに対して同期されます。\n- `path` が相対パスまたは空の場合、初回使用時にルートディレクトリを作成しますが、`path` 内のサブディレクトリは作成しません。作成エラーはログに記録し、パス自体は返します。絶対パスの場合はルートの初期化と作成を行いません。",
@@ -15530,9 +15600,9 @@ const TrussCAPI = {
                             "group": "tests"
                         }
                     ],
-                    "platformNote": "- On desktop platforms, default folders are separate from the application; whether they survive an uninstall depends on the uninstaller. On iOS and Android the folder survives app updates but is removed by an uninstall.\n- On macOS and iOS, `saveJson` and `FileWriter` refuse paths that resolve inside the app bundle and report an error directing you to `getUserDataPath`. The path getter itself does not create a root inside the bundle.\n- During Apple-platform development, the first relative write into a data folder outside the bundle logs one notice.\n- macOS may request permission on first access to protected locations such as Desktop, Documents, Downloads, and removable or network volumes. Grant the required permission during setup for unattended installations.\n",
-                    "platformNote_ja": "- デスクトップの既定のフォルダはアプリとは別の場所にありますが、アンインストール後も残るかどうかはアンインストーラーによります。iOS と Android ではアプリ更新後も残りますが、アンインストールすると削除されます。\n- macOS と iOS では、アプリバンドル内に解決されるパスへの書き込みを `saveJson` と `FileWriter` が拒否し、`getUserDataPath` を案内するエラーを出します。パスを返す関数自体も、バンドル内のルートは作成しません。\n- Apple プラットフォームでの開発中は、バンドル外のデータフォルダへ相対パスで書き込む最初の 1 回に notice を記録します。\n- macOS では、デスクトップ、書類、ダウンロード、リムーバブルまたはネットワークボリュームなどの保護された場所への初回アクセス時に、許可を求められる場合があります。無人で稼働する設置では、必要な許可を設置時に済ませてください。\n",
-                    "platformNote_ko": "- 데스크톱의 기본 폴더는 앱과 별도의 위치에 있지만 앱 제거 후에도 남는지는 제거 프로그램에 따라 달라집니다. iOS와 Android에서는 앱 업데이트 후에도 남지만 앱을 제거하면 삭제됩니다.\n- macOS와 iOS에서는 앱 번들 안으로 해석되는 경로에 대한 쓰기를 `saveJson`과 `FileWriter`가 거부하고 `getUserDataPath`를 안내하는 오류를 출력합니다. 경로를 반환하는 함수 자체도 번들 안에 루트를 생성하지 않습니다.\n- Apple 플랫폼에서 개발 중에는 번들 밖의 데이터 폴더에 상대 경로로 쓰는 첫 번째 작업에서 notice를 기록합니다.\n- macOS에서는 데스크톱, 문서, 다운로드, 이동식 또는 네트워크 볼륨 등의 보호된 위치에 처음 접근할 때 권한을 요청할 수 있습니다. 무인으로 운영하는 설치에서는 설치 시 필요한 권한을 허용하세요.\n"
+                    "platformNote": "- On desktop platforms, default folders are separate from the application; whether they survive an uninstall depends on the uninstaller. On iOS and Android the folder survives app updates but is removed by an uninstall.\n- On macOS and iOS, `saveJsonFile` and `FileWriter` refuse paths that resolve inside the app bundle and report an error directing you to `getUserDataPath`. The path getter itself does not create a root inside the bundle.\n- During Apple-platform development, the first relative write into a data folder outside the bundle logs one notice.\n- macOS may request permission on first access to protected locations such as Desktop, Documents, Downloads, and removable or network volumes. Grant the required permission during setup for unattended installations.\n",
+                    "platformNote_ja": "- デスクトップの既定のフォルダはアプリとは別の場所にありますが、アンインストール後も残るかどうかはアンインストーラーによります。iOS と Android ではアプリ更新後も残りますが、アンインストールすると削除されます。\n- macOS と iOS では、アプリバンドル内に解決されるパスへの書き込みを `saveJsonFile` と `FileWriter` が拒否し、`getUserDataPath` を案内するエラーを出します。パスを返す関数自体も、バンドル内のルートは作成しません。\n- Apple プラットフォームでの開発中は、バンドル外のデータフォルダへ相対パスで書き込む最初の 1 回に notice を記録します。\n- macOS では、デスクトップ、書類、ダウンロード、リムーバブルまたはネットワークボリュームなどの保護された場所への初回アクセス時に、許可を求められる場合があります。無人で稼働する設置では、必要な許可を設置時に済ませてください。\n",
+                    "platformNote_ko": "- 데스크톱의 기본 폴더는 앱과 별도의 위치에 있지만 앱 제거 후에도 남는지는 제거 프로그램에 따라 달라집니다. iOS와 Android에서는 앱 업데이트 후에도 남지만 앱을 제거하면 삭제됩니다.\n- macOS와 iOS에서는 앱 번들 안으로 해석되는 경로에 대한 쓰기를 `saveJsonFile`과 `FileWriter`가 거부하고 `getUserDataPath`를 안내하는 오류를 출력합니다. 경로를 반환하는 함수 자체도 번들 안에 루트를 생성하지 않습니다.\n- Apple 플랫폼에서 개발 중에는 번들 밖의 데이터 폴더에 상대 경로로 쓰는 첫 번째 작업에서 notice를 기록합니다.\n- macOS에서는 데스크톱, 문서, 다운로드, 이동식 또는 네트워크 볼륨 등의 보호된 위치에 처음 접근할 때 권한을 요청할 수 있습니다. 무인으로 운영하는 설치에서는 설치 시 필요한 권한을 허용하세요.\n"
                 },
                 {
                     "name": "getWorkingDir",
@@ -15676,7 +15746,7 @@ const TrussCAPI = {
                     "desc_ko": "JSON 파일을 읽고 LoadResult 형식으로 실패와 유효한 null을 구분한다.",
                     "related": [
                         "Json",
-                        "saveJson",
+                        "saveJsonFile",
                         "parseJson",
                         "loadTextFile",
                         "LoadResult"
@@ -15711,7 +15781,7 @@ const TrussCAPI = {
                     "desc_ko": "JSON 파일을 읽고 LoadResult 형식으로 실패와 유효한 null을 구분한다.",
                     "related": [
                         "Json",
-                        "saveJson",
+                        "saveJsonFile",
                         "parseJson",
                         "loadTextFile",
                         "LoadResult"
@@ -15776,12 +15846,46 @@ const TrussCAPI = {
                     "desc_ko": "XML 파일을 읽어 Xml 객체를 반환한다.",
                     "related": [
                         "Xml",
-                        "parseXml"
+                        "parseXml",
+                        "LoadResult"
                     ],
-                    "details": "- Accepts a file path and returns an `Xml` object; relative paths are resolved through `getDataPath()`, and absolute paths are used directly.\n- Returns the object even if loading fails, without returning a success flag; use `Xml::load` when you need to check success, and refer to it for failure behavior.",
-                    "details_ja": "- ファイルパスを受け取り、`Xml` オブジェクトを返します。相対パスは `getDataPath()` で解決し、絶対パスはそのまま使います。\n- 読み込みに失敗してもオブジェクトを返し、成否のフラグは返しません。成否を確認する場合は `Xml::load` を使ってください。失敗時の動作もそちらを参照してください。",
-                    "details_ko": "- 파일 경로를 받아 `Xml` 객체를 반환합니다. 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용합니다.\n- 읽기에 실패해도 객체를 반환하며 성공 여부를 별도로 반환하지 않습니다. 성공 여부를 확인하려면 `Xml::load`를 사용하고 실패 시 동작도 해당 항목을 참조하세요.",
-                    "snippet": "void tcApp::setup() {\n    auto xml = loadXml(\"settings.xml\");\n    if (auto root = xml.root()) logNotice() << root.name();\n}\n",
+                    "details": "- Accepts a file path and returns an `Xml` object; relative paths are resolved through `getDataPath()`, and absolute paths are used directly.\n- The one-argument form returns an `Xml` object, empty on failure. Use `loadXml(input, xml)` to receive a `LoadResult`; failure preserves `xml` and its node handles. Errors and messages follow `Xml::load`.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!loadXml(\"settings.xml\", xml)) return; }\n```",
+                    "details_ja": "- ファイルパスを受け取り、`Xml` オブジェクトを返します。相対パスは `getDataPath()` で解決し、絶対パスはそのまま使います。\n- 引数が一つの形式は `Xml` を返し、失敗時は空になります。`loadXml(input, xml)` は `LoadResult` を返し、失敗時は `xml` とノードハンドルを保持します。エラーとメッセージは `Xml::load` と同じです。\n```cpp\nvoid tcApp::setup() { Xml xml; if (!loadXml(\"settings.xml\", xml)) return; }\n```",
+                    "details_ko": "- 파일 경로를 받아 `Xml` 객체를 반환합니다. 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용합니다.\n- 인수가 하나인 형식은 `Xml`을 반환하며 실패하면 비어 있습니다. `loadXml(input, xml)`은 `LoadResult`를 반환하고 실패 시 `xml`과 노드 핸들을 유지합니다. 오류와 메시지는 `Xml::load`를 따릅니다.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!loadXml(\"settings.xml\", xml)) return; }\n```",
+                    "snippet": "void tcApp::setup() {\n    Xml xml;\n    auto result = loadXml(\"settings.xml\", xml);\n    if (!result) return;\n    logNotice() << xml.root().name();\n}\n",
+                    "examples": [
+                        {
+                            "name": "jsonXmlExample",
+                            "group": "input_output"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "loadXml",
+                    "params": "path, out",
+                    "params_typed": "const fs::path & path, Xml & out",
+                    "return_type": "LoadResult",
+                    "desc": "Loads an XML file into an Xml object.",
+                    "keywords": [
+                        "read",
+                        "open",
+                        "parse"
+                    ],
+                    "desc_ja": "XML ファイルを読み込んで Xml オブジェクトを返す。",
+                    "desc_ko": "XML 파일을 읽어 Xml 객체를 반환한다.",
+                    "related": [
+                        "Xml",
+                        "parseXml",
+                        "LoadResult"
+                    ],
+                    "details": "- Accepts a file path and returns an `Xml` object; relative paths are resolved through `getDataPath()`, and absolute paths are used directly.\n- The one-argument form returns an `Xml` object, empty on failure. Use `loadXml(input, xml)` to receive a `LoadResult`; failure preserves `xml` and its node handles. Errors and messages follow `Xml::load`.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!loadXml(\"settings.xml\", xml)) return; }\n```",
+                    "details_ja": "- ファイルパスを受け取り、`Xml` オブジェクトを返します。相対パスは `getDataPath()` で解決し、絶対パスはそのまま使います。\n- 引数が一つの形式は `Xml` を返し、失敗時は空になります。`loadXml(input, xml)` は `LoadResult` を返し、失敗時は `xml` とノードハンドルを保持します。エラーとメッセージは `Xml::load` と同じです。\n```cpp\nvoid tcApp::setup() { Xml xml; if (!loadXml(\"settings.xml\", xml)) return; }\n```",
+                    "details_ko": "- 파일 경로를 받아 `Xml` 객체를 반환합니다. 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용합니다.\n- 인수가 하나인 형식은 `Xml`을 반환하며 실패하면 비어 있습니다. `loadXml(input, xml)`은 `LoadResult`를 반환하고 실패 시 `xml`과 노드 핸들을 유지합니다. 오류와 메시지는 `Xml::load`를 따릅니다.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!loadXml(\"settings.xml\", xml)) return; }\n```",
+                    "snippet": "void tcApp::setup() {\n    Xml xml;\n    auto result = loadXml(\"settings.xml\", xml);\n    if (!result) return;\n    logNotice() << xml.root().name();\n}\n",
                     "examples": [
                         {
                             "name": "jsonXmlExample",
@@ -15862,6 +15966,30 @@ const TrussCAPI = {
                     "params": "j, path, indent",
                     "params_typed": "const Json & j, const fs::path & path, int indent = 2",
                     "return_type": "SaveResult",
+                    "desc": "Deprecated data-first JSON file writer; use saveJsonFile.",
+                    "keywords": [
+                        "write",
+                        "deprecated"
+                    ],
+                    "desc_ja": "非推奨のデータ先行 JSON 保存関数。saveJsonFile を使う。",
+                    "desc_ko": "폐기 예정인 데이터 우선 JSON 저장 함수다. saveJsonFile을 사용한다.",
+                    "related": [
+                        "saveJsonFile"
+                    ],
+                    "deprecated": {
+                        "reason": "Use saveJsonFile(path, j, indent) instead. Will be removed in v1.0.0",
+                        "replacement": "saveJsonFile"
+                    },
+                    "details": "Keeps the data-first argument order until removal in v1.0.0. Replace it with `saveJsonFile(path, j, indent)`.",
+                    "details_ja": "v1.0.0 で削除するまでデータ先行の引数順を維持する。`saveJsonFile(path, j, indent)` に置き換える。",
+                    "details_ko": "v1.0.0에서 제거할 때까지 데이터 우선 인자 순서를 유지한다. `saveJsonFile(path, j, indent)`로 바꾼다.",
+                    "snippet": "void tcApp::setup() {\n    saveJsonFile(getUserDataPath(\"settings.json\"), Json{{\"enabled\", true}});\n}\n"
+                },
+                {
+                    "name": "saveJsonFile",
+                    "params": "path, j, indent",
+                    "params_typed": "const fs::path & path, const Json & j, int indent = 2",
+                    "return_type": "SaveResult",
                     "desc": "Serializes a Json value and saves it to a file.",
                     "keywords": [
                         "write",
@@ -15874,12 +16002,48 @@ const TrussCAPI = {
                         "Json",
                         "loadJson",
                         "toJsonString",
-                        "saveTextFile"
+                        "saveTextFile",
+                        "saveJson"
                     ],
-                    "details": "- Call `saveJson(j, path, indent = 2)` with the JSON value first. Nonnegative `indent` sets the number of spaces per indentation level; any negative value produces compact output.\n- Relative paths resolve through `getDataPath()`, absolute paths are used directly, and missing parent folders are created. Paths inside the app bundle on macOS and iOS return `SaveError::AccessDenied`; use `getUserDataPath()` for writable application data.\n- Returns `SaveResult`, which can be checked with `if (result)` or `result.ok()`. Serialization exceptions derived from `exception` are logged as Errors and returned as `SaveError::WriteFailed`.\n- Writes to `<file>.tmp`, checks the write, flush, and close, then renames the temporary file to replace the destination. Failures preserve the previous destination and attempt to remove a temporary file that was opened; failures are logged as Errors.\n- The temporary filename is fixed, so simultaneous saves to the same destination share it. Atomic replacement does not guarantee durability after power loss.",
-                    "details_ja": "- JSON 値を先に指定して `saveJson(j, path, indent = 2)` と呼び出します。`indent` が 0 以上なら階層ごとの字下げのスペース数を指定し、負値ならコンパクトに出力します。\n- 相対パスは `getDataPath()` で解決し、絶対パスはそのまま使用します。存在しない親フォルダは作成します。macOS と iOS のアプリバンドル内への書き込みは `SaveError::AccessDenied` を返すため、書き込み可能なアプリのデータには `getUserDataPath()` を使用してください。\n- `SaveResult` を返し、`if (result)` または `result.ok()` で確認できます。文字列への変換中に `exception` 派生の例外が発生すると、Error をログに出力して `SaveError::WriteFailed` を返します。\n- `<file>.tmp` に書き込み、書き込み、フラッシュ、クローズを確認してから、一時ファイルをリネームして保存先を置き換えます。失敗時は以前の保存先を保持し、一時ファイルを開いていた場合は削除を試みます。失敗は Error としてログに出力します。\n- 一時ファイル名は固定のため、同じ保存先への同時保存では同じ一時ファイルを使用します。アトミックな置き換えは、電源断後のデータの永続性を保証しません。",
-                    "details_ko": "- JSON 값을 먼저 지정하여 `saveJson(j, path, indent = 2)`로 호출합니다. `indent`가 0 이상이면 단계별 들여쓰기의 공백 수를 지정하며, 음수이면 압축된 형태로 출력합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용합니다. 존재하지 않는 상위 폴더는 생성합니다. macOS와 iOS의 앱 번들 내부에 쓰려 하면 `SaveError::AccessDenied`를 반환하므로, 쓰기 가능한 앱 데이터에는 `getUserDataPath()`를 사용하세요.\n- `SaveResult`를 반환하며, `if (result)` 또는 `result.ok()`로 확인할 수 있습니다. 직렬화 중 `exception`에서 파생된 예외가 발생하면 Error 로그를 출력하고 `SaveError::WriteFailed`를 반환합니다.\n- `<file>.tmp`에 기록하고 쓰기, 플러시, 닫기를 확인한 뒤 임시 파일의 이름을 변경하여 저장 대상을 교체합니다. 실패하면 이전 저장 대상을 유지하고, 임시 파일을 열었다면 삭제를 시도합니다. 실패는 Error 로그로 출력합니다.\n- 임시 파일 이름이 고정되어 있으므로 같은 대상에 동시에 저장하면 같은 임시 파일을 사용합니다. 원자적 교체는 전원 차단 후 데이터의 영속성을 보장하지 않습니다.",
-                    "snippet": "void tcApp::setup() {\n    Json settings = {{\"enabled\", true}, {\"count\", 3}};\n    auto result = saveJson(settings, getUserDataPath(\"settings.json\"));\n    if (!result) logError() << result.message;\n}\n",
+                    "details": "- Takes an `fs::path` first, then the JSON value. `indent` defaults to 2; nonnegative values set spaces per level, and negative values produce compact output.\n- Relative paths resolve through `getDataPath()`, absolute paths are used directly, and missing parent folders are created. On macOS and iOS, app-bundle paths return `SaveError::AccessDenied`; use a writable user-data path:\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(getUserDataPath(\"settings.json\"), Json{{\"enabled\", true}});\n}\n```\n- Returns `SaveResult`. Check `if (result)` or `result.ok()`. Serialization failures are logged as Errors and return `SaveError::WriteFailed` before opening the file.\n- Writes to `<file>.tmp`, checks writing, flushing and closing, then renames it over the destination. Failures preserve the previous destination and attempt to remove the opened temporary file.\n- Saves to the same destination must run sequentially because they share the temporary filename. There is no API that guarantees durability after power loss.\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(\"state.json\", Json{{\"count\", 1}}); saveJsonFile(\"state.json\", Json{{\"count\", 2}});\n}\n```",
+                    "details_ja": "- 最初に `fs::path`、次に JSON 値を渡す。`indent` の既定値は 2。0 以上は階層ごとのスペース数、負値はコンパクトな出力を指定する。\n- 相対パスは `getDataPath()` で解決し、絶対パスはそのまま使う。存在しない親フォルダは作成する。macOS と iOS のアプリバンドル内では `SaveError::AccessDenied` を返すため、書き込み可能なユーザーデータのパスを使う。\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(getUserDataPath(\"settings.json\"), Json{{\"enabled\", true}});\n}\n```\n- `SaveResult` を返す。`if (result)` または `result.ok()` で確認する。文字列への変換に失敗すると、ファイルを開く前に Error を記録して `SaveError::WriteFailed` を返す。\n- `<file>.tmp` に書き込み、書き込み、フラッシュ、クローズを確認してから保存先へリネームする。失敗時は以前の保存先を保持し、開いた一時ファイルの削除を試みる。\n- 一時ファイル名を共有するため、同じ保存先への保存は順番に実行する。電源断後の永続性を保証する API はない。\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(\"state.json\", Json{{\"count\", 1}}); saveJsonFile(\"state.json\", Json{{\"count\", 2}});\n}\n```",
+                    "details_ko": "- 먼저 `fs::path`, 다음에 JSON 값을 전달한다. `indent` 기본값은 2다. 0 이상은 단계별 공백 수를, 음수는 압축된 출력을 지정한다.\n- 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용한다. 없는 상위 폴더는 생성한다. macOS와 iOS의 앱 번들 내부에서는 `SaveError::AccessDenied`를 반환하므로 쓰기 가능한 사용자 데이터 경로를 사용한다.\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(getUserDataPath(\"settings.json\"), Json{{\"enabled\", true}});\n}\n```\n- `SaveResult`를 반환한다. `if (result)` 또는 `result.ok()`로 확인한다. 직렬화에 실패하면 파일을 열기 전에 Error를 기록하고 `SaveError::WriteFailed`를 반환한다.\n- `<file>.tmp`에 기록하고 쓰기, 플러시, 닫기를 확인한 뒤 저장 대상으로 이름을 바꾼다. 실패하면 이전 저장 대상을 유지하고 열었던 임시 파일의 삭제를 시도한다.\n- 임시 파일명을 공유하므로 같은 대상에 저장할 때는 순서대로 실행한다. 전원 차단 후 영속성을 보장하는 API는 없다.\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(\"state.json\", Json{{\"count\", 1}}); saveJsonFile(\"state.json\", Json{{\"count\", 2}});\n}\n```",
+                    "snippet": "void tcApp::setup() {\n    Json settings = {{\"enabled\", true}, {\"count\", 3}};\n    auto result = saveJsonFile(getUserDataPath(\"settings.json\"), settings);\n    if (!result) logError() << result.message;\n}\n",
+                    "examples": [
+                        {
+                            "name": "jsonXmlExample",
+                            "group": "input_output"
+                        },
+                        {
+                            "name": "AllFeaturesExample",
+                            "group": "tests"
+                        }
+                    ]
+                },
+                {
+                    "name": "saveJsonFile",
+                    "params": "int",
+                    "params_typed": "const T &, const Json &, int = 2",
+                    "return_type": "SaveResult",
+                    "desc": "Serializes a Json value and saves it to a file.",
+                    "keywords": [
+                        "write",
+                        "store",
+                        "serialize"
+                    ],
+                    "desc_ja": "Json 値を文字列に変換してファイルへ保存する。",
+                    "desc_ko": "Json 값을 직렬화하여 파일에 저장한다.",
+                    "related": [
+                        "Json",
+                        "loadJson",
+                        "toJsonString",
+                        "saveTextFile",
+                        "saveJson"
+                    ],
+                    "details": "- Takes an `fs::path` first, then the JSON value. `indent` defaults to 2; nonnegative values set spaces per level, and negative values produce compact output.\n- Relative paths resolve through `getDataPath()`, absolute paths are used directly, and missing parent folders are created. On macOS and iOS, app-bundle paths return `SaveError::AccessDenied`; use a writable user-data path:\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(getUserDataPath(\"settings.json\"), Json{{\"enabled\", true}});\n}\n```\n- Returns `SaveResult`. Check `if (result)` or `result.ok()`. Serialization failures are logged as Errors and return `SaveError::WriteFailed` before opening the file.\n- Writes to `<file>.tmp`, checks writing, flushing and closing, then renames it over the destination. Failures preserve the previous destination and attempt to remove the opened temporary file.\n- Saves to the same destination must run sequentially because they share the temporary filename. There is no API that guarantees durability after power loss.\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(\"state.json\", Json{{\"count\", 1}}); saveJsonFile(\"state.json\", Json{{\"count\", 2}});\n}\n```",
+                    "details_ja": "- 最初に `fs::path`、次に JSON 値を渡す。`indent` の既定値は 2。0 以上は階層ごとのスペース数、負値はコンパクトな出力を指定する。\n- 相対パスは `getDataPath()` で解決し、絶対パスはそのまま使う。存在しない親フォルダは作成する。macOS と iOS のアプリバンドル内では `SaveError::AccessDenied` を返すため、書き込み可能なユーザーデータのパスを使う。\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(getUserDataPath(\"settings.json\"), Json{{\"enabled\", true}});\n}\n```\n- `SaveResult` を返す。`if (result)` または `result.ok()` で確認する。文字列への変換に失敗すると、ファイルを開く前に Error を記録して `SaveError::WriteFailed` を返す。\n- `<file>.tmp` に書き込み、書き込み、フラッシュ、クローズを確認してから保存先へリネームする。失敗時は以前の保存先を保持し、開いた一時ファイルの削除を試みる。\n- 一時ファイル名を共有するため、同じ保存先への保存は順番に実行する。電源断後の永続性を保証する API はない。\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(\"state.json\", Json{{\"count\", 1}}); saveJsonFile(\"state.json\", Json{{\"count\", 2}});\n}\n```",
+                    "details_ko": "- 먼저 `fs::path`, 다음에 JSON 값을 전달한다. `indent` 기본값은 2다. 0 이상은 단계별 공백 수를, 음수는 압축된 출력을 지정한다.\n- 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용한다. 없는 상위 폴더는 생성한다. macOS와 iOS의 앱 번들 내부에서는 `SaveError::AccessDenied`를 반환하므로 쓰기 가능한 사용자 데이터 경로를 사용한다.\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(getUserDataPath(\"settings.json\"), Json{{\"enabled\", true}});\n}\n```\n- `SaveResult`를 반환한다. `if (result)` 또는 `result.ok()`로 확인한다. 직렬화에 실패하면 파일을 열기 전에 Error를 기록하고 `SaveError::WriteFailed`를 반환한다.\n- `<file>.tmp`에 기록하고 쓰기, 플러시, 닫기를 확인한 뒤 저장 대상으로 이름을 바꾼다. 실패하면 이전 저장 대상을 유지하고 열었던 임시 파일의 삭제를 시도한다.\n- 임시 파일명을 공유하므로 같은 대상에 저장할 때는 순서대로 실행한다. 전원 차단 후 영속성을 보장하는 API는 없다.\n```cpp\nvoid tcApp::setup() {\n    saveJsonFile(\"state.json\", Json{{\"count\", 1}}); saveJsonFile(\"state.json\", Json{{\"count\", 2}});\n}\n```",
+                    "snippet": "void tcApp::setup() {\n    Json settings = {{\"enabled\", true}, {\"count\", 3}};\n    auto result = saveJsonFile(getUserDataPath(\"settings.json\"), settings);\n    if (!result) logError() << result.message;\n}\n",
                     "examples": [
                         {
                             "name": "jsonXmlExample",
@@ -15906,7 +16070,7 @@ const TrussCAPI = {
                     "related": [
                         "loadTextFile",
                         "appendToFile",
-                        "saveJson",
+                        "saveJsonFile",
                         "SaveResult",
                         "getUserDataPath",
                         "getDataPath"
@@ -16001,9 +16165,9 @@ const TrussCAPI = {
                         "getUserDataPath",
                         "setDataPathRoot"
                     ],
-                    "details": "- Set the root returned by `getUserDataPath`, for example to separate installations, app instances, or tests. Relative roots are resolved against the executable directory, as with `setDataPathRoot`; absolute roots are used directly.\n- The setter does not create the directory; creation occurs when `getUserDataPath` next resolves a relative or empty path. See `getUserDataPath` for shared initialization and threading rules.\n- On macOS and iOS, a root inside the app bundle is not created and `saveJson` and `FileWriter` still refuse writes there.",
-                    "details_ja": "- 設置、アプリの複数起動、テストなどを分けるために、`getUserDataPath` が返すルートを設定します。`setDataPathRoot` と同様に、相対ルートは実行ファイルのディレクトリを基準に解決し、絶対ルートは直接使います。\n- この設定関数ではディレクトリを作成しません。次に `getUserDataPath` が相対パスまたは空のパスを解決するときに作成します。共通の初期化とスレッドの扱いは `getUserDataPath` を参照してください。\n- macOS と iOS では、アプリバンドル内のルートは作成せず、`saveJson` と `FileWriter` もその場所への書き込みを拒否します。",
-                    "details_ko": "- 설치, 앱의 여러 인스턴스, 테스트 등을 구분하기 위해 `getUserDataPath`가 반환하는 루트를 설정합니다. `setDataPathRoot`와 마찬가지로 상대 루트는 실행 파일 디렉터리를 기준으로 해석하고 절대 루트는 직접 사용합니다.\n- 이 설정 함수는 디렉터리를 생성하지 않습니다. 다음에 `getUserDataPath`가 상대 경로나 빈 경로를 해석할 때 생성합니다. 공통 초기화와 스레드 처리 규칙은 `getUserDataPath`를 참조하세요.\n- macOS와 iOS에서는 앱 번들 안의 루트를 생성하지 않으며 `saveJson`과 `FileWriter`도 해당 위치의 쓰기를 거부합니다.",
+                    "details": "- Set the root returned by `getUserDataPath`, for example to separate installations, app instances, or tests. Relative roots are resolved against the executable directory, as with `setDataPathRoot`; absolute roots are used directly.\n- The setter does not create the directory; creation occurs when `getUserDataPath` next resolves a relative or empty path. See `getUserDataPath` for shared initialization and threading rules.\n- On macOS and iOS, a root inside the app bundle is not created and `saveJsonFile` and `FileWriter` still refuse writes there.",
+                    "details_ja": "- 設置、アプリの複数起動、テストなどを分けるために、`getUserDataPath` が返すルートを設定します。`setDataPathRoot` と同様に、相対ルートは実行ファイルのディレクトリを基準に解決し、絶対ルートは直接使います。\n- この設定関数ではディレクトリを作成しません。次に `getUserDataPath` が相対パスまたは空のパスを解決するときに作成します。共通の初期化とスレッドの扱いは `getUserDataPath` を参照してください。\n- macOS と iOS では、アプリバンドル内のルートは作成せず、`saveJsonFile` と `FileWriter` もその場所への書き込みを拒否します。",
+                    "details_ko": "- 설치, 앱의 여러 인스턴스, 테스트 등을 구분하기 위해 `getUserDataPath`가 반환하는 루트를 설정합니다. `setDataPathRoot`와 마찬가지로 상대 루트는 실행 파일 디렉터리를 기준으로 해석하고 절대 루트는 직접 사용합니다.\n- 이 설정 함수는 디렉터리를 생성하지 않습니다. 다음에 `getUserDataPath`가 상대 경로나 빈 경로를 해석할 때 생성합니다. 공통 초기화와 스레드 처리 규칙은 `getUserDataPath`를 참조하세요.\n- macOS와 iOS에서는 앱 번들 안의 루트를 생성하지 않으며 `saveJsonFile`과 `FileWriter`도 해당 위치의 쓰기를 거부합니다.",
                     "examples": [
                         {
                             "name": "AllFeaturesExample",
@@ -19526,9 +19690,9 @@ const TrussCAPI = {
                         "mcp::getHttpPort",
                         "mcp::setAdmissionLimits"
                     ],
-                    "details": "- MCP listens on loopback only by default; put a reverse proxy in front if you expose it on a network.\n- Call `startHttpServer(port, host, token)`; defaults are 0, `\"127.0.0.1\"`, and `\"\"`. A nonpositive port lets the OS choose; retrieve the bound port with `mcp::getHttpPort`.\n- A nonempty code token takes precedence over `TRUSSC_MCP_TOKEN`; an empty code token uses that environment variable in every native build. An unset or empty environment token leaves access unchanged. The token alone does not start a listener.\n- JSON-RPC requests use `POST /mcp`. A configured token requires `Authorization: Bearer <token>`; hosts other than `localhost`, `127.0.0.1`, and `::1` require a nonempty token.\n- Returns void; refusal or bind failure logs an Error. `TRUSSC_MCP=0` prevents startup and closes an existing listener.\n- The first successful opener chooses the address and token. Call this before `mcp::setToolLevel` to choose them explicitly; later mismatched parameters log an Error and change nothing.\n- Matching parameters reuse the listener; the original requested port or the actual bound port is accepted. A matching explicit call also permits Public custom tools on a health-only listener.\n- Default admission limits are 64 MiB for the payload and decoded body, 32 outstanding connections, and 4 workers. Upstream read/write and keep-alive inactivity timeouts are 5 seconds; each connection serves at most 100 requests.\n- Oversized bodies return 413 and excess connections close. MCP-owned rejections log one Warning per admission store and increment counters that persist across HTTP restarts. Headers and trailers each allow at most 128 fields and 64 KiB total. Request lines stop at 8192 bytes and chunk-size/extension lines at 1024 bytes. Framing refusals close the connection immediately.\n- Request JSON nesting defaults to 64 levels. Parse admission failures return HTTP 503 with a reason; configure limits with `mcp::setAdmissionLimits` while the server is stopped.\n- The HTTP APIs `startHttpServer`, `stopHttpServer`, `processHttpQueue`, and `getHttpPort` are available on macOS, Windows, Linux, iOS, and Android; they are not declared for Web.",
-                    "details_ja": "- MCP は既定でループバックのみを待ち受けます。ネットワークに公開する場合は、前段にリバースプロキシを置いてください。\n- `startHttpServer(port, host, token)` と呼びます。既定値は 0、`\"127.0.0.1\"`、`\"\"` です。ポートが 0 以下なら OS が選択し、実際のポートは `mcp::getHttpPort` で取得できます。\n- コードで指定した空でないトークンは `TRUSSC_MCP_TOKEN` より優先します。空のトークンを渡すと、すべてのネイティブビルドでこの環境変数を使用します。環境変数が未設定または空なら、アクセスは変わりません。トークンだけではリスナーは起動しません。\n- JSON-RPC 要求には `POST /mcp` を使用します。トークンを設定した場合は `Authorization: Bearer <token>` が必要です。ホストが `localhost`、`127.0.0.1`、`::1` 以外なら、空でないトークンが必要です。\n- 戻り値は void です。起動の拒否やバインドの失敗は Error に記録します。`TRUSSC_MCP=0` は起動を防ぎ、起動済みのリスナーを閉じます。\n- 最初に起動に成功した呼び出しが、アドレスとトークンを決めます。明示的に選ぶ場合は `mcp::setToolLevel` より先に呼んでください。後から異なる値を指定すると、Error を記録して何も変更しません。\n- 設定が一致する呼び出しはリスナーを再利用します。ポートには、最初に要求した値と実際にバインドされた値のどちらも指定できます。一致する明示的な呼び出しは、ヘルス確認専用リスナーで Public のカスタムツールも利用可能にします。\n- 受付上限の既定値は、ペイロードとデコード後の本文が 64 MiB、未完了接続が 32、ワーカーが 4 です。上流の読み取り・書き込み・keep-alive の無通信タイムアウトは 5 秒、接続あたりの要求数は最大 100 です。\n- 本文の超過には 413 を返し、接続数の超過では接続を閉じます。MCP が行う拒否は受付項目ごとに初回だけ Warning を記録し、HTTP の再起動後も維持するカウンターを増やします。ヘッダーとトレーラーはそれぞれ最大 128 フィールド・合計 64 KiB、要求行は 8192 バイト、チャンクサイズ・拡張行は 1024 バイトです。フレーミングの拒否では接続を直ちに閉じます。\n- 要求 JSON のネスト上限の既定値は 64 レベルです。解析時の受付上限を超えると、理由付きの HTTP 503 を返します。上限はサーバー停止中に `mcp::setAdmissionLimits` で設定してください。\n- HTTP API の `startHttpServer`、`stopHttpServer`、`processHttpQueue`、`getHttpPort` は macOS、Windows、Linux、iOS、Android で使用できます。Web では宣言されません。",
-                    "details_ko": "- MCP는 기본적으로 루프백에서만 수신합니다. 네트워크에 공개하는 경우 앞에 리버스 프록시를 배치해야 합니다.\n- `startHttpServer(port, host, token)`으로 호출합니다. 기본값은 0, `\"127.0.0.1\"`, `\"\"`입니다. 포트가 0 이하이면 OS가 선택하며 실제 포트는 `mcp::getHttpPort`로 조회합니다.\n- 코드에서 지정한 비어 있지 않은 토큰은 `TRUSSC_MCP_TOKEN`보다 우선합니다. 빈 토큰을 전달하면 모든 네이티브 빌드에서 이 환경 변수를 사용합니다. 환경 변수가 없거나 비어 있으면 접근은 바뀌지 않습니다. 토큰만으로 리스너를 시작하지 않습니다.\n- JSON-RPC 요청에는 `POST /mcp`를 사용합니다. 토큰을 설정하면 `Authorization: Bearer <token>`이 필요합니다. 호스트가 `localhost`, `127.0.0.1`, `::1` 이외이면 비어 있지 않은 토큰이 필요합니다.\n- 반환형은 void입니다. 시작 거부나 바인딩 실패는 Error로 기록합니다. `TRUSSC_MCP=0`은 시작을 막고 실행 중인 리스너를 닫습니다.\n- 처음 시작에 성공한 호출이 주소와 토큰을 결정합니다. 명시적으로 선택하려면 `mcp::setToolLevel`보다 먼저 호출하세요. 이후 다른 값을 지정하면 Error를 기록하고 아무것도 변경하지 않습니다.\n- 설정이 일치하는 호출은 리스너를 재사용합니다. 포트는 처음 요청한 값이나 실제 바인딩된 값 모두 허용합니다. 일치하는 명시적 호출은 상태 확인 전용 리스너에서 Public 사용자 도구도 허용합니다.\n- 기본 수락 한도는 페이로드와 디코딩된 본문 64 MiB, 미완료 연결 32개, 워커 4개입니다. 업스트림 읽기·쓰기·keep-alive 비활성 타임아웃은 5초이며 연결당 최대 요청 수는 100개입니다.\n- 본문 초과에는 413을 반환하며 연결 수 초과 시 연결을 닫습니다. MCP에서 수행한 거부는 수락 항목별 최초 한 번만 Warning을 기록하고 HTTP 재시작 후에도 유지되는 카운터를 증가시킵니다. 헤더와 트레일러는 각각 최대 128개 필드·총 64 KiB이며 요청 줄은 8192바이트, 청크 크기·확장 줄은 1024바이트입니다. 프레이밍 거부 시 연결을 즉시 닫습니다.\n- 요청 JSON 중첩 한도의 기본값은 64단계입니다. 파싱 수락 한도를 초과하면 이유와 함께 HTTP 503을 반환합니다. 한도는 서버가 중지된 상태에서 `mcp::setAdmissionLimits`로 설정하세요.\n- HTTP API인 `startHttpServer`, `stopHttpServer`, `processHttpQueue`, `getHttpPort`는 macOS, Windows, Linux, iOS 및 Android에서 사용할 수 있습니다. Web에서는 선언되지 않습니다.",
+                    "details": "- MCP listens on loopback only by default; put a reverse proxy in front if you expose it on a network.\n- Call `startHttpServer(port, host, token)`; defaults are 0, `\"127.0.0.1\"`, and `\"\"`. A nonpositive port lets the OS choose; retrieve the bound port with `mcp::getHttpPort`.\n- A nonempty code token takes precedence over `TRUSSC_MCP_TOKEN`; an empty code token uses that environment variable in every native build. An unset or empty environment token leaves access unchanged. The token alone does not start a listener.\n- JSON-RPC requests use `POST /mcp`. A configured token requires `Authorization: Bearer <token>`; hosts other than `localhost`, `127.0.0.1`, and `::1` require a nonempty token.\n- Returns void; refusal or bind failure logs an Error. `TRUSSC_MCP=0` prevents startup and closes an existing listener.\n- The first successful opener chooses the address and token. Call this before `mcp::setToolLevel` to choose them explicitly; later mismatched parameters log an Error and change nothing.\n- Matching parameters reuse the listener; the original requested port or the actual bound port is accepted. A matching explicit call also permits Public custom tools on a health-only listener.\n- Default admission limits are 64 MiB for the payload and decoded body, 32 outstanding connections, and 8 workers. Read/write inactivity timeouts are 5 seconds. Keep-alive idle waits occupy a worker and expire after 1 second for loopback peers (IPv4 127/8, IPv6 ::1, including IPv4-mapped loopback), or 5 seconds for other peers. Active polling reuses its connection, with TCP_NODELAY enabled to avoid delayed-ACK stalls on large replies; each connection serves at most 100 requests.\n- Oversized bodies return 413 and excess connections close. MCP-owned rejections log one Warning per admission store and increment counters that persist across HTTP restarts. Headers and trailers each allow at most 128 fields and 64 KiB total. Request lines stop at 8192 bytes and chunk-size/extension lines at 1024 bytes. Framing refusals close the connection immediately.\n- Request JSON nesting defaults to 64 levels. Parse admission failures return HTTP 503 with a reason; configure limits with `mcp::setAdmissionLimits` while the server is stopped.\n- The HTTP APIs `startHttpServer`, `stopHttpServer`, `processHttpQueue`, and `getHttpPort` are available on macOS, Windows, Linux, iOS, and Android; they are not declared for Web.",
+                    "details_ja": "- MCP は既定でループバックのみを待ち受けます。ネットワークに公開する場合は、前段にリバースプロキシを置いてください。\n- `startHttpServer(port, host, token)` と呼びます。既定値は 0、`\"127.0.0.1\"`、`\"\"` です。ポートが 0 以下なら OS が選択し、実際のポートは `mcp::getHttpPort` で取得できます。\n- コードで指定した空でないトークンは `TRUSSC_MCP_TOKEN` より優先します。空のトークンを渡すと、すべてのネイティブビルドでこの環境変数を使用します。環境変数が未設定または空なら、アクセスは変わりません。トークンだけではリスナーは起動しません。\n- JSON-RPC 要求には `POST /mcp` を使用します。トークンを設定した場合は `Authorization: Bearer <token>` が必要です。ホストが `localhost`、`127.0.0.1`、`::1` 以外なら、空でないトークンが必要です。\n- 戻り値は void です。起動の拒否やバインドの失敗は Error に記録します。`TRUSSC_MCP=0` は起動を防ぎ、起動済みのリスナーを閉じます。\n- 最初に起動に成功した呼び出しが、アドレスとトークンを決めます。明示的に選ぶ場合は `mcp::setToolLevel` より先に呼んでください。後から異なる値を指定すると、Error を記録して何も変更しません。\n- 設定が一致する呼び出しはリスナーを再利用します。ポートには、最初に要求した値と実際にバインドされた値のどちらも指定できます。一致する明示的な呼び出しは、ヘルス確認専用リスナーで Public のカスタムツールも利用可能にします。\n- 受付上限の既定値は、ペイロードとデコード後の本文が 64 MiB、未完了接続が 32、ワーカーが 8 です。読み取り・書き込みの無通信タイムアウトは 5 秒です。keep-alive の待機中もワーカーを使用し、接続元がループバック（IPv4 127/8、IPv6 ::1、IPv4-mapped loopback を含む）なら 1 秒、それ以外なら 5 秒で待機を終了します。頻繁なポーリングでは接続を再利用し、大きな応答での遅延 ACK 待ちを避けるため TCP_NODELAY を有効にしています。接続あたりの要求数は最大 100 です。\n- 本文の超過には 413 を返し、接続数の超過では接続を閉じます。MCP が行う拒否は受付項目ごとに初回だけ Warning を記録し、HTTP の再起動後も維持するカウンターを増やします。ヘッダーとトレーラーはそれぞれ最大 128 フィールド・合計 64 KiB、要求行は 8192 バイト、チャンクサイズ・拡張行は 1024 バイトです。フレーミングの拒否では接続を直ちに閉じます。\n- 要求 JSON のネスト上限の既定値は 64 レベルです。解析時の受付上限を超えると、理由付きの HTTP 503 を返します。上限はサーバー停止中に `mcp::setAdmissionLimits` で設定してください。\n- HTTP API の `startHttpServer`、`stopHttpServer`、`processHttpQueue`、`getHttpPort` は macOS、Windows、Linux、iOS、Android で使用できます。Web では宣言されません。",
+                    "details_ko": "- MCP는 기본적으로 루프백에서만 수신합니다. 네트워크에 공개하는 경우 앞에 리버스 프록시를 배치해야 합니다.\n- `startHttpServer(port, host, token)`으로 호출합니다. 기본값은 0, `\"127.0.0.1\"`, `\"\"`입니다. 포트가 0 이하이면 OS가 선택하며 실제 포트는 `mcp::getHttpPort`로 조회합니다.\n- 코드에서 지정한 비어 있지 않은 토큰은 `TRUSSC_MCP_TOKEN`보다 우선합니다. 빈 토큰을 전달하면 모든 네이티브 빌드에서 이 환경 변수를 사용합니다. 환경 변수가 없거나 비어 있으면 접근은 바뀌지 않습니다. 토큰만으로 리스너를 시작하지 않습니다.\n- JSON-RPC 요청에는 `POST /mcp`를 사용합니다. 토큰을 설정하면 `Authorization: Bearer <token>`이 필요합니다. 호스트가 `localhost`, `127.0.0.1`, `::1` 이외이면 비어 있지 않은 토큰이 필요합니다.\n- 반환형은 void입니다. 시작 거부나 바인딩 실패는 Error로 기록합니다. `TRUSSC_MCP=0`은 시작을 막고 실행 중인 리스너를 닫습니다.\n- 처음 시작에 성공한 호출이 주소와 토큰을 결정합니다. 명시적으로 선택하려면 `mcp::setToolLevel`보다 먼저 호출하세요. 이후 다른 값을 지정하면 Error를 기록하고 아무것도 변경하지 않습니다.\n- 설정이 일치하는 호출은 리스너를 재사용합니다. 포트는 처음 요청한 값이나 실제 바인딩된 값 모두 허용합니다. 일치하는 명시적 호출은 상태 확인 전용 리스너에서 Public 사용자 도구도 허용합니다.\n- 기본 수락 한도는 페이로드와 디코딩된 본문 64 MiB, 미완료 연결 32개, 워커 8개입니다. 읽기·쓰기 비활성 타임아웃은 5초입니다. keep-alive 대기 중에도 워커를 사용하며 루프백 피어(IPv4 127/8, IPv6 ::1, IPv4-mapped loopback 포함)는 1초, 다른 피어는 5초 후에 대기를 끝냅니다. 빈번한 폴링은 연결을 재사용하며 큰 응답의 지연 ACK 대기를 피하도록 TCP_NODELAY를 활성화합니다. 연결당 최대 요청 수는 100개입니다.\n- 본문 초과에는 413을 반환하며 연결 수 초과 시 연결을 닫습니다. MCP에서 수행한 거부는 수락 항목별 최초 한 번만 Warning을 기록하고 HTTP 재시작 후에도 유지되는 카운터를 증가시킵니다. 헤더와 트레일러는 각각 최대 128개 필드·총 64 KiB이며 요청 줄은 8192바이트, 청크 크기·확장 줄은 1024바이트입니다. 프레이밍 거부 시 연결을 즉시 닫습니다.\n- 요청 JSON 중첩 한도의 기본값은 64단계입니다. 파싱 수락 한도를 초과하면 이유와 함께 HTTP 503을 반환합니다. 한도는 서버가 중지된 상태에서 `mcp::setAdmissionLimits`로 설정하세요.\n- HTTP API인 `startHttpServer`, `stopHttpServer`, `processHttpQueue`, `getHttpPort`는 macOS, Windows, Linux, iOS 및 Android에서 사용할 수 있습니다. Web에서는 선언되지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    mcp::startHttpServer(0, \"127.0.0.1\");\n    mcp::setToolLevel(mcp::ToolLevel::ReadOnly);\n}\n",
                     "examples": [
                         {
@@ -22585,9 +22749,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -22688,7 +22852,7 @@ const TrussCAPI = {
                     "details": "- It does nothing by default. Override it to save settings or stop what the App started. It runs once per App on the main thread, and `cleanup()` always follows it.\n- It runs whenever this App ends: when its window closes, when `setApp<T>()` replaces it, when `destroyApp()` removes it, when hot reload replaces it, and when the process ends. A headless App also receives it.\n- The audio device and the GPU still work inside `exit()`, and `audioOut()`/`audioIn()` may still be running at the same time. Free audio state in `cleanup()`, where the audio callbacks are already disconnected. **Never make the audio callback wait for the main thread**, or shutdown will hang.\n- Inside `exit()` and `cleanup()`, `getWindow()` returns `nullptr`, because the App has already been taken off its window.\n- It cannot cancel anything. To ask before the process quits, use `events().exitRequested`; to ask before the window closes, use `events().closeRequested`.\n- **Do not call `exitApp()` here to quit when the window closes.** This function also runs on replacement, removal and hot reload, and `exitApp()` does nothing inside it. Call `getWindow()->setQuitOnClose(true)` in `setup()` instead.\n- After `exit()`, `cleanup()` runs on the child nodes first and then on the App. This order also applies to headless Apps.\n- If `exit()` or `cleanup()` throws, the rest of the shutdown and the other Apps still finish. A forced kill or a crash skips these functions.\n- At a session end (the user logs out, restarts or shuts down), what happens depends on whether App code is running on the main thread at that moment. If none is running, the normal ending runs: `exit()` for every App, starting from the most recently attached one, then audio detach and `cleanup()`. All of it shares one time limit, 3 seconds by default (see `Runtime::setLogoutTimeout`), so keep `exit()` short and save only what you need. If App code, or TrussC code serving it, is on the main thread's stack (for example inside `update()`, or in a modal dialog opened from App code), the OS ends the process, and neither `exit()`, `cleanup()` nor any exit event is called. Work on other threads does not count as running App code.\n- This applies on Windows and macOS. Linux has no receiver for the session end. If the OS ends the process without telling it, `exit()` is not called.\n- On Linux and macOS, while a signal-triggered quit is pending, further SIGTERM signals are ignored so normal cleanup can finish. A further SIGINT (Ctrl+C) immediately exits with code `130`, skipping cleanup, even after SIGTERM. SIGTERM after SIGINT is ignored. A stuck app is left to the supervisor's SIGKILL.",
                     "details_ja": "- 既定では何もしません。設定の保存や、App が始めた処理の停止のためにオーバーライドします。App ごとに 1 回、メインスレッドで呼ばれ、そのあと必ず `cleanup()` が続きます。\n- この App が終わるときは、いつでも呼ばれます。ウィンドウが閉じたとき、`setApp<T>()` で置き換えられたとき、`destroyApp()` で外されたとき、ホットリロードで置き換えられたとき、プロセスが終了するときです。ヘッドレス App でも呼ばれます。\n- `exit()` の中ではオーディオデバイスも GPU もまだ使えます。また、`audioOut()`/`audioIn()` が同時に動いていることがあります。オーディオ関係の後片付けは、オーディオのコールバックが切り離されたあとの `cleanup()` で行ってください。**オーディオのコールバックでメインスレッドを待たないでください。** 終了処理が止まってしまいます。\n- `exit()` と `cleanup()` の中では、App はすでにウィンドウから外されているため、`getWindow()` は `nullptr` を返します。\n- ここで終了を取り消すことはできません。プロセスの終了前に確認するには `events().exitRequested` を、ウィンドウを閉じる前に確認するには `events().closeRequested` を使ってください。\n- **ウィンドウを閉じたら終了させる目的で、ここに `exitApp()` を書かないでください。** この関数は置き換えや取り外し、ホットリロードでも呼ばれますし、この中では `exitApp()` は何もしません。代わりに `setup()` で `getWindow()->setQuitOnClose(true)` を呼んでください。\n- `exit()` のあと、子ノード、App の順に `cleanup()` が呼ばれます。ヘッドレス App でも同じ順番です。\n- `exit()` や `cleanup()` が例外を投げても、残りの終了処理とほかの App の終了は最後まで行われます。強制終了やクラッシュのときは呼ばれません。\n- セッション終了（ログアウト、再起動、シャットダウン）のときの動作は、その瞬間にメインスレッドで App のコードが実行中かどうかで変わります。実行中でなければ通常の終了処理が行われ、最後にアタッチされた App から順に、すべての App で `exit()` が呼ばれ、オーディオの切り離しと `cleanup()` が続きます。全体で 1 つの制限時間（既定値 3 秒。`Runtime::setLogoutTimeout` を参照）を共有するため、`exit()` は必要なものを保存するだけにして短く済ませてください。App のコードや、それを呼んでいる TrussC のコードがメインスレッドで実行中（`update()` の途中や、App のコードから開いたモーダルダイアログの最中など）なら、OS がプロセスを終了させ、`exit()`・`cleanup()`・終了のイベントはどれも呼ばれません。ほかのスレッドの処理は、App のコードの実行中には数えません。\n- これは Windows と macOS での動作です。Linux にはセッション終了を受け取る仕組みがありません。OS がプロセスに知らせずに終了させた場合、`exit()` は呼ばれません。\n- Linux と macOS では、シグナルによる終了が保留中の間、追加の SIGTERM を無視し、通常の終了処理を続けます。追加の SIGINT（Ctrl+C）は、最初のシグナルが SIGTERM でも、終了処理を省略してコード `130` で即時終了します。SIGINT のあとの SIGTERM は無視します。アプリが応答しない場合は、監視プロセスの SIGKILL に任せます。",
                     "details_ko": "- 기본적으로는 아무 동작도 하지 않습니다. 설정 저장이나 App이 시작한 처리를 멈추기 위해 오버라이드합니다. App마다 한 번 메인 스레드에서 호출되며, 그다음에는 반드시 `cleanup()`이 이어집니다.\n- 이 App이 끝날 때는 언제나 호출됩니다. 창이 닫힐 때, `setApp<T>()`로 교체될 때, `destroyApp()`으로 제거될 때, 핫 리로드로 교체될 때, 프로세스가 종료될 때입니다. 헤드리스 App에서도 호출됩니다.\n- `exit()` 안에서는 오디오 장치와 GPU를 아직 사용할 수 있습니다. 또한 `audioOut()`/`audioIn()`이 동시에 실행 중일 수 있습니다. 오디오 관련 정리는 오디오 콜백이 분리된 뒤인 `cleanup()`에서 하세요. **오디오 콜백에서 메인 스레드를 기다리지 마세요.** 종료 처리가 멈춥니다.\n- `exit()`와 `cleanup()` 안에서는 App이 이미 창에서 분리되었으므로 `getWindow()`가 `nullptr`를 반환합니다.\n- 여기서 종료를 취소할 수는 없습니다. 프로세스 종료 전에 확인하려면 `events().exitRequested`를, 창을 닫기 전에 확인하려면 `events().closeRequested`를 사용하세요.\n- **창을 닫으면 종료되게 하려는 목적으로 여기에 `exitApp()`을 쓰지 마세요.** 이 함수는 교체, 제거, 핫 리로드 때도 호출되며, 이 안에서는 `exitApp()`이 아무 동작도 하지 않습니다. 대신 `setup()`에서 `getWindow()->setQuitOnClose(true)`를 호출하세요.\n- `exit()` 다음에는 자식 노드, App 순서로 `cleanup()`이 호출됩니다. 헤드리스 App에서도 같은 순서로 실행합니다.\n- `exit()`나 `cleanup()`이 예외를 던져도 나머지 종료 처리와 다른 App의 종료는 끝까지 진행됩니다. 강제 종료나 크래시 때는 호출되지 않습니다.\n- 세션 종료(로그아웃, 재시작, 시스템 종료) 때의 동작은 그 순간 메인 스레드에서 App 코드가 실행 중인지에 따라 달라집니다. 실행 중이 아니면 일반 종료 처리가 진행되어, 마지막으로 연결된 App부터 차례로 모든 App에서 `exit()`가 호출되고 오디오 분리와 `cleanup()`이 이어집니다. 전체가 하나의 제한 시간(기본값 3초, `Runtime::setLogoutTimeout` 참조)을 공유하므로 `exit()`에서는 필요한 것만 저장하고 짧게 끝내세요. App 코드나 그것을 호출하는 TrussC 코드가 메인 스레드에서 실행 중이면(`update()` 도중이나 App 코드에서 연 모달 대화상자가 떠 있는 동안 등) OS가 프로세스를 종료하며, `exit()`, `cleanup()`, 종료 이벤트는 모두 호출되지 않습니다. 다른 스레드의 처리는 App 코드 실행 중으로 치지 않습니다.\n- 이는 Windows와 macOS에서의 동작입니다. Linux에는 세션 종료를 받는 수신 경로가 없습니다. OS가 프로세스에 알리지 않고 종료시키면 `exit()`는 호출되지 않습니다.\n- Linux와 macOS에서는 시그널에 의한 종료가 대기 중인 동안 추가 SIGTERM을 무시하고 일반 종료 처리를 계속합니다. 추가 SIGINT(Ctrl+C)는 첫 시그널이 SIGTERM이어도 정리 처리를 생략하고 코드 `130`으로 즉시 종료합니다. SIGINT 뒤의 SIGTERM은 무시합니다. 앱이 멈춘 채로 있으면 감독 프로세스의 SIGKILL에 맡깁니다.",
-                    "snippet": "// tcApp.h (inside class tcApp : public App)\nvoid exit() override;\nvoid cleanup() override;\n\n// tcApp.cpp\nvoid tcApp::exit() {\n    saveJson(settings, \"settings.json\");   // settings: a Json member; keep this save brief\n}\nvoid tcApp::cleanup() {\n    // free audio state here: audio callbacks are already detached\n}\n",
+                    "snippet": "// tcApp.h (inside class tcApp : public App)\nvoid exit() override;\nvoid cleanup() override;\n\n// tcApp.cpp\nvoid tcApp::exit() {\n    saveJsonFile(\"settings.json\", settings);   // settings: a Json member; keep this save brief\n}\nvoid tcApp::cleanup() {\n    // free audio state here: audio callbacks are already detached\n}\n",
                     "keywords": [
                         "quit",
                         "cleanup",
@@ -23303,6 +23467,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -23372,6 +23563,33 @@ const TrussCAPI = {
                         "Node::setName",
                         "Node::getTypeName",
                         "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -24760,9 +24978,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -27875,9 +28093,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -28521,6 +28739,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -28613,6 +28858,33 @@ const TrussCAPI = {
                     ],
                     "desc": "Returns the stored orthographic view height in world units.",
                     "snippet": "void tcApp::draw() {\n    CameraNode camera;\n    (void)camera.getOrthoHeight();\n}\n"
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
                 },
                 {
                     "name": "getPMouseX",
@@ -29522,9 +29794,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -34881,17 +35153,15 @@ const TrussCAPI = {
                             "params": "TextureFilter filter"
                         }
                     ],
-                    "desc": "Sets both texture minification and magnification filters.",
-                    "inherited": "HasTexture",
-                    "details": "- Forwards to `getTexture().setFilter(filter)`, setting both filters to `TextureFilter::Nearest` or `TextureFilter::Linear`; both initially use Linear. Nearest selects a single texel, while Linear interpolates neighboring texels.\n- A changed setting recreates the sampler when graphics are initialized and the texture is allocated, without uploading pixels; unchanged settings do nothing. Mipmapped textures retain linear interpolation between mip levels.\n- Settings can be changed before allocation and survive texture `clear()`. See `Texture` for main-thread and GPU resource rules.",
-                    "details_ja": "- `getTexture().setFilter(filter)` に委譲し、両方のフィルタを `TextureFilter::Nearest` または `TextureFilter::Linear` に設定します。初期値はどちらも Linear です。Nearest は 1 つのテクセルを選び、Linear は周囲のテクセルを補間します。\n- 設定が変わり、グラフィックスが初期化済みでテクスチャが確保済みの場合は、ピクセルを転送せずにサンプラーを再作成します。同じ設定では何もしません。ミップマップ付きテクスチャでは、ミップレベル間の線形補間を維持します。\n- 確保前にも設定でき、テクスチャの `clear()` 後も設定を保持します。メインスレッドと GPU リソースの扱いは `Texture` を参照してください。",
-                    "details_ko": "- `getTexture().setFilter(filter)`에 위임하여 두 필터를 `TextureFilter::Nearest` 또는 `TextureFilter::Linear`로 설정합니다. 초기값은 둘 다 Linear입니다. Nearest는 하나의 텍셀을 선택하고 Linear는 주변 텍셀을 보간합니다.\n- 설정이 변경되고 그래픽이 초기화되어 있으며 텍스처가 할당된 경우, 픽셀 업로드 없이 샘플러를 다시 생성합니다. 같은 설정이면 아무 작업도 수행하지 않습니다. 밉맵 텍스처는 밉 단계 사이의 선형 보간을 유지합니다.\n- 할당 전에도 설정할 수 있으며 텍스처의 `clear()` 후에도 설정을 유지합니다. 메인 스레드와 GPU 리소스 규칙은 `Texture`를 참조하세요.",
-                    "snippet": "// tcApp.h: Image image;\nvoid tcApp::setup() {\n    if (!image.load(\"sprite.png\")) return;\n    image.setFilter(TextureFilter::Nearest);\n}\n",
+                    "desc": "Sets both filters on every texture the Fbo uses.",
+                    "details": "- Same values and rules as `HasTexture::setFilter`. An Fbo can rotate through several color textures; this applies the setting to all of them, and to versions allocated later.",
+                    "details_ja": "- 値と規則は `HasTexture::setFilter` と同じです。Fbo は複数のカラーテクスチャを切り替えて使うことがあり、この設定はそのすべてと、あとで確保される分にも適用されます。",
+                    "details_ko": "- 값과 규칙은 `HasTexture::setFilter`와 같습니다. Fbo는 여러 컬러 텍스처를 번갈아 사용할 수 있으며, 이 설정은 그 모두와 나중에 할당되는 텍스처에도 적용됩니다.",
+                    "snippet": "// tcApp.h: Fbo fbo;\nvoid tcApp::setup() {\n    fbo.allocate(320, 180);\n    fbo.setFilter(TextureFilter::Nearest);\n}\n",
                     "related": [
                         "TextureFilter",
-                        "HasTexture::setMinFilter",
-                        "HasTexture::setMagFilter",
-                        "Texture"
+                        "HasTexture::setFilter",
+                        "Fbo"
                     ]
                 },
                 {
@@ -34902,15 +35172,14 @@ const TrussCAPI = {
                             "params": "TextureFilter filter"
                         }
                     ],
-                    "desc": "Sets the texture magnification filter.",
-                    "inherited": "HasTexture",
-                    "details": "- Forwards to `getTexture().setMagFilter(filter)`, selecting `TextureFilter::Nearest` or `TextureFilter::Linear` for magnification without changing minification. The initial value is Linear.\n- See `HasTexture::setFilter` for sampler updates, setting persistence, and GPU resource rules.",
-                    "details_ja": "- `getTexture().setMagFilter(filter)` に委譲し、拡大時のフィルタを `TextureFilter::Nearest` または `TextureFilter::Linear` に設定します。縮小フィルタは変更しません。初期値は Linear です。\n- サンプラーの更新、設定の保持、GPU リソースの扱いは `HasTexture::setFilter` を参照してください。",
-                    "details_ko": "- `getTexture().setMagFilter(filter)`에 위임하여 확대 필터를 `TextureFilter::Nearest` 또는 `TextureFilter::Linear`로 설정합니다. 축소 필터는 변경하지 않습니다. 초기값은 Linear입니다.\n- 샘플러 갱신, 설정 유지, GPU 리소스 규칙은 `HasTexture::setFilter`를 참조하세요.",
+                    "desc": "Sets the magnification filter on every texture the Fbo uses.",
+                    "details": "- Same values and rules as `HasTexture::setMagFilter`. An Fbo can rotate through several color textures; this applies the setting to all of them, and to versions allocated later.",
+                    "details_ja": "- 値と規則は `HasTexture::setMagFilter` と同じです。Fbo は複数のカラーテクスチャを切り替えて使うことがあり、この設定はそのすべてと、あとで確保される分にも適用されます。",
+                    "details_ko": "- 값과 규칙은 `HasTexture::setMagFilter`와 같습니다. Fbo는 여러 컬러 텍스처를 번갈아 사용할 수 있으며, 이 설정은 그 모두와 나중에 할당되는 텍스처에도 적용됩니다.",
                     "related": [
                         "TextureFilter",
-                        "HasTexture::setFilter",
-                        "HasTexture::getMagFilter"
+                        "HasTexture::setMagFilter",
+                        "Fbo"
                     ]
                 },
                 {
@@ -34921,15 +35190,14 @@ const TrussCAPI = {
                             "params": "TextureFilter filter"
                         }
                     ],
-                    "desc": "Sets the texture minification filter.",
-                    "inherited": "HasTexture",
-                    "details": "- Forwards to `getTexture().setMinFilter(filter)`, selecting `TextureFilter::Nearest` or `TextureFilter::Linear` for minification without changing magnification. The initial value is Linear.\n- See `HasTexture::setFilter` for sampler updates, setting persistence, and GPU resource rules.",
-                    "details_ja": "- `getTexture().setMinFilter(filter)` に委譲し、縮小時のフィルタを `TextureFilter::Nearest` または `TextureFilter::Linear` に設定します。拡大フィルタは変更しません。初期値は Linear です。\n- サンプラーの更新、設定の保持、GPU リソースの扱いは `HasTexture::setFilter` を参照してください。",
-                    "details_ko": "- `getTexture().setMinFilter(filter)`에 위임하여 축소 필터를 `TextureFilter::Nearest` 또는 `TextureFilter::Linear`로 설정합니다. 확대 필터는 변경하지 않습니다. 초기값은 Linear입니다.\n- 샘플러 갱신, 설정 유지, GPU 리소스 규칙은 `HasTexture::setFilter`를 참조하세요.",
+                    "desc": "Sets the minification filter on every texture the Fbo uses.",
+                    "details": "- Same values and rules as `HasTexture::setMinFilter`. An Fbo can rotate through several color textures; this applies the setting to all of them, and to versions allocated later.",
+                    "details_ja": "- 値と規則は `HasTexture::setMinFilter` と同じです。Fbo は複数のカラーテクスチャを切り替えて使うことがあり、この設定はそのすべてと、あとで確保される分にも適用されます。",
+                    "details_ko": "- 값과 규칙은 `HasTexture::setMinFilter`와 같습니다. Fbo는 여러 컬러 텍스처를 번갈아 사용할 수 있으며, 이 설정은 그 모두와 나중에 할당되는 텍스처에도 적용됩니다.",
                     "related": [
                         "TextureFilter",
-                        "HasTexture::setFilter",
-                        "HasTexture::getMinFilter"
+                        "HasTexture::setMinFilter",
+                        "Fbo"
                     ]
                 },
                 {
@@ -34940,17 +35208,14 @@ const TrussCAPI = {
                             "params": "TextureWrap wrap"
                         }
                     ],
-                    "desc": "Sets texture wrapping on both the U and V axes.",
-                    "inherited": "HasTexture",
-                    "details": "- Forwards to `getTexture().setWrap(wrap)`, setting both axes to `TextureWrap::ClampToEdge`, `TextureWrap::Repeat`, or `TextureWrap::MirroredRepeat`; both initially use ClampToEdge.\n- Outside texture coordinates 0–1, ClampToEdge extends edge texels, Repeat repeats the texture, and MirroredRepeat repeats it with alternating reflections.\n- Changes recreate the sampler under the same conditions as `HasTexture::setFilter`, without uploading pixels; unchanged settings do nothing. Settings can be changed before allocation and survive texture `clear()`. See `Texture` for GPU resource rules.",
-                    "details_ja": "- `getTexture().setWrap(wrap)` に委譲し、両軸を `TextureWrap::ClampToEdge`、`TextureWrap::Repeat`、`TextureWrap::MirroredRepeat` のいずれかに設定します。初期値はどちらも ClampToEdge です。\n- テクスチャ座標の 0〜1 の範囲外では、ClampToEdge は端のテクセルを引き伸ばし、Repeat はテクスチャを繰り返し、MirroredRepeat は交互に反転して繰り返します。\n- 設定が変わると `HasTexture::setFilter` と同じ条件でサンプラーを再作成し、ピクセルは転送しません。同じ設定では何もしません。確保前にも設定でき、テクスチャの `clear()` 後も設定を保持します。GPU リソースの扱いは `Texture` を参照してください。",
-                    "details_ko": "- `getTexture().setWrap(wrap)`에 위임하여 두 축을 `TextureWrap::ClampToEdge`, `TextureWrap::Repeat`, `TextureWrap::MirroredRepeat` 중 하나로 설정합니다. 초기값은 둘 다 ClampToEdge입니다.\n- 텍스처 좌표 0–1 범위 밖에서 ClampToEdge는 가장자리 텍셀을 늘리고, Repeat는 텍스처를 반복하며, MirroredRepeat는 번갈아 반전하여 반복합니다.\n- 설정이 변경되면 `HasTexture::setFilter`와 같은 조건에서 픽셀 업로드 없이 샘플러를 다시 생성합니다. 같은 설정이면 아무 작업도 수행하지 않습니다. 할당 전에도 설정할 수 있으며 텍스처의 `clear()` 후에도 설정을 유지합니다. GPU 리소스 규칙은 `Texture`를 참조하세요.",
+                    "desc": "Sets both wrap modes on every texture the Fbo uses.",
+                    "details": "- Same values and rules as `HasTexture::setWrap`. An Fbo can rotate through several color textures; this applies the setting to all of them, and to versions allocated later.",
+                    "details_ja": "- 値と規則は `HasTexture::setWrap` と同じです。Fbo は複数のカラーテクスチャを切り替えて使うことがあり、この設定はそのすべてと、あとで確保される分にも適用されます。",
+                    "details_ko": "- 값과 규칙은 `HasTexture::setWrap`와 같습니다. Fbo는 여러 컬러 텍스처를 번갈아 사용할 수 있으며, 이 설정은 그 모두와 나중에 할당되는 텍스처에도 적용됩니다.",
                     "related": [
                         "TextureWrap",
-                        "HasTexture::setWrapU",
-                        "HasTexture::setWrapV",
-                        "HasTexture::setFilter",
-                        "Texture"
+                        "HasTexture::setWrap",
+                        "Fbo"
                     ]
                 },
                 {
@@ -34961,15 +35226,14 @@ const TrussCAPI = {
                             "params": "TextureWrap wrap"
                         }
                     ],
-                    "desc": "Sets texture wrapping on the horizontal U axis.",
-                    "inherited": "HasTexture",
-                    "details": "- Forwards to `getTexture().setWrapU(wrap)`, changing the horizontal wrap mode without changing V. The initial value is `TextureWrap::ClampToEdge`.\n- See `HasTexture::setWrap` for available modes and sampler behavior.",
-                    "details_ja": "- `getTexture().setWrapU(wrap)` に委譲し、V 軸を変更せずに水平方向のラップモードを設定します。初期値は `TextureWrap::ClampToEdge` です。\n- 使用できるモードとサンプラーの動作は `HasTexture::setWrap` を参照してください。",
-                    "details_ko": "- `getTexture().setWrapU(wrap)`에 위임하여 V축을 변경하지 않고 수평 방향의 래핑 모드를 설정합니다. 초기값은 `TextureWrap::ClampToEdge`입니다.\n- 사용할 수 있는 모드와 샘플러 동작은 `HasTexture::setWrap`을 참조하세요.",
+                    "desc": "Sets the U wrap mode on every texture the Fbo uses.",
+                    "details": "- Same values and rules as `HasTexture::setWrapU`. An Fbo can rotate through several color textures; this applies the setting to all of them, and to versions allocated later.",
+                    "details_ja": "- 値と規則は `HasTexture::setWrapU` と同じです。Fbo は複数のカラーテクスチャを切り替えて使うことがあり、この設定はそのすべてと、あとで確保される分にも適用されます。",
+                    "details_ko": "- 값과 규칙은 `HasTexture::setWrapU`와 같습니다. Fbo는 여러 컬러 텍스처를 번갈아 사용할 수 있으며, 이 설정은 그 모두와 나중에 할당되는 텍스처에도 적용됩니다.",
                     "related": [
                         "TextureWrap",
-                        "HasTexture::setWrap",
-                        "HasTexture::getWrapU"
+                        "HasTexture::setWrapU",
+                        "Fbo"
                     ]
                 },
                 {
@@ -34980,15 +35244,14 @@ const TrussCAPI = {
                             "params": "TextureWrap wrap"
                         }
                     ],
-                    "desc": "Sets texture wrapping on the vertical V axis.",
-                    "inherited": "HasTexture",
-                    "details": "- Forwards to `getTexture().setWrapV(wrap)`, changing the vertical wrap mode without changing U. The initial value is `TextureWrap::ClampToEdge`.\n- See `HasTexture::setWrap` for available modes and sampler behavior.",
-                    "details_ja": "- `getTexture().setWrapV(wrap)` に委譲し、U 軸を変更せずに垂直方向のラップモードを設定します。初期値は `TextureWrap::ClampToEdge` です。\n- 使用できるモードとサンプラーの動作は `HasTexture::setWrap` を参照してください。",
-                    "details_ko": "- `getTexture().setWrapV(wrap)`에 위임하여 U축을 변경하지 않고 수직 방향의 래핑 모드를 설정합니다. 초기값은 `TextureWrap::ClampToEdge`입니다.\n- 사용할 수 있는 모드와 샘플러 동작은 `HasTexture::setWrap`을 참조하세요.",
+                    "desc": "Sets the V wrap mode on every texture the Fbo uses.",
+                    "details": "- Same values and rules as `HasTexture::setWrapV`. An Fbo can rotate through several color textures; this applies the setting to all of them, and to versions allocated later.",
+                    "details_ja": "- 値と規則は `HasTexture::setWrapV` と同じです。Fbo は複数のカラーテクスチャを切り替えて使うことがあり、この設定はそのすべてと、あとで確保される分にも適用されます。",
+                    "details_ko": "- 값과 규칙은 `HasTexture::setWrapV`와 같습니다. Fbo는 여러 컬러 텍스처를 번갈아 사용할 수 있으며, 이 설정은 그 모두와 나중에 할당되는 텍스처에도 적용됩니다.",
                     "related": [
                         "TextureWrap",
-                        "HasTexture::setWrap",
-                        "HasTexture::getWrapV"
+                        "HasTexture::setWrapV",
+                        "Fbo"
                     ]
                 }
             ],
@@ -35029,11 +35292,12 @@ const TrussCAPI = {
                 "loadDialog",
                 "saveDialog",
                 "loadDialogAsync",
-                "saveDialogAsync"
+                "saveDialogAsync",
+                "saveFileDialogAsync"
             ],
-            "details": "- Load and save dialogs return this type or pass it to their asynchronous callback. Check `success` before using the paths; its default is false, including cancellation and unsupported operations.\n- On success, `filePath` contains the full selected path and `fileName` contains only its final name. Both fields are `fs::path` values.\n- Web and Android file dialogs currently return unsuccessful results. Synchronous iOS file dialogs also return unsuccessful results; use the asynchronous variants on iOS.",
-            "details_ja": "- 読み込み・保存ダイアログが返すか、非同期コールバックに渡す型です。パスを使う前に `success` を確認してください。既定値は false で、キャンセル時や未対応の操作でも false になります。\n- 成功時は、`filePath` に選択した完全なパス、`fileName` に末尾の名前だけが入ります。どちらも `fs::path` 型です。\n- 現在、Web と Android のファイルダイアログは失敗の結果を返します。iOS の同期ファイルダイアログも失敗の結果を返すため、iOS では非同期版を使ってください。",
-            "details_ko": "- 불러오기 및 저장 대화상자가 반환하거나 비동기 콜백에 전달하는 타입입니다. 경로를 사용하기 전에 `success`를 확인하세요. 기본값은 false이며 취소하거나 지원하지 않는 작업인 경우에도 false입니다.\n- 성공하면 `filePath`에는 선택한 전체 경로가, `fileName`에는 마지막 이름만 들어갑니다. 두 필드는 모두 `fs::path` 타입입니다.\n- 현재 Web과 Android 파일 대화상자는 실패 결과를 반환합니다. iOS의 동기 파일 대화상자도 실패 결과를 반환하므로 iOS에서는 비동기 버전을 사용하세요.",
+            "details": "- Load and save dialogs return this type or pass it to their asynchronous callback. Check `success` before using the paths; its default is false, including cancellation and unsupported operations.\n- On success, `filePath` contains the full selected path and `fileName` contains only its final name. Both fields are `fs::path` values.\n- On Web, `loadDialogAsync` returns a path in the in-memory filesystem; `saveFileDialogAsync` returns only a filename. Android has no picker API yet. Use async dialogs on iOS and Web.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```",
+            "details_ja": "- 読み込み・保存ダイアログが返すか、非同期コールバックに渡す型です。パスを使う前に `success` を確認してください。既定値は false で、キャンセル時や未対応の操作でも false になります。\n- 成功時は、`filePath` に選択した完全なパス、`fileName` に末尾の名前だけが入ります。どちらも `fs::path` 型です。\n- Web の `loadDialogAsync` はメモリー内ファイルシステムのパス、`saveFileDialogAsync` はファイル名だけを返す。Android のピッカー API は未実装。iOS と Web では非同期版を使う。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```",
+            "details_ko": "- 불러오기 및 저장 대화상자가 반환하거나 비동기 콜백에 전달하는 타입입니다. 경로를 사용하기 전에 `success`를 확인하세요. 기본값은 false이며 취소하거나 지원하지 않는 작업인 경우에도 false입니다.\n- 성공하면 `filePath`에는 선택한 전체 경로가, `fileName`에는 마지막 이름만 들어갑니다. 두 필드는 모두 `fs::path` 타입입니다.\n- Web의 `loadDialogAsync`는 메모리 파일 시스템 경로를, `saveFileDialogAsync`는 파일 이름만 반환한다. Android 선택기 API는 아직 없다. iOS와 Web에서는 비동기 버전을 사용한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```",
             "properties": [
                 {
                     "name": "fileName",
@@ -35710,10 +35974,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns a rectangle containing the text's measured dimensions.",
-                    "details": "- Returns `Rect(0, 0, getWidth(text), getHeight(text))`; the origin is always the top-left `(0, 0)`, independent of alignment or drawing position.\n- This is a measurement rectangle, rather than the tight bounds of visible glyph outlines; see `Font::getWidth` and `Font::getHeight` for wrapping, vertical-writing behavior, and empty-text results.\n- Measurement can populate the glyph cache; see `Font::drawString` for units and thread rules.",
-                    "details_ja": "- `Rect(0, 0, getWidth(text), getHeight(text))` を返します。揃えや描画位置に関係なく、原点は常に左上の `(0, 0)` です。\n- これは計測値から作る矩形で、見えているグリフの輪郭に密着した境界ではありません。折り返し、縦書き時の動作、空文字列の結果は `Font::getWidth` と `Font::getHeight` を参照してください。\n- 計測によってグリフがキャッシュに追加される場合があります。単位とスレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- `Rect(0, 0, getWidth(text), getHeight(text))`를 반환합니다. 정렬이나 그리기 위치와 관계없이 원점은 항상 왼쪽 위 `(0, 0)`입니다.\n- 측정값으로 만든 사각형이며 보이는 글리프 윤곽선에 꼭 맞는 경계는 아닙니다. 자동 줄바꿈, 세로쓰기 동작 및 빈 문자열 결과는 `Font::getWidth`와 `Font::getHeight`를 참조하세요.\n- 측정 중 글리프가 캐시에 추가될 수 있습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조하세요.",
-                    "snippet": "void tcApp::draw() {\n    const auto box = font.getBBox(\"Hello\\nTrussC\");\n    drawRect(20, 40, box.width, box.height);\n}\n",
+                    "details": "- In horizontal mode, returns `Rect(0, 0, getWidth(text), getHeight(text))`. In `VerticalRL`, returns `Rect(-getWidth(text), 0, getWidth(text), getHeight(text))`, relative to a Right/Top draw anchor: columns grow leftward.\n- Independent of stored/global alignment. This is a logical box with full column pitches, rather than tight glyph outlines; see `Font::getWidth` and `Font::getHeight` for wrapping and empty-text results.\n- Measurement can populate the glyph cache; see `Font::drawString` for units and thread rules.",
+                    "details_ja": "- 横書きでは `Rect(0, 0, getWidth(text), getHeight(text))`、`VerticalRL` では `Rect(-getWidth(text), 0, getWidth(text), getHeight(text))` を返します。縦書きは Right/Top の描画アンカーを基準に列が左へ伸びます。\n- 保存された揃えやグローバルの揃えには依存しません。列ピッチ全体を含む論理的な矩形です。折り返しや空文字列の結果は `Font::getWidth` と `Font::getHeight` を参照してください。\n- 計測でグリフがキャッシュに追加される場合があります。単位とスレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 가로쓰기에서는 `Rect(0, 0, getWidth(text), getHeight(text))`, `VerticalRL`에서는 `Rect(-getWidth(text), 0, getWidth(text), getHeight(text))`를 반환합니다. 세로쓰기는 Right/Top 그리기 기준점에서 열이 왼쪽으로 뻗습니다.\n- 저장된 정렬이나 전역 정렬에 의존하지 않습니다. 열 간격 전체를 포함하는 논리적 사각형입니다. 줄바꿈과 빈 문자열 결과는 `Font::getWidth`와 `Font::getHeight`를 참조하세요.\n- 측정 중 글리프가 캐시에 추가될 수 있습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조하세요.",
+                    "snippet": "void tcApp::draw() {\n    const auto box = font.getBBox(\"Hello\\nTrussC\");\n    drawRect(20 + box.x, 40 + box.y, box.width, box.height);\n}\n",
                     "keywords": [
                         "bounds",
                         "bbox",
@@ -35843,9 +36107,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the text's measured height.",
-                    "details": "- Applies automatic wrapping, then returns `getLineHeight()` multiplied by one plus the number of newlines; empty text therefore has one line of height when a font is loaded.\n- Returns zero when no font is loaded, even if a custom line height is set. In vertical writing it still uses the newline count rather than measuring the drawn column height.\n- This is line-based height rather than tight glyph bounds; see `Font::drawString` for measurement costs, units, and thread rules.",
-                    "details_ja": "- 自動折り返しを適用してから、改行数に 1 を加えた数に `getLineHeight()` を掛けて返します。そのため、フォントが読み込み済みなら空文字列でも 1 行分の高さになります。\n- フォントが未読み込みの場合は、行の高さを明示的に設定していても 0 を返します。縦書きでも、描画される列の高さではなく改行数を使います。\n- グリフに密着した境界ではなく、行数に基づく高さです。計測の処理負荷、単位、スレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- 자동 줄바꿈을 적용한 뒤 줄바꿈 개수에 1을 더한 값과 `getLineHeight()`를 곱해 반환합니다. 따라서 폰트가 로드되어 있으면 빈 문자열도 한 줄 높이를 갖습니다.\n- 폰트가 로드되지 않았으면 사용자 지정 줄 높이가 있어도 0을 반환합니다. 세로쓰기에서도 그려지는 열 높이 대신 줄바꿈 개수를 사용합니다.\n- 글리프에 꼭 맞는 경계가 아니라 줄 수에 기반한 높이입니다. 측정 비용, 단위 및 스레드 규칙은 `Font::drawString`을 참조하세요.",
+                    "details": "- Applies automatic wrapping. In horizontal mode, returns `getLineHeight()` times one plus the newline count; empty text has one line of height when a font is loaded.\n- In `VerticalRL`, returns the tallest column from the glyph layout pass: single characters use em cells, and Latin/digit runs follow the configured `TcyMode` (Rotate uses advances, Upright uses one cell per character, Combine uses one cell per run). Tabs are ignored. Empty text returns zero.\n- An unloaded font returns zero. These are logical dimensions; see `Font::drawString` for units and thread rules.",
+                    "details_ja": "- 自動折り返しを適用します。横書きでは改行数に 1 を加えた数と `getLineHeight()` を掛けて返します。読み込み済みなら空文字列も 1 行分の高さです。\n- `VerticalRL` ではグリフのレイアウト処理で最も高い列の高さを返します。単独文字は em セル、英数字の連続は設定した `TcyMode` に従います（Rotate は送り幅、Upright は文字ごとに 1 セル、Combine は連続全体で 1 セル）。タブは無視し、空文字列は 0 を返します。\n- 未読み込みの場合は 0 を返します。論理的な寸法です。単位とスレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 자동 줄바꿈을 적용합니다. 가로쓰기에서는 줄바꿈 수에 1을 더한 값에 `getLineHeight()`를 곱합니다. 로드된 폰트에서는 빈 문자열도 한 줄 높이입니다.\n- `VerticalRL`에서는 글리프 레이아웃 처리에서 가장 높은 열의 높이를 반환합니다. 단일 문자는 em 셀, 영문자와 숫자 묶음은 설정한 `TcyMode`를 따릅니다(Rotate는 전진 폭, Upright는 문자당 한 셀, Combine은 묶음당 한 셀). 탭은 무시하며 빈 문자열은 0입니다.\n- 로드되지 않은 폰트는 0을 반환합니다. 논리적 크기이며 단위와 스레드 규칙은 `Font::drawString`을 참조하세요.",
                     "keywords": [
                         "resolution",
                         "size",
@@ -36100,9 +36364,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the text's measured width.",
-                    "details": "- Applies automatic wrapping to UTF-8 text and returns the largest sum of glyph advances between newlines; spaces contribute their advance, tabs contribute four space advances, and kerning is not applied.\n- Returns zero for an unloaded font or empty string and skips invalid cached glyphs. Even in vertical writing, it sums horizontal advances rather than measuring the drawn column block.\n- This measures advances rather than tight outline bounds and can populate the CPU glyph cache; see `Font::drawString` for units and thread rules.",
-                    "details_ja": "- UTF-8 の文字列に自動折り返しを適用し、改行で区切った各部分のグリフ送り幅の合計の最大値を返します。スペースはその送り幅、タブはスペース 4 個分を加算し、カーニングは適用しません。\n- フォントが未読み込みの場合や文字列が空の場合は 0 を返し、キャッシュ内の無効なグリフは飛ばします。縦書きでも、描画される列全体の幅ではなく水平方向の送り幅を合計します。\n- 輪郭に密着した境界ではなく送り幅を計測し、CPU のグリフキャッシュに項目を追加する場合があります。単位とスレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- UTF-8 문자열에 자동 줄바꿈을 적용한 뒤 줄바꿈 사이의 글리프 전진 폭 합계 중 최댓값을 반환합니다. 공백은 자체 전진 폭, 탭은 공백 네 개의 전진 폭을 더하며 커닝은 적용하지 않습니다.\n- 폰트가 로드되지 않았거나 문자열이 비어 있으면 0을 반환하고 캐시의 유효하지 않은 글리프는 건너뜁니다. 세로쓰기에서도 그려지는 열 블록 너비 대신 수평 전진 폭을 합산합니다.\n- 윤곽선에 꼭 맞는 경계가 아니라 전진 폭을 측정하며 CPU 글리프 캐시에 항목을 추가할 수 있습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조하세요.",
+                    "details": "- Applies automatic wrapping. In horizontal mode, returns the largest sum of glyph advances per line; tabs count as four spaces and kerning is not applied.\n- In `VerticalRL`, returns column count times `getLineHeight()` (the column pitch), using the same layout pass as glyph iteration. Empty columns from newlines count.\n- An unloaded font or empty string returns zero. Measurement can populate the CPU glyph cache; see `Font::drawString` for units and thread rules.",
+                    "details_ja": "- 自動折り返しを適用します。横書きでは行ごとのグリフ送り幅の合計の最大値を返します。タブはスペース 4 個分で、カーニングは適用しません。\n- `VerticalRL` では、グリフ走査と同じレイアウト処理から列数を求め、`getLineHeight()`（列ピッチ）を掛けて返します。改行による空の列も数えます。\n- 未読み込みのフォントや空文字列は 0 を返します。計測で CPU のグリフキャッシュに追加される場合があります。単位とスレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 자동 줄바꿈을 적용합니다. 가로쓰기에서는 각 줄의 글리프 전진 폭 합계 중 최댓값을 반환합니다. 탭은 공백 네 개이며 커닝은 적용하지 않습니다.\n- `VerticalRL`에서는 글리프 순회와 같은 레이아웃 처리로 열 수를 구하고 `getLineHeight()`(열 간격)를 곱합니다. 줄바꿈으로 생긴 빈 열도 셉니다.\n- 로드되지 않은 폰트나 빈 문자열은 0을 반환합니다. 측정 중 CPU 글리프 캐시에 추가될 수 있습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조하세요.",
                     "keywords": [
                         "resolution",
                         "size",
@@ -36488,9 +36752,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Selects horizontal or vertical text layout.",
-                    "details": "- The default `WritingMode::Horizontal` places text left to right. `WritingMode::VerticalRL` places characters top to bottom and columns right to left; newlines start a new column.\n- Applies to `drawString()`, `forEachGlyph()`, `getStringPath()`, and wrapping. Vertical layout uses supported Unicode vertical-form glyphs when available, with rotation or positional fallbacks.\n- This does not switch `getWidth()` and `getHeight()` to vertical block measurements; they retain horizontal advance and line-count calculations after wrapping.",
-                    "details_ja": "- 既定値の `WritingMode::Horizontal` は左から右へ配置します。`WritingMode::VerticalRL` は文字を上から下へ、列を右から左へ配置し、改行で次の列を始めます。\n- `drawString()`、`forEachGlyph()`、`getStringPath()`、折り返しに適用します。縦書きでは、対応する Unicode の縦書き字形があれば使い、なければ回転や位置調整で補います。\n- `getWidth()` と `getHeight()` は縦書きのブロック寸法の計算には切り替わりません。折り返し後のテキストについて、横方向の送り幅と行数による計算を続けます。",
-                    "details_ko": "- 기본값인 `WritingMode::Horizontal`은 왼쪽에서 오른쪽으로 배치합니다. `WritingMode::VerticalRL`은 문자를 위에서 아래로, 열을 오른쪽에서 왼쪽으로 배치하며 줄 바꿈으로 새 열을 시작합니다.\n- `drawString()`, `forEachGlyph()`, `getStringPath()`, 줄 바꿈에 적용합니다. 세로쓰기에서는 지원되는 Unicode 세로쓰기 글리프가 있으면 사용하고, 없으면 회전이나 위치 조정으로 대체합니다.\n- `getWidth()`와 `getHeight()`를 세로쓰기 블록 치수 계산으로 전환하지는 않습니다. 줄 바꿈 후 텍스트에 대해 가로 전진 폭과 줄 수를 이용한 계산을 계속합니다."
+                    "details": "- The default `WritingMode::Horizontal` places text left to right. `WritingMode::VerticalRL` places characters top to bottom and columns right to left; newlines start a new column.\n- Applies to `drawString()`, `forEachGlyph()`, `getStringPath()`, and wrapping. Vertical layout uses supported Unicode vertical-form glyphs when available, with rotation or positional fallbacks.\n- `getWidth()`, `getHeight()`, and `getBBox()` follow this mode and wrapping. Vertical measurements use column pitches and the tallest column from the glyph layout pass.",
+                    "details_ja": "- 既定値の `WritingMode::Horizontal` は左から右へ配置します。`WritingMode::VerticalRL` は文字を上から下へ、列を右から左へ配置し、改行で次の列を始めます。\n- `drawString()`、`forEachGlyph()`、`getStringPath()`、折り返しに適用します。縦書きでは、対応する Unicode の縦書き字形があれば使い、なければ回転や位置調整で補います。\n- `getWidth()`、`getHeight()`、`getBBox()` も書字方向と折り返しに従います。縦書きではグリフのレイアウト処理から列ピッチと最も高い列の高さを使って計測します。",
+                    "details_ko": "- 기본값인 `WritingMode::Horizontal`은 왼쪽에서 오른쪽으로 배치합니다. `WritingMode::VerticalRL`은 문자를 위에서 아래로, 열을 오른쪽에서 왼쪽으로 배치하며 줄 바꿈으로 새 열을 시작합니다.\n- `drawString()`, `forEachGlyph()`, `getStringPath()`, 줄 바꿈에 적용합니다. 세로쓰기에서는 지원되는 Unicode 세로쓰기 글리프가 있으면 사용하고, 없으면 회전이나 위치 조정으로 대체합니다.\n- `getWidth()`, `getHeight()`, `getBBox()`도 쓰기 방향과 줄바꿈을 따릅니다. 세로쓰기는 글리프 레이아웃 처리의 열 간격과 가장 높은 열의 높이로 측정합니다."
                 },
                 {
                     "name": "stringWidth",
@@ -40768,9 +41032,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -41093,6 +41357,17 @@ const TrussCAPI = {
                         "Node::getChildCount",
                         "Node::addChild"
                     ]
+                },
+                {
+                    "name": "getClearColor",
+                    "signatures": [
+                        {
+                            "ret": "Color",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured clear color; the default is transparent black.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    const LayerNode layer;\n    Color value = layer.getClearColor();\n    (void)value;\n}\n"
                 },
                 {
                     "name": "getDisplayName",
@@ -41436,6 +41711,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -41505,6 +41807,44 @@ const TrussCAPI = {
                         "Node::setName",
                         "Node::getTypeName",
                         "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getOpacity",
+                    "signatures": [
+                        {
+                            "ret": "float",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored group opacity after clamping to 0–1; the default is 1.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    const LayerNode layer;\n    float value = layer.getOpacity();\n    (void)value;\n}\n"
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -42152,6 +42492,17 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "isClearEnabled",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the layer is cleared each frame; the default is true.",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    const LayerNode layer;\n    bool value = layer.isClearEnabled();\n    (void)value;\n}\n"
+                },
+                {
                     "name": "isClipping",
                     "signatures": [
                         {
@@ -42494,9 +42845,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -47031,9 +47382,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Draws the mesh's triangle edges.",
-                    "details": "- For triangle modes, draws three edges per triangle using the current drawing color, without vertex colors or lighting; an empty vertex array produces no drawing.\n- Processes indices, or vertices when there are no indices, in separate groups of three even for `TriangleStrip` and `TriangleFan`; it does not expand their strip or fan topology.\n- Ignores incomplete trailing groups and skips any indexed group containing an out-of-range index. For non-triangle modes, calls `draw()` instead.",
-                    "details_ja": "- 三角形モードでは、現在の描画色で各三角形の 3 辺を描き、頂点カラーやライティングは使いません。頂点配列が空の場合は描画しません。\n- インデックス、またはインデックスがない場合の頂点を、`TriangleStrip` と `TriangleFan` でも独立した 3 個ずつの組として処理します。ストリップやファンの接続関係は展開しません。\n- 末尾の不完全な組を無視し、範囲外のインデックスを含む組は全体を飛ばします。三角形以外のモードでは、代わりに `draw()` を呼びます。",
-                    "details_ko": "- 삼각형 모드에서는 현재 그리기 색상으로 삼각형마다 세 모서리를 그리며 정점 색상이나 조명은 사용하지 않습니다. 정점 배열이 비어 있으면 그리지 않습니다.\n- 인덱스 또는 인덱스가 없을 때의 정점을 `TriangleStrip`과 `TriangleFan`에서도 독립된 세 개씩의 그룹으로 처리합니다. 스트립이나 팬의 연결 관계는 펼치지 않습니다.\n- 끝의 불완전한 그룹은 무시하고 범위를 벗어난 인덱스가 포함된 그룹은 전체를 건너뜁니다. 삼각형 이외의 모드에서는 대신 `draw()`를 호출합니다.",
+                    "details": "- For triangle modes, draws three edges per triangle without lighting. Uses each endpoint's vertex color when colors are present (missing entries use white), otherwise the current drawing color. An empty vertex array produces no drawing.\n- Expands `TriangleStrip` and `TriangleFan` into triangles before drawing their edges. Uses indices when present, otherwise vertex order.\n- Ignores incomplete trailing groups and skips any indexed group containing an out-of-range index. For non-triangle modes, calls `draw()` instead.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.drawWireframe(); }\n```",
+                    "details_ja": "- 三角形モードでは、ライティングなしで各三角形の 3 辺を描きます。色配列があれば各端点の頂点色（不足分は白）、なければ現在の描画色を使います。頂点配列が空の場合は描画しません。\n- `TriangleStrip` と `TriangleFan` を三角形に展開して辺を描きます。インデックスがあればその順序を使い、なければ頂点順を使います。\n- 末尾の不完全な組を無視し、範囲外のインデックスを含む組は全体を飛ばします。三角形以外のモードでは、代わりに `draw()` を呼びます。\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.drawWireframe(); }\n```",
+                    "details_ko": "- 삼각형 모드에서는 조명 없이 삼각형마다 세 모서리를 그립니다. 색상 배열이 있으면 각 끝점의 정점 색상(부족한 항목은 흰색)을, 없으면 현재 그리기 색상을 사용합니다. 정점 배열이 비어 있으면 그리지 않습니다.\n- `TriangleStrip`과 `TriangleFan`을 삼각형으로 펼친 뒤 모서리를 그립니다. 인덱스가 있으면 인덱스 순서를, 없으면 정점 순서를 사용합니다.\n- 끝의 불완전한 그룹은 무시하고 범위를 벗어난 인덱스가 포함된 그룹은 전체를 건너뜁니다. 삼각형 이외의 모드에서는 대신 `draw()`를 호출합니다.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.drawWireframe(); }\n```",
                     "snippet": "void tcApp::draw() {\n    Mesh mesh = createPlane(200, 200);\n    mesh.drawWireframe();\n}\n"
                 },
                 {
@@ -47742,9 +48093,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Uploads mesh data to the GPU vertex and index buffers.",
-                    "details": "- `uploadToGpu() const` prepares buffers for PBR rendering or a custom GPU pipeline. `drawGpuPbr()` calls it automatically; call it explicitly before accessing the buffers for a custom rendering pipeline.\n- Uploads each vertex as 16 consecutive floats: position XYZ, normal XYZ, UV, tangent XYZW, and color RGBA, totaling 64 bytes. Missing normals use `(0, 0, 1)`, missing UVs use `(0, 0)`, missing tangents use `(0, 0, 0, 0)`, and missing colors use white `(1, 1, 1, 1)`.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Uploads an index list converted for the primitive mode; see `Mesh::getGpuIndexBuffer` for topology and draw-count rules.\n- Returns immediately when the vertex buffer exists and its recorded revision matches `getDataRevision()`, so repeated calls without changes avoid packing and uploading. Mesh data mutators and non-const data getters advance the revision, including clearing and rebuilding the same number of vertices.\n- If a mutable data reference is retained across uploads, call `markGpuDirty()` after later writes through that reference; obtaining the reference advances the revision, but subsequent writes do not. PBR and point uploads track their uploaded revisions separately.\n- An empty vertex array returns without clearing existing buffers or counts. An out-of-range source index warns through `OnceGate{60.0}` and releases all mesh GPU buffers. PBR then uses CPU lighting and skips each whole primitive referencing an out-of-range vertex; an empty converted index list also releases the buffers.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- When an upload is needed, it packs data on the CPU and recreates the vertex and index buffers, also releasing any point buffer. Buffer getters only return stored handles and do not upload or refresh data.\n- The mesh owns all three GPU buffers; do not destroy returned handles. Reacquire handles after an upload that recreates or releases buffers. Copying does not share buffers, moving transfers them, and assignment or destruction releases the previous buffers with deferred GPU destruction.",
-                    "details_ja": "- `uploadToGpu() const` は、PBR 描画や独自の GPU パイプライン用のバッファを準備します。`drawGpuPbr()` が自動で呼び出します。独自の描画パイプラインでバッファにアクセスする場合は、先に明示的に呼び出してください。\n- 各頂点を、位置 XYZ、法線 XYZ、UV、接線 XYZW、色 RGBA の順に連続する 16 個の float、合計 64 バイトでアップロードします。不足する法線には `(0, 0, 1)`、UV には `(0, 0)`、接線には `(0, 0, 0, 0)`、色には白 `(1, 1, 1, 1)` を使用します。\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- プリミティブモードに応じて変換したインデックスリストをアップロードします。接続形式と描画数の扱いは `Mesh::getGpuIndexBuffer` を参照してください。\n- 頂点バッファが存在し、記録済みのリビジョンが `getDataRevision()` と一致する場合は即座に戻るため、変更のない繰り返し呼び出しではデータの詰め直しとアップロードを省略します。メッシュのデータ変更関数と非 const のデータゲッターはリビジョンを進め、クリア後に同じ数の頂点を追加し直した場合も同様です。\n- 変更可能なデータ参照をアップロード後も保持する場合、その参照を通じた後の書き込み後に `markGpuDirty()` を呼び出してください。参照の取得時にはリビジョンが進みますが、その後の書き込みでは進みません。PBR 用と点群用のアップロードは、アップロード済みのリビジョンを別々に記録します。\n- 頂点配列が空の場合、既存のバッファや個数をクリアせずに戻ります。元のインデックスに範囲外の値がある場合は`OnceGate{60.0}` で警告し、メッシュの全 GPU バッファを解放します。変換後のインデックスリストが空の場合も全バッファを解放します。\n- アップロードが必要な場合、CPU 上でデータを詰めて頂点・インデックスバッファを作り直し、点群バッファも解放します。バッファゲッターは保存済みのハンドルを返すだけで、データのアップロードや更新は行いません。\n- 3 種類の GPU バッファはすべてメッシュが所有するため、取得したハンドルを破棄しないでください。バッファを再作成または解放するアップロードの後は、ハンドルを取得し直してください。コピーではバッファを共有せず、ムーブでは所有権を移し、代入やデストラクターでは以前のバッファを遅延破棄によって解放します。",
-                    "details_ko": "- `uploadToGpu() const`는 PBR 렌더링이나 사용자 정의 GPU 파이프라인용 버퍼를 준비합니다. `drawGpuPbr()`이 자동으로 호출합니다. 사용자 정의 렌더링 파이프라인에서 버퍼에 접근하려면 먼저 명시적으로 호출하세요.\n- 각 정점을 위치 XYZ, 법선 XYZ, UV, 접선 XYZW, 색상 RGBA 순서의 연속된 float 16개, 총 64바이트로 업로드합니다. 누락된 법선에는 `(0, 0, 1)`, UV에는 `(0, 0)`, 접선에는 `(0, 0, 0, 0)`, 색상에는 흰색 `(1, 1, 1, 1)`을 사용합니다.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 프리미티브 모드에 맞게 변환한 인덱스 리스트를 업로드합니다. 연결 형식과 그리기 개수 규칙은 `Mesh::getGpuIndexBuffer`를 참고하세요.\n- 정점 버퍼가 존재하고 기록된 리비전이 `getDataRevision()`과 일치하면 즉시 반환하므로, 변경 없이 반복 호출하면 데이터 패킹과 업로드를 생략합니다. 메시 데이터 변경 함수와 non-const 데이터 getter는 리비전을 증가시키며, 데이터를 비우고 같은 수의 정점을 다시 추가하는 경우도 포함합니다.\n- 수정 가능한 데이터 참조를 업로드 이후에도 보관한다면, 나중에 그 참조로 값을 쓴 후 `markGpuDirty()`를 호출하세요. 참조를 얻을 때는 리비전이 증가하지만 이후의 쓰기에서는 증가하지 않습니다. PBR 업로드와 포인트 업로드는 업로드된 리비전을 별도로 기록합니다.\n- 정점 배열이 비어 있으면 기존 버퍼나 개수를 초기화하지 않고 반환합니다. 원본 인덱스에 범위를 벗어난 값이 있으면 `OnceGate{60.0}`로 경고하고 메시의 모든 GPU 버퍼를 해제합니다. PBR은 CPU 조명으로 전환하고 범위 밖 정점을 참조하는 프리미티브 전체를 건너뜁니다. 변환된 인덱스 리스트가 비어 있어도 모든 버퍼를 해제합니다.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 업로드가 필요하면 CPU에서 데이터를 패킹하고 정점 및 인덱스 버퍼를 다시 생성하며, 포인트 버퍼도 해제합니다. 버퍼 getter는 저장된 핸들만 반환하며 데이터를 업로드하거나 갱신하지 않습니다.\n- 세 종류의 GPU 버퍼는 모두 메시가 소유하므로 반환된 핸들을 파괴하지 마세요. 버퍼를 다시 생성하거나 해제하는 업로드 후에는 핸들을 다시 얻으세요. 복사 시 버퍼를 공유하지 않고, 이동 시 소유권을 이전하며, 대입이나 소멸 시 이전 버퍼를 지연 파괴로 해제합니다.",
+                    "details": "- `uploadToGpu() const` prepares buffers for PBR rendering or a custom GPU pipeline. `drawGpuPbr()` calls it automatically; call it explicitly before accessing the buffers for a custom rendering pipeline.\n- Uploads each vertex as 16 consecutive floats: position XYZ, normal XYZ, UV, tangent XYZW, and color RGBA, totaling 64 bytes. Missing normals use `(0, 0, 1)`, missing UVs use `(0, 0)`, missing tangents use `(0, 0, 0, 0)`, and missing colors use white `(1, 1, 1, 1)`.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- Uploads an index list converted for the primitive mode; see `Mesh::getGpuIndexBuffer` for topology and draw-count rules.\n- Returns immediately when the vertex buffer exists and its recorded revision matches `getDataRevision()`, so repeated calls without changes avoid packing and uploading. Mesh data mutators and non-const data getters advance the revision, including clearing and rebuilding the same number of vertices.\n- If a mutable data reference is retained across uploads, call `markGpuDirty()` after later writes through that reference; obtaining the reference advances the revision, but subsequent writes do not. PBR and point uploads track their uploaded revisions separately.\n- An empty vertex array returns without clearing existing buffers or counts. An out-of-range source index warns through `OnceGate{60.0}` and releases all mesh GPU buffers. PBR then uses CPU lighting and skips each whole primitive referencing an out-of-range vertex; an empty converted index list also releases the buffers. The warning includes the bad index and vertex count, and states that CPU lighting omits Material textures, normal map, IBL, shadows, projector/IES and the spot cone. Fix the indices to restore GPU PBR.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- When an upload is needed, it packs data on the CPU and recreates the vertex and index buffers, also releasing any point buffer. Buffer getters only return stored handles and do not upload or refresh data.\n- The mesh owns all three GPU buffers; do not destroy returned handles. Reacquire handles after an upload that recreates or releases buffers. Copying does not share buffers, moving transfers them, and assignment or destruction releases the previous buffers with deferred GPU destruction.",
+                    "details_ja": "- `uploadToGpu() const` は、PBR 描画や独自の GPU パイプライン用のバッファを準備します。`drawGpuPbr()` が自動で呼び出します。独自の描画パイプラインでバッファにアクセスする場合は、先に明示的に呼び出してください。\n- 各頂点を、位置 XYZ、法線 XYZ、UV、接線 XYZW、色 RGBA の順に連続する 16 個の float、合計 64 バイトでアップロードします。不足する法線には `(0, 0, 1)`、UV には `(0, 0)`、接線には `(0, 0, 0, 0)`、色には白 `(1, 1, 1, 1)` を使用します。\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- プリミティブモードに応じて変換したインデックスリストをアップロードします。接続形式と描画数の扱いは `Mesh::getGpuIndexBuffer` を参照してください。\n- 頂点バッファが存在し、記録済みのリビジョンが `getDataRevision()` と一致する場合は即座に戻るため、変更のない繰り返し呼び出しではデータの詰め直しとアップロードを省略します。メッシュのデータ変更関数と非 const のデータゲッターはリビジョンを進め、クリア後に同じ数の頂点を追加し直した場合も同様です。\n- 変更可能なデータ参照をアップロード後も保持する場合、その参照を通じた後の書き込み後に `markGpuDirty()` を呼び出してください。参照の取得時にはリビジョンが進みますが、その後の書き込みでは進みません。PBR 用と点群用のアップロードは、アップロード済みのリビジョンを別々に記録します。\n- 頂点配列が空の場合、既存のバッファや個数をクリアせずに戻ります。元のインデックスに範囲外の値がある場合は`OnceGate{60.0}` で警告し、メッシュの全 GPU バッファを解放します。変換後のインデックスリストが空の場合も全バッファを解放します。 警告には範囲外のインデックスと頂点数を含み、CPU ライティングでは Material のテクスチャ、ノーマルマップ、IBL、影、projector/IES、スポットのコーンが適用されないことを示します。インデックスを修正すると GPU PBR に戻ります。\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- アップロードが必要な場合、CPU 上でデータを詰めて頂点・インデックスバッファを作り直し、点群バッファも解放します。バッファゲッターは保存済みのハンドルを返すだけで、データのアップロードや更新は行いません。\n- 3 種類の GPU バッファはすべてメッシュが所有するため、取得したハンドルを破棄しないでください。バッファを再作成または解放するアップロードの後は、ハンドルを取得し直してください。コピーではバッファを共有せず、ムーブでは所有権を移し、代入やデストラクターでは以前のバッファを遅延破棄によって解放します。",
+                    "details_ko": "- `uploadToGpu() const`는 PBR 렌더링이나 사용자 정의 GPU 파이프라인용 버퍼를 준비합니다. `drawGpuPbr()`이 자동으로 호출합니다. 사용자 정의 렌더링 파이프라인에서 버퍼에 접근하려면 먼저 명시적으로 호출하세요.\n- 각 정점을 위치 XYZ, 법선 XYZ, UV, 접선 XYZW, 색상 RGBA 순서의 연속된 float 16개, 총 64바이트로 업로드합니다. 누락된 법선에는 `(0, 0, 1)`, UV에는 `(0, 0)`, 접선에는 `(0, 0, 0, 0)`, 색상에는 흰색 `(1, 1, 1, 1)`을 사용합니다.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 프리미티브 모드에 맞게 변환한 인덱스 리스트를 업로드합니다. 연결 형식과 그리기 개수 규칙은 `Mesh::getGpuIndexBuffer`를 참고하세요.\n- 정점 버퍼가 존재하고 기록된 리비전이 `getDataRevision()`과 일치하면 즉시 반환하므로, 변경 없이 반복 호출하면 데이터 패킹과 업로드를 생략합니다. 메시 데이터 변경 함수와 non-const 데이터 getter는 리비전을 증가시키며, 데이터를 비우고 같은 수의 정점을 다시 추가하는 경우도 포함합니다.\n- 수정 가능한 데이터 참조를 업로드 이후에도 보관한다면, 나중에 그 참조로 값을 쓴 후 `markGpuDirty()`를 호출하세요. 참조를 얻을 때는 리비전이 증가하지만 이후의 쓰기에서는 증가하지 않습니다. PBR 업로드와 포인트 업로드는 업로드된 리비전을 별도로 기록합니다.\n- 정점 배열이 비어 있으면 기존 버퍼나 개수를 초기화하지 않고 반환합니다. 원본 인덱스에 범위를 벗어난 값이 있으면 `OnceGate{60.0}`로 경고하고 메시의 모든 GPU 버퍼를 해제합니다. PBR은 CPU 조명으로 전환하고 범위 밖 정점을 참조하는 프리미티브 전체를 건너뜁니다. 변환된 인덱스 리스트가 비어 있어도 모든 버퍼를 해제합니다. 경고에는 잘못된 인덱스와 정점 수가 포함되며 CPU 조명에서 Material 텍스처, 노멀 맵, IBL, 그림자, projector/IES 및 스폿 원뿔이 적용되지 않음을 알립니다. 인덱스를 수정하면 GPU PBR이 복구됩니다.\n```cpp\nvoid tcApp::draw() { if (mesh.isValid()) mesh.draw(); }\n```\n- 업로드가 필요하면 CPU에서 데이터를 패킹하고 정점 및 인덱스 버퍼를 다시 생성하며, 포인트 버퍼도 해제합니다. 버퍼 getter는 저장된 핸들만 반환하며 데이터를 업로드하거나 갱신하지 않습니다.\n- 세 종류의 GPU 버퍼는 모두 메시가 소유하므로 반환된 핸들을 파괴하지 마세요. 버퍼를 다시 생성하거나 해제하는 업로드 후에는 핸들을 다시 얻으세요. 복사 시 버퍼를 공유하지 않고, 이동 시 소유권을 이전하며, 대입이나 소멸 시 이전 버퍼를 지연 파괴로 해제합니다.",
                     "keywords": [
                         "sync",
                         "gpu",
@@ -49194,9 +49545,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Marks this node for deferred removal.",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -49751,6 +50102,32 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -49817,6 +50194,32 @@ const TrussCAPI = {
                         "Node::setName",
                         "Node::getTypeName",
                         "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -50626,9 +51029,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Sets the node's active state.",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -51797,19 +52200,11 @@ const TrussCAPI = {
                     "signatures": [
                         {
                             "ret": "void",
-                            "params": "const Vec3 & center, float radiusX, float radiusY, float angleBegin, float angleEnd, bool clockwise = true, int circleResolution = 20"
-                        },
-                        {
-                            "ret": "void",
-                            "params": "float x, float y, float radiusX, float radiusY, float angleBegin, float angleEnd, int circleResolution = 20"
-                        },
-                        {
-                            "ret": "void",
-                            "params": "const Vec2 & center, float radiusX, float radiusY, float angleBegin, float angleEnd, int circleResolution = 20"
-                        },
-                        {
-                            "ret": "void",
                             "params": "const Vec3 & center, float radius, float angleBegin, float angleEnd, bool clockwise = true"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 &, float, float, float, T"
                         },
                         {
                             "ret": "void",
@@ -51817,14 +52212,22 @@ const TrussCAPI = {
                         },
                         {
                             "ret": "void",
+                            "params": "float, float, float, float, float, T"
+                        },
+                        {
+                            "ret": "void",
                             "params": "const Vec2 & center, float radius, float angleBegin, float angleEnd, bool clockwise = true"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const Vec2 &, float, float, float, T"
                         }
                     ],
-                    "desc": "Appends a circular or elliptical arc.",
-                    "details": "- Takes a center and either one circular radius or two elliptical radii, `radiusX` and `radiusY`. Angles are in radians, with `TAU` representing one full turn; generated points retain the center's Z coordinate, or use zero for two-dimensional centers.\n- Appends both endpoints and the intermediate samples to the current subpath without closing it. An existing last vertex connects to the first arc sample.\n- With the default `clockwise = true`, angles run from `angleBegin` to `angleEnd`; with `false`, they run to `angleBegin - (angleEnd - angleBegin)`. Increasing angles appear clockwise when Y increases downward. All circular overloads accept this flag; only the `Vec3` elliptical overload accepts it.\n- Circular arcs use the current `setCurveTolerance` or `setCurveResolution` settings when vertices are generated, accounting for model-view scale but not perspective projection. A nonpositive radius or zero angle span appends nothing.\n- Elliptical arcs use `circleResolution = 20` by default and ignore the current curve settings. The segment count is `max(2, int(abs(angleEnd - angleBegin) / TAU * circleResolution))`, and one more vertex than this count is appended, including for a zero angle span.",
-                    "details_ja": "- 中心と、円の半径 1 個または楕円の半径 `radiusX`、`radiusY` を受け取ります。角度はラジアンで、`TAU` が 1 回転です。生成する頂点の Z 座標は中心と同じで、2 次元の中心では 0 になります。\n- 両端点と途中の頂点を現在のサブパスに追加し、サブパスは閉じません。既存の最後の頂点から円弧の最初の頂点へ線がつながります。\n- 既定の `clockwise = true` では `angleBegin` から `angleEnd` まで進み、`false` では `angleBegin - (angleEnd - angleBegin)` まで進みます。Y が下向きに増える座標では、角度の増加が時計回りに見えます。円弧の全オーバーロードと、中心が `Vec3` の楕円弧だけがこのフラグを受け取ります。\n- 円弧は頂点を生成した時点の `setCurveTolerance` または `setCurveResolution` の設定を使います。モデルビューのスケールを考慮しますが、透視投影は考慮しません。半径が 0 以下、または角度差が 0 の場合は追加しません。\n- 楕円弧は既定で `circleResolution = 20` を使い、現在の曲線設定は使いません。分割数は `max(2, int(abs(angleEnd - angleBegin) / TAU * circleResolution))` で、角度差が 0 の場合も分割数より 1 個多い頂点を追加します。",
-                    "details_ko": "- 중심과 원의 반지름 하나 또는 타원의 두 반지름 `radiusX`, `radiusY`를 받습니다. 각도는 라디안이며 `TAU`가 한 바퀴를 나타냅니다. 생성되는 정점의 Z 좌표는 중심과 같으며, 2차원 중심은 0을 사용합니다.\n- 양 끝점과 중간 정점을 현재 서브패스에 추가하며 서브패스를 닫지 않습니다. 기존 마지막 정점에서 원호의 첫 정점으로 선이 이어집니다.\n- 기본값인 `clockwise = true`에서는 `angleBegin`부터 `angleEnd`까지 진행하고, `false`에서는 `angleBegin - (angleEnd - angleBegin)`까지 진행합니다. Y가 아래로 증가하는 좌표에서는 각도가 증가할 때 시계 방향으로 보입니다. 모든 원호 오버로드와 중심이 `Vec3`인 타원호 오버로드만 이 플래그를 받습니다.\n- 원호는 정점을 생성할 때의 `setCurveTolerance` 또는 `setCurveResolution` 설정을 사용합니다. 모델뷰 배율을 반영하지만 원근 투영은 반영하지 않습니다. 반지름이 0 이하이거나 각도 차이가 0이면 추가하지 않습니다.\n- 타원호는 기본적으로 `circleResolution = 20`을 사용하며 현재 곡선 설정을 사용하지 않습니다. 분할 수는 `max(2, int(abs(angleEnd - angleBegin) / TAU * circleResolution))`이며, 각도 차이가 0인 경우에도 분할 수보다 하나 많은 정점을 추가합니다.",
-                    "snippet": "void tcApp::draw() {\n    Path path;\n    path.arc(Vec2{120, 120}, 60, 0, TAU * 0.75f);\n    path.drawStroke();\n}\n",
+                    "desc": "Appends a circular arc.",
+                    "details": "- A non-`bool` `clockwise` does not compile; use `ellipseArc` for ellipses.\n- Takes a center and one radius. Angles are in radians, with `TAU` representing one full turn; generated points retain the center's Z coordinate, or use zero for two-dimensional centers.\n- Appends both endpoints and the intermediate samples to the current subpath without closing it. An existing last vertex connects to the first arc sample.\n- With the default `clockwise = true`, angles run from `angleBegin` to `angleEnd`; with `false`, they run to `angleBegin - (angleEnd - angleBegin)`. Increasing angles appear clockwise when Y increases downward. All overloads accept this flag.\n- Circular arcs use the current `setCurveTolerance` or `setCurveResolution` settings when vertices are generated, accounting for model-view scale but not perspective projection. A nonpositive radius or zero angle span appends nothing.",
+                    "details_ja": "- `clockwise` が `bool` 以外の場合はコンパイルできないため、楕円弧には `ellipseArc` を使ってください。\n- 中心と、円の半径 1 個を受け取ります。角度はラジアンで、`TAU` が 1 回転です。生成する頂点の Z 座標は中心と同じで、2 次元の中心では 0 になります。\n- 両端点と途中の頂点を現在のサブパスに追加し、サブパスは閉じません。既存の最後の頂点から円弧の最初の頂点へ線がつながります。\n- 既定の `clockwise = true` では `angleBegin` から `angleEnd` まで進み、`false` では `angleBegin - (angleEnd - angleBegin)` まで進みます。Y が下向きに増える座標では、角度の増加が時計回りに見えます。全オーバーロードがこのフラグを受け取ります。\n- 円弧は頂点を生成した時点の `setCurveTolerance` または `setCurveResolution` の設定を使います。モデルビューのスケールを考慮しますが、透視投影は考慮しません。半径が 0 以下、または角度差が 0 の場合は追加しません。",
+                    "details_ko": "- `clockwise`가 `bool`이 아니면 컴파일되지 않으므로 타원호에는 `ellipseArc`를 사용하세요.\n- 중심과 원의 반지름 하나를 받습니다. 각도는 라디안이며 `TAU`가 한 바퀴를 나타냅니다. 생성되는 정점의 Z 좌표는 중심과 같으며, 2차원 중심은 0을 사용합니다.\n- 양 끝점과 중간 정점을 현재 서브패스에 추가하며 서브패스를 닫지 않습니다. 기존 마지막 정점에서 원호의 첫 정점으로 선이 이어집니다.\n- 기본값인 `clockwise = true`에서는 `angleBegin`부터 `angleEnd`까지 진행하고, `false`에서는 `angleBegin - (angleEnd - angleBegin)`까지 진행합니다. Y가 아래로 증가하는 좌표에서는 각도가 증가할 때 시계 방향으로 보입니다. 모든 오버로드가 이 플래그를 받습니다.\n- 원호는 정점을 생성할 때의 `setCurveTolerance` 또는 `setCurveResolution` 설정을 사용합니다. 모델뷰 배율을 반영하지만 원근 투영은 반영하지 않습니다. 반지름이 0 이하이거나 각도 차이가 0이면 추가하지 않습니다.",
+                    "snippet": "void tcApp::draw() { Path path;\n    path.arc(Vec2{120, 120}, 60, 0, TAU * 0.75f); path.drawStroke();\n}\n",
                     "keywords": [
                         "circle",
                         "round",
@@ -51834,31 +52237,8 @@ const TrussCAPI = {
                     "related": [
                         "drawArc",
                         "appendArc",
-                        "Path::lineTo"
-                    ]
-                },
-                {
-                    "name": "arcDeg",
-                    "signatures": [
-                        {
-                            "ret": "void",
-                            "params": "const Vec3 & center, float radiusX, float radiusY, float angleBegin, float angleEnd, bool clockwise = true, int circleResolution = 20"
-                        },
-                        {
-                            "ret": "void",
-                            "params": "float x, float y, float radiusX, float radiusY, float angleBegin, float angleEnd, int circleResolution = 20"
-                        },
-                        {
-                            "ret": "void",
-                            "params": "const Vec2 & center, float radiusX, float radiusY, float angleBegin, float angleEnd, int circleResolution = 20"
-                        }
-                    ],
-                    "desc": "Appends an elliptical arc using angles in degrees.",
-                    "details": "- Accepts a center as `(x, y)`, `Vec2`, or `Vec3`, two radii, and start and end angles in degrees; `360` represents one full turn. Converts the angles to radians and calls the elliptical `Path::arc` overload.\n- Uses `circleResolution = 20` by default. Only the `Vec3` overload accepts `clockwise`, which defaults to `true`; sampling and direction behavior follow `Path::arc`.",
-                    "details_ja": "- 中心を `(x, y)`、`Vec2`、`Vec3` のいずれかで指定し、半径 2 個と開始角度・終了角度を度数法で指定します。`360` が 1 回転です。角度をラジアンに変換して楕円弧の `Path::arc` を呼び出します。\n- 既定値は `circleResolution = 20` です。`Vec3` 版だけが `clockwise` を受け取り、既定値は `true` です。頂点の分割方法と進行方向は `Path::arc` を参照してください。",
-                    "details_ko": "- 중심을 `(x, y)`, `Vec2`, `Vec3` 중 하나로 지정하고 두 반지름과 시작 및 끝 각도를 도 단위로 지정합니다. `360`이 한 바퀴를 나타냅니다. 각도를 라디안으로 변환하여 타원호용 `Path::arc`를 호출합니다.\n- 기본값은 `circleResolution = 20`입니다. `Vec3` 오버로드만 `clockwise`를 받으며 기본값은 `true`입니다. 정점 분할 방식과 진행 방향은 `Path::arc`를 참조하세요.",
-                    "related": [
-                        "Path::arc"
+                        "Path::lineTo",
+                        "Path::ellipseArc"
                     ]
                 },
                 {
@@ -52025,6 +52405,63 @@ const TrussCAPI = {
                     "details_ja": "- 頂点が 2 個以上の各サブパスについて `StrokeMesh` を生成して描画します。現在の色、ストロークの太さ、端点と接合部の形状、各サブパスの閉じた状態を使います。\n- `fill()` や `noFill()` の状態に関係なく描画し、呼び出すたびに CPU でストローク形状を生成し直します。1 ピクセルの輪郭線には `Path::draw` を使ってください。\n- 頂点を渡す共通の状態を使うため、`beginShape()`、`beginStroke()`、`beginLines()` で開始したブロックの外で呼び出してください。",
                     "details_ko": "- 정점이 두 개 이상인 각 서브패스에 대해 `StrokeMesh`를 생성하여 그립니다. 현재 색상, 스트로크 두께, 끝 모양, 연결 모양 및 각 서브패스의 닫힘 플래그를 사용합니다.\n- `fill()` 또는 `noFill()` 상태와 관계없이 그리며 호출할 때마다 CPU에서 스트로크 형상을 다시 생성합니다. 1픽셀 윤곽선에는 `Path::draw`를 사용하세요.\n- 정점 제출에 공통 상태를 사용하므로 `beginShape()`, `beginStroke()`, `beginLines()`로 시작한 블록 밖에서 호출하세요.",
                     "snippet": "void tcApp::draw() {\n    Path path;\n    path.moveTo(40, 100);\n    path.lineTo(120, 40);\n    path.lineTo(200, 100);\n    setStrokeWeight(6);\n    path.drawStroke();\n}\n"
+                },
+                {
+                    "name": "ellipseArc",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & center, float radiusX, float radiusY, float angleBegin, float angleEnd, bool clockwise = true, int circleResolution = 20"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float radiusX, float radiusY, float angleBegin, float angleEnd, int circleResolution = 20"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const Vec2 & center, float radiusX, float radiusY, float angleBegin, float angleEnd, int circleResolution = 20"
+                        }
+                    ],
+                    "desc": "Appends an elliptical arc.",
+                    "details": "- Since v0.9.2, use `ellipseArc` instead of the former two-radius `arc`, and `ellipseArcDeg` instead of `arcDeg`. Parameter order and vertices are unchanged.\n- Takes a center and two elliptical radii, `radiusX` and `radiusY`. Angles are in radians, with `TAU` representing one full turn; generated points retain the center's Z coordinate, or use zero for two-dimensional centers.\n- Appends both endpoints and the intermediate samples to the current subpath without closing it. An existing last vertex connects to the first arc sample.\n- With the default `clockwise = true`, angles run from `angleBegin` to `angleEnd`; with `false`, they run to `angleBegin - (angleEnd - angleBegin)`. Increasing angles appear clockwise when Y increases downward. Only the `Vec3` overload accepts this flag.\n- Elliptical arcs use `circleResolution = 20` by default and ignore the current curve settings. The segment count is `max(2, int(abs(angleEnd - angleBegin) / TAU * circleResolution))`, and one more vertex than this count is appended, including for a zero angle span.",
+                    "details_ja": "- v0.9.2 から、半径 2 個の旧 `arc` は `ellipseArc`、`arcDeg` は `ellipseArcDeg` を使います。引数の順序と頂点列は同じです。\n- 中心と、楕円の半径 `radiusX`、`radiusY` を受け取ります。角度はラジアンで、`TAU` が 1 回転です。生成する頂点の Z 座標は中心と同じで、2 次元の中心では 0 になります。\n- 両端点と途中の頂点を現在のサブパスに追加し、サブパスは閉じません。既存の最後の頂点から円弧の最初の頂点へ線がつながります。\n- 既定の `clockwise = true` では `angleBegin` から `angleEnd` まで進み、`false` では `angleBegin - (angleEnd - angleBegin)` まで進みます。Y が下向きに増える座標では、角度の増加が時計回りに見えます。中心が `Vec3` のオーバーロードだけがこのフラグを受け取ります。\n- 楕円弧は既定で `circleResolution = 20` を使い、現在の曲線設定は使いません。分割数は `max(2, int(abs(angleEnd - angleBegin) / TAU * circleResolution))` で、角度差が 0 の場合も分割数より 1 個多い頂点を追加します。",
+                    "details_ko": "- v0.9.2부터 반지름 두 개를 받던 `arc`는 `ellipseArc`, `arcDeg`는 `ellipseArcDeg`를 사용합니다. 인수 순서와 정점 목록은 같습니다.\n- 중심과 타원의 두 반지름 `radiusX`, `radiusY`를 받습니다. 각도는 라디안이며 `TAU`가 한 바퀴를 나타냅니다. 생성되는 정점의 Z 좌표는 중심과 같으며, 2차원 중심은 0을 사용합니다.\n- 양 끝점과 중간 정점을 현재 서브패스에 추가하며 서브패스를 닫지 않습니다. 기존 마지막 정점에서 원호의 첫 정점으로 선이 이어집니다.\n- 기본값인 `clockwise = true`에서는 `angleBegin`부터 `angleEnd`까지 진행하고, `false`에서는 `angleBegin - (angleEnd - angleBegin)`까지 진행합니다. Y가 아래로 증가하는 좌표에서는 각도가 증가할 때 시계 방향으로 보입니다. 중심이 `Vec3`인 오버로드만 이 플래그를 받습니다.\n- 타원호는 기본적으로 `circleResolution = 20`을 사용하며 현재 곡선 설정을 사용하지 않습니다. 분할 수는 `max(2, int(abs(angleEnd - angleBegin) / TAU * circleResolution))`이며, 각도 차이가 0인 경우에도 분할 수보다 하나 많은 정점을 추가합니다.",
+                    "snippet": "void tcApp::draw() { Path path;\n    path.ellipseArc(Vec2{120, 120}, 60, 30, 0, TAU * 0.75f, 32); path.drawStroke();\n}\n",
+                    "keywords": [
+                        "ellipse",
+                        "sweep",
+                        "angle"
+                    ],
+                    "related": [
+                        "drawArc",
+                        "appendArc",
+                        "Path::lineTo"
+                    ]
+                },
+                {
+                    "name": "ellipseArcDeg",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "const Vec3 & center, float radiusX, float radiusY, float angleBegin, float angleEnd, bool clockwise = true, int circleResolution = 20"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "float x, float y, float radiusX, float radiusY, float angleBegin, float angleEnd, int circleResolution = 20"
+                        },
+                        {
+                            "ret": "void",
+                            "params": "const Vec2 & center, float radiusX, float radiusY, float angleBegin, float angleEnd, int circleResolution = 20"
+                        }
+                    ],
+                    "desc": "Appends an elliptical arc using angles in degrees.",
+                    "details": "- Since v0.9.2, use `ellipseArc` instead of the former two-radius `arc`, and `ellipseArcDeg` instead of `arcDeg`. Parameter order and vertices are unchanged.\n- Accepts a center as `(x, y)`, `Vec2`, or `Vec3`, two radii, and start and end angles in degrees; `360` represents one full turn. Converts the angles to radians and calls the elliptical `Path::ellipseArc` overload.\n- Uses `circleResolution = 20` by default. Only the `Vec3` overload accepts `clockwise`, which defaults to `true`; sampling and direction behavior follow `Path::ellipseArc`.",
+                    "details_ja": "- v0.9.2 から、半径 2 個の旧 `arc` は `ellipseArc`、`arcDeg` は `ellipseArcDeg` を使います。引数の順序と頂点列は同じです。\n- 中心を `(x, y)`、`Vec2`、`Vec3` のいずれかで指定し、半径 2 個と開始角度・終了角度を度数法で指定します。`360` が 1 回転です。角度をラジアンに変換して楕円弧の `Path::ellipseArc` を呼び出します。\n- 既定値は `circleResolution = 20` です。`Vec3` 版だけが `clockwise` を受け取り、既定値は `true` です。頂点の分割方法と進行方向は `Path::ellipseArc` を参照してください。",
+                    "details_ko": "- v0.9.2부터 반지름 두 개를 받던 `arc`는 `ellipseArc`, `arcDeg`는 `ellipseArcDeg`를 사용합니다. 인수 순서와 정점 목록은 같습니다.\n- 중심을 `(x, y)`, `Vec2`, `Vec3` 중 하나로 지정하고 두 반지름과 시작 및 끝 각도를 도 단위로 지정합니다. `360`이 한 바퀴를 나타냅니다. 각도를 라디안으로 변환하여 타원호용 `Path::ellipseArc`를 호출합니다.\n- 기본값은 `circleResolution = 20`입니다. `Vec3` 오버로드만 `clockwise`를 받으며 기본값은 `true`입니다. 정점 분할 방식과 진행 방향은 `Path::ellipseArc`를 참조하세요.",
+                    "snippet": "void tcApp::draw() { Path path;\n    path.ellipseArcDeg(Vec2{120, 120}, 60, 30, 0, 270, 32); path.drawStroke();\n}\n",
+                    "related": [
+                        "Path::ellipseArc"
+                    ]
                 },
                 {
                     "name": "empty",
@@ -55475,9 +55912,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -56102,6 +56539,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -56171,6 +56635,33 @@ const TrussCAPI = {
                         "Node::setName",
                         "Node::getTypeName",
                         "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -57154,9 +57645,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -58436,9 +58927,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -59079,6 +59570,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -59148,6 +59666,33 @@ const TrussCAPI = {
                         "Node::setName",
                         "Node::getTypeName",
                         "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -60167,9 +60712,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -61217,7 +61762,7 @@ const TrussCAPI = {
                     "details": "- Most apps never need this. It matters only at a session end: when the user logs out, restarts or shuts down the computer while the app is running. Normal quitting (Cmd+Q, `exitApp()`, closing the last window) has no time limit and always runs the full cleanup.\n- `seconds` is in seconds, and the default is 3. The limit covers the whole ending: `exit()` for every App, audio detach, `cleanup()` and the shutdown of TrussC's services. When the time runs out, the process ends even if that work has not finished. `0` ends the process at once, without calling `exit()`. Positive infinity removes the limit, but then a slow ending can hold up the logout indefinitely. A negative value or NaN logs an error and keeps the previous value.\n- All Apps share one limit, and the time starts before the first `exit()` is called.\n- **It applies only when no App code is running on the main thread at the session end.** If App code is running (for example inside `update()`, or in a modal dialog opened from App code), the OS ends the process without calling `exit()` or `cleanup()`, and this setting is not used. Work on other threads does not count as running App code. If the main thread is so blocked that it cannot receive the session end at all, the OS ends the process by its own rules.\n- The OS may have its own limit too: Windows can end the process earlier, and macOS does not publish a fixed time. TrussC receives the session end only on Windows and macOS. Linux has no receiver for it, so this setting does not apply there, and iOS, Android and the web have no such logout notification either.\n- Call it on the main thread, for example in `setup()`. Each new run starts again from 3 seconds, and hot reload keeps the value. Keep the save in `exit()` short (see `App::exit`).",
                     "details_ja": "- ほとんどのアプリでは必要ありません。アプリの実行中に、ユーザーがログアウト、再起動、シャットダウンしたとき（セッション終了）だけ関係します。通常の終了（Cmd+Q、`exitApp()`、最後のウィンドウを閉じる）には制限時間がなく、後片付けも最後まで行われます。\n- `seconds` の単位は秒で、既定値は 3 です。制限時間は終了処理全体にかかります。すべての App の `exit()`、オーディオの切り離し、`cleanup()`、TrussC のサービスの終了までが含まれます。時間が切れると、処理が終わっていなくてもプロセスは終了します。`0` にすると、`exit()` を呼ばずにすぐ終了します。正の無限大にすると制限がなくなりますが、遅い終了処理がログアウトをいつまでも止めてしまうことがあります。負の値や NaN はエラーを記録し、前の値を保ちます。\n- 制限時間はすべての App で 1 つを共有し、最初の `exit()` が呼ばれる前に計測が始まります。\n- **この設定が使われるのは、セッション終了の時点でメインスレッドで App のコードが実行中でない場合だけです。** 実行中（`update()` の途中や、App のコードから開いたモーダルダイアログの最中など）なら、OS が `exit()` も `cleanup()` も呼ばずにプロセスを終了させ、この設定は使われません。ほかのスレッドの処理は、App のコードの実行中には数えません。メインスレッドが止まっていてセッション終了をまったく受け取れない場合は、OS が独自のルールでプロセスを終了させます。\n- OS にも独自の制限があることがあります。Windows はもっと早く終了させることがあり、macOS は決まった時間を公開していません。TrussC がセッション終了を受け取るのは Windows と macOS だけです。Linux にはそれを受け取る仕組みがないため、この設定は効きません。iOS、Android、Web にもこのようなログアウトの通知はありません。\n- メインスレッドで、たとえば `setup()` で呼んでください。新しく実行するたびに 3 秒に戻り、ホットリロードでは値が引き継がれます。`exit()` での保存は短く済ませてください（`App::exit` を参照）。",
                     "details_ko": "- 대부분의 앱에서는 필요하지 않습니다. 앱 실행 중에 사용자가 로그아웃, 재시작, 시스템 종료를 할 때(세션 종료)만 관계합니다. 일반 종료(Cmd+Q, `exitApp()`, 마지막 창 닫기)에는 제한 시간이 없으며 정리도 끝까지 진행됩니다.\n- `seconds`의 단위는 초이며 기본값은 3입니다. 제한 시간은 종료 처리 전체에 걸립니다. 모든 App의 `exit()`, 오디오 분리, `cleanup()`, TrussC 서비스 종료까지 포함됩니다. 시간이 다 되면 처리가 끝나지 않았어도 프로세스가 종료됩니다. `0`으로 설정하면 `exit()`를 호출하지 않고 바로 종료합니다. 양의 무한대로 설정하면 제한이 없어지지만, 느린 종료 처리가 로그아웃을 끝없이 막을 수 있습니다. 음수나 NaN은 오류를 기록하고 이전 값을 유지합니다.\n- 모든 App이 하나의 제한 시간을 공유하며, 첫 `exit()`가 호출되기 전에 측정이 시작됩니다.\n- **이 설정은 세션 종료 시점에 메인 스레드에서 App 코드가 실행 중이 아닐 때만 사용됩니다.** 실행 중이면(`update()` 도중이나 App 코드에서 연 모달 대화상자가 떠 있는 동안 등) OS가 `exit()`도 `cleanup()`도 호출하지 않고 프로세스를 종료하며, 이 설정은 사용되지 않습니다. 다른 스레드의 처리는 App 코드 실행 중으로 치지 않습니다. 메인 스레드가 멈춰 세션 종료를 전혀 받지 못하면 OS가 자체 규칙으로 프로세스를 종료합니다.\n- OS에도 자체 제한이 있을 수 있습니다. Windows는 더 일찍 종료시킬 수 있고, macOS는 정해진 시간을 공개하지 않습니다. TrussC가 세션 종료를 받는 것은 Windows와 macOS뿐입니다. Linux에는 이를 받는 수신 경로가 없으므로 이 설정이 적용되지 않으며, iOS, Android, 웹에도 이런 로그아웃 알림이 없습니다.\n- 메인 스레드에서, 예를 들어 `setup()`에서 호출하세요. 새로 실행할 때마다 3초로 돌아가며, 핫 리로드에서는 값이 유지됩니다. `exit()`에서의 저장은 짧게 끝내세요(`App::exit` 참조).",
-                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    runtime().setLogoutTimeout(5.0f);   // allow 5 seconds for the ending at logout (default 3)\n}\nvoid tcApp::exit() {\n    saveJson(settings, \"settings.json\");   // keep this short: it may run during a logout\n}\n",
+                    "snippet": "// tcApp.cpp\nvoid tcApp::setup() {\n    runtime().setLogoutTimeout(5.0f);   // allow 5 seconds for the ending at logout (default 3)\n}\nvoid tcApp::exit() {\n    saveJsonFile(\"settings.json\", settings);   // keep this short: it may run during a logout\n}\n",
                     "keywords": [
                         "logout",
                         "shutdown",
@@ -61835,9 +62380,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -62415,6 +62960,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -62484,6 +63056,33 @@ const TrussCAPI = {
                         "Node::setName",
                         "Node::getTypeName",
                         "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -63339,9 +63938,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -64647,9 +65246,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -65319,6 +65918,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -65406,6 +66032,33 @@ const TrussCAPI = {
                         "cap",
                         "draw",
                         "appearance"
+                    ]
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -66395,9 +67048,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -67640,9 +68293,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -68357,6 +69010,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -68426,6 +69106,33 @@ const TrussCAPI = {
                         "Node::setName",
                         "Node::getTypeName",
                         "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -69538,9 +70245,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -74051,12 +74758,17 @@ const TrussCAPI = {
                         {
                             "ret": "StrokeMesh &",
                             "params": "CapType type"
+                        },
+                        {
+                            "ret": "StrokeMesh &",
+                            "params": "StrokeCap type"
                         }
                     ],
                     "desc": "Sets the end-cap shape of the stroke.",
-                    "details": "- Accepts `StrokeMesh::CAP_BUTT`, `StrokeMesh::CAP_ROUND`, or `StrokeMesh::CAP_SQUARE`; the default is `StrokeMesh::CAP_BUTT`. Shapes are described in `StrokeMesh::CapType`.\n- Rebuilding and method chaining are described in `StrokeMesh::update`.",
-                    "details_ja": "- `StrokeMesh::CAP_BUTT`、`StrokeMesh::CAP_ROUND`、`StrokeMesh::CAP_SQUARE` を指定します。既定値は `StrokeMesh::CAP_BUTT` です。形状については `StrokeMesh::CapType` を参照してください。\n- 再構築とメソッドチェーンについては `StrokeMesh::update` を参照してください。",
-                    "details_ko": "- `StrokeMesh::CAP_BUTT`, `StrokeMesh::CAP_ROUND` 또는 `StrokeMesh::CAP_SQUARE`를 지정합니다. 기본값은 `StrokeMesh::CAP_BUTT`입니다. 모양은 `StrokeMesh::CapType`을 참조하세요.\n- 재구축과 메서드 체이닝은 `StrokeMesh::update`를 참조하세요.",
+                    "details": "- Also accepts `StrokeCap::Butt`, `StrokeCap::Round`, or `StrokeCap::Square` (default: Butt).\n- Accepts `StrokeMesh::CAP_BUTT`, `StrokeMesh::CAP_ROUND`, or `StrokeMesh::CAP_SQUARE`; the default is `StrokeMesh::CAP_BUTT`. Shapes are described in `StrokeMesh::CapType`.\n- Rebuilding and method chaining are described in `StrokeMesh::update`.",
+                    "details_ja": "- `StrokeCap::Butt`、`StrokeCap::Round`、`StrokeCap::Square` も指定できます（既定値: Butt）。\n- `StrokeMesh::CAP_BUTT`、`StrokeMesh::CAP_ROUND`、`StrokeMesh::CAP_SQUARE` を指定します。既定値は `StrokeMesh::CAP_BUTT` です。形状については `StrokeMesh::CapType` を参照してください。\n- 再構築とメソッドチェーンについては `StrokeMesh::update` を参照してください。",
+                    "details_ko": "- `StrokeCap::Butt`, `StrokeCap::Round`, `StrokeCap::Square`도 받습니다(기본값: Butt).\n- `StrokeMesh::CAP_BUTT`, `StrokeMesh::CAP_ROUND` 또는 `StrokeMesh::CAP_SQUARE`를 지정합니다. 기본값은 `StrokeMesh::CAP_BUTT`입니다. 모양은 `StrokeMesh::CapType`을 참조하세요.\n- 재구축과 메서드 체이닝은 `StrokeMesh::update`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    StrokeMesh stroke; stroke.setCapType(StrokeCap::Round).update();\n}\n",
                     "keywords": [
                         "endcap",
                         "butt",
@@ -74124,12 +74836,17 @@ const TrussCAPI = {
                         {
                             "ret": "StrokeMesh &",
                             "params": "JoinType type"
+                        },
+                        {
+                            "ret": "StrokeMesh &",
+                            "params": "StrokeJoin type"
                         }
                     ],
                     "desc": "Sets the corner shape of the stroke.",
-                    "details": "- Accepts `StrokeMesh::JOIN_MITER`, `StrokeMesh::JOIN_ROUND`, or `StrokeMesh::JOIN_BEVEL`; the default is `StrokeMesh::JOIN_MITER`. Shapes are described in `StrokeMesh::JoinType`.\n- Rebuilding and method chaining are described in `StrokeMesh::update`.",
-                    "details_ja": "- `StrokeMesh::JOIN_MITER`、`StrokeMesh::JOIN_ROUND`、`StrokeMesh::JOIN_BEVEL` を指定します。既定値は `StrokeMesh::JOIN_MITER` です。形状については `StrokeMesh::JoinType` を参照してください。\n- 再構築とメソッドチェーンについては `StrokeMesh::update` を参照してください。",
-                    "details_ko": "- `StrokeMesh::JOIN_MITER`, `StrokeMesh::JOIN_ROUND` 또는 `StrokeMesh::JOIN_BEVEL`을 지정합니다. 기본값은 `StrokeMesh::JOIN_MITER`입니다. 모양은 `StrokeMesh::JoinType`을 참조하세요.\n- 재구축과 메서드 체이닝은 `StrokeMesh::update`를 참조하세요.",
+                    "details": "- Also accepts `StrokeJoin::Miter`, `StrokeJoin::Round`, or `StrokeJoin::Bevel` (default: Miter).\n- Accepts `StrokeMesh::JOIN_MITER`, `StrokeMesh::JOIN_ROUND`, or `StrokeMesh::JOIN_BEVEL`; the default is `StrokeMesh::JOIN_MITER`. Shapes are described in `StrokeMesh::JoinType`.\n- Rebuilding and method chaining are described in `StrokeMesh::update`.",
+                    "details_ja": "- `StrokeJoin::Miter`、`StrokeJoin::Round`、`StrokeJoin::Bevel` も指定できます（既定値: Miter）。\n- `StrokeMesh::JOIN_MITER`、`StrokeMesh::JOIN_ROUND`、`StrokeMesh::JOIN_BEVEL` を指定します。既定値は `StrokeMesh::JOIN_MITER` です。形状については `StrokeMesh::JoinType` を参照してください。\n- 再構築とメソッドチェーンについては `StrokeMesh::update` を参照してください。",
+                    "details_ko": "- `StrokeJoin::Miter`, `StrokeJoin::Round`, `StrokeJoin::Bevel`도 받습니다(기본값: Miter).\n- `StrokeMesh::JOIN_MITER`, `StrokeMesh::JOIN_ROUND` 또는 `StrokeMesh::JOIN_BEVEL`을 지정합니다. 기본값은 `StrokeMesh::JOIN_MITER`입니다. 모양은 `StrokeMesh::JoinType`을 참조하세요.\n- 재구축과 메서드 체이닝은 `StrokeMesh::update`를 참조하세요.",
+                    "snippet": "void tcApp::setup() {\n    StrokeMesh stroke; stroke.setJoinType(StrokeJoin::Round).update();\n}\n",
                     "keywords": [
                         "corner",
                         "miter",
@@ -77143,9 +77860,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -77778,6 +78495,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -77847,6 +78591,33 @@ const TrussCAPI = {
                         "Node::setName",
                         "Node::getTypeName",
                         "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -78861,9 +79632,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -81939,9 +82710,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Receives one UDP datagram into a buffer.",
-                    "details": "- `receive(span<unsigned char>)` uses the writable byte count and returns the received count or -1 without resizing; the sender-address overload also accepts a span.\n- Writes up to `bufferSize` bytes into `buffer` and returns the received byte count, `0` for an empty datagram, or `-1` for an invalid socket or receive failure; it does not emit `onReceive` or `onError`.\n- The overload with `remoteHost` and `remotePort` updates those output arguments only when the returned count is positive, using a numeric IPv4 address and sender port.\n- Use `bind(port, false)` for synchronous reception without a competing event receiver; a newly created socket blocks until data arrives unless non-blocking mode or a receive timeout is set.\n- See `UdpSocket::startReceiving` for changes to blocking mode when starting or stopping event reception.\n- If the buffer is too small, an oversized datagram is truncated on POSIX or causes a receive failure on Windows.\n\nBind without event reception, limit the receive wait to 100 ms, and provide space for the complete datagram:\n```cpp\nvoid tcApp::setup() {\n    udp.bind(9000, false);\n    udp.setReceiveTimeout(100);\n    bytes.resize(65536);\n}\n```",
-                    "details_ja": "- `receive(span<unsigned char>)` は書き込み可能なバイト数を使い、リサイズせず受信数または -1 を返します。送信元アドレス付きの版も span に対応します。\n- `buffer` に最大 `bufferSize` バイトを書き込み、受信バイト数を返します。空のデータグラムでは `0`、ソケットが無効な場合や受信に失敗した場合は `-1` を返します。`onReceive` と `onError` は発火しません。\n- `remoteHost` と `remotePort` を受け取るオーバーロードは、戻り値が正の場合だけ出力引数を更新し、送信元の数値形式の IPv4 アドレスとポートを設定します。\n- 同期受信では、イベント受信と競合しないように `bind(port, false)` を使ってください。作成直後のソケットは、ノンブロッキングモードまたは受信タイムアウトを設定しない限り、データが届くまで待ちます。\n- イベント受信の開始や停止によるブロッキングモードの変化については、`UdpSocket::startReceiving` を参照してください。\n- バッファが小さすぎる場合、大きすぎるデータグラムは POSIX では切り詰められ、Windows では受信に失敗します。\n\nイベント受信なしで bind し、受信待ちを 100 ms に制限して、データグラム全体の領域を用意します。\n```cpp\nvoid tcApp::setup() {\n    udp.bind(9000, false);\n    udp.setReceiveTimeout(100);\n    bytes.resize(65536);\n}\n```",
-                    "details_ko": "- `receive(span<unsigned char>)`는 쓰기 가능한 바이트 수를 사용하며 크기를 변경하지 않고 수신 개수 또는 -1을 반환합니다. 송신자 주소 오버로드도 span을 받습니다.\n- `buffer`에 최대 `bufferSize`바이트를 쓰고 수신 바이트 수를 반환합니다. 빈 데이터그램이면 `0`을, 소켓이 무효이거나 수신에 실패하면 `-1`을 반환합니다. `onReceive`와 `onError`는 발생시키지 않습니다.\n- `remoteHost`와 `remotePort`를 받는 오버로드는 반환값이 양수일 때만 출력 인수를 갱신하여 송신자의 숫자 형식 IPv4 주소와 포트를 설정합니다.\n- 동기 수신에서는 이벤트 수신과 경쟁하지 않도록 `bind(port, false)`를 사용합니다. 새로 생성한 소켓은 논블로킹 모드나 수신 타임아웃을 설정하지 않으면 데이터가 도착할 때까지 기다립니다.\n- 이벤트 수신의 시작과 중지에 따른 블로킹 모드 변경은 `UdpSocket::startReceiving`을 참조하세요.\n- 버퍼가 너무 작으면 큰 데이터그램은 POSIX에서 잘리고 Windows에서는 수신에 실패합니다.\n\n이벤트 수신 없이 bind하고 수신 대기를 100 ms로 제한한 뒤 전체 데이터그램을 담을 공간을 준비합니다.\n```cpp\nvoid tcApp::setup() {\n    udp.bind(9000, false);\n    udp.setReceiveTimeout(100);\n    bytes.resize(65536);\n}\n```",
+                    "details": "- `receive(span<unsigned char>)` uses the writable byte count and returns the received count or -1 without resizing; the sender-address overload also accepts a span.\n- Writes up to `bufferSize` bytes into `buffer` and returns the received byte count, `0` for an empty datagram, or `-1` for an invalid socket or receive failure; it does not emit `onReceive` or `onError`.\n- The overload with `remoteHost` and `remotePort` updates those output arguments only when the returned count is positive, using a numeric IPv4 address and sender port.\n- Use `bind(port, false)` for synchronous reception without a competing event receiver; a newly created socket blocks until data arrives unless non-blocking mode or a receive timeout is set.\n- See `UdpSocket::startReceiving` for changes to blocking mode when starting or stopping event reception.\n- If the buffer is too small, an oversized datagram is truncated on POSIX or causes a receive failure on Windows.\n\nBind without event reception, limit the receive wait to 100 ms, and provide space for the complete datagram:\n```cpp\nvoid tcApp::setup() {\n    udp.bind(9000, false);\n    udp.setReceiveTimeoutMs(100);\n    bytes.resize(65536);\n}\n```",
+                    "details_ja": "- `receive(span<unsigned char>)` は書き込み可能なバイト数を使い、リサイズせず受信数または -1 を返します。送信元アドレス付きの版も span に対応します。\n- `buffer` に最大 `bufferSize` バイトを書き込み、受信バイト数を返します。空のデータグラムでは `0`、ソケットが無効な場合や受信に失敗した場合は `-1` を返します。`onReceive` と `onError` は発火しません。\n- `remoteHost` と `remotePort` を受け取るオーバーロードは、戻り値が正の場合だけ出力引数を更新し、送信元の数値形式の IPv4 アドレスとポートを設定します。\n- 同期受信では、イベント受信と競合しないように `bind(port, false)` を使ってください。作成直後のソケットは、ノンブロッキングモードまたは受信タイムアウトを設定しない限り、データが届くまで待ちます。\n- イベント受信の開始や停止によるブロッキングモードの変化については、`UdpSocket::startReceiving` を参照してください。\n- バッファが小さすぎる場合、大きすぎるデータグラムは POSIX では切り詰められ、Windows では受信に失敗します。\n\nイベント受信なしで bind し、受信待ちを 100 ms に制限して、データグラム全体の領域を用意します。\n```cpp\nvoid tcApp::setup() {\n    udp.bind(9000, false);\n    udp.setReceiveTimeoutMs(100);\n    bytes.resize(65536);\n}\n```",
+                    "details_ko": "- `receive(span<unsigned char>)`는 쓰기 가능한 바이트 수를 사용하며 크기를 변경하지 않고 수신 개수 또는 -1을 반환합니다. 송신자 주소 오버로드도 span을 받습니다.\n- `buffer`에 최대 `bufferSize`바이트를 쓰고 수신 바이트 수를 반환합니다. 빈 데이터그램이면 `0`을, 소켓이 무효이거나 수신에 실패하면 `-1`을 반환합니다. `onReceive`와 `onError`는 발생시키지 않습니다.\n- `remoteHost`와 `remotePort`를 받는 오버로드는 반환값이 양수일 때만 출력 인수를 갱신하여 송신자의 숫자 형식 IPv4 주소와 포트를 설정합니다.\n- 동기 수신에서는 이벤트 수신과 경쟁하지 않도록 `bind(port, false)`를 사용합니다. 새로 생성한 소켓은 논블로킹 모드나 수신 타임아웃을 설정하지 않으면 데이터가 도착할 때까지 기다립니다.\n- 이벤트 수신의 시작과 중지에 따른 블로킹 모드 변경은 `UdpSocket::startReceiving`을 참조하세요.\n- 버퍼가 너무 작으면 큰 데이터그램은 POSIX에서 잘리고 Windows에서는 수신에 실패합니다.\n\n이벤트 수신 없이 bind하고 수신 대기를 100 ms로 제한한 뒤 전체 데이터그램을 담을 공간을 준비합니다.\n```cpp\nvoid tcApp::setup() {\n    udp.bind(9000, false);\n    udp.setReceiveTimeoutMs(100);\n    bytes.resize(65536);\n}\n```",
                     "snippet": "void tcApp::update() {\n    vector<unsigned char> bytes(65536);\n    logNotice() << udp.receive(bytes);\n}\n",
                     "platforms": [
                         "macos",
@@ -82158,13 +82929,60 @@ const TrussCAPI = {
                     "signatures": [
                         {
                             "ret": "bool",
+                            "params": "int timeoutMs",
+                            "deprecated": {
+                                "reason": "Use setReceiveTimeoutMs() or setReceiveTimeoutSec(). Will be removed in v1.0.0"
+                            }
+                        }
+                    ],
+                    "desc": "Sets the timeout for blocking reception.",
+                    "deprecated": {
+                        "reason": "Use setReceiveTimeoutMs() or setReceiveTimeoutSec(). Will be removed in v1.0.0",
+                        "replacement": "setReceiveTimeoutMs"
+                    },
+                    "details": "- Deprecated; scheduled for removal in v1.0.0. Use `setReceiveTimeoutMs()` or `setReceiveTimeoutSec()`:\n```cpp\nvoid tcApp::setup() {\n    UdpSocket udp; udp.create(); udp.setReceiveTimeoutMs(100);\n}\n```\n- Pass the timeout in milliseconds; `0` means no timeout.\n- Requires an existing socket and returns `true` if `SO_RCVTIMEO` is applied, or `false` for an invalid socket or OS failure.\n- This controls blocking `receive()` calls, not the polling interval of event reception.",
+                    "details_ja": "- 非推奨で v1.0.0 に削除予定です。`setReceiveTimeoutMs()` または `setReceiveTimeoutSec()` を使います。\n```cpp\nvoid tcApp::setup() {\n    UdpSocket udp; udp.create(); udp.setReceiveTimeoutMs(100);\n}\n```\n- タイムアウトをミリ秒単位で渡します。`0` はタイムアウトなしを意味します。\n- 既存のソケットが必要です。`SO_RCVTIMEO` の適用に成功すると `true`、ソケットが無効な場合や OS の処理に失敗した場合は `false` を返します。\n- ブロッキングする `receive()` の待ち時間を設定します。イベント受信のポーリング間隔は変更しません。",
+                    "details_ko": "- 사용이 권장되지 않으며 v1.0.0에서 제거 예정입니다. `setReceiveTimeoutMs()` 또는 `setReceiveTimeoutSec()`를 사용합니다.\n```cpp\nvoid tcApp::setup() {\n    UdpSocket udp; udp.create(); udp.setReceiveTimeoutMs(100);\n}\n```\n- 타임아웃을 밀리초 단위로 전달합니다. `0`은 타임아웃이 없음을 의미합니다.\n- 기존 소켓이 필요합니다. `SO_RCVTIMEO` 적용에 성공하면 `true`를 반환하고 소켓이 무효이거나 OS 처리에 실패하면 `false`를 반환합니다.\n- 블로킹 `receive()`의 대기 시간을 설정합니다. 이벤트 수신의 폴링 간격은 변경하지 않습니다.",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "setReceiveTimeoutMs",
+                    "signatures": [
+                        {
+                            "ret": "bool",
                             "params": "int timeoutMs"
                         }
                     ],
                     "desc": "Sets the timeout for blocking reception.",
-                    "details": "- Pass the timeout in milliseconds; `0` means no timeout.\n- Requires an existing socket and returns `true` if `SO_RCVTIMEO` is applied, or `false` for an invalid socket or OS failure.\n- This controls blocking `receive()` calls, not the polling interval of event reception.",
-                    "details_ja": "- タイムアウトをミリ秒単位で渡します。`0` はタイムアウトなしを意味します。\n- 既存のソケットが必要です。`SO_RCVTIMEO` の適用に成功すると `true`、ソケットが無効な場合や OS の処理に失敗した場合は `false` を返します。\n- ブロッキングする `receive()` の待ち時間を設定します。イベント受信のポーリング間隔は変更しません。",
-                    "details_ko": "- 타임아웃을 밀리초 단위로 전달합니다. `0`은 타임아웃이 없음을 의미합니다.\n- 기존 소켓이 필요합니다. `SO_RCVTIMEO` 적용에 성공하면 `true`를 반환하고 소켓이 무효이거나 OS 처리에 실패하면 `false`를 반환합니다.\n- 블로킹 `receive()`의 대기 시간을 설정합니다. 이벤트 수신의 폴링 간격은 변경하지 않습니다.",
+                    "details": "- Returns `false` for negative values, an invalid socket, or an OS failure. Create the socket first:\n```cpp\nvoid tcApp::setup() {\n    UdpSocket udp; udp.create(); udp.setReceiveTimeoutMs(100);\n}\n```\n- Pass the timeout in milliseconds; `0` means no timeout.\n- Requires an existing socket and returns `true` if `SO_RCVTIMEO` is applied, or `false` for an invalid socket or OS failure.\n- This controls blocking `receive()` calls, not the polling interval of event reception.",
+                    "details_ja": "- 負数、無効なソケット、OS の失敗では `false` を返します。先にソケットを作成します。\n```cpp\nvoid tcApp::setup() {\n    UdpSocket udp; udp.create(); udp.setReceiveTimeoutMs(100);\n}\n```\n- タイムアウトをミリ秒単位で渡します。`0` はタイムアウトなしを意味します。\n- 既存のソケットが必要です。`SO_RCVTIMEO` の適用に成功すると `true`、ソケットが無効な場合や OS の処理に失敗した場合は `false` を返します。\n- ブロッキングする `receive()` の待ち時間を設定します。イベント受信のポーリング間隔は変更しません。",
+                    "details_ko": "- 음수, 무효한 소켓, OS 실패에는 `false`를 반환합니다. 먼저 소켓을 만듭니다.\n```cpp\nvoid tcApp::setup() {\n    UdpSocket udp; udp.create(); udp.setReceiveTimeoutMs(100);\n}\n```\n- 타임아웃을 밀리초 단위로 전달합니다. `0`은 타임아웃이 없음을 의미합니다.\n- 기존 소켓이 필요합니다. `SO_RCVTIMEO` 적용에 성공하면 `true`를 반환하고 소켓이 무효이거나 OS 처리에 실패하면 `false`를 반환합니다.\n- 블로킹 `receive()`의 대기 시간을 설정합니다. 이벤트 수신의 폴링 간격은 변경하지 않습니다.",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "setReceiveTimeoutSec",
+                    "signatures": [
+                        {
+                            "ret": "bool",
+                            "params": "float seconds"
+                        }
+                    ],
+                    "desc": "Sets the timeout for blocking reception in seconds.",
+                    "details": "- Returns `false` for negative or non-finite values, values above the int millisecond range, an invalid socket, or an OS failure. Create the socket first:\n```cpp\nvoid tcApp::setup() {\n    UdpSocket udp; udp.create(); udp.setReceiveTimeoutSec(0.1f);\n}\n```\n- Pass the timeout in seconds; positive values round up to milliseconds; `0` means no timeout.\n- Requires an existing socket and returns `true` if `SO_RCVTIMEO` is applied, or `false` for an invalid socket or OS failure.\n- This controls blocking `receive()` calls, not the polling interval of event reception.",
+                    "details_ja": "- 負数・非有限値・int のミリ秒範囲を超える値、無効なソケット、OS の失敗では `false` を返します。先にソケットを作成します。\n```cpp\nvoid tcApp::setup() {\n    UdpSocket udp; udp.create(); udp.setReceiveTimeoutSec(0.1f);\n}\n```\n- タイムアウトを秒単位で渡します。正の値はミリ秒単位に切り上げます。`0` はタイムアウトなしを意味します。\n- 既存のソケットが必要です。`SO_RCVTIMEO` の適用に成功すると `true`、ソケットが無効な場合や OS の処理に失敗した場合は `false` を返します。\n- ブロッキングする `receive()` の待ち時間を設定します。イベント受信のポーリング間隔は変更しません。",
+                    "details_ko": "- 음수, 유한하지 않은 값, int 밀리초 범위를 넘는 값, 무효한 소켓, OS 실패에는 `false`를 반환합니다. 먼저 소켓을 만듭니다.\n```cpp\nvoid tcApp::setup() {\n    UdpSocket udp; udp.create(); udp.setReceiveTimeoutSec(0.1f);\n}\n```\n- 타임아웃을 초 단위로 전달합니다. 양수는 밀리초 단위로 올림합니다. `0`은 타임아웃이 없음을 의미합니다.\n- 기존 소켓이 필요합니다. `SO_RCVTIMEO` 적용에 성공하면 `true`를 반환하고 소켓이 무효이거나 OS 처리에 실패하면 `false`를 반환합니다.\n- 블로킹 `receive()`의 대기 시간을 설정합니다. 이벤트 수신의 폴링 간격은 변경하지 않습니다.",
                     "platforms": [
                         "macos",
                         "windows",
@@ -89219,9 +90037,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Marks this node for deferred removal.",
                     "inherited": "Node",
-                    "details": "- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
-                    "details_ja": "- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
-                    "details_ko": "- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
+                    "details": "- Hit testing skips dead children and their subtrees immediately, before the update sweep.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- Immediately sets `isDead()` to `true`; repeated calls have the same effect. Existing child traversal copies skip dead nodes that have not yet been visited.\n- The parent removes the node when its next active update traversal begins, cleans up the subtree with descendants before parents, and then calls `onChildRemoved`. Removal waits while that parent is inactive; a node without a parent has no parent traversal to remove it.\n- This call only sets an atomic flag and is safe from any thread. It does not immediately call `cleanup()` or free memory; retained shared pointers can keep the node and its subtree alive after removal.\n- See `Node::addChild` for tree-change timing and the difference from detaching with `removeChild()`, and `Node::cleanup` for cleanup behavior.",
+                    "details_ja": "- ヒットテストでは、update の削除処理を待たずに、削除予約済みの子とそのサブツリーを直ちにスキップします。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- 即座に `isDead()` を `true` にします。繰り返し呼んでも結果は同じです。既存の子の走査用コピーでも、まだ処理していない削除予約済みノードはスキップします。\n- 親の次の有効な update 走査の開始時にリストから外し、子孫から親の順にサブツリーをクリーンアップしてから `onChildRemoved` を呼びます。親が無効な間は取り外しを待ちます。親がないノードには、取り外しを行う親の走査がありません。\n- この呼び出しはアトミックなフラグの設定だけを行うため、任意のスレッドから安全に呼び出せます。`cleanup()` やメモリの解放は即座に行いません。共有ポインタを保持していれば、取り外し後もノードとそのサブツリーは保持されます。\n- ツリー変更のタイミングと `removeChild()` による取り外しとの違いは `Node::addChild` を、クリーンアップの動作は `Node::cleanup` を参照してください。",
+                    "details_ko": "- 히트 테스트는 update 제거 처리를 기다리지 않고 제거 대상 자식과 그 하위 트리를 즉시 건너뜁니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->destroy(); }\n};\n```\n- `isDead()`를 즉시 `true`로 설정하며 반복 호출해도 결과는 같습니다. 기존 자식 순회 복사본에서도 아직 처리하지 않은 제거 대상 노드는 건너뜁니다.\n- 부모의 다음 활성 update 순회가 시작될 때 목록에서 분리하고, 자손부터 부모 순서로 하위 트리를 정리한 뒤 `onChildRemoved`를 호출합니다. 부모가 비활성 상태이면 분리를 기다립니다. 부모가 없는 노드에는 분리할 부모 순회가 없습니다.\n- 이 호출은 원자적 플래그만 설정하므로 어느 스레드에서나 안전하게 호출할 수 있습니다. `cleanup()` 호출이나 메모리 해제는 즉시 수행하지 않습니다. 공유 포인터를 보관하면 분리 후에도 노드와 하위 트리가 유지됩니다.\n- 트리 변경 시점과 `removeChild()`를 통한 분리와의 차이는 `Node::addChild`를, 정리 동작은 `Node::cleanup`을 참조하세요.",
                     "keywords": [
                         "delete",
                         "remove",
@@ -89850,6 +90668,33 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getMouseX()` and `getMouseY()`, computed with one receiver-plane conversion. Camera, transform, and fallback rules follow `Node::getMouseX`.\n- Inside `Node` or `App` methods this member hides the global `getMousePos()`. Use `tc::getMousePos()` or `getGlobalMousePos()` for window coordinates, as shown below.",
+                    "details_ja": "- `getMouseX()` と `getMouseY()` と同じローカル座標を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。カメラ、変換、フォールバックの規則は `Node::getMouseX` を参照してください。\n- `Node` または `App` のメソッド内では、このメンバーがグローバルの `getMousePos()` を隠します。ウィンドウ座標には下の例のように `tc::getMousePos()` または `getGlobalMousePos()` を使います。",
+                    "details_ko": "- `getMouseX()` 및 `getMouseY()`와 같은 로컬 좌표를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. 카메라, 변환, 대체 동작 규칙은 `Node::getMouseX`를 참조하세요.\n- `Node` 또는 `App` 메서드 안에서는 이 멤버가 전역 `getMousePos()`를 가립니다. 윈도우 좌표에는 아래 예처럼 `tc::getMousePos()` 또는 `getGlobalMousePos()`를 사용하세요.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getMousePos(), 5.0f); Vec2 windowPos = tc::getMousePos(); (void)windowPos;\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
+                    ]
+                },
+                {
                     "name": "getMouseX",
                     "signatures": [
                         {
@@ -89919,6 +90764,33 @@ const TrussCAPI = {
                         "Node::setName",
                         "Node::getTypeName",
                         "Node::getDisplayName"
+                    ]
+                },
+                {
+                    "name": "getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "inherited": "Node",
+                    "details": "- Returns a `Vec2` matching `getPMouseX()` and `getPMouseY()`, computed with one receiver-plane conversion. Uses the current node transform and camera snapshot, following `Node::getMouseX`.",
+                    "details_ja": "- `getPMouseX()` と `getPMouseY()` と同じ位置を `Vec2` で返し、受信ノードの平面への変換を一度だけ行います。`Node::getMouseX` と同じく現在のノード変換とカメラ情報を使います。",
+                    "details_ko": "- `getPMouseX()` 및 `getPMouseY()`와 같은 위치를 `Vec2`로 반환하며 수신 노드 평면으로 한 번만 변환합니다. `Node::getMouseX`처럼 현재 노드 변환과 카메라 정보를 사용합니다.",
+                    "snippet": "void tcApp::draw() {\n    drawCircle(getPMousePos(), 5.0f);\n}\n",
+                    "keywords": [
+                        "cursor",
+                        "local",
+                        "position"
+                    ],
+                    "related": [
+                        "Node::getMouseX",
+                        "Node::getMouseY",
+                        "Node::getPMouseX",
+                        "Node::getPMouseY",
+                        "getGlobalMousePos"
                     ]
                 },
                 {
@@ -90908,9 +91780,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Sets the node's active state.",
                     "inherited": "Node",
-                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- An existing mouse grab still receives drag and release events after either flag changes; a previously hovered node can still receive `onMouseLeave()`.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
-                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- すでにマウスを捕捉しているノードには、どちらのフラグを変更したあともドラッグとリリースが届きます。それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
-                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- 이미 마우스를 캡처한 노드는 어느 플래그가 바뀐 뒤에도 드래그와 릴리스 이벤트를 받습니다. 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
+                    "details": "- `setActive(false)` skips updates, drawing, Mod updates and drawing, frame timer processing, keyboard events, and mouse hit testing for this node and its descendants.\n- `setVisible(false)` skips drawing and mouse hit testing for the subtree, while updates, frame timers, and keyboard events continue. Neither flag pauses async timers.\n- `setActive(false)` immediately drops a mouse grab held by this node or a descendant. That node receives no further drag or release; the release goes to the hit node as usual. Reactivating the subtree does not restore the grab.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` keeps an existing grab, which continues receiving drag and release. A previously hovered node can still receive `onMouseLeave()` after either flag changes.\n- Both flags default to `true`. A parent's state affects traversal without changing its descendants' stored flags.\n- When the value changes, the setter stores it and immediately calls `onActiveChanged(active)` on this node. Setting the same value does nothing, and descendant state callbacks are not called.\n- Use these setters on the main thread. Changing a flag does not interrupt a callback or traversal that has already passed its state check.\n- This API is available in C++ only.",
+                    "details_ja": "- `setActive(false)` にすると、このノードと子孫の更新、描画、Mod の更新と描画、フレームタイマーの処理、キーボードイベント、マウスの当たり判定をスキップします。\n- `setVisible(false)` にすると、サブツリーの描画とマウスの当たり判定をスキップしますが、更新、フレームタイマー、キーボードイベントは続きます。どちらのフラグも非同期タイマーは停止しません。\n- `setActive(false)` は、このノードまたは子孫が保持するマウスの捕捉を直ちに解除します。そのノードには以後のドラッグとリリースは届かず、リリースは通常どおりヒットしたノードに届きます。再び有効にしても捕捉は戻りません。\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)` は既存の捕捉を維持し、ドラッグとリリースは引き続き届きます。どちらのフラグを変更した場合も、それまでホバーされていたノードには `onMouseLeave()` が呼ばれる場合があります。\n- どちらのフラグも既定値は `true` です。親の状態は処理の対象に影響しますが、子孫が保持するフラグは変更しません。\n- 値が変わると、新しい値を保存してから、このノードの `onActiveChanged(active)` を直ちに呼びます。同じ値を設定しても何もせず、子孫の状態変更コールバックも呼びません。\n- これらの設定はメインスレッドで行ってください。フラグを変更しても、実行中のコールバックや、状態の確認をすでに通過した処理は中断しません。\n- この API は C++ のみで利用できます。",
+                    "details_ko": "- `setActive(false)`는 이 노드와 자손의 업데이트, 그리기, Mod 업데이트와 그리기, 프레임 타이머 처리, 키보드 이벤트, 마우스 히트 판정을 건너뜁니다.\n- `setVisible(false)`는 하위 트리의 그리기와 마우스 히트 판정을 건너뛰지만 업데이트, 프레임 타이머, 키보드 이벤트는 계속 실행합니다. 어느 플래그도 비동기 타이머를 일시 정지하지 않습니다.\n- `setActive(false)`는 이 노드 또는 자손이 보유한 마우스 캡처를 즉시 해제합니다. 해당 노드는 이후 드래그나 릴리스를 받지 않으며 릴리스는 평소처럼 히트한 노드로 전달됩니다. 하위 트리를 다시 활성화해도 캡처는 복구되지 않습니다.\n```cpp\nstruct tcApp : tc::App {\n    void setup() override { auto node = std::make_shared<tc::Node>(); addChild(node); node->setActive(false); }\n};\n```\n- `setVisible(false)`는 기존 캡처를 유지하므로 드래그와 릴리스가 계속 전달됩니다. 어느 플래그가 바뀌어도 이전에 호버된 노드에는 `onMouseLeave()`가 호출될 수 있습니다.\n- 두 플래그의 기본값은 모두 `true`입니다. 부모의 상태는 순회에 영향을 주지만 자손이 저장한 플래그는 바꾸지 않습니다.\n- 값이 바뀌면 새 값을 저장한 뒤 이 노드의 `onActiveChanged(active)`를 즉시 호출합니다. 같은 값을 설정하면 아무 작업도 하지 않으며 자손의 상태 변경 콜백도 호출하지 않습니다.\n- 이러한 설정은 메인 스레드에서 수행하세요. 플래그를 바꾸어도 실행 중인 콜백이나 상태 검사를 이미 통과한 처리는 중단하지 않습니다.\n- 이 API는 C++에서만 사용할 수 있습니다.",
                     "keywords": [
                         "enable",
                         "disable",
@@ -92972,9 +93844,9 @@ const TrussCAPI = {
                 "XmlNode",
                 "Json"
             ],
-            "details": "- The wrapper rejects embedded NUL input and follows upstream pugixml behavior for element depth.\n- If you recursively walk untrusted XML yourself, mind the depth.\n- Owns the XML document, which initially has no root element; use `root()`, `child()`, and `addRoot()` to access nodes as `XmlNode` handles.\n- Node and attribute handles refer to document-owned data; destroying or resetting the document, replacing its contents during loading or parsing, or removing the corresponding nodes invalidates those handles.\n- `load()` and `parse()` use the default pugixml options, which do not retain comments, processing instructions, XML declarations, document type declarations, or ordinary text nodes consisting only of literal XML whitespace. Whitespace from character references and whitespace inside CDATA are retained.\n- `save()` and `toString()` output UTF-8 with two spaces per indentation level by default, and automatically include an XML declaration if the document has none.",
-            "details_ja": "- ラッパーは入力中の NUL を拒否し、要素の深さは pugixml 本家と同じ扱いにします。\n- 信頼できない XML をアプリ側で再帰的に走査する場合は、深さに注意が必要です。\n- XML ドキュメントを所有し、初期状態ではルート要素を持ちません。`root()`、`child()`、`addRoot()` で `XmlNode` ハンドルを取得してノードを操作します。\n- ノードと属性のハンドルはドキュメントが所有するデータを参照します。ドキュメントの破棄やリセット、読み込みや解析による内容の置き換え、対応するノードの削除によって、これらのハンドルは無効になります。\n- `load()` と `parse()` は pugixml の既定のオプションを使い、コメント、処理命令、XML 宣言、文書型宣言、入力に直接書かれた XML の空白文字だけからなる通常のテキストノードを保持しません。文字参照で生成される空白や CDATA 内の空白は保持します。\n- `save()` と `toString()` は既定で各階層を半角スペース 2 個で字下げした UTF-8 を出力し、ドキュメントに XML 宣言がなければ自動的に付加します。",
-            "details_ko": "- 래퍼는 입력의 NUL을 거부하며 요소 깊이는 원본 pugixml과 동일하게 처리합니다.\n- 신뢰할 수 없는 XML을 앱에서 직접 재귀적으로 순회하는 경우 깊이에 주의해야 합니다.\n- XML 문서를 소유하며, 초기 상태에는 루트 요소가 없습니다. `root()`, `child()`, `addRoot()`로 `XmlNode` 핸들을 얻어 노드를 조작합니다.\n- 노드와 속성 핸들은 문서가 소유한 데이터를 참조합니다. 문서를 소멸하거나 초기화하거나, 읽기 또는 파싱으로 내용을 교체하거나, 해당 노드를 삭제하면 이 핸들들은 무효화됩니다.\n- `load()`와 `parse()`는 pugixml의 기본 옵션을 사용하며 주석, 처리 명령, XML 선언, 문서 형식 선언, 입력에 직접 쓰인 XML 공백 문자만으로 이루어진 일반 텍스트 노드를 보존하지 않습니다. 문자 참조로 생성된 공백과 CDATA 내부의 공백은 보존합니다.\n- `save()`와 `toString()`은 기본적으로 단계마다 공백 두 칸으로 들여쓴 UTF-8을 출력하며, 문서에 XML 선언이 없으면 자동으로 추가합니다.",
+            "details": "- The wrapper rejects embedded NUL input and follows upstream pugixml behavior for element depth.\n- If you recursively walk untrusted XML yourself, mind the depth.\n- Owns the XML document, which initially has no root element; use `root()`, `child()`, and `addRoot()` to access nodes as `XmlNode` handles.\n- Node and attribute handles refer to document-owned data; destroying or resetting the document, replacing its contents during loading or parsing, or removing the corresponding nodes invalidates those handles.\n- `load()` and `parse()` use the default pugixml options, which do not retain comments, processing instructions, XML declarations, document type declarations, or ordinary text nodes consisting only of literal XML whitespace. Whitespace from character references and whitespace inside CDATA are retained.\n- `save()` and `toString()` use two spaces per indentation level and automatically include an XML declaration if none exists. `toString()` always returns UTF-8 text, even when the declaration names another encoding; `save()` writes the declared encoding (see `Xml::addDeclaration`).",
+            "details_ja": "- ラッパーは入力中の NUL を拒否し、要素の深さは pugixml 本家と同じ扱いにします。\n- 信頼できない XML をアプリ側で再帰的に走査する場合は、深さに注意が必要です。\n- XML ドキュメントを所有し、初期状態ではルート要素を持ちません。`root()`、`child()`、`addRoot()` で `XmlNode` ハンドルを取得してノードを操作します。\n- ノードと属性のハンドルはドキュメントが所有するデータを参照します。ドキュメントの破棄やリセット、読み込みや解析による内容の置き換え、対応するノードの削除によって、これらのハンドルは無効になります。\n- `load()` と `parse()` は pugixml の既定のオプションを使い、コメント、処理命令、XML 宣言、文書型宣言、入力に直接書かれた XML の空白文字だけからなる通常のテキストノードを保持しません。文字参照で生成される空白や CDATA 内の空白は保持します。\n- `save()` と `toString()` は既定で各階層を半角スペース 2 個で字下げし、XML 宣言がなければ自動的に付加します。`toString()` は宣言が別の文字コードを指定していても常に UTF-8 の文字列を返し、`save()` は宣言の文字コードで保存します（`Xml::addDeclaration` 参照）。",
+            "details_ko": "- 래퍼는 입력의 NUL을 거부하며 요소 깊이는 원본 pugixml과 동일하게 처리합니다.\n- 신뢰할 수 없는 XML을 앱에서 직접 재귀적으로 순회하는 경우 깊이에 주의해야 합니다.\n- XML 문서를 소유하며, 초기 상태에는 루트 요소가 없습니다. `root()`, `child()`, `addRoot()`로 `XmlNode` 핸들을 얻어 노드를 조작합니다.\n- 노드와 속성 핸들은 문서가 소유한 데이터를 참조합니다. 문서를 소멸하거나 초기화하거나, 읽기 또는 파싱으로 내용을 교체하거나, 해당 노드를 삭제하면 이 핸들들은 무효화됩니다.\n- `load()`와 `parse()`는 pugixml의 기본 옵션을 사용하며 주석, 처리 명령, XML 선언, 문서 형식 선언, 입력에 직접 쓰인 XML 공백 문자만으로 이루어진 일반 텍스트 노드를 보존하지 않습니다. 문자 참조로 생성된 공백과 CDATA 내부의 공백은 보존합니다.\n- `save()`와 `toString()`은 기본적으로 단계마다 공백 두 칸으로 들여쓰며 XML 선언이 없으면 자동으로 추가합니다. `toString()`은 선언에 다른 인코딩이 지정되어 있어도 항상 UTF-8 텍스트를 반환하며, `save()`는 선언된 인코딩으로 저장합니다(`Xml::addDeclaration` 참조).",
             "constructor": {
                 "signatures": [
                     ""
@@ -92990,9 +93862,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Prepends an XML declaration to the document.",
-                    "details": "- `addDeclaration(version, encoding)` adds a declaration with `version` and `encoding` attributes; the defaults are `\"1.0\"` and `\"UTF-8\"`.\n- Always adds a new declaration, even if one already exists; returns no value.\n- The encoding attribute does not change the UTF-8 output of `save()` or `toString()`; see `Xml` for serialization defaults.",
-                    "details_ja": "- `addDeclaration(version, encoding)` は `version` 属性と `encoding` 属性を持つ宣言を追加します。既定値は `\"1.0\"` と `\"UTF-8\"` です。\n- 既存の宣言があっても新しい宣言を追加します。戻り値はありません。\n- encoding 属性を変えても、`save()` と `toString()` の UTF-8 出力は変わりません。出力の既定の動作は `Xml` を参照してください。",
-                    "details_ko": "- `addDeclaration(version, encoding)`은 `version`과 `encoding` 속성을 가진 선언을 추가합니다. 기본값은 `\"1.0\"`과 `\"UTF-8\"`입니다.\n- 기존 선언이 있어도 새 선언을 추가합니다. 반환값은 없습니다.\n- encoding 속성을 바꾸어도 `save()`와 `toString()`의 UTF-8 출력은 바뀌지 않습니다. 출력의 기본 동작은 `Xml`을 참조하세요."
+                    "details": "- Prepends a declaration with `version` and `encoding` attributes (defaults `\"1.0\"`, `\"UTF-8\"`). Always adds a new declaration, even if one exists.\n- `save()` reads the first declaration. Names are case-insensitive: UTF-8/utf8, UTF-16/utf16 and UTF-32/utf32 (native byte order, or explicit le/be suffix), ISO-8859-1/latin1/latin-1.\n- Other encoding names warn on every `save()` call and write UTF-8, leaving the declaration unchanged. `toString()` always returns UTF-8 text without warning, regardless of the declaration. Select UTF-8 explicitly to keep declaration and bytes consistent:\n```cpp\nvoid tcApp::setup() {\n    Xml xml; xml.addRoot(\"root\"); xml.addDeclaration(\"1.0\", \"UTF-8\"); xml.save(getUserDataPath(\"settings.xml\"));\n}\n```",
+                    "details_ja": "- `version` と `encoding` 属性を持つ宣言を先頭に追加します（既定値は `\"1.0\"`、`\"UTF-8\"`）。既存の宣言があっても追加します。\n- `save()` は最初の宣言を使います。大文字小文字を区別せず、UTF-8/utf8、UTF-16/utf16 と UTF-32/utf32（ネイティブのバイト順、または le/be 接尾辞）、ISO-8859-1/latin1/latin-1 に対応します。\n- その他の名前は `save()` の呼び出しごとに警告し、宣言を変更せず UTF-8 で出力します。`toString()` は宣言にかかわらず、警告せず常に UTF-8 の文字列を返します。宣言とバイト列を一致させるには UTF-8 を明示してください。\n```cpp\nvoid tcApp::setup() {\n    Xml xml; xml.addRoot(\"root\"); xml.addDeclaration(\"1.0\", \"UTF-8\"); xml.save(getUserDataPath(\"settings.xml\"));\n}\n```",
+                    "details_ko": "- `version`과 `encoding` 속성을 가진 선언을 맨 앞에 추가합니다(기본값 `\"1.0\"`, `\"UTF-8\"`). 기존 선언이 있어도 새로 추가합니다.\n- `save()`는 첫 선언을 사용합니다. 대소문자를 구분하지 않으며 UTF-8/utf8, UTF-16/utf16과 UTF-32/utf32(네이티브 바이트 순서 또는 le/be 접미사), ISO-8859-1/latin1/latin-1을 지원합니다.\n- 다른 이름은 `save()`를 호출할 때마다 경고하고 선언을 바꾸지 않은 채 UTF-8로 출력합니다. `toString()`은 선언과 관계없이 경고 없이 항상 UTF-8 텍스트를 반환합니다. 선언과 바이트를 일치시키려면 UTF-8을 명시하세요.\n```cpp\nvoid tcApp::setup() {\n    Xml xml; xml.addRoot(\"root\"); xml.addDeclaration(\"1.0\", \"UTF-8\"); xml.save(getUserDataPath(\"settings.xml\"));\n}\n```"
                 },
                 {
                     "name": "addRoot",
@@ -93054,28 +93926,28 @@ const TrussCAPI = {
                     "name": "load",
                     "signatures": [
                         {
-                            "ret": "bool",
+                            "ret": "LoadResult",
                             "params": "const fs::path & path"
                         }
                     ],
                     "desc": "Loads an XML document from a file.",
-                    "details": "- Local input has no byte-size cap; documents above 16 MiB produce a Notice. Parsing uses a temporary document; failure preserves the previous document and never publishes a parsed prefix.\n- Accepts a file path; relative paths are resolved through `getDataPath()`, and absolute paths are used directly.\n- Returns `true` on success and `false` for a missing or unreadable file or a parsing error; failures are logged, with a description and offset for parsing errors.\n- See `Xml` for parsing defaults and node handle lifetime. Node handles remain valid after failure and are invalidated by a successful replacement.",
-                    "details_ja": "- ローカル入力のバイト数に上限はなく、16 MiB を超える文書は Notice を出力します。一時ドキュメントで解析し、失敗時は以前のドキュメントを保持して解析途中の内容を公開しません。\n- ファイルパスを受け取ります。相対パスは `getDataPath()` で解決し、絶対パスはそのまま使います。\n- 成功時は `true`、ファイルが存在しない場合、読み取れない場合、解析に失敗した場合は `false` を返します。失敗時はログを出力し、解析エラーには説明と位置を含めます。\n- 解析の既定の動作とノードハンドルの有効期間は `Xml` を参照してください。失敗時は既存のノードハンドルも維持し、成功して置き換えた場合に無効になります。",
-                    "details_ko": "- 로컬 입력의 바이트 크기 제한은 없으며 16 MiB가 넘는 문서는 Notice를 기록합니다. 임시 문서에서 파싱하며 실패하면 이전 문서를 유지하고 파싱 중인 일부 내용을 공개하지 않습니다.\n- 파일 경로를 받습니다. 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용합니다.\n- 성공하면 `true`를, 파일이 없거나 읽을 수 없거나 파싱에 실패하면 `false`를 반환합니다. 실패 시 로그를 출력하며 파싱 오류에는 설명과 위치를 포함합니다.\n- 파싱의 기본 동작과 노드 핸들의 유효 기간은 `Xml`을 참조하세요. 실패 후에는 기존 노드 핸들이 유효하며 성공하여 교체하면 무효화됩니다.",
+                    "details": "- Local input has no byte-size cap; documents above 16 MiB produce a Notice. Parsing uses a temporary document; failure preserves the previous document and never publishes a parsed prefix.\n- Accepts a file path; relative paths are resolved through `getDataPath()`, and absolute paths are used directly.\n- Returns `LoadResult`: success has `error == LoadError::None` and an empty message. Missing or unopenable files return `FileNotFound`; read or parse errors return `DecodeFailed`; unexpected exceptions return `Unknown`. Failures log one Error. Messages include the caller’s path and a one-based parse byte position when available, without document contents. Use `if (xml.load(path))` to check success.\n- See `Xml` for parsing defaults and node handle lifetime. Node handles remain valid after failure and are invalidated by a successful replacement.",
+                    "details_ja": "- ローカル入力のバイト数に上限はなく、16 MiB を超える文書は Notice を出力します。一時ドキュメントで解析し、失敗時は以前のドキュメントを保持して解析途中の内容を公開しません。\n- ファイルパスを受け取ります。相対パスは `getDataPath()` で解決し、絶対パスはそのまま使います。\n- `LoadResult` を返します。成功時は `error == LoadError::None` でメッセージは空です。存在しない、または開けないファイルは `FileNotFound`、読取り・解析エラーは `DecodeFailed`、その他の例外は `Unknown` です。失敗時は Error を一度記録します。メッセージには呼出し時のパスと、取得できる場合は 1 始まりの解析バイト位置を含み、文書の内容は含めません。`if (xml.load(path))` で成功を確認できます。\n- 解析の既定の動作とノードハンドルの有効期間は `Xml` を参照してください。失敗時は既存のノードハンドルも維持し、成功して置き換えた場合に無効になります。",
+                    "details_ko": "- 로컬 입력의 바이트 크기 제한은 없으며 16 MiB가 넘는 문서는 Notice를 기록합니다. 임시 문서에서 파싱하며 실패하면 이전 문서를 유지하고 파싱 중인 일부 내용을 공개하지 않습니다.\n- 파일 경로를 받습니다. 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용합니다.\n- `LoadResult`를 반환합니다. 성공하면 `error == LoadError::None`이고 메시지는 비어 있습니다. 없거나 열 수 없는 파일은 `FileNotFound`, 읽기・파싱 오류는 `DecodeFailed`, 그 밖의 예외는 `Unknown`입니다. 실패 시 Error를 한 번 기록합니다. 메시지에는 호출 시 경로와 알 수 있으면 1부터 시작하는 파싱 바이트 위치가 포함되며 문서 내용은 포함되지 않습니다. `if (xml.load(path))`로 성공을 확인합니다.\n- 파싱의 기본 동작과 노드 핸들의 유효 기간은 `Xml`을 참조하세요. 실패 후에는 기존 노드 핸들이 유효하며 성공하여 교체하면 무효화됩니다.",
                     "snippet": "void tcApp::setup() {\n    Xml xml;\n    if (!xml.load(\"settings.xml\")) return;\n    logNotice() << xml.root().name();\n}\n"
                 },
                 {
                     "name": "parse",
                     "signatures": [
                         {
-                            "ret": "bool",
+                            "ret": "LoadResult",
                             "params": "const std::string & str"
                         }
                     ],
                     "desc": "Parses an XML document from a string.",
-                    "details": "- Local input has no byte-size cap; documents above 16 MiB produce a Notice. Parsing uses a temporary document; failure preserves the previous document and never publishes a parsed prefix.\n- Accepts a UTF-8 string; embedded null characters are rejected.\n- Returns `true` on success; failure logs an error description and offset and returns `false`.\n- See `Xml` for parsing defaults and node handle lifetime.",
-                    "details_ja": "- ローカル入力のバイト数に上限はなく、16 MiB を超える文書は Notice を出力します。一時ドキュメントで解析し、失敗時は以前のドキュメントを保持して解析途中の内容を公開しません。\n- UTF-8 の文字列を受け取ります。途中の null 文字は拒否します。\n- 成功時は `true` を返します。失敗時はエラーの説明と位置をログに出力して `false` を返します。\n- 解析の既定の動作とノードハンドルの有効期間は `Xml` を参照してください。",
-                    "details_ko": "- 로컬 입력의 바이트 크기 제한은 없으며 16 MiB가 넘는 문서는 Notice를 기록합니다. 임시 문서에서 파싱하며 실패하면 이전 문서를 유지하고 파싱 중인 일부 내용을 공개하지 않습니다.\n- UTF-8 문자열을 받습니다. 문자열 중간의 null 문자는 거부합니다.\n- 성공하면 `true`를 반환합니다. 실패하면 오류 설명과 위치를 로그에 출력하고 `false`를 반환합니다.\n- 파싱의 기본 동작과 노드 핸들의 유효 기간은 `Xml`을 참조하세요.",
+                    "details": "- Reads UTF-8 text regardless of the declaration, including text returned by `toString()`. Use `load()` for files in other encodings.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!xml.load(\"settings.xml\")) return; }\n```\n- Local input has no byte-size cap; documents above 16 MiB produce a Notice. Parsing uses a temporary document; failure preserves the previous document and never publishes a parsed prefix.\n- Accepts a UTF-8 string; embedded null characters are rejected.\n- Returns `LoadResult`: success has `error == LoadError::None` and an empty message. Invalid XML or raw NUL returns `DecodeFailed`; unexpected exceptions return `Unknown`. Failures log one Error. Messages include a one-based parse byte position when available, without document contents. Use `if (xml.parse(text))` to check success.\n- See `Xml` for parsing defaults and node handle lifetime.",
+                    "details_ja": "- 宣言にかかわらず、`toString()` が返す文字列を含め UTF-8 の文字列として読み込みます。別の文字コードのファイルには `load()` を使います。\n```cpp\nvoid tcApp::setup() { Xml xml; if (!xml.load(\"settings.xml\")) return; }\n```\n- ローカル入力のバイト数に上限はなく、16 MiB を超える文書は Notice を出力します。一時ドキュメントで解析し、失敗時は以前のドキュメントを保持して解析途中の内容を公開しません。\n- UTF-8 の文字列を受け取ります。途中の null 文字は拒否します。\n- `LoadResult` を返します。成功時は `error == LoadError::None` でメッセージは空です。不正な XML や生の NUL は `DecodeFailed`、その他の例外は `Unknown` です。失敗時は Error を一度記録します。メッセージには取得できる場合に 1 始まりの解析バイト位置を含み、文書の内容は含めません。`if (xml.parse(text))` で成功を確認できます。\n- 解析の既定の動作とノードハンドルの有効期間は `Xml` を参照してください。",
+                    "details_ko": "- 선언과 관계없이 `toString()`이 반환한 텍스트를 포함하여 UTF-8 텍스트로 읽습니다. 다른 인코딩의 파일에는 `load()`를 사용하세요.\n```cpp\nvoid tcApp::setup() { Xml xml; if (!xml.load(\"settings.xml\")) return; }\n```\n- 로컬 입력의 바이트 크기 제한은 없으며 16 MiB가 넘는 문서는 Notice를 기록합니다. 임시 문서에서 파싱하며 실패하면 이전 문서를 유지하고 파싱 중인 일부 내용을 공개하지 않습니다.\n- UTF-8 문자열을 받습니다. 문자열 중간의 null 문자는 거부합니다.\n- `LoadResult`를 반환합니다. 성공하면 `error == LoadError::None`이고 메시지는 비어 있습니다. 잘못된 XML이나 원시 NUL은 `DecodeFailed`, 그 밖의 예외는 `Unknown`입니다. 실패 시 Error를 한 번 기록합니다. 메시지에는 알 수 있으면 1부터 시작하는 파싱 바이트 위치가 포함되며 문서 내용은 포함되지 않습니다. `if (xml.parse(text))`로 성공을 확인합니다.\n- 파싱의 기본 동작과 노드 핸들의 유효 기간은 `Xml`을 참조하세요.",
                     "snippet": "void tcApp::setup() {\n    Xml xml;\n    if (!xml.parse(\"<settings><volume>0.5</volume></settings>\")) return;\n    logNotice() << xml.root().child(\"volume\").text().as_float();\n}\n"
                 },
                 {
@@ -93104,9 +93976,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Serializes the XML document and saves it to a file.",
-                    "details": "- `save(path, indent)` saves the entire document; `indent` is the per-level indentation string and defaults to two spaces. See `Xml` for serialization defaults.\n- Returns a `SaveResult` that can be checked with `if (result)`; failures provide `error` and `message`, and serialization failures use `SaveError::WriteFailed`.\n- Resolves relative paths through `getDataPath()`, uses absolute paths directly, and creates missing parent directories; paths inside the app bundle fail with `SaveError::AccessDenied`, so use `getUserDataPath()` for writable application data.\n- Writes to `<file>.tmp`, checks writing and closing, then renames the temporary file over the destination; failures preserve the previous destination and attempt to remove the temporary file.\n- Atomic replacement does not guarantee that the saved data survives power loss.",
-                    "details_ja": "- `save(path, indent)` はドキュメント全体を保存します。`indent` は各階層の字下げ文字列で、既定値は半角スペース 2 個です。出力の既定の動作は `Xml` を参照してください。\n- `if (result)` で成否を確認できる `SaveResult` を返します。失敗時は `error` と `message` に情報が入り、文字列化の失敗には `SaveError::WriteFailed` を使います。\n- 相対パスは `getDataPath()` で解決し、絶対パスはそのまま使い、不足する親ディレクトリを作成します。アプリのバンドル内への保存は `SaveError::AccessDenied` で失敗するため、書き込み可能なアプリデータには `getUserDataPath()` を使ってください。\n- `<file>.tmp` に書き込み、書き込みとクローズの成否を確認してから、一時ファイルを保存先へリネームして置き換えます。失敗時は以前の保存先を保持し、一時ファイルの削除を試みます。\n- アトミックな置き換えは、電源断後にも保存データが残ることを保証しません。",
-                    "details_ko": "- `save(path, indent)`는 문서 전체를 저장합니다. `indent`는 단계별 들여쓰기 문자열이며 기본값은 공백 두 칸입니다. 출력의 기본 동작은 `Xml`을 참조하세요.\n- `if (result)`로 성공 여부를 확인할 수 있는 `SaveResult`를 반환합니다. 실패하면 `error`와 `message`에 정보가 들어가며 직렬화 실패에는 `SaveError::WriteFailed`를 사용합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용하며, 없는 상위 디렉터리를 생성합니다. 앱 번들 내부 경로에는 `SaveError::AccessDenied`로 실패하므로 쓰기 가능한 앱 데이터에는 `getUserDataPath()`를 사용하세요.\n- `<file>.tmp`에 기록하고 쓰기와 닫기의 성공 여부를 확인한 뒤 임시 파일의 이름을 바꾸어 대상 파일을 교체합니다. 실패하면 이전 대상 파일을 보존하고 임시 파일 삭제를 시도합니다.\n- 원자적 교체는 전원 차단 후에도 저장 데이터가 남는 것을 보장하지 않습니다.",
+                    "details": "- `save(path, indent)` saves the entire document; `indent` is the per-level indentation string and defaults to two spaces. Encoding follows the declaration; see `Xml::addDeclaration` for supported names and fallback.\n- Returns a `SaveResult` that can be checked with `if (result)`; failures provide `error` and `message`, and serialization failures use `SaveError::WriteFailed`.\n- Resolves relative paths through `getDataPath()`, uses absolute paths directly, and creates missing parent directories; paths inside the app bundle fail with `SaveError::AccessDenied`, so use `getUserDataPath()` for writable application data.\n- Writes to `<file>.tmp`, checks writing and closing, then renames the temporary file over the destination; failures preserve the previous destination and attempt to remove the temporary file.\n- Atomic replacement does not guarantee that the saved data survives power loss.",
+                    "details_ja": "- `save(path, indent)` はドキュメント全体を保存します。`indent` は各階層の字下げ文字列で、既定値は半角スペース 2 個です。文字コードは宣言に従います。対応する名前と代替出力は `Xml::addDeclaration` を参照してください。\n- `if (result)` で成否を確認できる `SaveResult` を返します。失敗時は `error` と `message` に情報が入り、文字列化の失敗には `SaveError::WriteFailed` を使います。\n- 相対パスは `getDataPath()` で解決し、絶対パスはそのまま使い、不足する親ディレクトリを作成します。アプリのバンドル内への保存は `SaveError::AccessDenied` で失敗するため、書き込み可能なアプリデータには `getUserDataPath()` を使ってください。\n- `<file>.tmp` に書き込み、書き込みとクローズの成否を確認してから、一時ファイルを保存先へリネームして置き換えます。失敗時は以前の保存先を保持し、一時ファイルの削除を試みます。\n- アトミックな置き換えは、電源断後にも保存データが残ることを保証しません。",
+                    "details_ko": "- `save(path, indent)`는 문서 전체를 저장합니다. `indent`는 단계별 들여쓰기 문자열이며 기본값은 공백 두 칸입니다. 인코딩은 선언을 따릅니다. 지원 이름과 대체 출력은 `Xml::addDeclaration`을 참조하세요.\n- `if (result)`로 성공 여부를 확인할 수 있는 `SaveResult`를 반환합니다. 실패하면 `error`와 `message`에 정보가 들어가며 직렬화 실패에는 `SaveError::WriteFailed`를 사용합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 절대 경로는 그대로 사용하며, 없는 상위 디렉터리를 생성합니다. 앱 번들 내부 경로에는 `SaveError::AccessDenied`로 실패하므로 쓰기 가능한 앱 데이터에는 `getUserDataPath()`를 사용하세요.\n- `<file>.tmp`에 기록하고 쓰기와 닫기의 성공 여부를 확인한 뒤 임시 파일의 이름을 바꾸어 대상 파일을 교체합니다. 실패하면 이전 대상 파일을 보존하고 임시 파일 삭제를 시도합니다.\n- 원자적 교체는 전원 차단 후에도 저장 데이터가 남는 것을 보장하지 않습니다.",
                     "snippet": "void tcApp::setup() {\n    Xml xml;\n    xml.addRoot(\"settings\").append_attribute(\"volume\") = 0.5f;\n    auto result = xml.save(getUserDataPath(\"settings.xml\"));\n    if (!result) logError() << result.message;\n}\n"
                 },
                 {
@@ -93118,9 +93990,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Serializes the XML document to a string.",
-                    "details": "- Returns the entire document as a string without modifying it; `indent` sets the per-level indentation string and defaults to two spaces.\n- See `Xml` for output encoding and automatic XML declaration behavior.",
-                    "details_ja": "- ドキュメントを変更せず、全体を文字列として返します。`indent` は各階層の字下げ文字列で、既定値は半角スペース 2 個です。\n- 出力の文字コードと XML 宣言の自動付加は `Xml` を参照してください。",
-                    "details_ko": "- 문서를 변경하지 않고 전체 내용을 문자열로 반환합니다. `indent`는 단계별 들여쓰기 문자열이며 기본값은 공백 두 칸입니다.\n- 출력 인코딩과 XML 선언 자동 추가 동작은 `Xml`을 참조하세요.",
+                    "details": "- Returns UTF-8 text in `std::string` without modifying the document; `indent` defaults to two spaces.\n- Always uses UTF-8 without warning, even when the declaration names another encoding. The declaration remains unchanged. Use `save()` to write the declared encoding:\n```cpp\nvoid tcApp::setup() {\n    Xml xml; xml.addRoot(\"root\"); xml.addDeclaration(\"1.0\", \"UTF-16\"); xml.save(getUserDataPath(\"settings.xml\"));\n}\n```",
+                    "details_ja": "- 文書を変更せず、UTF-8 の文字列を `std::string` で返します。`indent` の既定値は半角スペース 2 個です。\n- 宣言が別の文字コードを指定していても、警告せず常に UTF-8 を使います。宣言は変更しません。宣言の文字コードで保存するには `save()` を使います。\n```cpp\nvoid tcApp::setup() {\n    Xml xml; xml.addRoot(\"root\"); xml.addDeclaration(\"1.0\", \"UTF-16\"); xml.save(getUserDataPath(\"settings.xml\"));\n}\n```",
+                    "details_ko": "- 문서를 변경하지 않고 UTF-8 텍스트를 `std::string`으로 반환합니다. `indent`의 기본값은 공백 두 칸입니다.\n- 선언에 다른 인코딩이 지정되어 있어도 경고 없이 항상 UTF-8을 사용합니다. 선언은 변경하지 않습니다. 선언된 인코딩으로 저장하려면 `save()`를 사용하세요.\n```cpp\nvoid tcApp::setup() {\n    Xml xml; xml.addRoot(\"root\"); xml.addDeclaration(\"1.0\", \"UTF-16\"); xml.save(getUserDataPath(\"settings.xml\"));\n}\n```",
                     "snippet": "void tcApp::setup() {\n    auto xml = parseXml(\"<settings><volume>0.5</volume></settings>\");\n    string text = xml.toString(\"    \");\n    logNotice() << text;\n}\n"
                 }
             ]
@@ -93131,9 +94003,9 @@ const TrussCAPI = {
             "keywords": [],
             "desc_ja": "MCP 要求の受付と処理の上限を定義する。",
             "desc_ko": "MCP 요청의 수락 및 처리 한도를 정의한다.",
-            "details": "- PNG encoding under real memory exhaustion is a known limitation of stb_image_write (the process may abort inside the encoder).\n- HTTP defaults are a 64 MiB body, 8192-byte request lines, 64 KiB / 128 wire headers, 32 sockets and 4 workers. Body overflow returns 413; header overflow returns 431; excess sockets are closed. The same bounds apply independently to chunked trailers before storage.\n- Change positive settings with `setAdmissionLimits` while HTTP is stopped and no connections or screenshot slots remain outstanding. Counters and each store's first Warning persist across HTTP restarts.\n- `replyBytes` and `workingBytes` were removed. MCP no longer estimates or reserves memory for tool work, screenshots, image analysis, audio scratch or replies. Replies are serialized once. Allocation failure returns an MCP error.\n- A 3840×2160 screenshot can be saved without changing limits. Local image analysis uses normal Pixels loading; URL/memory image loading retains its encoded-size limit.\n- Existing JSON depth (64), histogram bins (4096), grid cells (65536) and operation count (256) checks remain. FFT lengths must fit `int` and the fixed audio-history ring; the audio callback does not allocate for these reads.\n- A socket-level exception boundary retires failed connections. Refusals close the connection.",
-            "details_ja": "- 実際のメモリ枯渇時の PNG エンコードには stb_image_write の既知の制約があり、エンコーダー内でプロセスが異常終了する場合があります。\n- HTTP の既定値は本文 64 MiB、要求行 8192 バイト、wire 上のヘッダー 64 KiB／128 件、ソケット 32 件、ワーカー 4 件です。本文超過は 413、ヘッダー超過は 431 を返し、超過した接続は閉じます。チャンク形式のトレーラーにも同じ上限を別々に適用し、保存前に検査します。\n- HTTP が停止し、接続とスクリーンショット枠が残っていない状態で `setAdmissionLimits` に正の値を渡します。カウンターと領域ごとの初回 Warning は HTTP の再起動後も保持します。\n- `replyBytes` と `workingBytes` は削除しました。ツール、スクリーンショット、画像解析、音声の作業領域、応答のためのメモリ見積もりや予約は行いません。応答のシリアライズは一度です。メモリ確保に失敗すると MCP エラーを返します。\n- 上限を変更せずに 3840×2160 のスクリーンショットを保存できます。ローカル画像の解析は通常の Pixels 読み込みを使います。URL／メモリからの画像読み込みのエンコード済みサイズ上限は維持します。\n- 既存の JSON 深度 64、ヒストグラム 4096 ビン、グリッド 65536 セル、操作数 256 の検査は維持します。FFT 長は `int` と固定の音声履歴リングに収めます。音声コールバックはこれらの読み取りのためにメモリを確保しません。\n- ソケット入口で例外を捕捉し、失敗した接続を終了します。拒否後は接続を閉じます。",
-            "details_ko": "- 실제 메모리 고갈 시 PNG 인코딩에는 stb_image_write의 알려진 제약이 있으며, 인코더 내부에서 프로세스가 중단될 수 있습니다.\n- HTTP 기본값은 본문 64 MiB, 요청 줄 8192바이트, wire 헤더 64 KiB / 128개, 소켓 32개, 워커 4개입니다. 본문 초과는 413, 헤더 초과는 431을 반환하며 초과 소켓은 닫습니다. 청크 트레일러에도 같은 한도를 별도로 적용하며 저장 전에 검사합니다.\n- HTTP가 중지되고 연결과 스크린샷 슬롯이 남아 있지 않을 때 `setAdmissionLimits`로 양수 값을 설정합니다. 카운터와 영역별 첫 Warning 상태는 HTTP 재시작 후에도 유지됩니다.\n- `replyBytes`와 `workingBytes`를 제거했습니다. 도구 작업, 스크린샷, 이미지 분석, 오디오 작업 공간과 응답의 메모리를 추정하거나 예약하지 않습니다. 응답은 한 번 직렬화하며 실제 할당 실패는 MCP 오류를 반환합니다.\n- 한도를 바꾸지 않고 3840×2160 스크린샷을 저장할 수 있습니다. 로컬 이미지 분석은 일반 Pixels 로드를 사용합니다. URL/메모리 이미지 로드의 인코딩 크기 한도는 유지합니다.\n- 기존 JSON 깊이 64, 히스토그램 4096개 구간, 그리드 65536셀, 연산 수 256 검사는 유지합니다. FFT 길이는 `int`와 고정 오디오 이력 링에 들어가야 하며 오디오 콜백은 이러한 읽기를 위해 할당하지 않습니다.\n- 소켓 진입점에서 예외를 잡고 실패한 연결을 종료합니다. 거부 후에는 연결을 닫습니다.",
+            "details": "- PNG encoding under real memory exhaustion is a known limitation of stb_image_write (the process may abort inside the encoder).\n- HTTP defaults are a 64 MiB body, 8192-byte request lines, 64 KiB / 128 wire headers, 32 sockets and 8 workers. Body overflow returns 413; header overflow returns 431; excess sockets are closed. The same bounds apply independently to chunked trailers before storage.\n- Change positive settings with `setAdmissionLimits` while HTTP is stopped and no connections or screenshot slots remain outstanding. Counters and each store's first Warning persist across HTTP restarts.\n- `replyBytes` and `workingBytes` were removed. MCP no longer estimates or reserves memory for tool work, screenshots, image analysis, audio scratch or replies. Replies are serialized once. Allocation failure returns an MCP error.\n- A 3840×2160 screenshot can be saved without changing limits. Local image analysis uses normal Pixels loading; URL/memory image loading retains its encoded-size limit.\n- Existing JSON depth (64), histogram bins (4096), grid cells (65536) and operation count (256) checks remain. FFT lengths must fit `int` and the fixed audio-history ring; the audio callback does not allocate for these reads.\n- A socket-level exception boundary retires failed connections. Refusals close the connection.",
+            "details_ja": "- 実際のメモリ枯渇時の PNG エンコードには stb_image_write の既知の制約があり、エンコーダー内でプロセスが異常終了する場合があります。\n- HTTP の既定値は本文 64 MiB、要求行 8192 バイト、wire 上のヘッダー 64 KiB／128 件、ソケット 32 件、ワーカー 8 件です。本文超過は 413、ヘッダー超過は 431 を返し、超過した接続は閉じます。チャンク形式のトレーラーにも同じ上限を別々に適用し、保存前に検査します。\n- HTTP が停止し、接続とスクリーンショット枠が残っていない状態で `setAdmissionLimits` に正の値を渡します。カウンターと領域ごとの初回 Warning は HTTP の再起動後も保持します。\n- `replyBytes` と `workingBytes` は削除しました。ツール、スクリーンショット、画像解析、音声の作業領域、応答のためのメモリ見積もりや予約は行いません。応答のシリアライズは一度です。メモリ確保に失敗すると MCP エラーを返します。\n- 上限を変更せずに 3840×2160 のスクリーンショットを保存できます。ローカル画像の解析は通常の Pixels 読み込みを使います。URL／メモリからの画像読み込みのエンコード済みサイズ上限は維持します。\n- 既存の JSON 深度 64、ヒストグラム 4096 ビン、グリッド 65536 セル、操作数 256 の検査は維持します。FFT 長は `int` と固定の音声履歴リングに収めます。音声コールバックはこれらの読み取りのためにメモリを確保しません。\n- ソケット入口で例外を捕捉し、失敗した接続を終了します。拒否後は接続を閉じます。",
+            "details_ko": "- 실제 메모리 고갈 시 PNG 인코딩에는 stb_image_write의 알려진 제약이 있으며, 인코더 내부에서 프로세스가 중단될 수 있습니다.\n- HTTP 기본값은 본문 64 MiB, 요청 줄 8192바이트, wire 헤더 64 KiB / 128개, 소켓 32개, 워커 8개입니다. 본문 초과는 413, 헤더 초과는 431을 반환하며 초과 소켓은 닫습니다. 청크 트레일러에도 같은 한도를 별도로 적용하며 저장 전에 검사합니다.\n- HTTP가 중지되고 연결과 스크린샷 슬롯이 남아 있지 않을 때 `setAdmissionLimits`로 양수 값을 설정합니다. 카운터와 영역별 첫 Warning 상태는 HTTP 재시작 후에도 유지됩니다.\n- `replyBytes`와 `workingBytes`를 제거했습니다. 도구 작업, 스크린샷, 이미지 분석, 오디오 작업 공간과 응답의 메모리를 추정하거나 예약하지 않습니다. 응답은 한 번 직렬화하며 실제 할당 실패는 MCP 오류를 반환합니다.\n- 한도를 바꾸지 않고 3840×2160 스크린샷을 저장할 수 있습니다. 로컬 이미지 분석은 일반 Pixels 로드를 사용합니다. URL/메모리 이미지 로드의 인코딩 크기 한도는 유지합니다.\n- 기존 JSON 깊이 64, 히스토그램 4096개 구간, 그리드 65536셀, 연산 수 256 검사는 유지합니다. FFT 길이는 `int`와 고정 오디오 이력 링에 들어가야 하며 오디오 콜백은 이러한 읽기를 위해 할당하지 않습니다.\n- 소켓 진입점에서 예외를 잡고 실패한 연결을 종료합니다. 거부 후에는 연결을 닫습니다.",
             "properties": [
                 {
                     "name": "bodyBytes",

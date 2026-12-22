@@ -2916,6 +2916,21 @@ const TrussCAPI = {
                     "desc_ko": "저장 위치를 선택합니다. 확장자 목록을 받는 형식은 허용된 확장자가 없으면 덮어쓰기 확인 전에 추가합니다."
                 },
                 {
+                    "name": "saveFileDialogAsync",
+                    "params": "title, message, sourcePath, callback",
+                    "params_typed": "title, message, sourcePath, callback",
+                    "return_type": "(nothing)",
+                    "desc": "Saves an existing file through an asynchronous save picker or browser download.",
+                    "keywords": [
+                        "save",
+                        "file",
+                        "download",
+                        "callback"
+                    ],
+                    "desc_ja": "作成済みのファイルを非同期の保存ピッカーまたはブラウザーのダウンロードで保存する。",
+                    "desc_ko": "작성한 파일을 비동기 저장 선택기 또는 브라우저 다운로드로 저장한다."
+                },
+                {
                     "name": "setCursor",
                     "params": "cursor",
                     "params_typed": "cursor",
@@ -5983,6 +5998,19 @@ const TrussCAPI = {
                     "desc_ko": "XML 문자열을 파싱하여 Xml 객체를 반환한다."
                 },
                 {
+                    "name": "parseXml",
+                    "params": "str, out",
+                    "params_typed": "str, out",
+                    "return_type": "LoadResult",
+                    "desc": "Parses an XML string into an Xml object.",
+                    "keywords": [
+                        "deserialize",
+                        "decode"
+                    ],
+                    "desc_ja": "XML 文字列を解析して Xml オブジェクトを返す。",
+                    "desc_ko": "XML 문자열을 파싱하여 Xml 객체를 반환한다."
+                },
+                {
                     "name": "runOnMainThread",
                     "params": "fn",
                     "params_typed": "fn",
@@ -6752,6 +6780,20 @@ const TrussCAPI = {
                     "desc_ko": "XML 파일을 읽어 Xml 객체를 반환한다."
                 },
                 {
+                    "name": "loadXml",
+                    "params": "path, out",
+                    "params_typed": "path, out",
+                    "return_type": "LoadResult",
+                    "desc": "Loads an XML file into an Xml object.",
+                    "keywords": [
+                        "read",
+                        "open",
+                        "parse"
+                    ],
+                    "desc_ja": "XML ファイルを読み込んで Xml オブジェクトを返す。",
+                    "desc_ko": "XML 파일을 읽어 Xml 객체를 반환한다."
+                },
+                {
                     "name": "pathToUtf8",
                     "params": "p",
                     "params_typed": "p",
@@ -6785,9 +6827,9 @@ const TrussCAPI = {
                     "desc_ko": "파일 또는 빈 디렉터리를 삭제한다."
                 },
                 {
-                    "name": "saveJson",
-                    "params": "j, path, indent",
-                    "params_typed": "j, path, indent = 2",
+                    "name": "saveJsonFile",
+                    "params": "path, j, indent",
+                    "params_typed": "path, j, indent = 2",
                     "return_type": "SaveResult",
                     "desc": "Serializes a Json value and saves it to a file.",
                     "keywords": [
@@ -9671,6 +9713,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "app:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "app:getMouseX",
                     "signatures": [
                         {
@@ -9705,6 +9759,18 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "app:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "app:getPMouseX",
@@ -12205,6 +12271,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "cameraNode:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "cameraNode:getMouseX",
                     "signatures": [
                         {
@@ -12263,6 +12341,18 @@ const TrussCAPI = {
                     "desc": "Returns the stored orthographic view height in world units.",
                     "desc_ja": "保存した平行投影の表示高さをワールド単位で返します。",
                     "desc_ko": "저장된 직교 투영 높이를 월드 단위로 반환합니다."
+                },
+                {
+                    "name": "cameraNode:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "cameraNode:getPMouseX",
@@ -15451,7 +15541,8 @@ const TrussCAPI = {
                 "loadDialog",
                 "saveDialog",
                 "loadDialogAsync",
-                "saveDialogAsync"
+                "saveDialogAsync",
+                "saveFileDialogAsync"
             ],
             "properties": [
                 {
@@ -18781,6 +18872,18 @@ const TrussCAPI = {
                     "desc_ko": "자식 목록의 복사본을 반환한다."
                 },
                 {
+                    "name": "layerNode:getClearColor",
+                    "signatures": [
+                        {
+                            "ret": "Color",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the configured clear color; the default is transparent black.",
+                    "desc_ja": "設定された消去色を返します。初期値は透明な黒です。",
+                    "desc_ko": "설정된 지우기 색을 반환합니다. 기본값은 투명한 검정입니다."
+                },
+                {
                     "name": "layerNode:getDisplayName",
                     "signatures": [
                         {
@@ -18953,6 +19056,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "layerNode:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "layerNode:getMouseX",
                     "signatures": [
                         {
@@ -18987,6 +19102,30 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "layerNode:getOpacity",
+                    "signatures": [
+                        {
+                            "ret": "number",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the stored group opacity after clamping to 0–1; the default is 1.",
+                    "desc_ja": "0〜1 に制限して保持されたグループの不透明度を返します。初期値は 1 です。",
+                    "desc_ko": "0–1로 제한하여 저장된 그룹 불투명도를 반환합니다. 기본값은 1입니다."
+                },
+                {
+                    "name": "layerNode:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "layerNode:getPMouseX",
@@ -19275,6 +19414,18 @@ const TrussCAPI = {
                     "desc": "Returns the node's active flag.",
                     "desc_ja": "ノードのアクティブフラグを返す。",
                     "desc_ko": "노드의 활성 플래그를 반환한다."
+                },
+                {
+                    "name": "layerNode:isClearEnabled",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns whether the layer is cleared each frame; the default is true.",
+                    "desc_ja": "フレームごとの消去が有効かを返します。初期値は true です。",
+                    "desc_ko": "프레임마다 지우기가 켜져 있는지 반환합니다. 기본값은 true입니다."
                 },
                 {
                     "name": "layerNode:isClipping",
@@ -23763,6 +23914,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "node:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "node:getMouseX",
                     "signatures": [
                         {
@@ -23797,6 +23960,18 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "node:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "node:getPMouseX",
@@ -24875,18 +25050,6 @@ const TrussCAPI = {
                     "signatures": [
                         {
                             "ret": "(nothing)",
-                            "params": "center, radiusX, radiusY, angleBegin, angleEnd, clockwise = true, circleResolution = 20"
-                        },
-                        {
-                            "ret": "(nothing)",
-                            "params": "x, y, radiusX, radiusY, angleBegin, angleEnd, circleResolution = 20"
-                        },
-                        {
-                            "ret": "(nothing)",
-                            "params": "center, radiusX, radiusY, angleBegin, angleEnd, circleResolution = 20"
-                        },
-                        {
-                            "ret": "(nothing)",
                             "params": "center, radius, angleBegin, angleEnd, clockwise = true"
                         },
                         {
@@ -24898,29 +25061,9 @@ const TrussCAPI = {
                             "params": "center, radius, angleBegin, angleEnd, clockwise = true"
                         }
                     ],
-                    "desc": "Appends a circular or elliptical arc.",
-                    "desc_ja": "円弧または楕円弧を追加する。",
-                    "desc_ko": "원호 또는 타원호를 추가한다."
-                },
-                {
-                    "name": "path:arcDeg",
-                    "signatures": [
-                        {
-                            "ret": "(nothing)",
-                            "params": "center, radiusX, radiusY, angleBegin, angleEnd, clockwise = true, circleResolution = 20"
-                        },
-                        {
-                            "ret": "(nothing)",
-                            "params": "x, y, radiusX, radiusY, angleBegin, angleEnd, circleResolution = 20"
-                        },
-                        {
-                            "ret": "(nothing)",
-                            "params": "center, radiusX, radiusY, angleBegin, angleEnd, circleResolution = 20"
-                        }
-                    ],
-                    "desc": "Appends an elliptical arc using angles in degrees.",
-                    "desc_ja": "度数法の角度で楕円弧を追加する。",
-                    "desc_ko": "도 단위의 각도로 타원호를 추가한다."
+                    "desc": "Appends a circular arc.",
+                    "desc_ja": "円弧を追加する。",
+                    "desc_ko": "원호를 추가한다."
                 },
                 {
                     "name": "path:bezierTo",
@@ -25033,6 +25176,46 @@ const TrussCAPI = {
                     "desc": "Draws a thick outline for each subpath.",
                     "desc_ja": "各サブパスに太さのある輪郭線を描画する。",
                     "desc_ko": "각 서브패스에 두께가 있는 윤곽선을 그린다."
+                },
+                {
+                    "name": "path:ellipseArc",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "center, radiusX, radiusY, angleBegin, angleEnd, clockwise = true, circleResolution = 20"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, radiusX, radiusY, angleBegin, angleEnd, circleResolution = 20"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "center, radiusX, radiusY, angleBegin, angleEnd, circleResolution = 20"
+                        }
+                    ],
+                    "desc": "Appends an elliptical arc.",
+                    "desc_ja": "楕円弧を追加する。",
+                    "desc_ko": "타원호를 추가한다."
+                },
+                {
+                    "name": "path:ellipseArcDeg",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "center, radiusX, radiusY, angleBegin, angleEnd, clockwise = true, circleResolution = 20"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "x, y, radiusX, radiusY, angleBegin, angleEnd, circleResolution = 20"
+                        },
+                        {
+                            "ret": "(nothing)",
+                            "params": "center, radiusX, radiusY, angleBegin, angleEnd, circleResolution = 20"
+                        }
+                    ],
+                    "desc": "Appends an elliptical arc using angles in degrees.",
+                    "desc_ja": "度数法の角度で楕円弧を追加する。",
+                    "desc_ko": "도 단위의 각도로 타원호를 추가한다."
                 },
                 {
                     "name": "path:empty",
@@ -26839,6 +27022,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "rectNode:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "rectNode:getMouseX",
                     "signatures": [
                         {
@@ -26873,6 +27068,18 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "rectNode:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "rectNode:getPMouseX",
@@ -28207,6 +28414,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "rectNodeButton:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "rectNodeButton:getMouseX",
                     "signatures": [
                         {
@@ -28241,6 +28460,18 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "rectNodeButton:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "rectNodeButton:getPMouseX",
@@ -29752,6 +29983,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "scene3D:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "scene3D:getMouseX",
                     "signatures": [
                         {
@@ -29786,6 +30029,18 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "scene3D:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "scene3D:getPMouseX",
@@ -31036,6 +31291,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "scrollBar:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "scrollBar:getMouseX",
                     "signatures": [
                         {
@@ -31082,6 +31349,18 @@ const TrussCAPI = {
                     "desc": "Returns the rounded half-thickness offset.",
                     "desc_ja": "太さの半分を丸めたオフセットを返す。",
                     "desc_ko": "두께의 절반을 반올림한 오프셋을 반환한다."
+                },
+                {
+                    "name": "scrollBar:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "scrollBar:getPMouseX",
@@ -32386,6 +32665,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "scrollContainer:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "scrollContainer:getMouseX",
                     "signatures": [
                         {
@@ -32420,6 +32711,18 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "scrollContainer:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "scrollContainer:getPMouseX",
@@ -35160,6 +35463,10 @@ const TrussCAPI = {
                         {
                             "ret": "StrokeMesh",
                             "params": "type"
+                        },
+                        {
+                            "ret": "StrokeMesh",
+                            "params": "type"
                         }
                     ],
                     "desc": "Sets the end-cap shape of the stroke.",
@@ -35193,6 +35500,10 @@ const TrussCAPI = {
                 {
                     "name": "strokeMesh:setJoinType",
                     "signatures": [
+                        {
+                            "ret": "StrokeMesh",
+                            "params": "type"
+                        },
                         {
                             "ret": "StrokeMesh",
                             "params": "type"
@@ -37098,6 +37409,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "textureNode:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "textureNode:getMouseX",
                     "signatures": [
                         {
@@ -37132,6 +37455,18 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "textureNode:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "textureNode:getPMouseX",
@@ -39924,7 +40259,7 @@ const TrussCAPI = {
                     "desc_ko": "OS 소켓 수신 버퍼 크기를 설정한다."
                 },
                 {
-                    "name": "udpSocket:setReceiveTimeout",
+                    "name": "udpSocket:setReceiveTimeoutMs",
                     "signatures": [
                         {
                             "ret": "boolean",
@@ -39934,6 +40269,18 @@ const TrussCAPI = {
                     "desc": "Sets the timeout for blocking reception.",
                     "desc_ja": "ブロッキング受信のタイムアウトを設定する。",
                     "desc_ko": "블로킹 수신의 타임아웃을 설정한다."
+                },
+                {
+                    "name": "udpSocket:setReceiveTimeoutSec",
+                    "signatures": [
+                        {
+                            "ret": "boolean",
+                            "params": "seconds"
+                        }
+                    ],
+                    "desc": "Sets the timeout for blocking reception in seconds.",
+                    "desc_ja": "ブロッキング受信のタイムアウトを秒で設定する。",
+                    "desc_ko": "블로킹 수신의 타임아웃을 초로 설정한다."
                 },
                 {
                     "name": "udpSocket:setReuseAddress",
@@ -43655,6 +44002,18 @@ const TrussCAPI = {
                     "desc_ko": "이 노드에 부착된 모든 Mod의 포인터를 반환한다."
                 },
                 {
+                    "name": "viewportNode:getMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the mouse position in this node's local space.",
+                    "desc_ja": "このノードのローカル座標系でマウス位置を返す。",
+                    "desc_ko": "이 노드의 로컬 좌표계에서 마우스 위치를 반환한다."
+                },
+                {
                     "name": "viewportNode:getMouseX",
                     "signatures": [
                         {
@@ -43689,6 +44048,18 @@ const TrussCAPI = {
                     "desc": "Returns the optional instance name.",
                     "desc_ja": "任意に設定するインスタンス名を返す。",
                     "desc_ko": "선택적으로 설정하는 인스턴스 이름을 반환한다."
+                },
+                {
+                    "name": "viewportNode:getPMousePos",
+                    "signatures": [
+                        {
+                            "ret": "Vec2",
+                            "params": ""
+                        }
+                    ],
+                    "desc": "Returns the previous frame's mouse position in this node's local space.",
+                    "desc_ja": "前フレームのマウス位置をこのノードのローカル座標系で返す。",
+                    "desc_ko": "이전 프레임의 마우스 위치를 이 노드의 로컬 좌표계로 반환한다."
                 },
                 {
                     "name": "viewportNode:getPMouseX",
@@ -45259,7 +45630,7 @@ const TrussCAPI = {
             "methods": [
                 {
                     "name": "xml:load",
-                    "return": "boolean",
+                    "return": "LoadResult",
                     "signatures": [
                         "path"
                     ],
@@ -45269,7 +45640,7 @@ const TrussCAPI = {
                 },
                 {
                     "name": "xml:parse",
-                    "return": "boolean",
+                    "return": "LoadResult",
                     "signatures": [
                         "str"
                     ],
