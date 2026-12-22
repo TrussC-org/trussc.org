@@ -539,7 +539,7 @@
         if (dep.url) {
             body += ` <a href="${esc(dep.url)}" target="_blank" rel="noopener" style="color:var(--color-accent,#4ec9b0);">↗</a>`;
         }
-        return `<div style="margin:10px 0;padding:8px 12px;border-left:3px solid #d7a657;background:rgba(215,166,87,0.12);color:#d7a657;font-size:13px;border-radius:0 4px 4px 0;">⚠ <b>${esc(UI.deprecated)}</b> — ${body}</div>`;
+        return `<div style="margin:10px 0;padding:8px 12px;border-left:3px solid #d7a657;background:rgba(215,166,87,0.12);color:#d7a657;font-size:13px;border-radius:0;">⚠ <b>${esc(UI.deprecated)}</b> — ${body}</div>`;
     }
 
     // Operators: each carries a human-readable `signature` ("Vec2 + Vec2 → Vec2"),
@@ -564,9 +564,9 @@
     // headings, lists, inline code/bold/italic). Self-contained inline styles so no
     // CSS file change is needed; all output is escaped.
     const MD = {
-        pre: 'background:var(--color-bg,#0a0a0b);border:1px solid var(--color-border,#3c3c3c);border-radius:6px;padding:10px 12px;margin:8px 0;overflow-x:auto;',
+        pre: 'background:var(--color-bg,#0a0a0b);border:1px solid var(--color-border,#3c3c3c);border-radius:0;padding:10px 12px;margin:8px 0;overflow-x:auto;',
         codeBlk: "font-family:'JetBrains Mono','SF Mono',Consolas,monospace;font-size:12px;line-height:1.6;color:#d4d4d4;",
-        codeInline: "font-family:'JetBrains Mono','SF Mono',Consolas,monospace;font-size:0.92em;background:rgba(255,255,255,0.07);padding:1px 5px;border-radius:3px;",
+        codeInline: "font-family:'JetBrains Mono','SF Mono',Consolas,monospace;font-size:0.92em;background:rgba(255,255,255,0.07);padding:1px 5px;border-radius:0;",
         tbl: 'border-collapse:collapse;margin:8px 0;font-size:13px;',
         th: 'border:1px solid var(--color-border,#3c3c3c);padding:5px 11px;text-align:left;background:rgba(255,255,255,0.05);font-weight:600;',
         td: 'border:1px solid var(--color-border,#3c3c3c);padding:5px 11px;',
@@ -630,7 +630,7 @@
         const isStd = overloads.some(o => o.std);
 
         let html = backButton();
-        html += `<div class="detail-title">${esc(name)}${isStd ? ' <span style="font-size:11px;font-weight:500;color:#888;border:1px solid var(--color-border,#3c3c3c);border-radius:4px;padding:1px 6px;vertical-align:middle;" title="Standard library passthrough — this is std::' + esc(name) + '">std</span>' : ''}</div>`;
+        html += `<div class="detail-title">${esc(name)}${isStd ? ' <span style="font-size:11px;font-weight:500;color:#888;border:1px solid var(--color-border,#3c3c3c);border-radius:0;padding:1px 6px;vertical-align:middle;" title="Standard library passthrough — this is std::' + esc(name) + '">std</span>' : ''}</div>`;
         html += `<div class="detail-desc">${esc(first.desc || '')}</div>`;
         html += renderDeprecated((overloads.find(o => o.deprecated) || {}).deprecated);
 
@@ -923,7 +923,7 @@
                 if (retType) html += `<span class="ov-ret">${esc(retType)}</span> `;
                 html += `<span class="ov-name">${esc(fn.name)}</span>(<span class="ov-params">${esc(params)}</span>)`;
                 if (depr) html += ` <span class="ov-depr-tag">⚠ ${esc(UI.deprecated)}</span>`;
-                if (fn.std) html += ` <span style="font-size:10px;color:#888;border:1px solid var(--color-border,#3c3c3c);border-radius:3px;padding:0 5px;" title="std:: passthrough">std</span>`;
+                if (fn.std) html += ` <span style="font-size:10px;color:#888;border:1px solid var(--color-border,#3c3c3c);border-radius:0;padding:0 5px;" title="std:: passthrough">std</span>`;
                 if (fn.desc) html += `<span class="ov-desc">// ${esc(fn.desc)}</span>`;
                 html += `</div>`;
             }

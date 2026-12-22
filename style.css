@@ -47,7 +47,7 @@ img { max-width: 100%; height: auto; }
 
 .badges { display: flex; flex-wrap: wrap; gap: 8px; }
 .badge { font: 500 0.75rem/1 var(--font-mono); color: var(--color-text-muted); padding: 7px 12px;
-    border: 1px solid var(--color-border); border-radius: 999px; background: rgb(from var(--color-bg-card) r g b / 0.7); }
+    border: 1px solid var(--color-border); border-radius: 0; background: rgb(from var(--color-bg-card) r g b / 0.7); }
 
 /* Code */
 .codebox { background: var(--color-bg-code); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; }
@@ -130,7 +130,7 @@ iframe { color-scheme: light; }
    - Things you pick one of are plain text separated by short vertical lines; the picked one is underlined.
    - Everything else is square: fields, rows, labels, code. Surfaces share the page color; lines separate them. */
 :root {
-    --ui-radius: 6px;
+    --ui-radius: 0;
     --ui-accent-text: var(--color-primary-light);                       /* accent used as text or as a 2px mark */
     --ui-line: var(--color-border-light);                               /* hairline: button frames, separators */
     --ui-hover: color-mix(in srgb, var(--color-bg) 91%, var(--color-text));

@@ -103,7 +103,7 @@ const theme = EditorView.theme({
     },
     '.cm-tooltip.cm-number-tweak': {
         backgroundColor: '#ffffff', border: '1px solid #d0d7de',
-        borderRadius: '6px', padding: '6px 10px',
+        borderRadius: '0', padding: '6px 10px',
         boxShadow: '0 6px 24px rgba(31,35,40,0.12)',
     },
     '.cm-number-tweak input[type=range]': {
