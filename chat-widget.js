@@ -27,7 +27,7 @@
     .cw-bubble, .cw-panel, .cw-panel *, .cw-panel *::before, .cw-panel *::after { box-sizing: border-box; margin: 0; padding: 0; }
     .cw-bubble {
       position: fixed; right: 22px; bottom: 22px; z-index: 9998; display: none; align-items: center; gap: 9px;
-      height: 46px; padding: 0 20px 0 16px; border-radius: 23px; cursor: pointer; border: 0;
+      height: 46px; padding: 0 20px 0 16px; border-radius: 0; cursor: pointer; border: 0;
       background: var(--color-primary,#f7cb64); color: var(--on-primary,#1a1400); font: 600 0.9rem/1 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif);
       letter-spacing: 0; box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
     }
@@ -39,15 +39,15 @@
     .cw-panel {
       position: fixed; right: 22px; bottom: 22px; z-index: 9999; display: none; flex-direction: column; overflow: hidden;
       width: 546px; max-width: calc(100vw - 24px); height: 600px; max-height: calc(100vh - 44px);
-      background: var(--color-bg,#182e4f); color: var(--color-text,#ebf2fa); border: 1px solid var(--ui-line,#486998); border-radius: 14px;
+      background: var(--color-bg,#182e4f); color: var(--color-text,#ebf2fa); border: 1px solid var(--ui-line,#486998); border-radius: 0;
       font-family: var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); line-height: 1.6; box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
     }
     .cw-panel.open { display: flex; }
     .cw-head { display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; height: 50px; flex: none; border-bottom: 1px solid var(--ui-line,#486998); }
     .cw-head .cw-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary,#f7cb64); }
     .cw-head .cw-title { font: 600 0.92rem/1 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); letter-spacing: 0; text-transform: none; margin-left: 0; }
-    .cw-head .cw-beta { font: 500 0.66rem/1 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); letter-spacing: 0.06em; color: var(--color-text-subtle,#8099bb); border: 1px solid var(--ui-line,#486998); border-radius: 9px; padding: 3px 7px; }
-    .cw-head .cw-act, .cw-head .cw-x { background: none; border: 0; cursor: pointer; color: var(--color-text-muted,#a8bbd3); border-radius: 6px; }
+    .cw-head .cw-beta { font: 500 0.66rem/1 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); letter-spacing: 0.06em; color: var(--color-text-subtle,#8099bb); border: 1px solid var(--ui-line,#486998); border-radius: 0; padding: 3px 7px; }
+    .cw-head .cw-act, .cw-head .cw-x { background: none; border: 0; cursor: pointer; color: var(--color-text-muted,#a8bbd3); border-radius: 0; }
     .cw-head .cw-act { font: 500 0.78rem/1 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); letter-spacing: 0; text-transform: none; padding: 7px 9px; }
     .cw-head .cw-x { font: 500 1.15rem/1 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 8px; }
     .cw-head .cw-act:hover, .cw-head .cw-x:hover { color: var(--color-text,#ebf2fa); background: var(--ui-hover,color-mix(in srgb, #182e4f 91%, #ebf2fa)); }
@@ -57,7 +57,7 @@
     .cw-note { align-self: stretch; margin: auto 0 0; white-space: pre-line; text-align: center; color: var(--color-text-subtle,#8099bb);
       font-size: 0.72rem; line-height: 1.6; padding: 0 8px; border: 0; border-radius: 0; background: none; }
     .cw-msg { font-size: 0.92rem; line-height: 1.7; max-width: 92%; overflow-wrap: anywhere; }
-    .cw-msg.user { align-self: flex-end; max-width: 82%; padding: 9px 14px; border: 0; border-radius: 16px 16px 4px 16px; background: var(--color-primary,#f7cb64); color: var(--on-primary,#1a1400); }
+    .cw-msg.user { align-self: flex-end; max-width: 82%; padding: 9px 14px; border: 0; border-radius: 0; background: var(--color-primary,#f7cb64); color: var(--on-primary,#1a1400); }
     .cw-msg.bot { align-self: flex-start; max-width: 100%; position: relative; padding-left: 34px; }
     .cw-msg.bot::before { content: ''; position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--ui-inset,#0f1f36); border: 1px solid var(--ui-line,#486998); }
     .cw-msg.bot::after { content: ''; position: absolute; left: 7px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary,#f7cb64); }
@@ -66,8 +66,8 @@
     .cw-msg.bot code { font: 400 0.86em var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); color: var(--color-accent,#8fd3ff); }
     .cw-pre { position: relative; margin: 10px 0; }
     .cw-msg.bot pre { margin: 0; padding: 12px 14px; overflow-x: auto; background: var(--color-bg-code,#0e1c31); color: var(--code-text,#ebf2fa);
-      border: 1px solid transparent; border-radius: 8px; font: 400 0.8rem/1.7 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); }
-    .cw-pre .cw-codecopy { position: absolute; top: 7px; right: 7px; opacity: 0; cursor: pointer; padding: 5px 9px; border-radius: 8px;
+      border: 1px solid transparent; border-radius: 0; font: 400 0.8rem/1.7 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); }
+    .cw-pre .cw-codecopy { position: absolute; top: 7px; right: 7px; opacity: 0; cursor: pointer; padding: 5px 9px; border-radius: 0;
       background: var(--color-bg,#182e4f); color: var(--color-text-muted,#a8bbd3); border: 1px solid var(--ui-line,#486998); font: 500 0.68rem/1 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); }
     .cw-pre:hover .cw-codecopy, .cw-pre .cw-codecopy:focus-visible { opacity: 1; }
     .cw-pre .cw-codecopy:hover { color: var(--color-text,#ebf2fa); background: var(--ui-hover,color-mix(in srgb, #182e4f 91%, #ebf2fa)); }
@@ -92,17 +92,17 @@
     .cw-hello { margin: 6px 0 0 34px; }
     .cw-hello p { font-size: 0.82rem; color: var(--color-text-muted,#a8bbd3); margin-bottom: 8px; }
     .cw-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .cw-chip { cursor: pointer; padding: 8px 13px; border-radius: 16px; background: none; color: var(--color-text,#ebf2fa);
+    .cw-chip { cursor: pointer; padding: 8px 13px; border-radius: 0; background: none; color: var(--color-text,#ebf2fa);
       border: 1px solid var(--ui-line,#486998); font: 400 0.84rem/1.3 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); text-align: left; }
     .cw-chip:hover { border-color: var(--color-primary,#f7cb64); color: var(--ui-accent-text,#f9da88); }
     .cw-inp { display: flex; align-items: flex-end; gap: 8px; padding: 12px; flex: none; border-top: 0; }
-    .cw-inp textarea { flex: 1; min-width: 0; resize: none; height: 44px; max-height: 110px; overflow-y: hidden; padding: 11px 16px; outline: none; border-radius: 22px;
+    .cw-inp textarea { flex: 1; min-width: 0; resize: none; height: 44px; max-height: 110px; overflow-y: hidden; padding: 11px 16px; outline: none; border-radius: 0;
       background: var(--ui-inset,#0f1f36); color: var(--color-text,#ebf2fa); border: 1px solid var(--ui-line,#486998); font: 400 0.92rem/1.5 var(--font-sans,'Inter','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif); }
     .cw-inp textarea::placeholder { color: var(--color-text-subtle,#8099bb); }
     .cw-inp textarea:focus { border-color: var(--color-primary,#f7cb64); }
     /* iOS Safari zooms into focused fields under 16px; touch screens only. */
     @media (pointer: coarse) { .cw-inp textarea { font-size: 16px; } }
-    .cw-inp button { width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    .cw-inp button { width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 0; display: grid; place-items: center; cursor: pointer;
       background: var(--color-primary,#f7cb64); color: var(--on-primary,#1a1400); font: 500 0.82rem/1 var(--font-mono,'JetBrains Mono','SF Mono',Consolas,monospace); }
     .cw-inp button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .cw-inp button:hover { background: var(--color-primary-light,#f9da88); }
