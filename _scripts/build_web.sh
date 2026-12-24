@@ -85,6 +85,11 @@ if [[ ${#samples[@]} -eq 0 ]]; then
     exit 1
 fi
 
+# An upload run needs the R2 key; check before building.
+if [[ "$DRY_RUN" != 1 && -z "${STAGE_DIR:-}" ]]; then
+    r2_check || exit 1
+fi
+
 log_info "WASMビルド対象: ${samples[*]}"
 
 success_count=0
@@ -186,7 +191,7 @@ for sample_input in "${samples[@]}"; do
             file="$bin_dir/${sample}.${ext}"
             if [[ -f "$file" ]]; then
                 content_type=$(content_type_for_ext "$ext")
-                if ! wrangler r2 object put "$WASM_BUCKET/$r2_base/${sample}.${ext}" --file "$file" --remote --content-type "$content_type" --cache-control "$WEB_CACHE_CONTROL" >/dev/null 2>&1; then
+                if ! r2_put "$r2_base/${sample}.${ext}" "$file" "$content_type" "$WEB_CACHE_CONTROL"; then
                     log_error "$sample: ${sample}.${ext} のアップロード失敗"
                     upload_success=false
                 fi

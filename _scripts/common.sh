@@ -21,6 +21,14 @@ WASM_BUCKET="trussc-wasm"
 # Uploaded web files revalidate on every load, so a re-upload never pairs a new
 # .wasm with a cached older .js (or the reverse) at the edge or in the browser.
 WEB_CACHE_CONTROL="no-cache"
+# R2 access key for uploads: an "Object Read & Write" R2 API token limited to
+# $WASM_BUCKET. A bucket-scoped token works only through the S3-compatible API,
+# so uploads go through the aws CLI, not wrangler. The file holds:
+#   AWS_ACCESS_KEY_ID=...
+#   AWS_SECRET_ACCESS_KEY=...
+#   AWS_DEFAULT_REGION=auto
+#   R2_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
+R2_ENV_FILE="${R2_ENV_FILE:-$HOME/.config/trussc.org/cf-r2}"
 
 # trusscli: TRUSSCLI_BIN if set, else the one built in the framework checkout
 # (tools/bin/trusscli since the Hub app; trusscli.app before it), else the one on PATH.
@@ -182,4 +190,39 @@ log_error() {
 
 log_warn() {
     echo -e "\033[33m[WARN]\033[0m $1"
+}
+
+# Fail before a long build when an upload could not work.
+r2_check() {
+    if [[ ! -r "$R2_ENV_FILE" ]]; then
+        log_error "R2 key file not found: $R2_ENV_FILE (see _dev/wasm-notes.md)"
+        return 1
+    fi
+    if ! command -v aws >/dev/null; then
+        log_error "aws CLI not found; uploads to R2 use 'aws s3 cp'"
+        return 1
+    fi
+}
+
+# r2_put <key> <file> <content-type> <cache-control>
+# Uploads one file to $WASM_BUCKET. The key file is read in a subshell so the
+# credentials do not reach the builds these scripts run. Errors from aws are
+# shown: a 403 here usually means the token's IP filter or bucket list.
+r2_put() {
+    local key="$1" file="$2" content_type="$3" cache_control="$4"
+    r2_check || return 1
+    (
+        set -a
+        # shellcheck disable=SC1090
+        source "$R2_ENV_FILE"
+        set +a
+        # aws CLI 2.23+ adds CRC checksums by default; send them only when required.
+        export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
+        export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+        aws s3 cp "$file" "s3://$WASM_BUCKET/$key" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --content-type "$content_type" \
+            --cache-control "$cache_control" \
+            --only-show-errors
+    )
 }

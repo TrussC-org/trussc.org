@@ -68,7 +68,35 @@ curl -sI https://trussc.org/examples/player.html | grep -i permissions
 
 ---
 
-## 3. R2 CORS設定
+## 3. R2 へのアップロード用の key
+
+`_scripts/build_web.sh`、`screenshot.sh`、`fix_content_types.sh` は `aws s3 cp` で `trussc-wasm` に上げる（`common.sh` の `r2_put`）。wrangler の login は使わない。
+
+key は Cloudflare dashboard の R2 → Manage API Tokens で作る：
+- Permissions: **Object Read & Write**
+- **Apply to specific buckets only** → `trussc-wasm`
+- 必要なら Client IP Address Filtering（IPv6 は /64 で入れる）
+
+bucket を絞った token は S3 互換 API でしか通らない（wrangler が使う REST API では 403）。
+
+置き場所は `~/.config/trussc.org/cf-r2`（`chmod 600`。別の場所なら `R2_ENV_FILE` で指定）：
+```
+AWS_ACCESS_KEY_ID=<Access Key ID>
+AWS_SECRET_ACCESS_KEY=<Secret Access Key>
+AWS_DEFAULT_REGION=auto
+R2_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
+```
+
+確認（一覧が出れば OK）：
+```bash
+( set -a; . ~/.config/trussc.org/cf-r2; set +a; aws s3 ls s3://trussc-wasm/ --endpoint-url "$R2_ENDPOINT" )
+```
+
+---
+
+## 4. R2 CORS設定
+
+下の `wrangler r2 bucket cors` は bucket の設定を変える操作で、上の key ではできない。dashboard（R2 → bucket → Settings → CORS Policy）でやるか、その時だけ `wrangler login` する。
 
 `wasm.trussc.org` のCORS設定：
 ```bash
@@ -91,7 +119,7 @@ wrangler r2 bucket cors list trussc-wasm --remote
 
 ---
 
-## 4. Web非対応サンプル
+## 5. Web非対応サンプル
 
 `uploadsamples.sh` の `WEB_UNSUPPORTED_SAMPLES` 配列で管理：
 - tcpExample
