@@ -7,7 +7,7 @@
 // Do not edit directly.
 
 const TrussCAPI = {
-    "version": "v0.9.1 (Lua)",
+    "version": "v0.9.2 (Lua)",
     "lang": "lua",
     "categories": [
         {
@@ -9456,9 +9456,9 @@ const TrussCAPI = {
                             "params": "files"
                         }
                     ],
-                    "desc": "Receives dropped filesystem paths and position in this Window; Web supplies file names.",
-                    "desc_ja": "対象 Window のドロップの filesystem パスと位置を受け取ります。Web ではファイル名です。",
-                    "desc_ko": "대상 Window의 드롭 filesystem 경로와 위치를 받습니다. Web에서는 파일 이름입니다."
+                    "desc": "Receives readable dropped filesystem paths and position in this Window; Web copies files asynchronously.",
+                    "desc_ja": "対象 Window の読み込み可能なドロップの filesystem パスと位置を受け取ります。Web ではファイルを非同期にコピーします。",
+                    "desc_ko": "대상 Window의 읽을 수 있는 드롭 filesystem 경로와 위치를 받습니다. Web에서는 파일을 비동기로 복사합니다."
                 },
                 {
                     "name": "app:findByInstanceId",
@@ -14622,14 +14622,14 @@ const TrussCAPI = {
         },
         {
             "name": "DragDropEventArgs",
-            "desc": "Stores copied filesystem paths for dropped files; Web supplies browser file names.",
+            "desc": "Stores readable filesystem paths for dropped files; Web supplies paths to in-memory copies.",
             "keywords": [
                 "files",
                 "dropped",
                 "import"
             ],
-            "desc_ja": "ドロップされた filesystem パスのコピーを保持します。Web ではブラウザのファイル名です。",
-            "desc_ko": "드롭된 filesystem 경로의 복사본을 저장합니다. Web에서는 브라우저 파일 이름입니다.",
+            "desc_ja": "ドロップされた読み込み可能な filesystem パスを保持します。Web ではメモリ内のコピーへのパスです。",
+            "desc_ko": "드롭된 읽을 수 있는 filesystem 경로를 저장합니다. Web에서는 메모리 내 복사본의 경로입니다.",
             "related": [
                 "ClipboardPastedEventArgs",
                 "FilesOpenedEventArgs",
@@ -14640,9 +14640,9 @@ const TrussCAPI = {
                 {
                     "name": "dragDropEventArgs.files",
                     "type": "table",
-                    "desc": "Stores copied filesystem paths for dropped files; Web supplies browser file names.",
-                    "desc_ja": "ドロップされた filesystem パスのコピーを保持します。Web ではブラウザのファイル名です。",
-                    "desc_ko": "드롭된 filesystem 경로의 복사본을 저장합니다. Web에서는 브라우저 파일 이름입니다."
+                    "desc": "Stores readable filesystem paths for dropped files; Web supplies paths to in-memory copies.",
+                    "desc_ja": "ドロップされた読み込み可能な filesystem パスを保持します。Web ではメモリ内のコピーへのパスです。",
+                    "desc_ko": "드롭된 읽을 수 있는 filesystem 경로를 저장합니다. Web에서는 메모리 내 복사본의 경로입니다."
                 },
                 {
                     "name": "dragDropEventArgs.x",

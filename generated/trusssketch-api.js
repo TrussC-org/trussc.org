@@ -2844,7 +2844,7 @@ const TrussSketchAPI = {
      "name": "filesDropped",
      "snippet": "filesDropped(${1:e})",
      "return": "void",
-     "desc": "Receives dropped filesystem paths and position in this Window; Web supplies file names."
+     "desc": "Receives readable dropped filesystem paths and position in this Window; Web copies files asynchronously."
     },
     {
      "name": "findByInstanceId",
@@ -7132,12 +7132,12 @@ const TrussSketchAPI = {
   },
   {
    "name": "DragDropEventArgs",
-   "desc": "Stores copied filesystem paths for dropped files; Web supplies browser file names.",
+   "desc": "Stores readable filesystem paths for dropped files; Web supplies paths to in-memory copies.",
    "properties": [
     {
      "name": "files",
      "type": "std::vector<std::filesystem::path>",
-     "desc": "Stores copied filesystem paths for dropped files; Web supplies browser file names."
+     "desc": "Stores readable filesystem paths for dropped files; Web supplies paths to in-memory copies."
     },
     {
      "name": "x",
