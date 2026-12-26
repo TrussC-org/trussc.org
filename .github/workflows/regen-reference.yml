@@ -24,6 +24,7 @@ name: Regenerate reference data
 on:
   schedule:
     - cron: '17 18 * * *'          # daily, 03:17 JST
+    - cron: '17 23 * * *'          # retry, 08:17 JST: some nights no macOS runner is assigned
   workflow_dispatch:
     inputs:
       force:
