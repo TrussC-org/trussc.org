@@ -439,7 +439,8 @@
           "name": "networkInterfaceExample",
           "width": 960,
           "height": 600,
-          "webSupported": false
+          "webSupported": false,
+          "autoScreenshot": false
         },
         {
           "name": "phonePanelExample",
