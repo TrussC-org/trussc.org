@@ -392,7 +392,7 @@
           "name": "screenshotExample",
           "width": 960,
           "height": 600,
-          "webSupported": false
+          "webSupported": true
         }
       ]
     },
@@ -948,40 +948,64 @@
       ]
     },
     "tcxLua": {
-      "visible": false,
+      "visible": true,
       "items": [
         {
-          "name": "example-basic",
+          "name": "exampleSimple",
+          "width": 960,
+          "height": 600,
+          "webSupported": true
+        },
+        {
+          "name": "exampleBasic",
           "width": 960,
           "height": 600,
           "webSupported": false
         },
         {
-          "name": "example-simple",
+          "name": "exampleMath",
           "width": 960,
           "height": 600,
           "webSupported": false
         },
         {
-          "name": "example-math",
+          "name": "exampleTypes",
           "width": 960,
           "height": 600,
           "webSupported": false
         },
         {
-          "name": "example-types",
+          "name": "exampleTween",
           "width": 960,
           "height": 600,
           "webSupported": false
         },
         {
-          "name": "example-easycam",
+          "name": "examplePath",
           "width": 960,
           "height": 600,
           "webSupported": false
         },
         {
-          "name": "example-json-xml",
+          "name": "exampleEasyCam",
+          "width": 960,
+          "height": 600,
+          "webSupported": false
+        },
+        {
+          "name": "exampleJsonXml",
+          "width": 960,
+          "height": 600,
+          "webSupported": false
+        },
+        {
+          "name": "exampleFileReload",
+          "width": 960,
+          "height": 600,
+          "webSupported": false
+        },
+        {
+          "name": "exampleLiveUpdate",
           "width": 960,
           "height": 600,
           "webSupported": false
