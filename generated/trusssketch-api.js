@@ -7941,6 +7941,12 @@ const TrussSketchAPI = {
    ],
    "methods": [
     {
+     "name": "addFallback",
+     "snippet": "addFallback(${1:nameOrPath})",
+     "return": "LoadResult",
+     "desc": "Adds a fallback face at the main font's size."
+    },
+    {
      "name": "clearAtlas",
      "snippet": "clearAtlas()",
      "return": "void",
@@ -18577,6 +18583,12 @@ const TrussSketchAPI = {
      "desc": "Sets the TCP connection timeout."
     },
     {
+     "name": "setNoDelay",
+     "snippet": "setNoDelay(${1:noDelay})",
+     "return": "void",
+     "desc": "Sets whether small sends go out immediately."
+    },
+    {
      "name": "setReceiveBufferSize",
      "snippet": "setReceiveBufferSize(${1:size})",
      "return": "void",
@@ -18846,6 +18858,12 @@ const TrussSketchAPI = {
      "snippet": "setBindAddress(${1:address})",
      "return": "void",
      "desc": "Chooses the local IPv4 address for TCP connections."
+    },
+    {
+     "name": "setNoDelay",
+     "snippet": "setNoDelay(${1:noDelay})",
+     "return": "void",
+     "desc": "Sets whether small sends go out immediately."
     },
     {
      "name": "setReceiveBufferSize",

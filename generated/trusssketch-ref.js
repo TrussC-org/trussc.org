@@ -15883,6 +15883,18 @@ const TrussCAPI = {
             ],
             "methods": [
                 {
+                    "name": "font:addFallback",
+                    "signatures": [
+                        {
+                            "ret": "LoadResult",
+                            "params": "nameOrPath, faceIndex = 0"
+                        }
+                    ],
+                    "desc": "Adds a fallback face at the main font's size.",
+                    "desc_ja": "メインフォントと同じサイズのフォールバック書体を追加します。",
+                    "desc_ko": "주 폰트와 같은 크기의 대체 서체를 추가합니다."
+                },
+                {
                     "name": "font:clearAtlas",
                     "signatures": [
                         {
@@ -35824,6 +35836,18 @@ const TrussCAPI = {
                     "desc_ko": "TCP 연결 시간 제한을 설정한다."
                 },
                 {
+                    "name": "tcpClient:setNoDelay",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "noDelay"
+                        }
+                    ],
+                    "desc": "Sets whether small sends go out immediately.",
+                    "desc_ja": "小さなデータをすぐに送信するかを設定する。",
+                    "desc_ko": "작은 데이터를 즉시 전송할지 설정한다."
+                },
+                {
                     "name": "tcpClient:setReceiveBufferSize",
                     "signatures": [
                         {
@@ -36363,6 +36387,18 @@ const TrussCAPI = {
                     "desc": "Chooses the local IPv4 address for TCP connections.",
                     "desc_ja": "TCP の待ち受けに使うローカル IPv4 アドレスを設定する。",
                     "desc_ko": "TCP 연결 대기에 사용할 로컬 IPv4 주소를 설정한다."
+                },
+                {
+                    "name": "tcpServer:setNoDelay",
+                    "signatures": [
+                        {
+                            "ret": "(nothing)",
+                            "params": "noDelay"
+                        }
+                    ],
+                    "desc": "Sets whether small sends go out immediately.",
+                    "desc_ja": "小さなデータをすぐに送信するかを設定する。",
+                    "desc_ko": "작은 데이터를 즉시 전송할지 설정한다."
                 },
                 {
                     "name": "tcpServer:setReceiveBufferSize",

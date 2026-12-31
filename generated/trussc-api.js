@@ -5163,7 +5163,6 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android",
                         "web"
                     ],
                     "platformNote": "- macOS, Windows, and Linux display a native modal dialog. On Linux, GTK initialization failure returns without showing a dialog.\n- Web uses the browser's alert dialog and combines a nonempty title with the message, separated by two newline characters.\n- iOS logs an error and returns without displaying UI; use `alertDialogAsync()`. Android only writes to logcat and displays no dialog.\n",
@@ -5197,6 +5196,13 @@ const TrussCAPI = {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "web"
                     ],
                     "platformNote": "- iOS uses `UIAlertController`. macOS uses a sheet on the visible requesting TrussC Window, or another visible TrussC window if needed. With no visible window (including all windows minimized), panels use an unattached asynchronous completion handler and alerts use an ordinary unattached window with button actions; neither runs a modal loop.\n- Windows uses native dialogs on a dedicated thread for each dialog; Linux uses GTK dialogs without a blocking dialog loop. Web uses browser `alert()` and joins a nonempty title and the message with two newlines.\n- Android only writes the title and message to logcat and then invokes the callback; it shows no dialog.\n",
                     "platformNote_ja": "- iOS は `UIAlertController` を使います。macOS は要求元の TrussC Window が見えていれば、そのウィンドウにシートを表示し、見えていなければ別の見えている TrussC ウィンドウを使います。見えているウィンドウがない場合（すべて最小化した場合も含みます）、パネルは親なしの非同期完了ハンドラーを使い、alert はボタンで閉じる通常の独立したウィンドウとして表示します。どちらもモーダルループで待機しません。\n- Windows はダイアログごとの専用スレッドでネイティブダイアログを使います。Linux は処理を止めるダイアログループを使わずに GTK ダイアログを表示します。Web はブラウザーの `alert()` を使い、タイトルが空でなければタイトルと本文を改行 2 個でつなぎます。\n- Android はタイトルと本文を logcat に出力してからコールバックを呼ぶだけで、ダイアログを表示しません。\n",
@@ -5304,7 +5310,6 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android",
                         "web"
                     ],
                     "platformNote": "- macOS, Windows, and Linux offer Yes and No; Yes returns `true`. GTK initialization failure on Linux returns `false`.\n- Web uses the browser's OK/Cancel confirmation; OK returns `true`. A nonempty title and the message are separated by two newline characters.\n- iOS logs an error and returns `false`; use `confirmDialogAsync()`. Android only writes to logcat and always returns `false`.\n",
@@ -5338,6 +5343,13 @@ const TrussCAPI = {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "web"
                     ],
                     "platformNote": "- iOS uses `UIAlertController` with Yes and No actions; Web uses browser `confirm()` and joins a nonempty title and the message with two newlines.\n- Android immediately invokes the callback with `false` without showing a dialog.\n",
                     "platformNote_ja": "- iOS は Yes と No のアクションを持つ `UIAlertController` を使います。Web はブラウザーの `confirm()` を使い、タイトルが空でなければタイトルと本文を改行 2 個でつなぎます。\n- Android はダイアログを表示せず、即座に `false` でコールバックを呼びます。\n",
@@ -6130,8 +6142,7 @@ const TrussCAPI = {
                     "platforms": [
                         "macos",
                         "windows",
-                        "linux",
-                        "android"
+                        "linux"
                     ],
                     "platformNote": "- macOS, Windows, and Linux provide native selection dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows file selection uses a `MAX_PATH` buffer and fails if the selected path does not fit. Folder selection uses a separate modern folder picker.\n- iOS logs an error and returns an empty result; use `loadDialogAsync()`. Android has no implemented picker and returns an empty result.\n\n- Web path-returning loadDialog is unsupported; use `loadDialogAsync`.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ja": "- macOS、Windows、Linux はネイティブの選択ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows のファイル選択は `MAX_PATH` のバッファを使い、選択したパスが収まらなければ失敗します。フォルダー選択には別のモダンなフォルダーピッカーを使います。\n- iOS はエラーをログに出して空の結果を返します。`loadDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。\n\n- Web の loadDialog は未対応。`loadDialogAsync` を使う。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
@@ -6175,8 +6186,7 @@ const TrussCAPI = {
                     "platforms": [
                         "macos",
                         "windows",
-                        "linux",
-                        "android"
+                        "linux"
                     ],
                     "platformNote": "- macOS, Windows, and Linux provide native selection dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows file selection uses a `MAX_PATH` buffer and fails if the selected path does not fit. Folder selection uses a separate modern folder picker.\n- iOS logs an error and returns an empty result; use `loadDialogAsync()`. Android has no implemented picker and returns an empty result.\n\n- Web path-returning loadDialog is unsupported; use `loadDialogAsync`.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ja": "- macOS、Windows、Linux はネイティブの選択ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows のファイル選択は `MAX_PATH` のバッファを使い、選択したパスが収まらなければ失敗します。フォルダー選択には別のモダンなフォルダーピッカーを使います。\n- iOS はエラーをログに出して空の結果を返します。`loadDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。\n\n- Web の loadDialog は未対応。`loadDialogAsync` を使う。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
@@ -6211,6 +6221,13 @@ const TrussCAPI = {
                             "group": "tests"
                         }
                     ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "web"
+                    ],
                     "platformNote": "- iOS uses `UIDocumentPickerViewController` for a single file or folder, ignores `title` and `message`, and ends security-scoped resource access before invoking the callback.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no picker API yet.\n- Web reads a single file into `/trussc-file-dialog/<original filename>` and overwrites a previous file with that name. The load limit is 64 MB. Extensions, `defaultPath`, and `message` are ignored; folder selection fails with a warning. No Web filtering or folder-picker API is available. Call from an input handler during browser user activation; a busy picker fails without queuing. Callbacks run on the main thread in a later frame.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ja": "- iOS は `UIDocumentPickerViewController` でファイルまたはフォルダーを 1 個選択し、`title` と `message` は使いません。セキュリティスコープ付きリソースへのアクセスは、コールバックを呼ぶ前に終了します。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android のピッカー API は未実装。\n- Web は単一ファイルを `/trussc-file-dialog/<元のファイル名>` に読み込み、同名のファイルを上書きする。上限は 64 MB。拡張子、`defaultPath`、`message` は使わず、フォルダー選択は警告と失敗結果を返す。Web のフィルターとフォルダーピッカーの API はない。ブラウザーのユーザー操作が有効な入力ハンドラーから呼ぶ。使用中はキューに入れず失敗する。コールバックは後のフレームでメインスレッド上で実行する。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ko": "- iOS는 `UIDocumentPickerViewController`로 파일 또는 폴더 하나를 선택하며 `title`과 `message`는 사용하지 않습니다. 보안 범위 리소스 접근은 콜백을 호출하기 전에 종료합니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android 선택기 API는 아직 없다.\n- Web은 단일 파일을 `/trussc-file-dialog/<원래 파일 이름>`에 읽고 같은 이름의 파일을 덮어쓴다. 한도는 64 MB다. 확장자, `defaultPath`, `message`는 무시하고 폴더 선택은 경고와 실패 결과를 반환한다. Web 필터와 폴더 선택기 API는 없다. 브라우저 사용자 활성화가 유효한 입력 핸들러에서 호출한다. 사용 중이면 대기열 없이 실패한다. 콜백은 이후 프레임의 메인 스레드에서 실행한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
@@ -6243,6 +6260,13 @@ const TrussCAPI = {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "web"
                     ],
                     "platformNote": "- iOS uses `UIDocumentPickerViewController` for a single file or folder, ignores `title` and `message`, and ends security-scoped resource access before invoking the callback.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no picker API yet.\n- Web reads a single file into `/trussc-file-dialog/<original filename>` and overwrites a previous file with that name. The load limit is 64 MB. Extensions, `defaultPath`, and `message` are ignored; folder selection fails with a warning. No Web filtering or folder-picker API is available. Call from an input handler during browser user activation; a busy picker fails without queuing. Callbacks run on the main thread in a later frame.\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ja": "- iOS は `UIDocumentPickerViewController` でファイルまたはフォルダーを 1 個選択し、`title` と `message` は使いません。セキュリティスコープ付きリソースへのアクセスは、コールバックを呼ぶ前に終了します。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android のピッカー API は未実装。\n- Web は単一ファイルを `/trussc-file-dialog/<元のファイル名>` に読み込み、同名のファイルを上書きする。上限は 64 MB。拡張子、`defaultPath`、`message` は使わず、フォルダー選択は警告と失敗結果を返す。Web のフィルターとフォルダーピッカーの API はない。ブラウザーのユーザー操作が有効な入力ハンドラーから呼ぶ。使用中はキューに入れず失敗する。コールバックは後のフレームでメインスレッド上で実行する。\n```cpp\nvoid tcApp::keyPressed(int) {\n    loadDialogAsync(\"Open file\", \"\", {}, false, [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
@@ -6285,8 +6309,7 @@ const TrussCAPI = {
                     "platforms": [
                         "macos",
                         "windows",
-                        "linux",
-                        "android"
+                        "linux"
                     ],
                     "platformNote": "- macOS, Windows, and Linux provide native save dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows uses a `MAX_PATH` buffer: an oversized `defaultName` is truncated before display, and a selected path that does not fit causes failure.\n- iOS logs an error and returns an empty result; use `saveDialogAsync()`. Android has no implemented picker and returns an empty result.\n\n- Web path-returning saveDialog is unsupported; use `saveFileDialogAsync` with an existing file.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ja": "- macOS、Windows、Linux はネイティブの保存ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows は `MAX_PATH` のバッファを使います。長すぎる `defaultName` は表示前に切り詰め、選択したパスが収まらない場合は失敗します。\n- iOS はエラーをログに出して空の結果を返します。`saveDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。\n\n- Web の saveDialog は未対応。作成済みファイルを `saveFileDialogAsync` に渡す。\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
@@ -6329,8 +6352,7 @@ const TrussCAPI = {
                     "platforms": [
                         "macos",
                         "windows",
-                        "linux",
-                        "android"
+                        "linux"
                     ],
                     "platformNote": "- macOS, Windows, and Linux provide native save dialogs. Only macOS displays `message`; Windows and Linux ignore it. GTK initialization failure on Linux returns an empty result.\n- Windows uses a `MAX_PATH` buffer: an oversized `defaultName` is truncated before display, and a selected path that does not fit causes failure.\n- iOS logs an error and returns an empty result; use `saveDialogAsync()`. Android has no implemented picker and returns an empty result.\n\n- Web path-returning saveDialog is unsupported; use `saveFileDialogAsync` with an existing file.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ja": "- macOS、Windows、Linux はネイティブの保存ダイアログを表示します。`message` を表示するのは macOS だけで、Windows と Linux は無視します。Linux で GTK の初期化に失敗すると空の結果を返します。\n- Windows は `MAX_PATH` のバッファを使います。長すぎる `defaultName` は表示前に切り詰め、選択したパスが収まらない場合は失敗します。\n- iOS はエラーをログに出して空の結果を返します。`saveDialogAsync()` を使ってください。Android はピッカーが未実装で、空の結果を返します。\n\n- Web の saveDialog は未対応。作成済みファイルを `saveFileDialogAsync` に渡す。\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
@@ -6364,6 +6386,12 @@ const TrussCAPI = {
                             "group": "tests"
                         }
                     ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios"
+                    ],
                     "platformNote": "- iOS uses `UIDocumentPickerViewController` for export and ignores `title`, `message`, and `defaultPath`.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no JNI Intent implementation and immediately supplies an empty result without a picker.\n\n- Web path-returning saveDialogAsync is unsupported; use `saveFileDialogAsync` with an existing file.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ja": "- iOS は書き出し用の `UIDocumentPickerViewController` を使い、`title`、`message`、`defaultPath` は使いません。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android は JNI Intent が未実装で、選択画面を表示せず即座に空の結果を渡します。\n\n- Web の saveDialogAsync は未対応。作成済みファイルを `saveFileDialogAsync` に渡す。\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ko": "- iOS는 내보내기용 `UIDocumentPickerViewController`를 사용하며 `title`, `message`, `defaultPath`는 사용하지 않습니다.\n- Windows와 Linux는 `message`를 사용하지 않습니다. Windows는 네이티브 IFileDialog 선택 화면을 사용합니다.\n- Android는 JNI Intent가 구현되지 않아 선택 화면 없이 즉시 빈 결과를 전달합니다.\n\n- Web의 saveDialogAsync는 지원하지 않는다. 작성한 파일을 `saveFileDialogAsync`에 전달한다.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n"
@@ -6395,6 +6423,12 @@ const TrussCAPI = {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios"
                     ],
                     "platformNote": "- iOS uses `UIDocumentPickerViewController` for export and ignores `title`, `message`, and `defaultPath`.\n- Windows and Linux ignore `message`; Windows uses the native IFileDialog picker.\n- Android has no JNI Intent implementation and immediately supplies an empty result without a picker.\n\n- Web path-returning saveDialogAsync is unsupported; use `saveFileDialogAsync` with an existing file.\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
                     "platformNote_ja": "- iOS は書き出し用の `UIDocumentPickerViewController` を使い、`title`、`message`、`defaultPath` は使いません。\n- Windows と Linux は `message` を使いません。Windows はネイティブの IFileDialog を使います。\n- Android は JNI Intent が未実装で、選択画面を表示せず即座に空の結果を渡します。\n\n- Web の saveDialogAsync は未対応。作成済みファイルを `saveFileDialogAsync` に渡す。\n```cpp\nvoid tcApp::keyPressed(int) {\n    saveFileDialogAsync(\"Save file\", \"\", \"result.txt\", [](const FileDialogResult& r) { if (r.success) logNotice() << r.filePath; });\n}\n```\n",
@@ -7414,7 +7448,6 @@ const TrussCAPI = {
                     ],
                     "platforms": [
                         "macos",
-                        "android",
                         "ios"
                     ],
                     "platformNote": "- Implemented on macOS and iOS. Android, Windows, Linux and Web return a default `Location`; the Android implementation does not request permission or start location updates.\n",
@@ -7491,6 +7524,11 @@ const TrussCAPI = {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "android",
+                        "ios"
                     ],
                     "platformNote": "- Windows, Linux and Web return -1 because system-volume queries are not implemented.\n",
                     "platformNote_ja": "- Windows、Linux、Web はシステム音量の取得が未実装のため、-1 を返します。\n",
@@ -7720,7 +7758,6 @@ const TrussCAPI = {
                     ],
                     "platforms": [
                         "macos",
-                        "android",
                         "ios"
                     ],
                     "platformNote": "- Has no effect on Android, Windows, Linux or Web. The Android implementation does not write system settings or change window brightness.\n",
@@ -7753,6 +7790,10 @@ const TrussCAPI = {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "android"
                     ],
                     "platformNote": "- iOS logs a warning and does not change the volume. Windows, Linux and Web also have no effect.\n",
                     "platformNote_ja": "- iOS は警告をログに記録し、音量を変更しません。Windows、Linux、Web でも何も行いません。\n",
@@ -12009,6 +12050,11 @@ const TrussCAPI = {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
                     ],
                     "platformNote": "- Supported on desktop platforms; does nothing on iOS, Android, and Web.\n",
                     "platformNote_ja": "- デスクトップで利用できます。iOS、Android、Web では何もしません。\n",
@@ -19405,14 +19451,7 @@ const TrussCAPI = {
                     },
                     "details": "- Calling this function has no effect; it does not change the tool level or open HTTP.\n- Deprecated and scheduled for removal in v1.0.0; use `mcp::setToolLevel(mcp::ToolLevel::Control)` to request control access.\n- This function is unavailable in Web builds.",
                     "details_ja": "- 呼び出しても何も起こりません。ツールレベルを変更せず、HTTP も開きません。\n- 非推奨で、v1.0.0 で削除予定です。操作用アクセスを要求するには `mcp::setToolLevel(mcp::ToolLevel::Control)` を使用してください。\n- Web ビルドでは使用できません。",
-                    "details_ko": "- 호출해도 아무 작업도 하지 않습니다. 도구 수준을 변경하거나 HTTP를 열지 않습니다.\n- 사용이 권장되지 않으며 v1.0.0에서 제거될 예정입니다. 제어 접근을 요청하려면 `mcp::setToolLevel(mcp::ToolLevel::Control)`을 사용하세요.\n- Web 빌드에서는 사용할 수 없습니다.",
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "ios",
-                        "android"
-                    ]
+                    "details_ko": "- 호출해도 아무 작업도 하지 않습니다. 도구 수준을 변경하거나 HTTP를 열지 않습니다.\n- 사용이 권장되지 않으며 v1.0.0에서 제거될 예정입니다. 제어 접근을 요청하려면 `mcp::setToolLevel(mcp::ToolLevel::Control)`을 사용하세요.\n- Web 빌드에서는 사용할 수 없습니다."
                 },
                 {
                     "name": "mcp::getAdmissionLimits",
@@ -19676,6 +19715,14 @@ const TrussCAPI = {
                             "name": "audioDeviceExample",
                             "group": "sound"
                         }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios",
+                        "android",
+                        "web"
                     ]
                 },
                 {
@@ -19909,6 +19956,13 @@ const TrussCAPI = {
                             "name": "AllFeaturesExample",
                             "group": "tests"
                         }
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -22471,9 +22525,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -22533,9 +22587,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -22607,13 +22661,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -27832,9 +27879,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -27894,9 +27941,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -27968,13 +28015,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -34670,7 +34710,15 @@ const TrussCAPI = {
                     "details": "- `copyTo(Image& image)` replaces the destination with an Fbo-sized, four-channel U8 image, reads RGBA8 pixels into it, then calls `setDirty()` and `update()` on success. This performs GPU readback followed by a GPU upload.\n- When the source texture is marked premultiplied, converts RGB to straight RGB before uploading, preserving alpha (zero alpha clears RGB). Straight sources keep their bytes. On success the destination texture is marked straight, including reused Images. `readPixels()` still returns raw bytes.\n- Returns the readback result. An unallocated Fbo returns `false` without changing the destination; otherwise, the destination is allocated before readback and may be replaced even when readback fails.\n- See `Fbo::readPixels` for timing, conversion, orientation, and platform restrictions, and `Image` for CPU pixels and GPU texture updates.\n\n- Vulkan supports this readback path. Synchronous reads wait for GPU completion.",
                     "details_ja": "- `copyTo(Image& image)` はコピー先を Fbo と同じサイズの 4 チャンネル U8 画像に置き換え、RGBA8 ピクセルを読み出し、成功時に `setDirty()` と `update()` を呼びます。GPU からの読み出しに続いて GPU へのアップロードを行います。\n- コピー元テクスチャが乗算済みの場合、アップロード前に RGB をストレート RGB に変換し、アルファを保持します（アルファ 0 の RGB は 0）。ストレートのコピー元はバイトを保持します。成功時には再利用する Image も含め、コピー先テクスチャをストレートに設定します。`readPixels()` は引き続き生バイトを返します。\n- 読み出しの成否を返します。未確保の Fbo はコピー先を変更せずに `false` を返します。それ以外は読み出し前にコピー先を確保するため、読み出しに失敗してもコピー先が置き換わる場合があります。\n- 呼び出すタイミング、変換、上下の向き、プラットフォーム制限は `Fbo::readPixels` を、CPU ピクセルと GPU テクスチャの更新は `Image` を参照してください。\n\n- Vulkan はこの読み戻し経路に対応します。同期読み取りは GPU の完了を待ちます。",
                     "details_ko": "- `copyTo(Image& image)`는 대상을 Fbo와 같은 크기의 4채널 U8 이미지로 교체하고 RGBA8 픽셀을 읽은 뒤 성공하면 `setDirty()`와 `update()`를 호출합니다. GPU에서 읽은 다음 GPU로 업로드합니다.\n- 원본 텍스처가 미리 곱한 상태이면 업로드 전에 RGB를 스트레이트 RGB로 변환하고 알파는 유지합니다(알파가 0이면 RGB도 0). 스트레이트 원본의 바이트는 유지합니다. 성공하면 재사용 Image를 포함한 대상 텍스처를 스트레이트로 설정합니다. `readPixels()`는 계속 원시 바이트를 반환합니다.\n- 읽기 성공 여부를 반환합니다. 할당되지 않은 Fbo는 대상을 변경하지 않고 `false`를 반환합니다. 그 외에는 읽기 전에 대상을 할당하므로 읽기에 실패해도 대상이 교체될 수 있습니다.\n- 호출 시점, 변환, 상하 방향, 플랫폼 제한은 `Fbo::readPixels`를, CPU 픽셀과 GPU 텍스처 갱신은 `Image`를 참조하세요.\n\n- Vulkan은 이 읽기 경로를 지원합니다. 동기 읽기는 GPU 완료를 기다립니다.",
-                    "snippet": "// tcApp.h: Fbo fbo; Image image;\nvoid tcApp::setup() { fbo.allocate(256, 256); }\nvoid tcApp::draw() {\n    fbo.begin(0.2f, 0.4f, 0.6f);\n    fbo.end();\n    bool copied = fbo.copyTo(image);\n}\n"
+                    "snippet": "// tcApp.h: Fbo fbo; Image image;\nvoid tcApp::setup() { fbo.allocate(256, 256); }\nvoid tcApp::draw() {\n    fbo.begin(0.2f, 0.4f, 0.6f);\n    fbo.end();\n    bool copied = fbo.copyTo(image);\n}\n",
+                    "backends": [
+                        "metal",
+                        "d3d11",
+                        "opengl",
+                        "gles",
+                        "vulkan",
+                        "webgl2"
+                    ]
                 },
                 {
                     "name": "draw",
@@ -35026,6 +35074,14 @@ const TrussCAPI = {
                         "ios",
                         "android",
                         "web"
+                    ],
+                    "backends": [
+                        "metal",
+                        "d3d11",
+                        "opengl",
+                        "gles",
+                        "vulkan",
+                        "webgl2"
                     ]
                 },
                 {
@@ -35060,6 +35116,14 @@ const TrussCAPI = {
                         "linux",
                         "android",
                         "web"
+                    ],
+                    "backends": [
+                        "metal",
+                        "d3d11",
+                        "opengl",
+                        "gles",
+                        "vulkan",
+                        "webgl2"
                     ]
                 },
                 {
@@ -35091,6 +35155,14 @@ const TrussCAPI = {
                         "ios",
                         "android",
                         "web"
+                    ],
+                    "backends": [
+                        "metal",
+                        "d3d11",
+                        "opengl",
+                        "gles",
+                        "vulkan",
+                        "webgl2"
                     ]
                 },
                 {
@@ -35105,7 +35177,15 @@ const TrussCAPI = {
                     "details": "- `save(path)` synchronously copies the framebuffer into an RGBA8 `Image` and saves its pixels. The copy also uploads that Image's texture. See `Fbo::readPixels` for conversion, orientation, readback cost, timing, and platform restrictions.\n- The case-insensitive extension selects JPEG for `.jpg` or `.jpeg` at quality 90, BMP for `.bmp`, TGA for `.tga`, and PNG for every other extension. Float attachments are saved through RGBA8 conversion rather than as HDR data.\n- Returns `SaveResult` after the save finishes. Readback failure returns `SaveError::WriteFailed` with the message `Cannot read Fbo pixels`; encoding and filesystem errors are reported by the image saver.\n- Relative paths are resolved with `getDataPath()`, missing parent directories are created, and bundle paths return `SaveError::AccessDenied`.\n- Writes to `<file>.tmp`, checks writing and close, then replaces the destination by rename. Failed writes preserve the previous file and remove the temporary file. Atomic replacement does not guarantee durability after power loss.",
                     "details_ja": "- `save(path)` はフレームバッファを RGBA8 の `Image` に同期コピーして、そのピクセルを保存します。コピー時にはその Image のテクスチャもアップロードします。変換、上下の向き、読み出しの負荷、タイミング、プラットフォーム制限は `Fbo::readPixels` を参照してください。\n- 拡張子は大文字・小文字を区別せず、`.jpg` と `.jpeg` は品質 90 の JPEG、`.bmp` は BMP、`.tga` は TGA、それ以外はすべて PNG を選びます。浮動小数点の添付画像も HDR データとしてではなく RGBA8 への変換を経て保存します。\n- 保存完了後に `SaveResult` を返します。読み出し失敗時はメッセージ `Cannot read Fbo pixels` を持つ `SaveError::WriteFailed` を返し、エンコードやファイルシステムのエラーは画像保存処理が報告します。\n- 相対パスは `getDataPath()` で解決し、存在しない親フォルダーを作成します。バンドル内のパスは `SaveError::AccessDenied` を返します。\n- `<file>.tmp` に書き込み、書き込みとクローズを確認してから名前変更で保存先を置き換えます。書き込みに失敗すると既存ファイルを保持し、一時ファイルを削除します。アトミックな置換は電源断時の永続性を保証しません。",
                     "details_ko": "- `save(path)`는 프레임버퍼를 RGBA8 `Image`로 동기 복사한 뒤 픽셀을 저장합니다. 복사할 때 해당 Image의 텍스처도 업로드합니다. 변환, 상하 방향, 읽기 비용, 호출 시점, 플랫폼 제한은 `Fbo::readPixels`를 참조하세요.\n- 확장자는 대소문자를 구분하지 않으며 `.jpg`와 `.jpeg`는 품질 90의 JPEG, `.bmp`는 BMP, `.tga`는 TGA, 나머지는 모두 PNG를 선택합니다. 부동소수점 첨부 이미지도 HDR 데이터가 아닌 RGBA8 변환을 거쳐 저장합니다.\n- 저장이 완료된 뒤 `SaveResult`를 반환합니다. 읽기에 실패하면 메시지가 `Cannot read Fbo pixels`인 `SaveError::WriteFailed`를 반환하며 인코딩과 파일 시스템 오류는 이미지 저장 처리가 보고합니다.\n- 상대 경로는 `getDataPath()`로 해석하고 없는 상위 폴더를 생성하며 번들 내부 경로는 `SaveError::AccessDenied`를 반환합니다.\n- `<file>.tmp`에 쓰고 쓰기와 닫기를 확인한 뒤 이름 변경으로 대상을 교체합니다. 쓰기에 실패하면 기존 파일을 보존하고 임시 파일을 삭제합니다. 원자적 교체는 전원 차단 시 영속성을 보장하지 않습니다.",
-                    "snippet": "// tcApp.h: Fbo fbo; bool saved = false;\nvoid tcApp::setup() { fbo.allocate(256, 256); }\nvoid tcApp::draw() {\n    if (saved) return;\n    fbo.begin(0.2f, 0.4f, 0.6f);\n    fbo.end();\n    auto result = fbo.save(\"output.tga\");\n    saved = true;\n    if (!result) logError(\"Fbo\") << result.message;\n}\n"
+                    "snippet": "// tcApp.h: Fbo fbo; bool saved = false;\nvoid tcApp::setup() { fbo.allocate(256, 256); }\nvoid tcApp::draw() {\n    if (saved) return;\n    fbo.begin(0.2f, 0.4f, 0.6f);\n    fbo.end();\n    auto result = fbo.save(\"output.tga\");\n    saved = true;\n    if (!result) logError(\"Fbo\") << result.message;\n}\n",
+                    "backends": [
+                        "metal",
+                        "d3d11",
+                        "opengl",
+                        "gles",
+                        "vulkan",
+                        "webgl2"
+                    ]
                 },
                 {
                     "name": "scoped",
@@ -35782,6 +35862,26 @@ const TrussCAPI = {
             ],
             "methods": [
                 {
+                    "name": "addFallback",
+                    "signatures": [
+                        {
+                            "ret": "LoadResult",
+                            "params": "const fs::path & nameOrPath, int faceIndex = 0"
+                        }
+                    ],
+                    "desc": "Adds a fallback face at the main font's size.",
+                    "details": "- Call after loading the main font, using a file path, font name, or Web URL. `faceIndex` selects a collection face just as in `load`. Native URL loading returns `UnsupportedFormat`.\n```cpp\nvoid tcApp::setup() {\n    font.addFallback(TC_FONT_SANS_JA);\n}\n```\n- The main face is searched first, then fallbacks in insertion order. A missing glyph uses the main face's missing-glyph shape if no face contains it. Drawing, measurement, wrapping, outlines, and GlyphBatch use the same selection. No kerning is applied between faces. Vertical placement uses the supplying face's metrics.\n- Each file keeps its existing shared atlas cache. Memory, page, and loaded-glyph counts include all loaded faces, counting a shared cache entry once. `getAtlas` walks those pages in face order. Atlas clearing and compaction apply to every loaded face.\n- On Web, URLs and known names start bounded asynchronous loads. A successful return means the request was accepted; the main font stays usable while fallbacks arrive. Glyphs present only in an explicit URL fallback are missing until it arrives, including during measurement, wrapping, and outline creation. Loading a `TC_FONT_*` name waits for its whole file set and has no such gap. Files load synchronously. Each downloaded file has the same streaming size checks as `load`. Reloading the main font clears its fallback list; destroying the last owning Font safely cancels pending fallback loads.\n- Calls before any main load fail. Calls during `loadAsync` queue until the main font commits and use its new size/DPI. Repeating the same resolved face (including the main face or a pending/failed Web request) succeeds without adding entries or fetching again; reload the main font to retry a failed Web request. `clearAtlas` keeps fallback faces and their pending fetches; reloading drops the list. Copies/moves preserve pending fallback fetches; a shared fetch is canceled when its last owner is released.\n- Default line height and ascent use the largest values over all loaded faces; descent uses the deepest value. These values are independent of the text and may change when a Web fallback arrives. Use `setLineHeight()` for fixed line spacing, as shown below; ascent and descent still reflect the loaded faces.",
+                    "details_ja": "- メインフォントの読み込み後に、ファイルパス、フォント名、Web の URL を指定します。`faceIndex` は `load` と同様にコレクション内の書体を選びます。ネイティブ環境の URL 読み込みは `UnsupportedFormat` を返します。\n```cpp\nvoid tcApp::setup() {\n    font.addFallback(TC_FONT_SANS_JA);\n}\n```\n- メイン書体、追加順のフォールバックの順に検索します。どの書体にもない文字はメイン書体の欠落グリフになります。描画、計測、折り返し、輪郭、GlyphBatch は同じ選択を使います。書体間のカーニングは行いません。縦書きの配置は文字を供給する書体のメトリクスを使います。\n- 各ファイルは既存の共有アトラスキャッシュを使います。メモリ、ページ数、読み込み済みグリフ数は全書体を含み、同じキャッシュ項目は一度だけ数えます。`getAtlas` は書体順にページを参照します。アトラスのクリアと結合は全読み込み済み書体に適用します。\n- Web の URL と既知の名前は、サイズ制限付きの非同期読み込みを開始します。戻り値の成功は要求の受理を示し、フォールバックを待つ間もメイン書体を使えます。明示的な URL フォールバックにしかないグリフは到着まで欠落し、計測、折り返し、輪郭生成も影響を受けます。`TC_FONT_*` 名の読み込みは全ファイルを待つため、この空白期間はありません。ファイルは同期読み込みです。各ダウンロードには `load` と同じストリーミングのサイズ検査を適用します。メイン書体の再読み込みはフォールバック一覧を解除し、最後の所有者である Font の破棄は処理中のフォールバック読み込みを安全にキャンセルします。\n- メイン書体の読み込み前は失敗し、`loadAsync` 中は完了まで保留して新しいサイズと DPI を使います。同じ解決済み書体の再追加は成功扱いで重複しません。失敗した Web 要求の再試行にはメイン書体を再読み込みします。`clearAtlas` はフォールバックと処理中の取得を保持し、再読み込みは一覧を解除します。コピーとムーブは処理中のフォールバック取得を保持し、最後の所有者の解放でキャンセルします。\n- 既定の行の高さとアセントは読み込み済みの全書体の最大値、ディセントは最も深い値を使います。これらの値は文字列には依存せず、Web のフォールバック到着時には変化する場合があります。行送りを固定するには、以下の例のように `setLineHeight()` を使います。アセントとディセントは引き続き読み込み済み書体を反映します。",
+                    "details_ko": "- 주 폰트를 로드한 뒤 파일 경로, 폰트 이름 또는 Web URL을 지정합니다. `faceIndex`는 `load`와 같이 컬렉션 안의 서체를 선택합니다. 네이티브 URL 로드는 `UnsupportedFormat`을 반환합니다.\n```cpp\nvoid tcApp::setup() {\n    font.addFallback(TC_FONT_SANS_JA);\n}\n```\n- 주 서체를 먼저 찾고 추가 순서대로 대체 서체를 찾습니다. 모든 서체에 없는 문자는 주 서체의 누락 글리프를 사용합니다. 그리기, 측정, 줄바꿈, 윤곽선 및 GlyphBatch는 같은 선택을 사용합니다. 서체 사이에 커닝을 적용하지 않습니다. 세로 배치는 글리프를 제공하는 서체의 메트릭을 사용합니다.\n- 각 파일은 기존 공유 아틀라스 캐시를 유지합니다. 메모리, 페이지 및 로드된 글리프 수는 모든 로드된 서체를 포함하며 같은 캐시 항목은 한 번만 셉니다. `getAtlas`는 서체 순서대로 페이지를 참조합니다. 아틀라스 지우기와 병합은 모든 로드된 서체에 적용됩니다.\n- Web URL과 알려진 이름은 크기가 제한된 비동기 로드를 시작합니다. 성공 반환은 요청이 수락되었음을 뜻하며 대체 서체를 기다리는 동안 주 폰트를 사용할 수 있습니다. 명시적 URL 대체 서체에만 있는 글리프는 도착 전까지 누락되며 측정, 줄바꿈, 윤곽선 생성에도 영향을 줍니다. `TC_FONT_*` 이름 로드는 전체 파일을 기다리므로 이런 공백이 없습니다. 파일은 동기적으로 로드됩니다. 각 다운로드에는 `load`와 같은 스트리밍 크기 검사를 적용합니다. 주 폰트를 다시 로드하면 대체 목록을 지우고 마지막 소유자인 Font를 소멸하면 진행 중인 대체 로드를 안전하게 취소합니다.\n- 주 폰트 로드 전에는 실패하고 `loadAsync` 중에는 완료까지 대기하여 새 크기와 DPI를 사용합니다. 같은 해석된 서체의 반복 추가는 중복 없이 성공합니다. 실패한 Web 요청은 주 폰트를 다시 로드하여 재시도합니다. `clearAtlas`는 대체 서체와 진행 중인 요청을 유지하며 다시 로드하면 목록을 지웁니다. 복사와 이동은 진행 중인 대체 요청을 유지하고 마지막 소유자가 해제되면 취소합니다.\n- 기본 줄 높이와 어센트는 로드된 모든 서체의 최댓값을, 디센트는 가장 깊은 값을 사용합니다. 이 값들은 텍스트 내용과 무관하며 Web 대체 서체가 도착하면 바뀔 수 있습니다. 줄 간격을 고정하려면 아래 예처럼 `setLineHeight()`를 사용합니다. 어센트와 디센트는 계속 로드된 서체를 반영합니다.",
+                    "snippet": "// tcApp.h (inside class tcApp : public App)\nFont font;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS, 24);\n    font.addFallback(TC_FONT_SANS_JA);\n    font.setLineHeight(32);\n}\n",
+                    "keywords": [
+                        "font",
+                        "fallback",
+                        "Japanese",
+                        "Unicode"
+                    ]
+                },
+                {
                     "name": "clearAtlas",
                     "signatures": [
                         {
@@ -35790,9 +35890,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Clears the font's cached glyphs and atlas pages.",
-                    "details": "- Preserves the loaded font data and metrics, clears cached glyphs, and replaces the atlas pages with one empty 256 × 256 page when a font is loaded.\n- Glyphs are rasterized again when next needed by drawing, layout, or measurement; GPU resource destruction is deferred so previously queued text can finish drawing.\n- Also cancels this Font's pending asynchronous load without delivering its completion event.\n- Other fonts sharing this atlas are affected; see `Font::getMemoryUsage` for sharing rules and `Font::drawString` for thread rules.",
-                    "details_ja": "- 読み込んだフォントデータとメトリクスを保持したまま、キャッシュ済みグリフを消去します。フォントが読み込み済みの場合、アトラスページは空の 256 × 256 ページ 1 枚に置き換わります。\n- 次の描画、配置、計測で必要になったグリフを再ラスタライズします。すでに描画キューに入ったテキストを描画できるよう、GPU リソースの破棄は遅延されます。\n- この Font で進行中の非同期読み込みもキャンセルし、その完了イベントは通知しません。\n- 同じアトラスを共有する他のフォントにも影響します。共有の扱いは `Font::getMemoryUsage`、スレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- 로드된 폰트 데이터와 메트릭은 유지하면서 캐시된 글리프를 지웁니다. 폰트가 로드되어 있으면 아틀라스 페이지를 빈 256 × 256 페이지 하나로 교체합니다.\n- 이후 그리기, 배치 또는 측정에 필요한 글리프를 다시 래스터화합니다. 이미 대기 중인 텍스트 그리기를 완료할 수 있도록 GPU 리소스 해제를 지연합니다.\n- 이 Font에서 진행 중인 비동기 로드도 취소하며 완료 이벤트를 전달하지 않습니다.\n- 같은 아틀라스를 공유하는 다른 폰트에도 영향을 줍니다. 공유 규칙은 `Font::getMemoryUsage`, 스레드 규칙은 `Font::drawString`을 참조하세요."
+                    "details": "- Includes all loaded fallback faces; a shared cache entry is counted or cleared once. See `Font::addFallback`.\n- Preserves the loaded font data and metrics, clears cached glyphs, and replaces the atlas pages with one empty 256 × 256 page when a font is loaded.\n- Glyphs are rasterized again when next needed by drawing, layout, or measurement; GPU resource destruction is deferred so previously queued text can finish drawing.\n- Also cancels this Font's pending asynchronous load without delivering its completion event.\n- Other fonts sharing this atlas are affected; see `Font::getMemoryUsage` for sharing rules and `Font::drawString` for thread rules.",
+                    "details_ja": "- 読み込み済みの全フォールバック書体を含み、同じ共有キャッシュ項目は一度だけ集計またはクリアします。`Font::addFallback` を参照してください。\n- 読み込んだフォントデータとメトリクスを保持したまま、キャッシュ済みグリフを消去します。フォントが読み込み済みの場合、アトラスページは空の 256 × 256 ページ 1 枚に置き換わります。\n- 次の描画、配置、計測で必要になったグリフを再ラスタライズします。すでに描画キューに入ったテキストを描画できるよう、GPU リソースの破棄は遅延されます。\n- この Font で進行中の非同期読み込みもキャンセルし、その完了イベントは通知しません。\n- 同じアトラスを共有する他のフォントにも影響します。共有の扱いは `Font::getMemoryUsage`、スレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 로드된 모든 대체 서체를 포함하며 같은 공유 캐시 항목은 한 번만 계산하거나 지웁니다. `Font::addFallback`을 참조하세요.\n- 로드된 폰트 데이터와 메트릭은 유지하면서 캐시된 글리프를 지웁니다. 폰트가 로드되어 있으면 아틀라스 페이지를 빈 256 × 256 페이지 하나로 교체합니다.\n- 이후 그리기, 배치 또는 측정에 필요한 글리프를 다시 래스터화합니다. 이미 대기 중인 텍스트 그리기를 완료할 수 있도록 GPU 리소스 해제를 지연합니다.\n- 이 Font에서 진행 중인 비동기 로드도 취소하며 완료 이벤트를 전달하지 않습니다.\n- 같은 아틀라스를 공유하는 다른 폰트에도 영향을 줍니다. 공유 규칙은 `Font::getMemoryUsage`, 스레드 규칙은 `Font::drawString`을 참조하세요."
                 },
                 {
                     "name": "compactAtlas",
@@ -35920,9 +36020,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the font's ascent above the baseline.",
-                    "details": "- Returns the font's ascent metric scaled for the loaded size, or zero when no font is loaded.\n- `setLineHeight` and grid fitting do not change this metric; see `Font::drawString` for units and thread rules.",
-                    "details_ja": "- 読み込みサイズに合わせて拡大縮小したフォントのアセントを返します。フォントが未読み込みの場合は 0 を返します。\n- `setLineHeight` やグリッドフィットはこのメトリクスを変更しません。単位とスレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- 로드한 크기에 맞게 조정된 폰트의 어센트 메트릭을 반환합니다. 폰트가 로드되지 않았으면 0을 반환합니다.\n- `setLineHeight`와 그리드 맞춤은 이 메트릭을 변경하지 않습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조하세요.",
+                    "details": "- With fallbacks, default line height and ascent use the largest values over all loaded faces; descent uses the deepest value, independent of the text. These values may change when a Web fallback arrives. Use `setLineHeight()` for fixed line spacing, as shown below; ascent and descent still reflect the loaded faces. See `Font::addFallback`.\n- Returns the font's ascent metric scaled for the loaded size, or zero when no font is loaded.\n- `setLineHeight` and grid fitting do not change this metric; see `Font::drawString` for units and thread rules.",
+                    "details_ja": "- フォールバックがある場合、既定の行の高さとアセントは読み込み済みの全書体の最大値、ディセントは最も深い値を使い、文字列には依存しません。これらの値は Web のフォールバック到着時に変化する場合があります。行送りを固定するには、以下の例のように `setLineHeight()` を使います。アセントとディセントは引き続き読み込み済み書体を反映します。`Font::addFallback` を参照してください。\n- 読み込みサイズに合わせて拡大縮小したフォントのアセントを返します。フォントが未読み込みの場合は 0 を返します。\n- `setLineHeight` やグリッドフィットはこのメトリクスを変更しません。単位とスレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 대체 서체가 있으면 기본 줄 높이와 어센트는 로드된 모든 서체의 최댓값을, 디센트는 가장 깊은 값을 사용하며 텍스트와 무관합니다. 이 값들은 Web 대체 서체가 도착하면 바뀔 수 있습니다. 줄 간격을 고정하려면 아래 예처럼 `setLineHeight()`를 사용합니다. 어센트와 디센트는 계속 로드된 서체를 반영합니다. `Font::addFallback`을 참조합니다.\n- 로드한 크기에 맞게 조정된 폰트의 어센트 메트릭을 반환합니다. 폰트가 로드되지 않았으면 0을 반환합니다.\n- `setLineHeight`와 그리드 맞춤은 이 메트릭을 변경하지 않습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조합니다.",
+                    "snippet": "// tcApp.h (inside class tcApp : public App)\nFont font;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS, 24);\n    font.addFallback(TC_FONT_SANS_JA);\n    font.setLineHeight(32);\n}\n",
                     "keywords": [
                         "metrics",
                         "baseline",
@@ -35951,9 +36052,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the number of atlas pages.",
-                    "details": "- Returns the current page count as `size_t`, or zero when no font is loaded; a newly created atlas starts with one page, while a cache hit retains the existing page count.\n- `clearAtlas` resets a loaded atlas to one empty page. See `Font::getMemoryUsage` for atlas sharing and `Font::drawString` for thread rules.",
-                    "details_ja": "- 現在のページ数を `size_t` で返します。フォントが未読み込みの場合は 0 です。新しく作成されたアトラスは 1 ページから始まり、キャッシュにあるアトラスを再利用する場合は既存のページ数を保持します。\n- `clearAtlas` は読み込み済みのアトラスを空の 1 ページに戻します。アトラスの共有は `Font::getMemoryUsage`、スレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- 현재 페이지 수를 `size_t`로 반환합니다. 폰트가 로드되지 않았으면 0을 반환하며, 새로 생성된 아틀라스는 한 페이지로 시작하고, 캐시된 아틀라스를 재사용하면 기존 페이지 수를 유지합니다.\n- `clearAtlas`는 로드된 아틀라스를 빈 페이지 하나로 초기화합니다. 아틀라스 공유는 `Font::getMemoryUsage`, 스레드 규칙은 `Font::drawString`을 참조하세요."
+                    "details": "- Includes all loaded fallback faces; a shared cache entry is counted or cleared once. See `Font::addFallback`.\n- Returns the current page count as `size_t`, or zero when no font is loaded; a newly created atlas starts with one page, while a cache hit retains the existing page count.\n- `clearAtlas` resets a loaded atlas to one empty page. See `Font::getMemoryUsage` for atlas sharing and `Font::drawString` for thread rules.",
+                    "details_ja": "- 読み込み済みの全フォールバック書体を含み、同じ共有キャッシュ項目は一度だけ集計またはクリアします。`Font::addFallback` を参照してください。\n- 現在のページ数を `size_t` で返します。フォントが未読み込みの場合は 0 です。新しく作成されたアトラスは 1 ページから始まり、キャッシュにあるアトラスを再利用する場合は既存のページ数を保持します。\n- `clearAtlas` は読み込み済みのアトラスを空の 1 ページに戻します。アトラスの共有は `Font::getMemoryUsage`、スレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 로드된 모든 대체 서체를 포함하며 같은 공유 캐시 항목은 한 번만 계산하거나 지웁니다. `Font::addFallback`을 참조하세요.\n- 현재 페이지 수를 `size_t`로 반환합니다. 폰트가 로드되지 않았으면 0을 반환하며, 새로 생성된 아틀라스는 한 페이지로 시작하고, 캐시된 아틀라스를 재사용하면 기존 페이지 수를 유지합니다.\n- `clearAtlas`는 로드된 아틀라스를 빈 페이지 하나로 초기화합니다. 아틀라스 공유는 `Font::getMemoryUsage`, 스레드 규칙은 `Font::drawString`을 참조하세요."
                 },
                 {
                     "name": "getAtlasMemoryUsage",
@@ -36000,9 +36101,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the font's default line height.",
-                    "details": "- Returns the scaled font metrics `ascent - descent + lineGap`, or zero when no font is loaded.\n- This value is unaffected by `setLineHeight`, `setLineHeightEm`, or grid fitting; see `Font::drawString` for units and thread rules.",
-                    "details_ja": "- フォントのメトリクス `ascent - descent + lineGap` を拡大縮小した値を返します。フォントが未読み込みの場合は 0 です。\n- `setLineHeight`、`setLineHeightEm`、グリッドフィットの影響は受けません。単位とスレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- 폰트 메트릭 `ascent - descent + lineGap`을 크기에 맞게 조정한 값을 반환합니다. 폰트가 로드되지 않았으면 0입니다.\n- `setLineHeight`, `setLineHeightEm` 및 그리드 맞춤의 영향을 받지 않습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조하세요.",
+                    "details": "- With fallbacks, default line height and ascent use the largest values over all loaded faces; descent uses the deepest value, independent of the text. These values may change when a Web fallback arrives. Use `setLineHeight()` for fixed line spacing, as shown below; ascent and descent still reflect the loaded faces. See `Font::addFallback`.\n- Each face's default line height is its scaled `ascent - descent + lineGap`. Returns the largest of these values, or zero when no font is loaded.\n- This value is unaffected by `setLineHeight`, `setLineHeightEm`, or grid fitting; see `Font::drawString` for units and thread rules.",
+                    "details_ja": "- フォールバックがある場合、既定の行の高さとアセントは読み込み済みの全書体の最大値、ディセントは最も深い値を使い、文字列には依存しません。これらの値は Web のフォールバック到着時に変化する場合があります。行送りを固定するには、以下の例のように `setLineHeight()` を使います。アセントとディセントは引き続き読み込み済み書体を反映します。`Font::addFallback` を参照してください。\n- 各書体の既定の行の高さは、メトリクス `ascent - descent + lineGap` を拡大縮小した値です。その最大値を返し、フォントが未読み込みの場合は 0 を返します。\n- `setLineHeight`、`setLineHeightEm`、グリッドフィットの影響は受けません。単位とスレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 대체 서체가 있으면 기본 줄 높이와 어센트는 로드된 모든 서체의 최댓값을, 디센트는 가장 깊은 값을 사용하며 텍스트와 무관합니다. 이 값들은 Web 대체 서체가 도착하면 바뀔 수 있습니다. 줄 간격을 고정하려면 아래 예처럼 `setLineHeight()`를 사용합니다. 어센트와 디센트는 계속 로드된 서체를 반영합니다. `Font::addFallback`을 참조합니다.\n- 각 서체의 기본 줄 높이는 메트릭 `ascent - descent + lineGap`을 크기에 맞게 조정한 값입니다. 이 값들의 최댓값을 반환하며 폰트가 로드되지 않았으면 0을 반환합니다.\n- `setLineHeight`, `setLineHeightEm` 및 그리드 맞춤의 영향을 받지 않습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조합니다.",
+                    "snippet": "// tcApp.h (inside class tcApp : public App)\nFont font;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS, 24);\n    font.addFallback(TC_FONT_SANS_JA);\n    font.setLineHeight(32);\n}\n",
                     "keywords": [
                         "line height",
                         "leading",
@@ -36018,9 +36120,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the font's descent below the baseline.",
-                    "details": "- Returns the font's signed descent metric scaled for the loaded size, normally a negative value, or zero when no font is loaded.\n- `setLineHeight` and grid fitting do not change this metric; see `Font::drawString` for units and thread rules.",
-                    "details_ja": "- 読み込みサイズに合わせて拡大縮小した、符号付きのディセントを返します。通常は負の値で、フォントが未読み込みの場合は 0 です。\n- `setLineHeight` やグリッドフィットはこのメトリクスを変更しません。単位とスレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- 로드한 크기에 맞게 조정된 부호 있는 디센트 메트릭을 반환합니다. 일반적으로 음수이며 폰트가 로드되지 않았으면 0입니다.\n- `setLineHeight`와 그리드 맞춤은 이 메트릭을 변경하지 않습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조하세요.",
+                    "details": "- With fallbacks, default line height and ascent use the largest values over all loaded faces; descent uses the deepest value, independent of the text. These values may change when a Web fallback arrives. Use `setLineHeight()` for fixed line spacing, as shown below; ascent and descent still reflect the loaded faces. See `Font::addFallback`.\n- Returns the font's signed descent metric scaled for the loaded size, normally a negative value, or zero when no font is loaded.\n- `setLineHeight` and grid fitting do not change this metric; see `Font::drawString` for units and thread rules.",
+                    "details_ja": "- フォールバックがある場合、既定の行の高さとアセントは読み込み済みの全書体の最大値、ディセントは最も深い値を使い、文字列には依存しません。これらの値は Web のフォールバック到着時に変化する場合があります。行送りを固定するには、以下の例のように `setLineHeight()` を使います。アセントとディセントは引き続き読み込み済み書体を反映します。`Font::addFallback` を参照してください。\n- 読み込みサイズに合わせて拡大縮小した、符号付きのディセントを返します。通常は負の値で、フォントが未読み込みの場合は 0 です。\n- `setLineHeight` やグリッドフィットはこのメトリクスを変更しません。単位とスレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 대체 서체가 있으면 기본 줄 높이와 어센트는 로드된 모든 서체의 최댓값을, 디센트는 가장 깊은 값을 사용하며 텍스트와 무관합니다. 이 값들은 Web 대체 서체가 도착하면 바뀔 수 있습니다. 줄 간격을 고정하려면 아래 예처럼 `setLineHeight()`를 사용합니다. 어센트와 디센트는 계속 로드된 서체를 반영합니다. `Font::addFallback`을 참조합니다.\n- 로드한 크기에 맞게 조정된 부호 있는 디센트 메트릭을 반환합니다. 일반적으로 음수이며 폰트가 로드되지 않았으면 0입니다.\n- `setLineHeight`와 그리드 맞춤은 이 메트릭을 변경하지 않습니다. 단위와 스레드 규칙은 `Font::drawString`을 참조합니다.",
+                    "snippet": "// tcApp.h (inside class tcApp : public App)\nFont font;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS, 24);\n    font.addFallback(TC_FONT_SANS_JA);\n    font.setLineHeight(32);\n}\n",
                     "keywords": [
                         "metrics",
                         "baseline",
@@ -36167,10 +36270,10 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the current line spacing.",
-                    "details": "- Returns the effective spacing in logical pixels: a positive pixel setting, or the current `getDefaultLineHeight()` multiplied by the stored positive em setting; otherwise returns the default.\n- A positive pixel setting is returned even when no font is loaded; an em setting needs a loaded font and returns zero until then. See `Font::setLineHeightEm` for usage.\n- Controls row spacing in horizontal writing and column spacing in vertical writing; see `Font::drawString` for units and thread rules.",
-                    "details_ja": "- 実際に使う間隔を論理ピクセル単位で返します。正のピクセル指定値、または現在の `getDefaultLineHeight()` に保存済みの正の倍率を掛けた値です。それ以外は既定値を返します。\n- 正のピクセル指定値はフォント未読み込みでも返します。倍率指定では読み込み済みフォントが必要で、それまでは 0 を返します。使用例は `Font::setLineHeightEm` を参照してください。\n- 横書きでは行の間隔、縦書きでは列の間隔を制御します。単位とスレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- 실제 간격을 논리 픽셀 단위로 반환합니다. 양수인 픽셀 설정값 또는 현재 `getDefaultLineHeight()`에 저장된 양수 배수를 곱한 값이며, 그 외에는 기본값을 반환합니다.\n- 양수인 픽셀 설정값은 폰트가 로드되지 않았어도 반환합니다. 배수 설정에는 로드된 폰트가 필요하며 그때까지 0을 반환합니다. 사용 예는 `Font::setLineHeightEm`를 참조하세요.\n- 가로쓰기에서는 행 간격, 세로쓰기에서는 열 간격을 제어합니다. 단위와 스레드 규칙은 `Font::drawString`을 참조하세요.",
-                    "snippet": "void tcApp::setup() {\n    Font font; font.setLineHeightEm(1.5f); font.load(TC_FONT_SANS, 24);\n}\n",
+                    "details": "- With fallbacks, default line height and ascent use the largest values over all loaded faces; descent uses the deepest value, independent of the text. These values may change when a Web fallback arrives. Use `setLineHeight()` for fixed line spacing, as shown below; ascent and descent still reflect the loaded faces. See `Font::addFallback`.\n- Returns the effective spacing in logical pixels: a positive pixel setting, or the current `getDefaultLineHeight()` multiplied by the stored positive em setting; otherwise returns the default.\n- A positive pixel setting is returned even when no font is loaded; an em setting needs a loaded font and returns zero until then. See `Font::setLineHeightEm` for usage.\n- Controls row spacing in horizontal writing and column spacing in vertical writing; see `Font::drawString` for units and thread rules.",
+                    "details_ja": "- フォールバックがある場合、既定の行の高さとアセントは読み込み済みの全書体の最大値、ディセントは最も深い値を使い、文字列には依存しません。これらの値は Web のフォールバック到着時に変化する場合があります。行送りを固定するには、以下の例のように `setLineHeight()` を使います。アセントとディセントは引き続き読み込み済み書体を反映します。`Font::addFallback` を参照してください。\n- 実際に使う間隔を論理ピクセル単位で返します。正のピクセル指定値、または現在の `getDefaultLineHeight()` に保存済みの正の倍率を掛けた値です。それ以外は既定値を返します。\n- 正のピクセル指定値はフォント未読み込みでも返します。倍率指定では読み込み済みフォントが必要で、それまでは 0 を返します。使用例は `Font::setLineHeightEm` を参照してください。\n- 横書きでは行の間隔、縦書きでは列の間隔を制御します。単位とスレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 대체 서체가 있으면 기본 줄 높이와 어센트는 로드된 모든 서체의 최댓값을, 디센트는 가장 깊은 값을 사용하며 텍스트와 무관합니다. 이 값들은 Web 대체 서체가 도착하면 바뀔 수 있습니다. 줄 간격을 고정하려면 아래 예처럼 `setLineHeight()`를 사용합니다. 어센트와 디센트는 계속 로드된 서체를 반영합니다. `Font::addFallback`을 참조합니다.\n- 실제 간격을 논리 픽셀 단위로 반환합니다. 양수인 픽셀 설정값 또는 현재 `getDefaultLineHeight()`에 저장된 양수 배수를 곱한 값이며, 그 외에는 기본값을 반환합니다.\n- 양수인 픽셀 설정값은 폰트가 로드되지 않았어도 반환합니다. 배수 설정에는 로드된 폰트가 필요하며 그때까지 0을 반환합니다. 사용 예는 `Font::setLineHeightEm`를 참조합니다.\n- 가로쓰기에서는 행 간격, 세로쓰기에서는 열 간격을 제어합니다. 단위와 스레드 규칙은 `Font::drawString`을 참조합니다.",
+                    "snippet": "// tcApp.h (inside class tcApp : public App)\nFont font;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS, 24);\n    font.addFallback(TC_FONT_SANS_JA);\n    font.setLineHeight(32);\n}\n",
                     "keywords": [
                         "leading",
                         "spacing",
@@ -36186,9 +36289,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the number of cached glyph entries.",
-                    "details": "- Returns the number of cached codepoint entries as `size_t`, or zero when no font is loaded; this is not the number of glyphs available in the font.\n- Includes entries for spaces and failed glyph rasterizations. `clearAtlas` resets the count to zero.\n- The count belongs to the shared atlas; see `Font::getMemoryUsage` for sharing rules and `Font::drawString` for thread rules.",
-                    "details_ja": "- キャッシュされたコードポイントの項目数を `size_t` で返します。フォントが未読み込みの場合は 0 です。フォントが収録するグリフの総数ではありません。\n- スペースやラスタライズに失敗したグリフの項目も含みます。`clearAtlas` で 0 に戻ります。\n- この数は共有アトラスに属します。共有の扱いは `Font::getMemoryUsage`、スレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- 캐시된 코드 포인트 항목 수를 `size_t`로 반환합니다. 폰트가 로드되지 않았으면 0입니다. 폰트에 포함된 전체 글리프 수는 아닙니다.\n- 공백과 글리프 래스터화에 실패한 항목도 포함합니다. `clearAtlas`는 개수를 0으로 초기화합니다.\n- 이 개수는 공유 아틀라스에 속합니다. 공유 규칙은 `Font::getMemoryUsage`, 스레드 규칙은 `Font::drawString`을 참조하세요."
+                    "details": "- Includes all loaded fallback faces; a shared cache entry is counted or cleared once. See `Font::addFallback`.\n- Returns the number of cached codepoint entries as `size_t`, or zero when no font is loaded; this is not the number of glyphs available in the font.\n- Includes entries for spaces and failed glyph rasterizations. `clearAtlas` resets the count to zero.\n- The count belongs to the shared atlas; see `Font::getMemoryUsage` for sharing rules and `Font::drawString` for thread rules.",
+                    "details_ja": "- 読み込み済みの全フォールバック書体を含み、同じ共有キャッシュ項目は一度だけ集計またはクリアします。`Font::addFallback` を参照してください。\n- キャッシュされたコードポイントの項目数を `size_t` で返します。フォントが未読み込みの場合は 0 です。フォントが収録するグリフの総数ではありません。\n- スペースやラスタライズに失敗したグリフの項目も含みます。`clearAtlas` で 0 に戻ります。\n- この数は共有アトラスに属します。共有の扱いは `Font::getMemoryUsage`、スレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 로드된 모든 대체 서체를 포함하며 같은 공유 캐시 항목은 한 번만 계산하거나 지웁니다. `Font::addFallback`을 참조하세요.\n- 캐시된 코드 포인트 항목 수를 `size_t`로 반환합니다. 폰트가 로드되지 않았으면 0입니다. 폰트에 포함된 전체 글리프 수는 아닙니다.\n- 공백과 글리프 래스터화에 실패한 항목도 포함합니다. `clearAtlas`는 개수를 0으로 초기화합니다.\n- 이 개수는 공유 아틀라스에 속합니다. 공유 규칙은 `Font::getMemoryUsage`, 스레드 규칙은 `Font::drawString`을 참조하세요."
                 },
                 {
                     "name": "getMaxLineLength",
@@ -36218,9 +36321,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns the CPU atlas pixel storage size.",
-                    "details": "- Returns a `size_t` byte count equal to the sum of each atlas page's width × height, including unused texels, at one byte per texel; returns zero when no font is loaded.\n- Counts CPU pixel data only, excluding font-file bytes, glyph metadata, GPU textures, mipmaps, and deferred GPU resources; it is not total font memory or total GPU memory.\n- Copies and fonts with the same resolved font path, face index, physical raster size, oversampling, and mipmap setting share an atlas, so their counts overlap and `clearAtlas` affects all sharers. See `Font::drawString` for thread rules.",
-                    "details_ja": "- 各アトラスページの幅 × 高さを合計したバイト数を `size_t` で返します。未使用のテクセルも含み、1 テクセルあたり 1 バイトです。フォントが未読み込みの場合は 0 を返します。\n- CPU の画素データだけを数え、フォントファイルのデータ、グリフ情報、GPU テクスチャ、ミップマップ、破棄待ちの GPU リソースは含みません。フォント全体や GPU 全体のメモリ使用量ではありません。\n- コピーした Font や、解決済みフォントパス、フェイス番号、物理ラスタライズサイズ、オーバーサンプリング、ミップマップ設定が同じフォントはアトラスを共有します。そのため使用量は重複し、`clearAtlas` は共有するすべての Font に影響します。スレッドの扱いは `Font::drawString` を参照してください。",
-                    "details_ko": "- 각 아틀라스 페이지의 너비 × 높이를 합산한 바이트 수를 `size_t`로 반환합니다. 사용하지 않는 텍셀도 포함하며 텍셀당 1바이트입니다. 폰트가 로드되지 않았으면 0을 반환합니다.\n- CPU 픽셀 데이터만 집계하며 폰트 파일 데이터, 글리프 메타데이터, GPU 텍스처, 밉맵 및 해제 대기 중인 GPU 리소스는 포함하지 않습니다. 폰트 전체나 GPU 전체의 메모리 사용량은 아닙니다.\n- 복사한 Font와 해석된 폰트 경로, 페이스 인덱스, 물리 래스터 크기, 오버샘플링 및 밉맵 설정이 같은 폰트는 아틀라스를 공유합니다. 따라서 사용량이 중복되며 `clearAtlas`는 공유하는 모든 Font에 영향을 줍니다. 스레드 규칙은 `Font::drawString`을 참조하세요."
+                    "details": "- Includes all loaded fallback faces; a shared cache entry is counted or cleared once. See `Font::addFallback`.\n- Returns a `size_t` byte count equal to the sum of each atlas page's width × height, including unused texels, at one byte per texel; returns zero when no font is loaded.\n- Counts CPU pixel data only, excluding font-file bytes, glyph metadata, GPU textures, mipmaps, and deferred GPU resources; it is not total font memory or total GPU memory.\n- Copies and fonts with the same resolved font path, face index, physical raster size, oversampling, and mipmap setting share an atlas, so their counts overlap and `clearAtlas` affects all sharers. See `Font::drawString` for thread rules.",
+                    "details_ja": "- 読み込み済みの全フォールバック書体を含み、同じ共有キャッシュ項目は一度だけ集計またはクリアします。`Font::addFallback` を参照してください。\n- 各アトラスページの幅 × 高さを合計したバイト数を `size_t` で返します。未使用のテクセルも含み、1 テクセルあたり 1 バイトです。フォントが未読み込みの場合は 0 を返します。\n- CPU の画素データだけを数え、フォントファイルのデータ、グリフ情報、GPU テクスチャ、ミップマップ、破棄待ちの GPU リソースは含みません。フォント全体や GPU 全体のメモリ使用量ではありません。\n- コピーした Font や、解決済みフォントパス、フェイス番号、物理ラスタライズサイズ、オーバーサンプリング、ミップマップ設定が同じフォントはアトラスを共有します。そのため使用量は重複し、`clearAtlas` は共有するすべての Font に影響します。スレッドの扱いは `Font::drawString` を参照してください。",
+                    "details_ko": "- 로드된 모든 대체 서체를 포함하며 같은 공유 캐시 항목은 한 번만 계산하거나 지웁니다. `Font::addFallback`을 참조하세요.\n- 각 아틀라스 페이지의 너비 × 높이를 합산한 바이트 수를 `size_t`로 반환합니다. 사용하지 않는 텍셀도 포함하며 텍셀당 1바이트입니다. 폰트가 로드되지 않았으면 0을 반환합니다.\n- CPU 픽셀 데이터만 집계하며 폰트 파일 데이터, 글리프 메타데이터, GPU 텍스처, 밉맵 및 해제 대기 중인 GPU 리소스는 포함하지 않습니다. 폰트 전체나 GPU 전체의 메모리 사용량은 아닙니다.\n- 복사한 Font와 해석된 폰트 경로, 페이스 인덱스, 물리 래스터 크기, 오버샘플링 및 밉맵 설정이 같은 폰트는 아틀라스를 공유합니다. 따라서 사용량이 중복되며 `clearAtlas`는 공유하는 모든 Font에 영향을 줍니다. 스레드 규칙은 `Font::drawString`을 참조하세요."
                 },
                 {
                     "name": "getMipmaps",
@@ -36407,9 +36510,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Returns whether the font is loaded.",
-                    "details": "- Returns `true` when this font holds an atlas manager, and `false` otherwise; glyphs and GPU textures need not have been generated yet.\n- During `loadAsync()`, this reports the currently committed font, not whether loading is in progress.",
-                    "details_ja": "- このフォントがアトラス管理オブジェクトを保持していれば `true`、それ以外は `false` を返します。グリフや GPU テクスチャがまだ生成されていない場合もあります。\n- `loadAsync()` の実行中は、読み込みの進行状況ではなく、現在反映されているフォントの状態を返します。",
-                    "details_ko": "- 이 폰트가 아틀라스 관리 객체를 보유하면 `true`, 그렇지 않으면 `false`를 반환합니다. 글리프나 GPU 텍스처는 아직 생성되지 않았을 수 있습니다.\n- `loadAsync()` 실행 중에는 로드 진행 상태가 아니라 현재 적용된 폰트의 상태를 반환합니다.",
+                    "details": "- Returns `true` when this font holds an atlas manager and its named Web set has finished, and `false` otherwise; glyphs and GPU textures need not have been generated yet.\n- During ordinary `loadAsync()`, this reports the currently committed font. A named Web set reports `false` until every file finishes; see `Font::load`.",
+                    "details_ja": "- アトラス管理オブジェクトを保持し、名前で指定した Web の全ファイルの処理が終わっていれば `true`、それ以外は `false` を返します。グリフや GPU テクスチャがまだ生成されていない場合もあります。\n- 通常の `loadAsync()` 中は現在反映されているフォントの状態を返します。Web の名前では全ファイルの処理まで `false` です。`Font::load` を参照してください。",
+                    "details_ko": "- 아틀라스 관리 객체를 보유하고 이름으로 지정한 Web 파일 전체의 처리가 끝났으면 `true`, 아니면 `false`를 반환합니다. 글리프나 GPU 텍스처는 아직 생성되지 않았을 수 있습니다.\n- 일반 `loadAsync()` 중에는 현재 적용된 폰트의 상태를 반환합니다. Web 이름은 모든 파일의 처리가 끝날 때까지 `false`입니다. `Font::load`를 참조하세요.",
                     "keywords": [
                         "ready",
                         "available",
@@ -36459,9 +36562,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Loads a font from a file, a system font name, or a Web URL.",
-                    "details": "- URL loading is Web-only. Native builds return `UnsupportedFormat` for HTTP(S) URLs.\n- Local font files have no additional encoded-size cap beyond the backend addressing guard (below 1 GiB). The sfnt directory and glyph sections are validated against actual bytes. Per-glyph outline/raster allocations are checked against glyph counts and raster metrics, without a per-glyph workspace cap; a failure reports an Error and publishes no partial glyph. Allocation recovery requires standard-library configurations without iterator debugging; MSVC Debug iterator-proxy allocation is outside this guarantee.\n- Call `load(nameOrPath, size, faceIndex = 0)` with an integer font size in logical pixels. Rasterization uses the display DPI scale captured at loading, while drawing and metrics use logical coordinates.\n- Relative file paths resolve against the data folder through `getDataPath()`; absolute paths are used as given. A regular file at the resolved path takes precedence over a system font with the same name.\n- `faceIndex` selects a face in a file or URL containing a font collection (`.ttc` or `.otc`); a single font has only face 0. A negative index or an index at or beyond the face count logs an error and fails.\n- System font names such as `\"Noto Sans CJK SC\"` use the face selected by the OS, including later faces in collections: fontconfig `FC_INDEX` on Linux, DirectWrite on Windows, and the CoreText font's PostScript name on macOS and iOS. `faceIndex` does not override this selection; a nonzero argument logs a warning.\n- Face order belongs to the file, whereas name resolution depends on installed fonts. Bundle a font in `data/` and select its file and face index to use the same face across operating systems.\n- Returns a `LoadResult` that evaluates to `true` on success. Missing fonts or unreadable data files report `FileNotFound`; rejected font data or face indices report `DecodeFailed`. File-load failure clears the current font.\n- On Web, HTTP and HTTPS URLs yield through Asyncify until fetching and decoding finish, with a 30-second timeout reported as `Unknown`. Fetch or decode failure reports `DecodeFailed` and leaves the font unloaded. Native URL loading returns `UnsupportedFormat` and retains any previous atlas.\n- Cancels any pending `loadAsync()` operation. Matching resolved paths, faces, physical sizes, oversampling settings, and mipmap settings share an atlas; changing any of these selects a separate cache entry. Glyphs are rasterized lazily.",
-                    "details_ja": "- URL 読み込みは Web 専用です。ネイティブ環境では HTTP(S) URL に `UnsupportedFormat` を返します。\n- ローカルフォントファイルには、バックエンドのアドレス範囲（1 GiB 未満）以外の符号化サイズ上限を設けません。sfnt ディレクトリとグリフの区画を実際のバイト数に対して検証します。グリフごとの輪郭・ラスタライズでは件数とラスタ寸法を検証し、グリフごとの作業メモリに上限は設けません。失敗時は Error を出力し、部分的なグリフを公開しません。メモリ確保失敗からの復旧は、イテレーターデバッグを無効にした標準ライブラリ構成が対象です。MSVC Debug のイテレータープロキシ確保は保証対象外です。\n- `load(nameOrPath, size, faceIndex = 0)` に、論理ピクセル単位の整数のフォントサイズを渡します。ラスタライズには読み込み時の画面の DPI スケールを使い、描画と寸法の取得には論理座標を使います。\n- 相対ファイルパスは `getDataPath()` を通じてデータフォルダ基準で解決し、絶対パスはそのまま使います。解決先に通常のファイルがあれば、同名のシステムフォントより優先します。\n- `faceIndex` は、ファイルまたは URL で指定したフォントコレクション（`.ttc`、`.otc`）内の書体を選びます。単一フォントは書体 0 のみです。負の値や書体数以上の値は、エラーを記録して失敗します。\n- `\"Noto Sans CJK SC\"` などのシステムフォント名は、コレクションの 2 番目以降も含め、OS が選んだ書体を使います。Linux では fontconfig の `FC_INDEX`、Windows では DirectWrite、macOS と iOS では CoreText フォントの PostScript 名を使います。`faceIndex` ではこの選択を変更できず、0 以外を渡すと警告を記録します。\n- 書体の順序はファイルで決まり、名前の解決はインストール済みのフォントに依存します。OS 間で同じ書体を使うには、フォントを `data/` に同梱し、ファイルと書体インデックスで指定してください。\n- 成功時に `true` として評価される `LoadResult` を返します。フォントが見つからない場合やデータファイルを開けない場合は `FileNotFound`、フォントデータや書体インデックスが拒否された場合は `DecodeFailed` です。ファイルの読み込みに失敗すると、現在のフォントを解除します。\n- Web では HTTP と HTTPS の URL に対応し、取得とデコードが終わるまで Asyncify で実行を譲ります。30 秒のタイムアウトは `Unknown`、取得やデコードの失敗は `DecodeFailed` となり、フォントは未読み込みになります。ネイティブ環境の URL 読み込みは `UnsupportedFormat` を返し、以前のアトラスを保持します。\n- 処理中の `loadAsync()` をキャンセルします。解決済みパス、書体、物理サイズ、オーバーサンプリング設定、ミップマップ設定が一致する場合はアトラスを共有し、いずれかが異なる場合は別のキャッシュ項目を使います。グリフは必要になった時点でラスタライズします。",
-                    "details_ko": "- URL 로드는 Web 전용입니다. 네이티브 빌드에서는 HTTP(S) URL에 `UnsupportedFormat`을 반환합니다.\n- 로컬 폰트 파일에는 백엔드의 주소 범위(1 GiB 미만) 외의 인코딩 크기 제한을 두지 않습니다. sfnt 디렉터리와 글리프 구역은 실제 바이트 범위와 대조하여 검증합니다. 글리프별 윤곽선·래스터 할당은 글리프 수와 래스터 치수로 검증하며 글리프별 작업 메모리에 별도 상한을 두지 않습니다. 실패하면 Error를 기록하고 일부 글리프를 공개하지 않습니다. 할당 실패 복구는 반복자 디버깅이 없는 표준 라이브러리 구성을 대상으로 하며 MSVC Debug의 반복자 프록시 할당은 보장 대상이 아닙니다.\n- `load(nameOrPath, size, faceIndex = 0)`에 논리 픽셀 단위의 정수 폰트 크기를 전달합니다. 래스터화에는 로드 시점의 화면 DPI 배율을 사용하고, 그리기와 치수 측정에는 논리 좌표를 사용합니다.\n- 상대 파일 경로는 `getDataPath()`를 통해 데이터 폴더 기준으로 해석하며, 절대 경로는 그대로 사용합니다. 해석된 경로에 일반 파일이 있으면 같은 이름의 시스템 폰트보다 우선합니다.\n- `faceIndex`는 파일이나 URL로 지정한 폰트 컬렉션(`.ttc`, `.otc`) 안의 서체를 선택합니다. 단일 폰트에는 서체 0만 있습니다. 음수이거나 서체 수 이상이면 오류를 기록하고 실패합니다.\n- `\"Noto Sans CJK SC\"` 같은 시스템 폰트 이름은 컬렉션의 두 번째 이후 서체를 포함하여 OS가 선택한 서체를 사용합니다. Linux에서는 fontconfig의 `FC_INDEX`, Windows에서는 DirectWrite, macOS와 iOS에서는 CoreText 폰트의 PostScript 이름을 사용합니다. `faceIndex`로 이 선택을 바꿀 수 없으며, 0 이외의 값을 전달하면 경고를 기록합니다.\n- 서체 순서는 파일에 속하지만 이름 해석은 설치된 폰트에 따라 달라집니다. 운영체제 간에 같은 서체를 사용하려면 폰트를 `data/`에 포함하고 파일과 서체 인덱스로 지정하세요.\n- 성공하면 `true`로 평가되는 `LoadResult`를 반환합니다. 폰트를 찾지 못하거나 데이터 파일을 열지 못하면 `FileNotFound`, 폰트 데이터나 서체 인덱스가 거부되면 `DecodeFailed`를 보고합니다. 파일 로드에 실패하면 현재 폰트를 해제합니다.\n- Web에서는 HTTP와 HTTPS URL을 지원하며 가져오기와 디코딩이 끝날 때까지 Asyncify로 실행을 양보합니다. 30초 시간 초과는 `Unknown`, 가져오기나 디코딩 실패는 `DecodeFailed`로 보고하며 폰트는 로드되지 않은 상태가 됩니다. 네이티브 환경의 URL 로드는 `UnsupportedFormat`을 반환하고 이전 아틀라스를 유지합니다.\n- 진행 중인 `loadAsync()`를 취소합니다. 해석된 경로, 서체, 물리 크기, 오버샘플링 설정, 밉맵 설정이 일치하면 아틀라스를 공유하며, 하나라도 다르면 별도의 캐시 항목을 사용합니다. 글리프는 필요할 때 래스터화합니다.",
+                    "details": "- `TC_FONT_*` macros are font names on Web. Known Noto names resolve to pinned files; Japanese names load Latin first and Japanese as a fallback. The name is one font: `load` returns and `loadAsync` signals completion only after every file finishes. `isLoaded()` stays false while the set loads. A failed later file logs one error and the font becomes loaded with the files that succeeded; failure of the first file fails the load. Unknown names report that system fonts are not available on Web; use the macros shown below or a file/URL. Reloading clears previous fallbacks.\n```cpp\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS_JA, 24);\n}\n```\n- URL loading is Web-only. Native builds return `UnsupportedFormat` for HTTP(S) URLs.\n- Local font files have no additional encoded-size cap beyond the backend addressing guard (below 1 GiB). The sfnt directory and glyph sections are validated against actual bytes. Per-glyph outline/raster allocations are checked against glyph counts and raster metrics, without a per-glyph workspace cap; a failure reports an Error and publishes no partial glyph. Allocation recovery requires standard-library configurations without iterator debugging; MSVC Debug iterator-proxy allocation is outside this guarantee.\n- Call `load(nameOrPath, size, faceIndex = 0)` with an integer font size in logical pixels. Rasterization uses the display DPI scale captured at loading, while drawing and metrics use logical coordinates.\n- Relative file paths resolve against the data folder through `getDataPath()`; absolute paths are used as given. A regular file at the resolved path takes precedence over a system font with the same name.\n- `faceIndex` selects a face in a file or URL containing a font collection (`.ttc` or `.otc`); a single font has only face 0. A negative index or an index at or beyond the face count logs an error and fails.\n- System font names such as `\"Noto Sans CJK SC\"` use the face selected by the OS, including later faces in collections: fontconfig `FC_INDEX` on Linux, DirectWrite on Windows, and the CoreText font's PostScript name on macOS and iOS. `faceIndex` does not override this selection; a nonzero argument logs a warning.\n- Face order belongs to the file, whereas name resolution depends on installed fonts. Bundle a font in `data/` and select its file and face index to use the same face across operating systems.\n- Returns a `LoadResult` that evaluates to `true` on success. Missing fonts or unreadable data files report `FileNotFound`; rejected font data or face indices report `DecodeFailed`. File-load failure clears the current font.\n- On Web, HTTP and HTTPS URLs yield through Asyncify until fetching and decoding finish, with a 30-second timeout reported as `Unknown`. Fetch or decode failure reports `DecodeFailed` and leaves the font unloaded. Native URL loading returns `UnsupportedFormat` and retains any previous atlas.\n- Cancels any pending `loadAsync()` operation. Matching resolved paths, faces, physical sizes, oversampling settings, and mipmap settings share an atlas; changing any of these selects a separate cache entry. Glyphs are rasterized lazily.",
+                    "details_ja": "- Web の `TC_FONT_*` マクロはフォント名です。既知の Noto 名は固定バージョンのファイルに解決し、日本語名は Latin をメイン、Japanese をフォールバックとして読み込みます。名前全体を 1 つのフォントとして扱い、全ファイルの処理後に `load` が戻り、`loadAsync` が完了を通知します。処理中の `isLoaded()` は false です。後続ファイルの失敗はエラーを 1 回記録し、成功したファイルで読み込み済みになります。先頭ファイルの失敗は読み込み全体の失敗です。未知の名前は Web でシステムフォントが使えないことを報告します。下のマクロまたはファイル・URL を使ってください。再読み込みは以前のフォールバックを解除します。\n```cpp\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS_JA, 24);\n}\n```\n- URL 読み込みは Web 専用です。ネイティブ環境では HTTP(S) URL に `UnsupportedFormat` を返します。\n- ローカルフォントファイルには、バックエンドのアドレス範囲（1 GiB 未満）以外の符号化サイズ上限を設けません。sfnt ディレクトリとグリフの区画を実際のバイト数に対して検証します。グリフごとの輪郭・ラスタライズでは件数とラスタ寸法を検証し、グリフごとの作業メモリに上限は設けません。失敗時は Error を出力し、部分的なグリフを公開しません。メモリ確保失敗からの復旧は、イテレーターデバッグを無効にした標準ライブラリ構成が対象です。MSVC Debug のイテレータープロキシ確保は保証対象外です。\n- `load(nameOrPath, size, faceIndex = 0)` に、論理ピクセル単位の整数のフォントサイズを渡します。ラスタライズには読み込み時の画面の DPI スケールを使い、描画と寸法の取得には論理座標を使います。\n- 相対ファイルパスは `getDataPath()` を通じてデータフォルダ基準で解決し、絶対パスはそのまま使います。解決先に通常のファイルがあれば、同名のシステムフォントより優先します。\n- `faceIndex` は、ファイルまたは URL で指定したフォントコレクション（`.ttc`、`.otc`）内の書体を選びます。単一フォントは書体 0 のみです。負の値や書体数以上の値は、エラーを記録して失敗します。\n- `\"Noto Sans CJK SC\"` などのシステムフォント名は、コレクションの 2 番目以降も含め、OS が選んだ書体を使います。Linux では fontconfig の `FC_INDEX`、Windows では DirectWrite、macOS と iOS では CoreText フォントの PostScript 名を使います。`faceIndex` ではこの選択を変更できず、0 以外を渡すと警告を記録します。\n- 書体の順序はファイルで決まり、名前の解決はインストール済みのフォントに依存します。OS 間で同じ書体を使うには、フォントを `data/` に同梱し、ファイルと書体インデックスで指定してください。\n- 成功時に `true` として評価される `LoadResult` を返します。フォントが見つからない場合やデータファイルを開けない場合は `FileNotFound`、フォントデータや書体インデックスが拒否された場合は `DecodeFailed` です。ファイルの読み込みに失敗すると、現在のフォントを解除します。\n- Web では HTTP と HTTPS の URL に対応し、取得とデコードが終わるまで Asyncify で実行を譲ります。30 秒のタイムアウトは `Unknown`、取得やデコードの失敗は `DecodeFailed` となり、フォントは未読み込みになります。ネイティブ環境の URL 読み込みは `UnsupportedFormat` を返し、以前のアトラスを保持します。\n- 処理中の `loadAsync()` をキャンセルします。解決済みパス、書体、物理サイズ、オーバーサンプリング設定、ミップマップ設定が一致する場合はアトラスを共有し、いずれかが異なる場合は別のキャッシュ項目を使います。グリフは必要になった時点でラスタライズします。",
+                    "details_ko": "- Web의 `TC_FONT_*` 매크로는 폰트 이름입니다. 알려진 Noto 이름은 고정 버전 파일로 해석하며 일본어 이름은 Latin을 주 서체로, Japanese를 대체 서체로 로드합니다. 이름 전체를 하나의 폰트로 취급하여 모든 파일의 처리가 끝난 뒤 `load`가 반환하고 `loadAsync`가 완료를 알립니다. 처리 중 `isLoaded()`는 false입니다. 후속 파일이 실패하면 오류를 한 번 기록하고 성공한 파일들로 로드된 상태가 되며 첫 파일이 실패하면 전체 로드가 실패합니다. 알 수 없는 이름은 Web에서 시스템 폰트를 사용할 수 없다고 보고합니다. 아래 매크로 또는 파일/URL을 사용하세요. 다시 로드하면 이전 대체 목록을 지웁니다.\n```cpp\nvoid tcApp::setup() {\n    font.load(TC_FONT_SANS_JA, 24);\n}\n```\n- URL 로드는 Web 전용입니다. 네이티브 빌드에서는 HTTP(S) URL에 `UnsupportedFormat`을 반환합니다.\n- 로컬 폰트 파일에는 백엔드의 주소 범위(1 GiB 미만) 외의 인코딩 크기 제한을 두지 않습니다. sfnt 디렉터리와 글리프 구역은 실제 바이트 범위와 대조하여 검증합니다. 글리프별 윤곽선·래스터 할당은 글리프 수와 래스터 치수로 검증하며 글리프별 작업 메모리에 별도 상한을 두지 않습니다. 실패하면 Error를 기록하고 일부 글리프를 공개하지 않습니다. 할당 실패 복구는 반복자 디버깅이 없는 표준 라이브러리 구성을 대상으로 하며 MSVC Debug의 반복자 프록시 할당은 보장 대상이 아닙니다.\n- `load(nameOrPath, size, faceIndex = 0)`에 논리 픽셀 단위의 정수 폰트 크기를 전달합니다. 래스터화에는 로드 시점의 화면 DPI 배율을 사용하고, 그리기와 치수 측정에는 논리 좌표를 사용합니다.\n- 상대 파일 경로는 `getDataPath()`를 통해 데이터 폴더 기준으로 해석하며, 절대 경로는 그대로 사용합니다. 해석된 경로에 일반 파일이 있으면 같은 이름의 시스템 폰트보다 우선합니다.\n- `faceIndex`는 파일이나 URL로 지정한 폰트 컬렉션(`.ttc`, `.otc`) 안의 서체를 선택합니다. 단일 폰트에는 서체 0만 있습니다. 음수이거나 서체 수 이상이면 오류를 기록하고 실패합니다.\n- `\"Noto Sans CJK SC\"` 같은 시스템 폰트 이름은 컬렉션의 두 번째 이후 서체를 포함하여 OS가 선택한 서체를 사용합니다. Linux에서는 fontconfig의 `FC_INDEX`, Windows에서는 DirectWrite, macOS와 iOS에서는 CoreText 폰트의 PostScript 이름을 사용합니다. `faceIndex`로 이 선택을 바꿀 수 없으며, 0 이외의 값을 전달하면 경고를 기록합니다.\n- 서체 순서는 파일에 속하지만 이름 해석은 설치된 폰트에 따라 달라집니다. 운영체제 간에 같은 서체를 사용하려면 폰트를 `data/`에 포함하고 파일과 서체 인덱스로 지정하세요.\n- 성공하면 `true`로 평가되는 `LoadResult`를 반환합니다. 폰트를 찾지 못하거나 데이터 파일을 열지 못하면 `FileNotFound`, 폰트 데이터나 서체 인덱스가 거부되면 `DecodeFailed`를 보고합니다. 파일 로드에 실패하면 현재 폰트를 해제합니다.\n- Web에서는 HTTP와 HTTPS URL을 지원하며 가져오기와 디코딩이 끝날 때까지 Asyncify로 실행을 양보합니다. 30초 시간 초과는 `Unknown`, 가져오기나 디코딩 실패는 `DecodeFailed`로 보고하며 폰트는 로드되지 않은 상태가 됩니다. 네이티브 환경의 URL 로드는 `UnsupportedFormat`을 반환하고 이전 아틀라스를 유지합니다.\n- 진행 중인 `loadAsync()`를 취소합니다. 해석된 경로, 서체, 물리 크기, 오버샘플링 설정, 밉맵 설정이 일치하면 아틀라스를 공유하며, 하나라도 다르면 별도의 캐시 항목을 사용합니다. 글리프는 필요할 때 래스터화합니다.",
                     "snippet": "// tcApp.h (inside class tcApp : public App)\nFont font;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    if (!font.load(TC_FONT_SANS, 24)) return;\n}\n",
                     "keywords": [
                         "open",
@@ -36482,8 +36585,8 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Load a font asynchronously and report completion through an event.",
-                    "details": "- Moving a loading Image, or copying, assigning or moving a loading SoundBuffer or Font, is not supported; the destination is not loading. If you keep loading objects in a container, make sure it does not move them: call `reserve()` on a `vector` before loading, or hold them through pointers such as `unique_ptr`.\n- Asynchronous Image, SoundBuffer and Font loads share active preparation slots (default 4); `setResourceLoadConcurrency` changes their number. Local-file requests wait in a growable queue without pending/live-request admission caps; successful local results are kept even above the shared 1 GiB retained-byte budget, with at most one Notice per app run on the first overage (an undelivered Notice may be omitted when its run or completion batch is discarded). Local loads still fail for file, decode, representation or allocation errors. Anything passed as a file path is local, including UNC/network-share paths; URLs and buffers received from the network are network/external. Paths from untrusted sources (drops, clipboard, network messages) are treated as local; validate them in the app before loading. Bound (security): URL/network-buffer loads keep 64 pending requests, 68 live-request credits and 1 GiB of retained decoded results awaiting main-thread application. Whole external requests/results that cannot fit report `TooLarge` once through `onLoad`; the first admission loss logs a Warning and later losses are counted internally. Request and byte credits include local loads and remain held until application or cancellation; external admission can therefore reject while local loads exceed these budgets. Credits are returned on application, cancellation, destruction and app exit/hot reload. Generic app-authored jobs are unaffected. Decoder working memory is governed separately.\n- Call `loadAsync(nameOrPath, size, faceIndex = 0)` with a file path, system font name, or Web URL. Size is in logical pixels; path precedence and collection-face selection follow `Font::load`.\n- Returns no result directly. Success, failure, and cache hits are applied on the main thread in a later frame, never during this call; `isLoading()` becomes `false` before the single `onLoad` notification.\n- On native platforms, a worker prepares owned font bytes and CPU metrics. Shared-cache access and GPU work remain on the main thread, glyph rasterization stays lazy, and the request captures the current DPI, oversampling, and mipmap options.\n- Serialize all operations on each `Font`, including access, copying, moving, and destruction, on the main thread. Previously committed data remains readable until the new result is applied.\n- Failure normally clears the committed atlas. A URL request on a native platform reports `UnsupportedFormat` and keeps the old atlas, while still applying the requested size and captured DPI.\n- A new asynchronous request, even with identical arguments, synchronous `load`, `clearAtlas`, `setOversampling`, or `setMipmaps` cancels pending delivery. The two atlas-option setters cancel even when their value is unchanged; destruction also discards pending delivery.\n- Cancellation does not wait and emits no completion event or cancellation diagnostic. A running decoder may already have logged ordinary messages and can finish privately while a replacement load runs; application exit waits for native decoders still running.\n- Completions are processed from one batch taken before each frame or headless pass. Work queued during that processing waits for another pass. Delivery requires `runApp` or `runHeadlessApp`; a bare `main()` has no completion delivery, and results from an ended or hot-reloaded app run are discarded.\n- On Web, CPU preparation is deferred to a main-loop pass and can stall that pass, including without pthreads; application follows in a subsequent pass. This entry point does not wait through Asyncify, and URL fetching uses a 30-second timeout.\n- If the App that started the load ends first, the completion callback is not called.",
-                    "details_ja": "- 読み込み中の Image の移動や、読み込み中の SoundBuffer・Font のコピー・代入・移動はサポートしません。コピー先・移動先は読み込み中にはなりません。読み込み中のオブジェクトをコンテナに入れる場合は、中身が移動しないようにしてください。`vector` なら読み込む前に `reserve()` するか、`unique_ptr` などのポインタで持ちます。\n- Image・SoundBuffer・Font の非同期読み込みは、同時準備枠（既定 4 件）を共有します。件数は `setResourceLoadConcurrency` で変更できます。ローカルファイルの要求は、待機数・未反映要求数による受付制限のない拡張可能なキューで待ちます。成功したローカル結果は、共有の保持バイト予算 1 GiB を超えても保持し、アプリの実行ごとに最初の超過で Notice を最大一度記録します（実行や完了バッチの破棄時に未配信なら省略する場合があります）。ファイル・デコード・表現上の制約・メモリ確保の実際のエラーは通常どおり失敗します。ファイルパスとして渡されたものは UNC／ネットワーク共有パスも含めてすべてローカルとし、URL とネットワークから受信したバッファはネットワーク／外部入力として扱います。信頼できない送信元（ドロップ、クリップボード、ネットワークメッセージ）のパスもローカルとして扱うため、読み込む前にアプリ側で検証してください。Bound (security): URL／ネットワーク受信バッファの読み込みは、待機要求 64 件、未反映要求クレジット 68 件、メインスレッドでの反映待ちのデコード結果 1 GiB の上限を維持します。収まらない外部要求や結果は全体を拒否し、`onLoad` で `TooLarge` を一度通知します。最初の admission 拒否は Warning を記録し、その後の拒否は内部で累計します。要求・バイトクレジットにはローカル読み込みも含め、反映・取消しまで保持するため、ローカル読み込みが予算を超えている間は外部入力が拒否されることがあります。クレジットは反映・取消し・破棄・アプリ終了／ホットリロードで返却します。アプリが作る一般のジョブには適用しません。デコーダーの作業メモリは別に管理します。\n- `loadAsync(nameOrPath, size, faceIndex = 0)` にファイルパス、システムフォント名、または Web の URL を渡します。サイズの単位は論理ピクセルです。パスの優先順位とコレクション内の書体選択は `Font::load` と同じです。\n- 結果を直接返しません。成功、失敗、キャッシュへの一致はいずれも後のフレームでメインスレッドに反映し、この呼び出し中には通知しません。`isLoading()` が `false` になってから `onLoad` を一度通知します。\n- ネイティブ環境では、ワーカーが所有するフォントデータと CPU メトリクスを準備します。共有キャッシュへのアクセスと GPU 処理はメインスレッドで行い、グリフのラスタライズは遅延したままです。要求時点の DPI、オーバーサンプリング、ミップマップ設定を記録します。\n- 参照、コピー、移動、破棄を含む各 `Font` の操作は、すべてメインスレッドで直列に行ってください。新しい結果が反映されるまでは、確定済みのデータを参照できます。\n- 失敗時は通常、確定済みのアトラスを解除します。ネイティブ環境で URL を要求した場合は `UnsupportedFormat` を通知して以前のアトラスを保持しますが、指定サイズと記録した DPI は反映します。\n- 同じ引数を含む新しい非同期要求、同期の `load`、`clearAtlas`、`setOversampling`、`setMipmaps` は、未完了の結果の反映と通知を取り消します。2 つのアトラス設定関数は値が同じ場合も取り消します。破棄時も未完了の結果と通知を捨てます。\n- 取消しは完了を待たず、完了イベントや取消しの診断メッセージを出しません。実行中のデコーダーは通常のログを出していることがあり、置き換え後の読み込みと並行して内部で終了することがあります。アプリ終了時は、実行中のネイティブデコーダーの終了を待ちます。\n- フレームまたはヘッドレス処理の前に取得した一括分の完了を処理します。その処理中に追加されたものは次回に回します。通知には `runApp` または `runHeadlessApp` が必要です。単独の `main()` では完了を通知せず、終了済みまたはホットリロード前のアプリ実行に属する結果は捨てます。\n- Web では CPU の準備を後のメインループ処理に回すため、その処理が停止することがあります。pthreads がない場合も同様で、結果はさらに後の処理で反映します。この関数は Asyncify で待機しません。URL の取得には 30 秒のタイムアウトを使います。\n- 読み込みを始めた App が先に終わった場合、完了時のコールバックは呼ばれません。",
+                    "details": "- Moving a loading Image, or copying, assigning or moving a loading SoundBuffer or Font, is not supported; the destination is not loading. If you keep loading objects in a container, make sure it does not move them: call `reserve()` on a `vector` before loading, or hold them through pointers such as `unique_ptr`.\n- Asynchronous Image, SoundBuffer and Font loads share active preparation slots (default 4); `setResourceLoadConcurrency` changes their number. Local-file requests wait in a growable queue without pending/live-request admission caps; successful local results are kept even above the shared 1 GiB retained-byte budget, with at most one Notice per app run on the first overage (an undelivered Notice may be omitted when its run or completion batch is discarded). Local loads still fail for file, decode, representation or allocation errors. Anything passed as a file path is local, including UNC/network-share paths; URLs and buffers received from the network are network/external. Paths from untrusted sources (drops, clipboard, network messages) are treated as local; validate them in the app before loading. Bound (security): URL/network-buffer loads keep 64 pending requests, 68 live-request credits and 1 GiB of retained decoded results awaiting main-thread application. Whole external requests/results that cannot fit report `TooLarge` once through `onLoad`; the first admission loss logs a Warning and later losses are counted internally. Request and byte credits include local loads and remain held until application or cancellation; external admission can therefore reject while local loads exceed these budgets. Credits are returned on application, cancellation, destruction and app exit/hot reload. Generic app-authored jobs are unaffected. Decoder working memory is governed separately.\n- Call `loadAsync(nameOrPath, size, faceIndex = 0)` with a file path, system font name, or Web URL. Size is in logical pixels; path precedence, collection-face selection, and named Web set readiness/failure follow `Font::load`.\n- Returns no result directly. Success, failure, and cache hits are applied on the main thread in a later frame, never during this call; `isLoading()` becomes `false` before the single `onLoad` notification.\n- On native platforms, a worker prepares owned font bytes and CPU metrics. Shared-cache access and GPU work remain on the main thread, glyph rasterization stays lazy, and the request captures the current DPI, oversampling, and mipmap options.\n- Serialize all operations on each `Font`, including access, copying, moving, and destruction, on the main thread. Previously committed data remains readable until the new result is applied.\n- Failure normally clears the committed atlas. A URL request on a native platform reports `UnsupportedFormat` and keeps the old atlas, while still applying the requested size and captured DPI.\n- A new asynchronous request, even with identical arguments, synchronous `load`, `clearAtlas`, `setOversampling`, or `setMipmaps` cancels pending delivery. The two atlas-option setters cancel even when their value is unchanged; destruction also discards pending delivery.\n- Cancellation does not wait and emits no completion event or cancellation diagnostic. A running decoder may already have logged ordinary messages and can finish privately while a replacement load runs; application exit waits for native decoders still running.\n- Completions are processed from one batch taken before each frame or headless pass. Work queued during that processing waits for another pass. Delivery requires `runApp` or `runHeadlessApp`; a bare `main()` has no completion delivery, and results from an ended or hot-reloaded app run are discarded.\n- On Web, CPU preparation is deferred to a main-loop pass and can stall that pass, including without pthreads; application follows in a subsequent pass. This entry point does not wait through Asyncify, and URL fetching uses a 30-second timeout.\n- If the App that started the load ends first, the completion callback is not called.",
+                    "details_ja": "- 読み込み中の Image の移動や、読み込み中の SoundBuffer・Font のコピー・代入・移動はサポートしません。コピー先・移動先は読み込み中にはなりません。読み込み中のオブジェクトをコンテナに入れる場合は、中身が移動しないようにしてください。`vector` なら読み込む前に `reserve()` するか、`unique_ptr` などのポインタで持ちます。\n- Image・SoundBuffer・Font の非同期読み込みは、同時準備枠（既定 4 件）を共有します。件数は `setResourceLoadConcurrency` で変更できます。ローカルファイルの要求は、待機数・未反映要求数による受付制限のない拡張可能なキューで待ちます。成功したローカル結果は、共有の保持バイト予算 1 GiB を超えても保持し、アプリの実行ごとに最初の超過で Notice を最大一度記録します（実行や完了バッチの破棄時に未配信なら省略する場合があります）。ファイル・デコード・表現上の制約・メモリ確保の実際のエラーは通常どおり失敗します。ファイルパスとして渡されたものは UNC／ネットワーク共有パスも含めてすべてローカルとし、URL とネットワークから受信したバッファはネットワーク／外部入力として扱います。信頼できない送信元（ドロップ、クリップボード、ネットワークメッセージ）のパスもローカルとして扱うため、読み込む前にアプリ側で検証してください。Bound (security): URL／ネットワーク受信バッファの読み込みは、待機要求 64 件、未反映要求クレジット 68 件、メインスレッドでの反映待ちのデコード結果 1 GiB の上限を維持します。収まらない外部要求や結果は全体を拒否し、`onLoad` で `TooLarge` を一度通知します。最初の admission 拒否は Warning を記録し、その後の拒否は内部で累計します。要求・バイトクレジットにはローカル読み込みも含め、反映・取消しまで保持するため、ローカル読み込みが予算を超えている間は外部入力が拒否されることがあります。クレジットは反映・取消し・破棄・アプリ終了／ホットリロードで返却します。アプリが作る一般のジョブには適用しません。デコーダーの作業メモリは別に管理します。\n- `loadAsync(nameOrPath, size, faceIndex = 0)` にファイルパス、システムフォント名、または Web の URL を渡します。サイズの単位は論理ピクセルです。パスの優先順位、コレクション内の書体選択、Web の名前の完了判定と失敗の扱いは `Font::load` と同じです。\n- 結果を直接返しません。成功、失敗、キャッシュへの一致はいずれも後のフレームでメインスレッドに反映し、この呼び出し中には通知しません。`isLoading()` が `false` になってから `onLoad` を一度通知します。\n- ネイティブ環境では、ワーカーが所有するフォントデータと CPU メトリクスを準備します。共有キャッシュへのアクセスと GPU 処理はメインスレッドで行い、グリフのラスタライズは遅延したままです。要求時点の DPI、オーバーサンプリング、ミップマップ設定を記録します。\n- 参照、コピー、移動、破棄を含む各 `Font` の操作は、すべてメインスレッドで直列に行ってください。新しい結果が反映されるまでは、確定済みのデータを参照できます。\n- 失敗時は通常、確定済みのアトラスを解除します。ネイティブ環境で URL を要求した場合は `UnsupportedFormat` を通知して以前のアトラスを保持しますが、指定サイズと記録した DPI は反映します。\n- 同じ引数を含む新しい非同期要求、同期の `load`、`clearAtlas`、`setOversampling`、`setMipmaps` は、未完了の結果の反映と通知を取り消します。2 つのアトラス設定関数は値が同じ場合も取り消します。破棄時も未完了の結果と通知を捨てます。\n- 取消しは完了を待たず、完了イベントや取消しの診断メッセージを出しません。実行中のデコーダーは通常のログを出していることがあり、置き換え後の読み込みと並行して内部で終了することがあります。アプリ終了時は、実行中のネイティブデコーダーの終了を待ちます。\n- フレームまたはヘッドレス処理の前に取得した一括分の完了を処理します。その処理中に追加されたものは次回に回します。通知には `runApp` または `runHeadlessApp` が必要です。単独の `main()` では完了を通知せず、終了済みまたはホットリロード前のアプリ実行に属する結果は捨てます。\n- Web では CPU の準備を後のメインループ処理に回すため、その処理が停止することがあります。pthreads がない場合も同様で、結果はさらに後の処理で反映します。この関数は Asyncify で待機しません。URL の取得には 30 秒のタイムアウトを使います。\n- 読み込みを始めた App が先に終わった場合、完了時のコールバックは呼ばれません。",
                     "details_ko": "- 로드 중인 Image의 이동, 그리고 로드 중인 SoundBuffer, Font의 복사, 대입 또는 이동은 지원하지 않습니다. 대상은 로드 중인 상태가 되지 않습니다. 로드 중인 객체를 컨테이너에 넣을 때는 내용이 이동하지 않게 하세요. `vector`라면 로드 전에 `reserve()`하거나 `unique_ptr` 같은 포인터로 보관합니다.\n- Image, SoundBuffer, Font의 비동기 로드는 동시 준비 슬롯(기본값 4개)을 공유합니다. 개수는 `setResourceLoadConcurrency`로 변경합니다. 로컬 파일 요청은 대기/미반영 요청 수에 따른 수락 제한 없이 확장 가능한 큐에서 기다립니다. 성공한 로컬 결과는 공유 보유 바이트 예산 1 GiB를 초과해도 유지하며, 앱 실행마다 첫 초과 시 Notice를 최대 한 번 기록합니다(실행 또는 완료 묶음을 버릴 때 미전달 Notice는 생략될 수 있습니다). 파일, 디코딩, 표현 제한, 메모리 할당의 실제 오류는 기존처럼 실패합니다. 파일 경로로 전달된 것은 UNC/네트워크 공유 경로를 포함해 모두 로컬이며, URL과 네트워크에서 받은 버퍼는 네트워크/외부 입력으로 취급합니다. 신뢰할 수 없는 출처(드롭, 클립보드, 네트워크 메시지)의 경로도 로컬로 취급하므로 로드 전에 앱에서 검증하세요. Bound (security): URL/네트워크 수신 버퍼 로드는 대기 요청 64건, 미반영 요청 크레딧 68건, 메인 스레드 반영을 기다리는 디코딩 결과 1 GiB의 한도를 유지합니다. 수용할 수 없는 외부 요청이나 결과는 전체를 거부하고 `onLoad`에서 `TooLarge`를 한 번 알립니다. 첫 admission 거부는 Warning을 기록하며 이후 거부는 내부에서 누적합니다. 요청/바이트 크레딧에는 로컬 로드도 포함되고 반영되거나 취소될 때까지 유지되므로 로컬 로드가 예산을 초과하는 동안 외부 입력은 거부될 수 있습니다. 크레딧은 반영, 취소, 소멸, 앱 종료/핫 리로드 시 반환됩니다. 앱이 작성한 일반 작업에는 적용하지 않습니다. 디코더 작업 메모리는 별도로 관리합니다.\n- `loadAsync(nameOrPath, size, faceIndex = 0)`에 파일 경로, 시스템 폰트 이름 또는 Web URL을 전달합니다. 크기의 단위는 논리 픽셀입니다. 경로 우선순위와 컬렉션 내 서체 선택은 `Font::load`와 같습니다.\n- 결과를 직접 반환하지 않습니다. 성공, 실패, 캐시 적중 모두 이후 프레임의 메인 스레드에서 반영하며, 이 호출 중에는 알리지 않습니다. `isLoading()`이 `false`가 된 뒤 `onLoad`를 한 번 알립니다.\n- 네이티브 환경에서는 워커가 소유한 폰트 데이터와 CPU 메트릭을 준비합니다. 공유 캐시 접근과 GPU 작업은 메인 스레드에서 수행하며 글리프 래스터화는 지연 상태를 유지합니다. 요청 시점의 DPI, 오버샘플링, 밉맵 옵션을 기록합니다.\n- 접근, 복사, 이동, 파괴를 포함하여 각 `Font`의 모든 작업을 메인 스레드에서 직렬로 수행합니다. 새 결과가 반영되기 전까지 확정된 기존 데이터를 읽을 수 있습니다.\n- 실패하면 일반적으로 확정된 아틀라스를 해제합니다. 네이티브 환경에서 URL을 요청하면 `UnsupportedFormat`을 알리고 기존 아틀라스를 유지하지만, 지정한 크기와 기록한 DPI는 반영합니다.\n- 인수가 같더라도 새로운 비동기 요청, 동기 `load`, `clearAtlas`, `setOversampling`, `setMipmaps`는 미완료 결과의 반영과 알림을 취소합니다. 두 아틀라스 설정 함수는 값이 같아도 취소합니다. 파괴 시에도 미완료 결과와 알림을 버립니다.\n- 취소는 완료를 기다리지 않으며 완료 이벤트나 취소 진단 메시지를 생성하지 않습니다. 실행 중인 디코더는 이미 일반 로그를 출력했을 수 있으며, 대체 로드와 동시에 내부적으로 종료될 수 있습니다. 앱을 종료할 때는 실행 중인 네이티브 디코더의 종료를 기다립니다.\n- 프레임 또는 헤드리스 처리 전에 한 번 가져온 완료 묶음을 처리합니다. 그 처리 중 추가된 작업은 다음 처리로 넘깁니다. 알림에는 `runApp` 또는 `runHeadlessApp`이 필요합니다. 단독 `main()`에서는 완료를 알리지 않으며, 종료되었거나 핫 리로드 이전인 앱 실행의 결과는 버립니다.\n- Web에서는 CPU 준비를 이후 메인 루프 처리로 미루므로 해당 처리가 멈출 수 있습니다. pthreads가 없는 경우도 같으며, 결과는 그다음 처리에서 반영합니다. 이 함수는 Asyncify로 기다리지 않습니다. URL 가져오기는 30초 타임아웃을 사용합니다.\n- 로드를 시작한 App이 먼저 끝나면 완료 콜백은 호출되지 않습니다.",
                     "snippet": "// tcApp members: Font font; EventListener fontLoadListener;\nvoid tcApp::setup() {\n    fontLoadListener = font.onLoad.listen([](LoadResult& result) {\n        if (!result) logError(\"Font\") << result.message;\n    });\n    font.loadAsync(TC_FONT_SANS, 24);\n}\n",
                     "keywords": [
@@ -40773,9 +40876,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -40835,9 +40938,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -40909,13 +41012,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -45069,6 +45165,10 @@ const TrussCAPI = {
             "desc_ja": "`getLocation()` が返す位置情報を保持する。",
             "desc_ko": "`getLocation()`이 반환하는 위치 정보를 담는다.",
             "examples": [
+                {
+                    "name": "systemInfoExample",
+                    "group": "utils"
+                },
                 {
                     "name": "AllFeaturesExample",
                     "group": "tests"
@@ -49299,9 +49399,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -49359,9 +49459,9 @@ const TrussCAPI = {
                         }
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -49431,13 +49531,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -55657,9 +55750,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -55719,9 +55812,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -55793,13 +55886,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -58658,9 +58744,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -58720,9 +58806,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -58794,13 +58880,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -62133,9 +62212,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -62195,9 +62274,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -62269,13 +62348,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -64999,9 +65071,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -65061,9 +65133,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -65135,13 +65207,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -68050,9 +68115,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -68112,9 +68177,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -68186,13 +68251,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -72942,13 +73000,6 @@ const TrussCAPI = {
                         "Sound::setCurrentTime",
                         "Sound::setSpeed"
                     ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
-                    ],
                     "platformNote": "- Web builds do not support this streaming path, which requires threads and disk file I/O. `loadStream()` logs a warning and falls back to eager `load()`, which can still fail.\n- After a successful Web fallback, `isStreaming()` returns `false`; use it or `__EMSCRIPTEN__` when platform-specific handling is needed.\n",
                     "platformNote_ja": "- Web ビルドは、スレッドとディスク上のファイル I/O を使うこのストリーミング方式に対応していません。`loadStream()` は警告を記録し、全体を読み込む `load()` に切り替わりますが、その読み込みも失敗する場合があります。\n- Web で代替の読み込みが成功しても `isStreaming()` は `false` を返します。プラットフォームごとの処理が必要な場合は、この値または `__EMSCRIPTEN__` を使ってください。\n",
                     "platformNote_ko": "- Web 빌드는 스레드와 디스크 파일 I/O가 필요한 이 스트리밍 방식을 지원하지 않습니다. `loadStream()`은 경고를 기록하고 전체를 읽는 `load()`로 대체하지만, 이 로드도 실패할 수 있습니다.\n- Web에서 대체 로드가 성공해도 `isStreaming()`은 `false`를 반환합니다. 플랫폼별 처리가 필요하면 이 값이나 `__EMSCRIPTEN__`을 사용하세요.\n"
@@ -75544,6 +75595,36 @@ const TrussCAPI = {
                     ]
                 },
                 {
+                    "name": "setNoDelay",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool noDelay"
+                        }
+                    ],
+                    "desc": "Sets whether small sends go out immediately.",
+                    "details": "- `true` sets `TCP_NODELAY`, which disables Nagle's algorithm: the operating system no longer holds small payloads back to merge them with later ones. The default `false` keeps the operating system behavior.\n- Use `true` for small, frequent messages where latency matters, such as game input or live control. It can increase the number of packets, so leave it off for bulk transfers.\n- Applies immediately to the current connection and to later ones. It covers only what this client sends; the server has its own setting.\n- TCP remains a byte stream: this setting does not preserve message boundaries.",
+                    "details_ja": "- `true` は `TCP_NODELAY` を設定し、Nagle アルゴリズムを無効にします。OS は、小さなデータを後続のデータとまとめるために待たなくなります。既定値の `false` は OS の動作のままです。\n- ゲームの入力やリアルタイム制御など、小さなメッセージを頻繁に送り、遅延が問題になる場合に `true` を使います。パケット数が増えることがあるため、大きなデータの転送では無効のままにしてください。\n- 現在の接続にはすぐに適用し、以後の接続にも適用します。対象はこのクライアントからの送信だけで、サーバー側には別の設定があります。\n- TCP がバイトストリームであることは変わりません。この設定はメッセージの境界を保持しません。",
+                    "details_ko": "- `true`는 `TCP_NODELAY`를 설정하여 Nagle 알고리즘을 비활성화합니다. 운영체제는 작은 데이터를 이후 데이터와 합치기 위해 기다리지 않습니다. 기본값 `false`는 운영체제의 동작을 유지합니다.\n- 게임 입력이나 실시간 제어처럼 작은 메시지를 자주 보내고 지연이 중요한 경우 `true`를 사용합니다. 패킷 수가 늘어날 수 있으므로 대용량 전송에서는 비활성 상태로 둡니다.\n- 현재 연결에는 즉시 적용하고 이후 연결에도 적용합니다. 이 클라이언트가 보내는 데이터만 대상이며, 서버에는 별도의 설정이 있습니다.\n- TCP가 바이트 스트림이라는 점은 변하지 않습니다. 이 설정은 메시지 경계를 유지하지 않습니다.",
+                    "keywords": [
+                        "TCP_NODELAY",
+                        "Nagle",
+                        "latency"
+                    ],
+                    "related": [
+                        "TcpServer::setNoDelay",
+                        "TcpClient::send",
+                        "TcpClient::sendAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
                     "name": "setReceiveBufferSize",
                     "signatures": [
                         {
@@ -75997,7 +76078,8 @@ const TrussCAPI = {
                 "macos",
                 "windows",
                 "linux",
-                "android"
+                "android",
+                "ios"
             ],
             "platformNote": "- Uses native BSD/Winsock sockets, with an accept thread and per-client receive and writer threads, on macOS, Windows, Linux, Android, and iOS.\n- Browsers cannot accept incoming raw TCP connections, and this implementation requires worker threads. `TcpServer` cannot host a TCP server in a browser. Use `tcxWebSocket` as a browser client connecting to a WebSocket server.\n- Add `tcxWebSocket` to `addons.make`, include `<tcxWebSocket.h>`, and replace the URL with your WebSocket server:\n\n```cpp\n// tcApp.h\ntcx::websocket::Client ws_;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    ws_.connect(\"wss://your-server.example/ws\");\n}\n```\n",
             "platformNote_ja": "- macOS・Windows・Linux・Android・iOS では、ネイティブの BSD/Winsock ソケットと、接続受付スレッドおよびクライアントごとの受信・送信スレッドを使います。\n- ブラウザは外部からの生の TCP 接続を受け入れられず、この実装にはワーカースレッドも必要です。`TcpServer` はブラウザで TCP サーバーを提供できません。ブラウザから WebSocket サーバーへ接続するには `tcxWebSocket` クライアントを使ってください。\n- `addons.make` に `tcxWebSocket` を追加し、`<tcxWebSocket.h>` をインクルードして、URL を自分の WebSocket サーバーに置き換えてください。\n\n```cpp\n// tcApp.h\ntcx::websocket::Client ws_;\n\n// tcApp.cpp\nvoid tcApp::setup() {\n    ws_.connect(\"wss://your-server.example/ws\");\n}\n```\n",
@@ -76070,7 +76152,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76109,7 +76192,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76128,7 +76212,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76147,7 +76232,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76166,7 +76252,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76185,7 +76272,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76204,7 +76292,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76223,7 +76312,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76245,7 +76335,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76274,7 +76365,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76293,7 +76385,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76321,7 +76414,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76362,7 +76456,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76385,7 +76480,38 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
+                    ]
+                },
+                {
+                    "name": "setNoDelay",
+                    "signatures": [
+                        {
+                            "ret": "void",
+                            "params": "bool noDelay"
+                        }
+                    ],
+                    "desc": "Sets whether small sends go out immediately.",
+                    "details": "- `true` sets `TCP_NODELAY`, which disables Nagle's algorithm: the operating system no longer holds small payloads back to merge them with later ones. The default `false` keeps the operating system behavior.\n- Use `true` for small, frequent messages where latency matters, such as game input or live control. It can increase the number of packets, so leave it off for bulk transfers.\n- Applies immediately to every connected client and to later ones, before `onClientConnect`. It covers only what the server sends; each client has its own setting.\n- TCP remains a byte stream: this setting does not preserve message boundaries.",
+                    "details_ja": "- `true` は `TCP_NODELAY` を設定し、Nagle アルゴリズムを無効にします。OS は、小さなデータを後続のデータとまとめるために待たなくなります。既定値の `false` は OS の動作のままです。\n- ゲームの入力やリアルタイム制御など、小さなメッセージを頻繁に送り、遅延が問題になる場合に `true` を使います。パケット数が増えることがあるため、大きなデータの転送では無効のままにしてください。\n- 接続中のすべてのクライアントにすぐに適用し、以後のクライアントには `onClientConnect` の前に適用します。対象はサーバーからの送信だけで、各クライアントには別の設定があります。\n- TCP がバイトストリームであることは変わりません。この設定はメッセージの境界を保持しません。",
+                    "details_ko": "- `true`는 `TCP_NODELAY`를 설정하여 Nagle 알고리즘을 비활성화합니다. 운영체제는 작은 데이터를 이후 데이터와 합치기 위해 기다리지 않습니다. 기본값 `false`는 운영체제의 동작을 유지합니다.\n- 게임 입력이나 실시간 제어처럼 작은 메시지를 자주 보내고 지연이 중요한 경우 `true`를 사용합니다. 패킷 수가 늘어날 수 있으므로 대용량 전송에서는 비활성 상태로 둡니다.\n- 연결된 모든 클라이언트에 즉시 적용하고, 이후 클라이언트에는 `onClientConnect` 전에 적용합니다. 서버가 보내는 데이터만 대상이며, 각 클라이언트에는 별도의 설정이 있습니다.\n- TCP가 바이트 스트림이라는 점은 변하지 않습니다. 이 설정은 메시지 경계를 유지하지 않습니다.",
+                    "keywords": [
+                        "TCP_NODELAY",
+                        "Nagle",
+                        "latency"
+                    ],
+                    "related": [
+                        "TcpClient::setNoDelay",
+                        "TcpServer::sendAsync",
+                        "TcpServer::broadcastAsync"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76404,7 +76530,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76427,7 +76554,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76451,7 +76579,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76480,7 +76609,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 },
                 {
@@ -76500,7 +76630,8 @@ const TrussCAPI = {
                         "macos",
                         "windows",
                         "linux",
-                        "android"
+                        "android",
+                        "ios"
                     ]
                 }
             ]
@@ -77621,9 +77752,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -77683,9 +77814,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -77757,13 +77888,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -80455,9 +80579,9 @@ const TrussCAPI = {
                 "ThreadChannel<T>",
                 "isMainThread"
             ],
-            "details": "- Subclass this ofThread-compatible class, override the protected pure virtual `threadedFunction()`, and launch it with `startThread()`. A repeating worker should check `isThreadRunning()` in its loop.\n- Create, upload, draw and capture GPU objects (textures, `Fbo`, meshes) only on the main thread, never in `threadedFunction()`. Pass the worker's results to the main thread with `runOnMainThread`.\n- `stopThread()` only clears the running flag; it does not wait for the worker to finish. `waitForThread()` requests stop and joins by default; `waitForThread(false)` waits without requesting stop.\n- With hot reload, stop the thread in `hotReloadUnload`, for example with `waitForThread()`. Hot reload does not stop threads for you, and it supports a single window only (see `RuntimeEvents::hotReloadUnload`).\n- A subclass must call `waitForThread()` in its own destructor before its members are destroyed. The base destructor also stops and joins, but runs too late to protect subclass members and warns if the worker has not finished.\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- Without that wait, even destruction immediately after `startThread()` is unsafe: the worker can enter the subclass function while members are being destroyed, producing undefined behavior that usually does not abort; near the start of the base destructor it can reach a pure virtual call; later it skips the function and the base destructor warns and joins.\n- The protected `dataMutex_` is available for shared data; use a `mutex` and `lock_guard` to protect access from both threads.\n- Copying is disabled and moving is deprecated because it does not transfer the running thread. Hold subclasses through `unique_ptr` or `shared_ptr`.\n- On its own worker, `waitForThread()` returns without joining, requesting stop by default; another thread can join later. Destruction on the worker detaches it, and worker code must not access members after destroying itself.\n- `sleep(milliseconds)` pauses the calling thread, and `yield()` yields the calling thread to other runnable threads.\n- `Thread(name)` names the worker; the default constructor stays. Without a name, the worker is named after its class (namespaces removed), or `tc-thread`. The worker sets its own OS name at start; this works in Release too. See `Thread::setThreadName`.\n```cpp\nclass Loader : public Thread { public: Loader() : Thread(\"img-loader\") {} /* ... */ };\n```",
-            "details_ja": "- ofThread 互換のこのクラスを継承し、protected の純粋仮想関数 `threadedFunction()` をオーバーライドして、`startThread()` で開始します。繰り返し処理では、ループ内で `isThreadRunning()` を確認してください。\n- GPU オブジェクト（テクスチャ、`Fbo`、メッシュ）の作成、アップロード、描画、キャプチャはメインスレッドだけで行い、`threadedFunction()` の中では行わないでください。ワーカーの結果は `runOnMainThread` でメインスレッドに渡します。\n- `stopThread()` は動作中のフラグを解除するだけで、ワーカーの終了を待ちません。`waitForThread()` は既定で停止を要求して join します。`waitForThread(false)` は停止を要求せずに待ちます。\n- ホットリロードを使う場合は、`hotReloadUnload` でスレッドを止めてください（`waitForThread()` など）。ホットリロードはスレッドを自動では止めません。また、ホットリロードが対応するのは 1 ウィンドウだけです（`RuntimeEvents::hotReloadUnload` を参照）。\n- 派生クラスは、メンバを破棄する前に自分のデストラクタで `waitForThread()` を呼ぶ必要があります。基底クラスのデストラクタも停止して join しますが、派生クラスのメンバを保護するには遅すぎます。ワーカーが終了していなければ警告します。\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- この待機がなければ、`startThread()` の直後の破棄も安全ではありません。メンバの破棄中に派生クラスの関数が始まると、通常は異常終了しない未定義動作になります。基底クラスのデストラクタの開始付近では純粋仮想関数の呼び出しに到達する場合があります。それより後では関数を呼ばず、基底クラスのデストラクタが警告して join します。\n- データ共有用に protected の `dataMutex_` を利用できます。`mutex` と `lock_guard` を使い、両方のスレッドからのアクセスを保護してください。\n- コピーはできず、ムーブは実行中のスレッドを移さないため非推奨です。派生クラスは `unique_ptr` または `shared_ptr` で保持してください。\n- 自分自身のワーカーからの `waitForThread()` は join せずに戻り、既定では停止を要求します。後で別スレッドから join できます。ワーカー上で破棄すると detach するため、自己破棄後のワーカーコードはメンバにアクセスしないでください。\n- `sleep(milliseconds)` は呼び出したスレッドを指定ミリ秒間休止し、`yield()` は他の実行可能なスレッドに実行機会を譲ります。\n- `Thread(name)` でワーカーに名前を付けます。既定のコンストラクターもそのまま使えます。名前がない場合は名前空間を除いたクラス名、取れなければ `tc-thread` を使います。開始時にワーカー自身が OS のスレッド名を設定し、Release でも有効です。`Thread::setThreadName` も参照してください。\n```cpp\nclass Loader : public Thread { public: Loader() : Thread(\"img-loader\") {} /* ... */ };\n```",
-            "details_ko": "- ofThread 호환 클래스인 이 클래스를 상속하고 protected 순수 가상 함수 `threadedFunction()`을 재정의한 뒤 `startThread()`로 시작합니다. 반복 작업에서는 루프 안에서 `isThreadRunning()`을 확인하세요.\n- GPU 객체(텍스처, `Fbo`, 메시)의 생성, 업로드, 그리기, 캡처는 메인 스레드에서만 하고, `threadedFunction()` 안에서는 하지 마세요. 워커의 결과는 `runOnMainThread`로 메인 스레드에 넘깁니다.\n- `stopThread()`는 실행 플래그만 해제하며 워커 종료를 기다리지 않습니다. `waitForThread()`는 기본적으로 중지를 요청하고 join합니다. `waitForThread(false)`는 중지를 요청하지 않고 기다립니다.\n- 핫 리로드를 사용한다면 `hotReloadUnload`에서 스레드를 멈추세요(`waitForThread()` 등). 핫 리로드는 스레드를 자동으로 멈추지 않으며, 창 하나만 지원합니다(`RuntimeEvents::hotReloadUnload` 참조).\n- 파생 클래스는 멤버가 파괴되기 전에 자신의 소멸자에서 `waitForThread()`를 호출해야 합니다. 기반 소멸자도 중지하고 join하지만 파생 클래스 멤버를 보호하기에는 늦습니다. 워커가 끝나지 않았으면 경고합니다.\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- 이 대기가 없으면 `startThread()` 직후 파괴하는 것도 안전하지 않습니다. 멤버가 파괴되는 동안 파생 클래스 함수가 시작되면 대개 비정상 종료하지 않는 정의되지 않은 동작이 발생합니다. 기반 소멸자가 시작되는 시점 부근에서는 순수 가상 함수 호출에 도달할 수 있습니다. 그 이후에는 함수를 건너뛰고 기반 소멸자가 경고한 뒤 join합니다.\n- 데이터 공유를 위해 protected `dataMutex_`를 사용할 수 있습니다. `mutex`와 `lock_guard`를 사용하여 두 스레드의 접근을 모두 보호하세요.\n- 복사할 수 없으며 이동은 실행 중인 스레드를 넘기지 않으므로 사용 중단 예정입니다. 파생 클래스는 `unique_ptr` 또는 `shared_ptr`로 보관하세요.\n- 자신의 워커에서 `waitForThread()`를 호출하면 join하지 않고 반환하며 기본적으로 중지를 요청합니다. 나중에 다른 스레드에서 join할 수 있습니다. 워커에서 파괴하면 detach하므로 자기 파괴 이후의 워커 코드는 멤버에 접근하지 않아야 합니다.\n- `sleep(milliseconds)`는 호출한 스레드를 지정한 밀리초 동안 멈추며, `yield()`는 다른 실행 가능한 스레드에 실행 기회를 양보합니다.\n- `Thread(name)`으로 작업자 이름을 지정합니다. 기본 생성자도 그대로 사용할 수 있습니다. 이름이 없으면 네임스페이스를 제거한 클래스 이름을, 그것도 없으면 `tc-thread`를 사용합니다. 시작 시 작업자가 자신의 OS 스레드 이름을 설정하며 Release에서도 동작합니다. `Thread::setThreadName`도 참고하세요.\n```cpp\nclass Loader : public Thread { public: Loader() : Thread(\"img-loader\") {} /* ... */ };\n```",
+            "details": "- Web requires pthreads (`-pthread`). Without pthreads, use a frame-driven timer such as `callEvery(1.0, callback)` on a Node.\n- Subclass this ofThread-compatible class, override the protected pure virtual `threadedFunction()`, and launch it with `startThread()`. A repeating worker should check `isThreadRunning()` in its loop.\n- Create, upload, draw and capture GPU objects (textures, `Fbo`, meshes) only on the main thread, never in `threadedFunction()`. Pass the worker's results to the main thread with `runOnMainThread`.\n- `stopThread()` only clears the running flag; it does not wait for the worker to finish. `waitForThread()` requests stop and joins by default; `waitForThread(false)` waits without requesting stop.\n- With hot reload, stop the thread in `hotReloadUnload`, for example with `waitForThread()`. Hot reload does not stop threads for you, and it supports a single window only (see `RuntimeEvents::hotReloadUnload`).\n- A subclass must call `waitForThread()` in its own destructor before its members are destroyed. The base destructor also stops and joins, but runs too late to protect subclass members and warns if the worker has not finished.\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- Without that wait, even destruction immediately after `startThread()` is unsafe: the worker can enter the subclass function while members are being destroyed, producing undefined behavior that usually does not abort; near the start of the base destructor it can reach a pure virtual call; later it skips the function and the base destructor warns and joins.\n- The protected `dataMutex_` is available for shared data; use a `mutex` and `lock_guard` to protect access from both threads.\n- Copying is disabled and moving is deprecated because it does not transfer the running thread. Hold subclasses through `unique_ptr` or `shared_ptr`.\n- On its own worker, `waitForThread()` returns without joining, requesting stop by default; another thread can join later. Destruction on the worker detaches it, and worker code must not access members after destroying itself.\n- `sleep(milliseconds)` pauses the calling thread, and `yield()` yields the calling thread to other runnable threads.\n- `Thread(name)` names the worker; the default constructor stays. Without a name, the worker is named after its class (namespaces removed), or `tc-thread`. The worker sets its own OS name at start; this works in Release too. See `Thread::setThreadName`.\n```cpp\nclass Loader : public Thread { public: Loader() : Thread(\"img-loader\") {} /* ... */ };\n```",
+            "details_ja": "- Web では pthreads（`-pthread`）が必要です。pthreads がない場合は、Node の `callEvery(1.0, callback)` などフレーム駆動のタイマーを使ってください。\n- ofThread 互換のこのクラスを継承し、protected の純粋仮想関数 `threadedFunction()` をオーバーライドして、`startThread()` で開始します。繰り返し処理では、ループ内で `isThreadRunning()` を確認してください。\n- GPU オブジェクト（テクスチャ、`Fbo`、メッシュ）の作成、アップロード、描画、キャプチャはメインスレッドだけで行い、`threadedFunction()` の中では行わないでください。ワーカーの結果は `runOnMainThread` でメインスレッドに渡します。\n- `stopThread()` は動作中のフラグを解除するだけで、ワーカーの終了を待ちません。`waitForThread()` は既定で停止を要求して join します。`waitForThread(false)` は停止を要求せずに待ちます。\n- ホットリロードを使う場合は、`hotReloadUnload` でスレッドを止めてください（`waitForThread()` など）。ホットリロードはスレッドを自動では止めません。また、ホットリロードが対応するのは 1 ウィンドウだけです（`RuntimeEvents::hotReloadUnload` を参照）。\n- 派生クラスは、メンバを破棄する前に自分のデストラクタで `waitForThread()` を呼ぶ必要があります。基底クラスのデストラクタも停止して join しますが、派生クラスのメンバを保護するには遅すぎます。ワーカーが終了していなければ警告します。\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- この待機がなければ、`startThread()` の直後の破棄も安全ではありません。メンバの破棄中に派生クラスの関数が始まると、通常は異常終了しない未定義動作になります。基底クラスのデストラクタの開始付近では純粋仮想関数の呼び出しに到達する場合があります。それより後では関数を呼ばず、基底クラスのデストラクタが警告して join します。\n- データ共有用に protected の `dataMutex_` を利用できます。`mutex` と `lock_guard` を使い、両方のスレッドからのアクセスを保護してください。\n- コピーはできず、ムーブは実行中のスレッドを移さないため非推奨です。派生クラスは `unique_ptr` または `shared_ptr` で保持してください。\n- 自分自身のワーカーからの `waitForThread()` は join せずに戻り、既定では停止を要求します。後で別スレッドから join できます。ワーカー上で破棄すると detach するため、自己破棄後のワーカーコードはメンバにアクセスしないでください。\n- `sleep(milliseconds)` は呼び出したスレッドを指定ミリ秒間休止し、`yield()` は他の実行可能なスレッドに実行機会を譲ります。\n- `Thread(name)` でワーカーに名前を付けます。既定のコンストラクターもそのまま使えます。名前がない場合は名前空間を除いたクラス名、取れなければ `tc-thread` を使います。開始時にワーカー自身が OS のスレッド名を設定し、Release でも有効です。`Thread::setThreadName` も参照してください。\n```cpp\nclass Loader : public Thread { public: Loader() : Thread(\"img-loader\") {} /* ... */ };\n```",
+            "details_ko": "- Web에서는 pthreads(`-pthread`)가 필요합니다. pthreads가 없으면 Node의 `callEvery(1.0, callback)` 같은 프레임 기반 타이머를 사용하세요.\n- ofThread 호환 클래스인 이 클래스를 상속하고 protected 순수 가상 함수 `threadedFunction()`을 재정의한 뒤 `startThread()`로 시작합니다. 반복 작업에서는 루프 안에서 `isThreadRunning()`을 확인하세요.\n- GPU 객체(텍스처, `Fbo`, 메시)의 생성, 업로드, 그리기, 캡처는 메인 스레드에서만 하고, `threadedFunction()` 안에서는 하지 마세요. 워커의 결과는 `runOnMainThread`로 메인 스레드에 넘깁니다.\n- `stopThread()`는 실행 플래그만 해제하며 워커 종료를 기다리지 않습니다. `waitForThread()`는 기본적으로 중지를 요청하고 join합니다. `waitForThread(false)`는 중지를 요청하지 않고 기다립니다.\n- 핫 리로드를 사용한다면 `hotReloadUnload`에서 스레드를 멈추세요(`waitForThread()` 등). 핫 리로드는 스레드를 자동으로 멈추지 않으며, 창 하나만 지원합니다(`RuntimeEvents::hotReloadUnload` 참조).\n- 파생 클래스는 멤버가 파괴되기 전에 자신의 소멸자에서 `waitForThread()`를 호출해야 합니다. 기반 소멸자도 중지하고 join하지만 파생 클래스 멤버를 보호하기에는 늦습니다. 워커가 끝나지 않았으면 경고합니다.\n```cpp\nclass Worker : public Thread { public: ~Worker() override { waitForThread(); }\nprotected: void threadedFunction() override { while (isThreadRunning()) sleep(10); }\n};\n```\n- 이 대기가 없으면 `startThread()` 직후 파괴하는 것도 안전하지 않습니다. 멤버가 파괴되는 동안 파생 클래스 함수가 시작되면 대개 비정상 종료하지 않는 정의되지 않은 동작이 발생합니다. 기반 소멸자가 시작되는 시점 부근에서는 순수 가상 함수 호출에 도달할 수 있습니다. 그 이후에는 함수를 건너뛰고 기반 소멸자가 경고한 뒤 join합니다.\n- 데이터 공유를 위해 protected `dataMutex_`를 사용할 수 있습니다. `mutex`와 `lock_guard`를 사용하여 두 스레드의 접근을 모두 보호하세요.\n- 복사할 수 없으며 이동은 실행 중인 스레드를 넘기지 않으므로 사용 중단 예정입니다. 파생 클래스는 `unique_ptr` 또는 `shared_ptr`로 보관하세요.\n- 자신의 워커에서 `waitForThread()`를 호출하면 join하지 않고 반환하며 기본적으로 중지를 요청합니다. 나중에 다른 스레드에서 join할 수 있습니다. 워커에서 파괴하면 detach하므로 자기 파괴 이후의 워커 코드는 멤버에 접근하지 않아야 합니다.\n- `sleep(milliseconds)`는 호출한 스레드를 지정한 밀리초 동안 멈추며, `yield()`는 다른 실행 가능한 스레드에 실행 기회를 양보합니다.\n- `Thread(name)`으로 작업자 이름을 지정합니다. 기본 생성자도 그대로 사용할 수 있습니다. 이름이 없으면 네임스페이스를 제거한 클래스 이름을, 그것도 없으면 `tc-thread`를 사용합니다. 시작 시 작업자가 자신의 OS 스레드 이름을 설정하며 Release에서도 동작합니다. `Thread::setThreadName`도 참고하세요.\n```cpp\nclass Loader : public Thread { public: Loader() : Thread(\"img-loader\") {} /* ... */ };\n```",
             "platforms": [
                 "macos",
                 "windows",
@@ -87988,6 +88112,12 @@ const TrussCAPI = {
                     "related": [
                         "VideoPlayer::extractAudioData",
                         "VideoPlayerBase::getAudioData"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios"
                     ]
                 },
                 {
@@ -88020,7 +88150,13 @@ const TrussCAPI = {
                     "desc": "Return the audio channel count.",
                     "details": "- Return the audio track channel count, or `0` in the base implementation or when unavailable.\n- See `VideoPlayerBase::hasAudio` for shared audio support and Web behavior.",
                     "details_ja": "- 音声トラックのチャンネル数を返します。基底実装や取得できない場合は `0` です。\n- 音声の共通の対応状況と Web の動作は `VideoPlayerBase::hasAudio` を参照してください。",
-                    "details_ko": "- 오디오 트랙의 채널 수를 반환합니다. 기반 구현이거나 값을 얻을 수 없으면 `0`을 반환합니다.\n- 공통 오디오 지원과 Web 동작은 `VideoPlayerBase::hasAudio`를 참조합니다."
+                    "details_ko": "- 오디오 트랙의 채널 수를 반환합니다. 기반 구현이거나 값을 얻을 수 없으면 `0`을 반환합니다.\n- 공통 오디오 지원과 Web 동작은 `VideoPlayerBase::hasAudio`를 참조합니다.",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios"
+                    ]
                 },
                 {
                     "name": "getAudioCodec",
@@ -88033,7 +88169,13 @@ const TrussCAPI = {
                     "desc": "Return the audio codec identifier.",
                     "details": "- Return a `uint32_t` codec identifier, commonly a FourCC such as `'aac '` or `'mp3 '`; return `0` in the base implementation or when no audio information is available.\n- Windows `VideoPlayer` returns the audio subtype GUID's `Data1` value, which is not necessarily a FourCC.\n- See `VideoPlayerBase::hasAudio` for shared audio support and Web behavior.",
                     "details_ja": "- `'aac '` や `'mp3 '` などの FourCC を主とする `uint32_t` のコーデック識別子を返します。基底実装や音声情報を取得できない場合は `0` です。\n- Windows の `VideoPlayer` は音声サブタイプ GUID の `Data1` を返すため、必ずしも FourCC ではありません。\n- 音声の共通の対応状況と Web の動作は `VideoPlayerBase::hasAudio` を参照してください。",
-                    "details_ko": "- 일반적으로 `'aac '` 또는 `'mp3 '` 같은 FourCC인 `uint32_t` 코덱 식별자를 반환합니다. 기반 구현이거나 오디오 정보를 얻을 수 없으면 `0`을 반환합니다.\n- Windows의 `VideoPlayer`는 오디오 하위 형식 GUID의 `Data1` 값을 반환하므로 항상 FourCC인 것은 아닙니다.\n- 공통 오디오 지원과 Web 동작은 `VideoPlayerBase::hasAudio`를 참조합니다."
+                    "details_ko": "- 일반적으로 `'aac '` 또는 `'mp3 '` 같은 FourCC인 `uint32_t` 코덱 식별자를 반환합니다. 기반 구현이거나 오디오 정보를 얻을 수 없으면 `0`을 반환합니다.\n- Windows의 `VideoPlayer`는 오디오 하위 형식 GUID의 `Data1` 값을 반환하므로 항상 FourCC인 것은 아닙니다.\n- 공통 오디오 지원과 Web 동작은 `VideoPlayerBase::hasAudio`를 참조합니다.",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios"
+                    ]
                 },
                 {
                     "name": "getAudioData",
@@ -88069,7 +88211,13 @@ const TrussCAPI = {
                     "desc": "Return the audio sample rate.",
                     "details": "- Return the audio track sample rate in Hz, or `0` in the base implementation or when unavailable.\n- See `VideoPlayerBase::hasAudio` for shared audio support and Web behavior.",
                     "details_ja": "- 音声トラックのサンプルレートを Hz 単位で返します。基底実装や取得できない場合は `0` です。\n- 音声の共通の対応状況と Web の動作は `VideoPlayerBase::hasAudio` を参照してください。",
-                    "details_ko": "- 오디오 트랙의 샘플 레이트를 Hz 단위로 반환합니다. 기반 구현이거나 값을 얻을 수 없으면 `0`을 반환합니다.\n- 공통 오디오 지원과 Web 동작은 `VideoPlayerBase::hasAudio`를 참조합니다."
+                    "details_ko": "- 오디오 트랙의 샘플 레이트를 Hz 단위로 반환합니다. 기반 구현이거나 값을 얻을 수 없으면 `0`을 반환합니다.\n- 공통 오디오 지원과 Web 동작은 `VideoPlayerBase::hasAudio`를 참조합니다.",
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux",
+                        "ios"
+                    ]
                 },
                 {
                     "name": "getCurrentFrame",
@@ -89802,9 +89950,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a callback to run once on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms only (macOS, Windows, Linux, Android, and iOS); it is not exposed to Lua.",
-                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）の C++ のみで利用でき、Lua には公開していません。",
-                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)의 C++에서만 사용할 수 있으며 Lua에는 노출하지 않습니다.",
+                    "details": "- `delay` is in seconds and negative values are treated as zero. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Timing uses a steady clock independently of updates and drawing, so inactive or invisible nodes do not pause it. Callbacks share one scheduler thread; a slow callback can delay other timers.\n- The callback runs off the main thread. Protect shared state with a mutex, never draw, access GPU resources, or edit the Node tree directly, and use `runOnMainThread()` for main-thread work.\n- Cancellation waits for an executing callback unless called on the scheduler thread. Do not cancel while holding a mutex that the callback needs.\n- Tree cleanup cancels and waits for this node's async callbacks before calling its `cleanup()`. The Node destructor also cancels remaining timers, but derived members have already been destroyed then; a standalone node destroyed without tree cleanup must cancel in its own destructor before those members are destroyed.\n- Available in C++ on native platforms (macOS, Windows, Linux, Android, and iOS) and on Web with pthreads (`-pthread`); it is not exposed to Lua. Without pthreads, use `callAfter(delay, callback)` instead.",
+                    "details_ja": "- `delay` の単位は秒で、負の値は 0 として扱います。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 更新や描画とは独立した単調時計で時間を測るため、ノードが非アクティブや非表示でも停止しません。コールバックは 1 本のスケジューラスレッドを共有し、時間のかかるコールバックはほかのタイマーを遅らせる場合があります。\n- コールバックはメインスレッド以外で実行します。共有状態は mutex で保護し、描画、GPU リソースへのアクセス、Node ツリーの直接変更は行わないでください。メインスレッドでの処理には `runOnMainThread()` を使用してください。\n- キャンセル時は実行中のコールバックの完了を待ちますが、スケジューラスレッドから呼ぶ場合は待ちません。コールバックが必要とする mutex を保持したままキャンセルしないでください。\n- ツリーのクリーンアップでは、このノードの非同期コールバックをキャンセルして完了を待ってから `cleanup()` を呼びます。Node のデストラクタも残ったタイマーをキャンセルしますが、その時点では派生クラスのメンバは破棄済みです。ツリーのクリーンアップを経ずに破棄する単独のノードでは、対象メンバが破棄される前に、派生クラスのデストラクタでキャンセルしてください。\n- ネイティブ環境（macOS、Windows、Linux、Android、iOS）と pthreads を有効にした Web（`-pthread`）の C++ で利用できます。Lua には公開していません。pthreads がない場合は `callAfter(delay, callback)` を使ってください。",
+                    "details_ko": "- `delay`의 단위는 초이며 음수는 0으로 처리합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 업데이트나 그리기와 독립적인 단조 시계로 시간을 측정하므로 노드가 비활성이거나 표시되지 않아도 일시 정지하지 않습니다. 콜백은 하나의 스케줄러 스레드를 공유하므로 오래 걸리는 콜백은 다른 타이머를 지연시킬 수 있습니다.\n- 콜백은 메인 스레드 밖에서 실행합니다. 공유 상태는 mutex로 보호하고 그리기, GPU 리소스 접근, Node 트리의 직접 변경은 하지 마세요. 메인 스레드 작업에는 `runOnMainThread()`를 사용하세요.\n- 취소 시 실행 중인 콜백이 끝날 때까지 기다리지만 스케줄러 스레드에서 호출하면 기다리지 않습니다. 콜백이 필요로 하는 mutex를 잡은 채 취소하지 마세요.\n- 트리 정리에서는 이 노드의 비동기 콜백을 취소하고 완료를 기다린 뒤 `cleanup()`을 호출합니다. Node 소멸자도 남은 타이머를 취소하지만 그 시점에는 파생 클래스의 멤버가 이미 소멸했습니다. 트리 정리 없이 소멸하는 독립 노드는 해당 멤버가 소멸하기 전에 자신의 소멸자에서 취소해야 합니다.\n- 네이티브 플랫폼(macOS, Windows, Linux, Android, iOS)과 pthreads를 활성화한 Web(`-pthread`)의 C++에서 사용할 수 있으며 Lua에는 노출하지 않습니다. pthreads가 없으면 `callAfter(delay, callback)`을 사용하세요.",
                     "keywords": [
                         "timer",
                         "delay",
@@ -89864,9 +90012,9 @@ const TrussCAPI = {
                     ],
                     "desc": "Schedules a repeating callback on the background scheduler.",
                     "inherited": "Node",
-                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and native-only C++ rules.",
-                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、ネイティブ環境の C++ のみで利用できるという共通の規則は `Node::callAfterAsync` を参照してください。",
-                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, 네이티브 플랫폼의 C++에서만 사용할 수 있다는 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
+                    "details": "- `interval` is in seconds; a positive interval first fires after one interval. Returns a `uint64_t` timer ID for `cancelAsyncTimer()`.\n- Repeating timers advance from the previous absolute due time rather than from callback completion, avoiding accumulated drift. If the next due time is already past, it is reset to the current time rather than replaying every missed interval.\n- A zero or negative interval currently schedules a single callback without repetition.\n- Suitable for sequencer clocks and LED or MIDI output timing; serialize output shared with other threads.\n- See `Node::callAfterAsync` for the shared scheduler-thread, synchronization, lifetime, and C++ platform rules (Web requires pthreads).",
+                    "details_ja": "- `interval` の単位は秒です。正の間隔では、最初の呼び出しは 1 間隔後になります。`cancelAsyncTimer()` に渡せる `uint64_t` のタイマー ID を返します。\n- 繰り返し時は、コールバックの完了時刻ではなく前回の絶対予定時刻から次の予定を進め、ずれの蓄積を避けます。次の予定時刻がすでに過ぎている場合は、取りこぼした間隔をすべて再実行せず、現在時刻に設定し直します。\n- 間隔が 0 以下の場合は現在、繰り返さずにコールバックを一度だけ予約します。\n- シーケンサのクロックや LED、MIDI 出力のタイミングに適しています。ほかのスレッドとも共有する出力は、同時に操作しないようにしてください。\n- スケジューラスレッド、同期、寿命、C++ の対応環境（Web では pthreads が必要）という共通の規則は `Node::callAfterAsync` を参照してください。",
+                    "details_ko": "- `interval`의 단위는 초입니다. 양수 간격에서는 첫 호출을 한 간격 뒤에 실행합니다. `cancelAsyncTimer()`에 전달할 수 있는 `uint64_t` 타이머 ID를 반환합니다.\n- 반복 시 콜백 완료 시각이 아니라 직전의 절대 예정 시각에서 다음 일정을 진행하여 오차가 누적되지 않도록 합니다. 다음 예정 시각이 이미 지났으면 놓친 간격을 모두 재실행하지 않고 현재 시각으로 다시 설정합니다.\n- 간격이 0 이하이면 현재는 반복하지 않고 콜백을 한 번만 예약합니다.\n- 시퀀서 클록과 LED 또는 MIDI 출력 타이밍에 적합합니다. 다른 스레드와 공유하는 출력은 동시에 조작하지 않도록 직렬화하세요.\n- 스케줄러 스레드, 동기화, 수명, C++ 지원 환경(Web에서는 pthreads 필요)에 대한 공통 규칙은 `Node::callAfterAsync`를 참조하세요.",
                     "keywords": [
                         "timer",
                         "interval",
@@ -89938,13 +90086,6 @@ const TrussCAPI = {
                         "Node::cancelAsyncTimer",
                         "Node::cancelAllTimers",
                         "Node::callAfterAsync"
-                    ],
-                    "platforms": [
-                        "macos",
-                        "windows",
-                        "linux",
-                        "android",
-                        "ios"
                     ]
                 },
                 {
@@ -93358,6 +93499,11 @@ const TrussCAPI = {
                         "WindowSettings::setVisible",
                         "Window::bringToFront",
                         "Window::close"
+                    ],
+                    "platforms": [
+                        "macos",
+                        "windows",
+                        "linux"
                     ]
                 },
                 {
@@ -97173,13 +97319,23 @@ const TrussCAPI = {
         },
         {
             "name": "TC_PLATFORMS",
-            "signature": "TC_PLATFORMS(\"macos,windows,linux,web,android,ios\") <decl>",
-            "desc": "Annotate a symbol as available only on the listed platforms (reference metadata).",
-            "desc_ja": "シンボルを「指定プラットフォームのみで利用可」と注釈する（リファレンス用 metadata）。",
-            "desc_ko": "심볼을 '지정한 플랫폼에서만 사용 가능'으로 주석한다(레퍼런스 메타데이터).",
-            "details": "A source annotation read by the reference generator (not runtime code). It records which platforms a function/type exists on, so the reference can badge it (e.g. \"iOS only\"). Comma-separated from `macos, windows, linux, web, android, ios`; an empty list means \"supported nowhere\" (a stub that always fails). It expands to `[[clang::annotate(...)]]` under Clang and to nothing on other compilers — zero runtime, ABI, or codegen cost. Mainly for core/addon authors annotating platform-gated API; place it immediately before the declaration.",
-            "details_ja": "リファレンス生成器が読む **ソース注釈**（実行コードではない）。関数/型がどのプラットフォームに存在するかを記録し、リファレンスがバッジ表示できるようにする（例「iOS のみ」）。`macos, windows, linux, web, android, ios` からカンマ区切り。空リストは「どこでも非対応」（常に失敗する stub）の意味。Clang では `[[clang::annotate(...)]]` に、他コンパイラでは何も無しに展開＝実行時/ABI/コード生成コストゼロ。主にプラットフォーム限定 API を注釈するコア/アドオン作者向け。宣言の直前に置く。",
-            "details_ko": "레퍼런스 생성기가 읽는 **소스 주석**(런타임 코드 아님). 함수/타입이 어떤 플랫폼에 존재하는지 기록해 레퍼런스가 배지를 달 수 있게 한다(예 \"iOS 전용\"). `macos, windows, linux, web, android, ios`에서 쉼표로 구분. 빈 목록은 \"어디서도 미지원\"(항상 실패하는 stub)을 뜻한다. Clang에서는 `[[clang::annotate(...)]]`, 다른 컴파일러에서는 아무것도 아닌 것으로 확장 — 런타임/ABI/코드 생성 비용 0. 주로 플랫폼 한정 API를 주석하는 코어/애드온 작성자용. 선언 바로 앞에 둔다."
+            "signature": "TC_PLATFORMS(\"macos, windows, linux, web, android, ios\" [, \"hint\"]) <decl>",
+            "desc": "List an API's supported platforms for reference badges and Web call-site warnings.",
+            "desc_ja": "API の対応プラットフォームを示し、リファレンスのバッジと Web 呼び出し時の警告に使う。",
+            "desc_ko": "API의 지원 플랫폼을 나열하여 레퍼런스 배지와 Web 호출 위치 경고에 사용한다.",
+            "details": "For app authors, a call to an API whose list omits `web` warns in a Web Clang build: `not available on Web (works on: macos, windows, linux)`. The list is printed verbatim; an optional second string adds a hint after the closing parenthesis. Thread APIs also warn without pthreads: `not available on Web without pthreads (works on: macos, windows, linux, android, ios)`. Native builds retain metadata only. There is no runtime, ABI, or codegen cost.\n\nInside `tcApp::setup()`, guard a native-only call:\n```cpp\n#ifndef __EMSCRIPTEN__\ntc::setWindowDecorated(false);\n#endif\n```\n\n`trusscli build --web` repeats a de-duplicated list of the app's warnings at the end. `trusscli build --check-web` configures the same Web preset and runs Emscripten with `-fsyntax-only` on app sources, without building or linking an app. It prints the same list, or `No Web-unavailable API is used.`; findings alone keep exit code 0, while compile errors return nonzero. Use this option alone; there is no C++ API for running the CLI check.\n\nCore/addon authors place the annotation immediately before a declaration, using comma-separated `macos, windows, linux, web, android, ios`. An empty list means supported nowhere. Classes keep reference metadata; annotate their constructors for call-site warnings. `TC_BACKENDS` adds graphics-backend restrictions.",
+            "details_ja": "アプリから、一覧に `web` がない API を呼ぶと Web の Clang ビルドで警告が出ます：`not available on Web (works on: macos, windows, linux)`。一覧は宣言の文字列をそのまま表示し、任意の第2文字列は閉じ括弧の後にヒントとして付きます。pthread を使わない場合、スレッド API にも警告が出ます：`not available on Web without pthreads (works on: macos, windows, linux, android, ios)`。ネイティブビルドでは metadata のみです。実行時・ABI・コード生成のコストはありません。\n\n`tcApp::setup()` の中でネイティブ専用の呼び出しをガードします。\n```cpp\n#ifndef __EMSCRIPTEN__\ntc::setWindowDecorated(false);\n#endif\n```\n\n`trusscli build --web` は最後にアプリの警告を重複のない一覧として再表示します。`trusscli build --check-web` は同じ Web プリセットを構成し、アプリのソースに Emscripten の `-fsyntax-only` を実行します。アプリのビルドやリンクは行いません。同じ警告一覧、または `No Web-unavailable API is used.` を表示します。警告だけなら終了コード 0、コンパイルエラーは非 0 です。このオプションは単独で使います。CLI の確認を実行する C++ API はありません。\n\nコア・アドオン作者は宣言の直前に置き、`macos, windows, linux, web, android, ios` をカンマ区切りで指定します。空リストは全環境で非対応の意味です。クラスには metadata が付き、呼び出し時の警告にはコンストラクターにも注釈を付けます。`TC_BACKENDS` は描画バックエンドの制限を加えます。",
+            "details_ko": "앱에서 목록에 `web`이 없는 API를 호출하면 Web Clang 빌드에서 경고가 나옵니다: `not available on Web (works on: macos, windows, linux)`. 목록은 선언의 문자열 그대로 표시되며 선택적인 두 번째 문자열은 닫는 괄호 뒤에 힌트로 붙습니다. pthreads가 없으면 스레드 API에도 경고가 나옵니다: `not available on Web without pthreads (works on: macos, windows, linux, android, ios)`. 네이티브 빌드에서는 메타데이터만 남습니다. 런타임, ABI, 코드 생성 비용은 없습니다.\n\n`tcApp::setup()` 안에서 네이티브 전용 호출을 가드하세요.\n```cpp\n#ifndef __EMSCRIPTEN__\ntc::setWindowDecorated(false);\n#endif\n```\n\n`trusscli build --web`은 마지막에 앱의 경고를 중복 없는 목록으로 다시 표시합니다. `trusscli build --check-web`은 같은 Web 프리셋을 구성하고 앱 소스에 Emscripten의 `-fsyntax-only`를 실행합니다. 앱을 빌드하거나 링크하지 않습니다. 같은 경고 목록 또는 `No Web-unavailable API is used.`를 표시합니다. 경고만 있으면 종료 코드 0, 컴파일 오류는 0이 아닌 코드를 반환합니다. 이 옵션은 단독으로 사용하세요. CLI 검사를 실행하는 C++ API는 없습니다.\n\n코어 및 애드온 작성자는 선언 바로 앞에 주석을 두고 `macos, windows, linux, web, android, ios`를 쉼표로 구분합니다. 빈 목록은 모든 환경에서 미지원을 뜻합니다. 클래스는 메타데이터를 유지하며 호출 위치 경고에는 생성자에도 주석을 붙입니다. `TC_BACKENDS`는 렌더링 백엔드 제한을 추가합니다."
+        },
+        {
+            "name": "TC_BACKENDS",
+            "signature": "TC_BACKENDS(\"metal, d3d11, opengl, gles, vulkan, webgl2, webgpu\" [, \"hint\"]) <decl>",
+            "desc": "List an API's supported graphics backends for reference badges and Web call-site warnings.",
+            "desc_ja": "API の対応描画バックエンドを示し、リファレンスのバッジと Web 呼び出し時の警告に使う。",
+            "desc_ko": "API의 지원 렌더링 백엔드를 나열하여 레퍼런스 배지와 Web 호출 위치 경고에 사용한다.",
+            "details": "In a Web build, calling an API whose list omits the selected backend warns: `not available with the WebGPU backend (works with: metal, d3d11, opengl, gles, vulkan, webgl2)` or `not available with the WebGL2 backend (works with: metal, d3d11, opengl, gles, vulkan, webgpu)`. Lists are printed verbatim; an optional second string appends a hint. Native builds retain metadata only. The annotation also supplies reference badges and can accompany `TC_PLATFORMS` on one declaration.\n\nFor example, `Fbo::readPixels` supports WebGL2. Inside `tcApp::setup()`, guard synchronous readback for the supported backends:\n```cpp\n#if !defined(__EMSCRIPTEN__) || defined(SOKOL_GLES3)\ntc::Fbo fbo; fbo.allocate(16, 16); tc::Pixels pixels; fbo.readPixels(pixels);\n#endif\n```\n\n`trusscli build --web` repeats the app's warnings at the end. `trusscli build --check-web` checks app sources without building or linking an app, using the project's Web backend. There is no C++ API for invoking that CLI check. Core/addon authors put the macro immediately before a declaration and list comma-separated `metal, d3d11, opengl, gles, vulkan, webgl2, webgpu`.",
+            "details_ja": "Web ビルドで、一覧に選択中のバックエンドがない API を呼ぶと警告が出ます：`not available with the WebGPU backend (works with: metal, d3d11, opengl, gles, vulkan, webgl2)` または `not available with the WebGL2 backend (works with: metal, d3d11, opengl, gles, vulkan, webgpu)`。一覧は宣言どおりに表示し、任意の第2文字列をヒントとして付けます。ネイティブビルドでは metadata のみです。注釈はリファレンスのバッジにも使い、同じ宣言で `TC_PLATFORMS` と併用できます。\n\nたとえば `Fbo::readPixels` は WebGL2 に対応します。`tcApp::setup()` の中で同期読み戻しを対応バックエンドにガードします。\n```cpp\n#if !defined(__EMSCRIPTEN__) || defined(SOKOL_GLES3)\ntc::Fbo fbo; fbo.allocate(16, 16); tc::Pixels pixels; fbo.readPixels(pixels);\n#endif\n```\n\n`trusscli build --web` は最後にアプリの警告を再表示します。`trusscli build --check-web` はアプリをビルド・リンクせず、プロジェクトの Web バックエンドでソースを確認します。CLI の確認を実行する C++ API はありません。コア・アドオン作者は宣言の直前に置き、`metal, d3d11, opengl, gles, vulkan, webgl2, webgpu` をカンマ区切りで指定します。",
+            "details_ko": "Web 빌드에서 목록에 선택한 백엔드가 없는 API를 호출하면 경고가 나옵니다: `not available with the WebGPU backend (works with: metal, d3d11, opengl, gles, vulkan, webgl2)` 또는 `not available with the WebGL2 backend (works with: metal, d3d11, opengl, gles, vulkan, webgpu)`. 목록은 선언 그대로 표시되며 선택적인 두 번째 문자열은 힌트로 붙습니다. 네이티브 빌드에서는 메타데이터만 남습니다. 주석은 레퍼런스 배지에도 사용되며 같은 선언에서 `TC_PLATFORMS`와 함께 쓸 수 있습니다.\n\n예를 들어 `Fbo::readPixels`는 WebGL2를 지원합니다. `tcApp::setup()` 안에서 동기 읽기를 지원하는 백엔드로 가드하세요.\n```cpp\n#if !defined(__EMSCRIPTEN__) || defined(SOKOL_GLES3)\ntc::Fbo fbo; fbo.allocate(16, 16); tc::Pixels pixels; fbo.readPixels(pixels);\n#endif\n```\n\n`trusscli build --web`은 마지막에 앱의 경고를 다시 표시합니다. `trusscli build --check-web`은 앱을 빌드하거나 링크하지 않고 프로젝트의 Web 백엔드로 소스를 검사합니다. CLI 검사를 실행하는 C++ API는 없습니다. 코어 및 애드온 작성자는 선언 바로 앞에 두고 `metal, d3d11, opengl, gles, vulkan, webgl2, webgpu`를 쉼표로 구분합니다."
         },
         {
             "name": "TC_LUA_BIND",
@@ -97187,9 +97343,9 @@ const TrussCAPI = {
             "desc": "Declare which template instantiations the Lua binding generator should bind (reference metadata).",
             "desc_ja": "Lua バインド生成器が実体化・バインドすべきテンプレート型を宣言する（リファレンス用 metadata）。",
             "desc_ko": "Lua 바인딩 생성기가 인스턴스화·바인딩할 템플릿 타입을 선언한다(레퍼런스 메타데이터).",
-            "details": "A source annotation that names which concrete instantiations of a template the generators should expose. `TC_LUA_BIND(\"float,Vec2,Vec3\")` on `Tween<T>` marks those three; without it a template can't be bound — the generator has no way to know which `T` to use. What the instantiations are *called* in Lua is decided by whoever binds them: the usertype generator would name them `Tween_float`/`Tween_Vec2`/`Tween_Vec3`, but a type whose Lua glue is hand-written is excluded from generation and keeps the hand-written names. `Tween` is exactly that case — `defineTween` registers `TweenFloat`, `TweenVec2`, `TweenVec3` and `TweenColor` — while the annotation still drives the sketch reference. Give a comma-separated type list and place it on the class (after the `class` keyword). Like `TC_PLATFORMS`, it expands to `[[clang::annotate(...)]]` under Clang and nothing otherwise — pure metadata, no runtime effect.",
-            "details_ja": "Lua バインド生成器やドキュメント生成器に、テンプレートのどの具体的な実体を公開するかを伝える **ソース注釈**。`Tween<T>` に `TC_LUA_BIND(\"float,Vec2,Vec3\")` を付けるとその3つが対象になる。これが無いとテンプレートはバインドできない（どの `T` を使うか分からない）。Lua 側の**名前**はバインドする側が決める。usertype 生成器が出す場合は `Tween_float`・`Tween_Vec2`・`Tween_Vec3` という名前になるが、Lua グルーを手書きしている型は生成対象から除外され、手書き側の名前がそのまま使われる。`Tween` はまさにこれで、`defineTween` が `TweenFloat`・`TweenVec2`・`TweenVec3`・`TweenColor` を登録する（注釈自体はスケッチリファレンスの生成に効いている）。カンマ区切りの型リストを与え、クラスに（`class` キーワードの後に）置く。`TC_PLATFORMS` と同様、Clang では `[[clang::annotate(...)]]`、他では何も無しに展開＝純粋な metadata で実行時影響なし。",
-            "details_ko": "Lua 바인딩 생성기와 문서 생성기에 템플릿의 어떤 구체적 인스턴스를 공개할지 알려주는 **소스 주석**. `Tween<T>`에 `TC_LUA_BIND(\"float,Vec2,Vec3\")`를 붙이면 그 셋이 대상이 된다. 없으면 템플릿을 바인딩할 수 없다(어떤 `T`를 쓸지 알 수 없으므로). Lua 쪽 **이름**은 바인딩하는 쪽이 정한다. usertype 생성기가 내보내는 경우에는 `Tween_float`·`Tween_Vec2`·`Tween_Vec3`가 되지만, Lua 글루를 직접 작성한 타입은 생성 대상에서 제외되고 직접 작성한 쪽 이름이 그대로 쓰인다. `Tween`이 바로 이 경우로, `defineTween`이 `TweenFloat`·`TweenVec2`·`TweenVec3`·`TweenColor`를 등록한다(주석 자체는 스케치 레퍼런스 생성에 쓰인다). 쉼표로 구분한 타입 목록을 주고 클래스에(`class` 키워드 뒤에) 둔다. `TC_PLATFORMS`처럼 Clang에서는 `[[clang::annotate(...)]]`, 그 외에는 아무것도 아닌 것으로 확장 — 순수 메타데이터로 런타임 영향 없음."
+            "details": "A source annotation that names which concrete instantiations of a template the generators should expose. `TC_LUA_BIND(\"float,Vec2,Vec3\")` on `Tween<T>` marks those three; without it a template can't be bound — the generator has no way to know which `T` to use. What the instantiations are *called* in Lua is decided by whoever binds them: the usertype generator would name them `Tween_float`/`Tween_Vec2`/`Tween_Vec3`, but a type whose Lua glue is hand-written is excluded from generation and keeps the hand-written names. `Tween` is exactly that case — `defineTween` registers `TweenFloat`, `TweenVec2`, `TweenVec3` and `TweenColor` — while the annotation still drives the sketch reference. Give a comma-separated type list and place it on the class (after the `class` keyword). It expands to `[[clang::annotate(...)]]` under Clang and nothing otherwise — pure metadata, no runtime effect.",
+            "details_ja": "Lua バインド生成器やドキュメント生成器に、テンプレートのどの具体的な実体を公開するかを伝える **ソース注釈**。`Tween<T>` に `TC_LUA_BIND(\"float,Vec2,Vec3\")` を付けるとその3つが対象になる。これが無いとテンプレートはバインドできない（どの `T` を使うか分からない）。Lua 側の**名前**はバインドする側が決める。usertype 生成器が出す場合は `Tween_float`・`Tween_Vec2`・`Tween_Vec3` という名前になるが、Lua グルーを手書きしている型は生成対象から除外され、手書き側の名前がそのまま使われる。`Tween` はまさにこれで、`defineTween` が `TweenFloat`・`TweenVec2`・`TweenVec3`・`TweenColor` を登録する（注釈自体はスケッチリファレンスの生成に効いている）。カンマ区切りの型リストを与え、クラスに（`class` キーワードの後に）置く。Clang では `[[clang::annotate(...)]]`、他では何も無しに展開＝純粋な metadata で実行時影響なし。",
+            "details_ko": "Lua 바인딩 생성기와 문서 생성기에 템플릿의 어떤 구체적 인스턴스를 공개할지 알려주는 **소스 주석**. `Tween<T>`에 `TC_LUA_BIND(\"float,Vec2,Vec3\")`를 붙이면 그 셋이 대상이 된다. 없으면 템플릿을 바인딩할 수 없다(어떤 `T`를 쓸지 알 수 없으므로). Lua 쪽 **이름**은 바인딩하는 쪽이 정한다. usertype 생성기가 내보내는 경우에는 `Tween_float`·`Tween_Vec2`·`Tween_Vec3`가 되지만, Lua 글루를 직접 작성한 타입은 생성 대상에서 제외되고 직접 작성한 쪽 이름이 그대로 쓰인다. `Tween`이 바로 이 경우로, `defineTween`이 `TweenFloat`·`TweenVec2`·`TweenVec3`·`TweenColor`를 등록한다(주석 자체는 스케치 레퍼런스 생성에 쓰인다). 쉼표로 구분한 타입 목록을 주고 클래스에(`class` 키워드 뒤에) 둔다. Clang에서는 `[[clang::annotate(...)]]`, 그 외에는 아무것도 아닌 것으로 확장 — 순수 메타데이터로 런타임 영향 없음."
         },
         {
             "name": "TC_LUA_SKIP",
@@ -97197,9 +97353,9 @@ const TrussCAPI = {
             "desc": "Mark a declaration as not exposed to Lua (reference metadata).",
             "desc_ja": "宣言を「Lua には公開しない」と注釈する（リファレンス用 metadata）。",
             "desc_ko": "선언을 'Lua에 공개하지 않음'으로 주석한다(레퍼런스 메타데이터).",
-            "details": "A source annotation read by the reference generator. The Lua binding generators (luagen, luagen-types) and the sketch reference emitters skip a declaration that carries it, so the symbol stays in C++ but is not visible from Lua. Use it for API that is unsafe to call from Lua, such as a callback that runs on a thread other than the main thread: `Node::callAfterAsync`, `callEveryAsync`, `cancelAsyncTimer` and `cancelAllAsyncTimers` carry it, and Lua scripts use `callAfter` / `callEvery` instead. It takes no arguments and can be combined with `TC_PLATFORMS` on the same declaration. Like the other `TC_*` annotations, it expands to `[[clang::annotate(...)]]` under Clang and to nothing otherwise — pure metadata, no runtime effect.",
-            "details_ja": "リファレンス生成器が読む **ソース注釈**。Lua バインド生成器（luagen, luagen-types）とスケッチリファレンスの生成器は、これが付いた宣言をスキップする。シンボルは C++ にはそのまま残り、Lua からは見えない。メインスレッド以外でコールバックを呼ぶ API など、Lua から呼ぶと安全でない API に使う。`Node::callAfterAsync`・`callEveryAsync`・`cancelAsyncTimer`・`cancelAllAsyncTimers` に付いており、Lua スクリプトでは代わりに `callAfter` / `callEvery` を使う。引数は無く、同じ宣言に `TC_PLATFORMS` と併用できる。他の `TC_*` 注釈と同様、Clang では `[[clang::annotate(...)]]`、他では何も無しに展開＝純粋な metadata で実行時影響なし。",
-            "details_ko": "레퍼런스 생성기가 읽는 **소스 주석**. Lua 바인딩 생성기(luagen, luagen-types)와 스케치 레퍼런스 생성기는 이것이 붙은 선언을 건너뛴다. 심볼은 C++에는 그대로 남고 Lua에서는 보이지 않는다. 메인 스레드가 아닌 스레드에서 콜백을 부르는 API처럼 Lua에서 호출하면 안전하지 않은 API에 쓴다. `Node::callAfterAsync`·`callEveryAsync`·`cancelAsyncTimer`·`cancelAllAsyncTimers`에 붙어 있으며, Lua 스크립트에서는 대신 `callAfter` / `callEvery`를 쓴다. 인자는 없고 같은 선언에 `TC_PLATFORMS`와 함께 쓸 수 있다. 다른 `TC_*` 주석처럼 Clang에서는 `[[clang::annotate(...)]]`, 그 외에는 아무것도 아닌 것으로 확장 — 순수 메타데이터로 런타임 영향 없음."
+            "details": "A source annotation read by the reference generator. The Lua binding generators (luagen, luagen-types) and the sketch reference emitters skip a declaration that carries it, so the symbol stays in C++ but is not visible from Lua. Use it for API that is unsafe to call from Lua, such as a callback that runs on a thread other than the main thread: `Node::callAfterAsync`, `callEveryAsync`, `cancelAsyncTimer` and `cancelAllAsyncTimers` carry it, and Lua scripts use `callAfter` / `callEvery` instead. It takes no arguments and can be combined with `TC_PLATFORMS` on the same declaration. It expands to `[[clang::annotate(...)]]` under Clang and to nothing otherwise — pure metadata, no runtime effect.",
+            "details_ja": "リファレンス生成器が読む **ソース注釈**。Lua バインド生成器（luagen, luagen-types）とスケッチリファレンスの生成器は、これが付いた宣言をスキップする。シンボルは C++ にはそのまま残り、Lua からは見えない。メインスレッド以外でコールバックを呼ぶ API など、Lua から呼ぶと安全でない API に使う。`Node::callAfterAsync`・`callEveryAsync`・`cancelAsyncTimer`・`cancelAllAsyncTimers` に付いており、Lua スクリプトでは代わりに `callAfter` / `callEvery` を使う。引数は無く、同じ宣言に `TC_PLATFORMS` と併用できる。Clang では `[[clang::annotate(...)]]`、他では何も無しに展開＝純粋な metadata で実行時影響なし。",
+            "details_ko": "레퍼런스 생성기가 읽는 **소스 주석**. Lua 바인딩 생성기(luagen, luagen-types)와 스케치 레퍼런스 생성기는 이것이 붙은 선언을 건너뛴다. 심볼은 C++에는 그대로 남고 Lua에서는 보이지 않는다. 메인 스레드가 아닌 스레드에서 콜백을 부르는 API처럼 Lua에서 호출하면 안전하지 않은 API에 쓴다. `Node::callAfterAsync`·`callEveryAsync`·`cancelAsyncTimer`·`cancelAllAsyncTimers`에 붙어 있으며, Lua 스크립트에서는 대신 `callAfter` / `callEvery`를 쓴다. 인자는 없고 같은 선언에 `TC_PLATFORMS`와 함께 쓸 수 있다. Clang에서는 `[[clang::annotate(...)]]`, 그 외에는 아무것도 아닌 것으로 확장 — 순수 메타데이터로 런타임 영향 없음."
         }
     ],
     "colors": [
