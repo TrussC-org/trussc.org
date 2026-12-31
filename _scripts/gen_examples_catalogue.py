@@ -32,7 +32,8 @@ GROUP_NAMES = {
 
 
 def title_for(name):
-    name = re.sub(r"Example$", "", re.sub(r"^example-", "", name))
+    # Addon examples are named example-basic or exampleBasic: drop that prefix too
+    name = re.sub(r"Example$", "", re.sub(r"^example(?:-|(?=[A-Z]))", "", name))
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", name)
     name = re.sub(r"([a-z])([A-Z])", r"\1 \2", name)
     name = re.sub(r"([a-zA-Z])([23][dD])", r"\1 \2", name)

@@ -147,6 +147,11 @@
     },
     {
       "type": "addons",
+      "name": "tcxLua",
+      "title": "tcxLua"
+    },
+    {
+      "type": "addons",
       "name": "tcxInputReplay",
       "title": "tcxInputReplay"
     }
@@ -591,7 +596,7 @@
       "name": "pushShaderExample",
       "title": "Push Shader",
       "description": "Apply a custom shader to ordinary drawing commands.",
-      "controls": "Compare the same shapes with and without pushShader/popShader. Immediate lines bypass this shader path; use triangle-based strokes instead.",
+      "controls": "Compare the same shapes with and without pushShader/popShader. Immediate lines, outlines and points use the custom shader; lines stay 1 px.",
       "width": 960,
       "height": 600,
       "webSupported": true,
@@ -676,7 +681,7 @@
       "name": "asyncDialogExample",
       "title": "Async Dialog",
       "description": "Open asynchronous file dialogs and view selected file details and image previews.",
-      "controls": "Works on all platforms including iOS",
+      "controls": "Async file open/save also works on Web; Android pickers are not implemented.",
       "width": 480,
       "height": 800,
       "webSupported": false
@@ -698,7 +703,7 @@
       "name": "dragDropExample",
       "title": "Drag Drop",
       "description": "Load image files dropped into the window.",
-      "controls": "Native drops supply file paths for previews; web drops supply only names.",
+      "controls": "Drops supply readable file paths on desktop and Web.",
       "width": 960,
       "height": 600,
       "webSupported": true
@@ -778,7 +783,7 @@
       "controls": "Requests a screenshot and displays the resulting file information.",
       "width": 960,
       "height": 600,
-      "webSupported": false
+      "webSupported": true
     },
     {
       "type": "examples",
@@ -1528,11 +1533,121 @@
       "group": "tcxObj",
       "name": "example-basic",
       "title": "Basic",
-      "description": "View a lit sphere or a dropped OBJ model with materials and textures.",
+      "description": "View the bundled OBJ model, or a dropped one, with materials and textures.",
       "controls": "",
       "width": 800,
       "height": 600,
       "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "exampleSimple",
+      "title": "Simple",
+      "description": "Run a Lua greeting with sol2 and draw a rotating wireframe box in C++.",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": true
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "exampleBasic",
+      "title": "Basic",
+      "description": "Draw a rotating wireframe box from an embedded Lua function using tcxLua.",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "exampleMath",
+      "title": "Math",
+      "description": "Use TrussC math functions in Lua to animate a rotating wireframe box.",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "exampleTypes",
+      "title": "Types",
+      "description": "Create colors, vectors, and quaternions in Lua and print their values.",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "exampleTween",
+      "title": "Tween",
+      "description": "Compare linear, sine, cubic, and bounce easing with looping Lua tweens.",
+      "controls": "",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "examplePath",
+      "title": "Path",
+      "description": "Build and rotate a star-shaped path in Lua.",
+      "controls": "Move the mouse to position the star.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "exampleEasyCam",
+      "title": "Easy Cam",
+      "description": "View lit 3D shapes with a mouse-controlled EasyCam created in Lua.",
+      "controls": "Left-drag to rotate, middle-drag to pan, and scroll to zoom. Press C to toggle mouse input, R to reset the camera, F to toggle fullscreen, and H to toggle help.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "exampleJsonXml",
+      "title": "JSON XML",
+      "description": "Create, save, and load JSON and XML from Lua and display the results.",
+      "controls": "Press J to test JSON or X to test XML.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "exampleFileReload",
+      "title": "File Reload",
+      "description": "Load a Lua script from disk to draw a circle that follows the mouse.",
+      "controls": "Edit bin/data/sketch.lua and press R to reload it. Move the mouse to position the circle; press W, Y, or B for white, yellow, or blue. Press L or S for a large or small circle; use [ and ] to decrease or increase its radius.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
+    },
+    {
+      "type": "addons",
+      "group": "tcxLua",
+      "name": "exampleLiveUpdate",
+      "title": "Live Update",
+      "description": "Edit a Lua expression while a circle moves using its calculated coordinates.",
+      "controls": "Type numbers and arithmetic symbols to edit the expression; use uppercase X and Y for coordinates and uppercase M for multiplication. Press Backspace to delete or R to reset.",
+      "width": 960,
+      "height": 600,
+      "webSupported": false
     },
     {
       "type": "addons",
