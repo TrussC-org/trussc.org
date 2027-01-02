@@ -31,5 +31,5 @@
     "use-local": "Usage: trusscli use-local <path> [-p <project>]\n       trusscli use-local --clear [-p <project>]\nSave the selection, then run update. --clear removes only the local path.\n",
     "version": "Usage: trusscli version\n\nShow version (trusscli + current TrussC).\n\nOptions:\n  -h, --help                 Show this help\n"
   },
-  "trussc_commit": "0a211a10434535b996d1dbfb610ba1002e6e7d49"
+  "trussc_commit": "9a92d6c468b59858a25cd84d89a7b81e9936a9d3"
 }
